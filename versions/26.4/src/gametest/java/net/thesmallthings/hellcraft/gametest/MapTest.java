@@ -8,12 +8,15 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.phys.AABB;
@@ -22,8 +25,8 @@ import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.TravelMenu;
 import net.thesmallthings.hellcraft.client.dialogue.DialogueHud;
 import net.thesmallthings.hellcraft.client.layer.SoulFlocks;
-import net.thesmallthings.hellcraft.client.nav.ClientNav;
 import net.thesmallthings.hellcraft.client.nav.AltarScreen;
+import net.thesmallthings.hellcraft.client.nav.ClientNav;
 import net.thesmallthings.hellcraft.client.nav.JournalScreen;
 import net.thesmallthings.hellcraft.client.nav.LayerCard;
 import net.thesmallthings.hellcraft.client.nav.MapOfHellScreen;
@@ -639,6 +642,25 @@ public class MapTest implements FabricClientGameTest {
 		connection.waitForChunksRender();
 		context.waitTicks(20);
 		context.takeScreenshot("layer_fen_dis");
+		// the outposts, watchtowers that stand by chance across the Fen: each with a cache inside and its door at the ground
+		int fen = (int) InfernoGeometry.outerRadius(Zone.STYX) + 8;
+		long seed = server.computeOnServer(sv -> sv.overworld().getSeed());
+		List<int[]> outposts = Fen.Outposts.in(seed, 0, -fen, fen, fen);
+		for (int i = 0; i < Math.min(3, outposts.size()); i++) {
+			int[] t = outposts.get(i);
+			Direction door = WatchtowerFeature.outpostDoor(t);
+			int floor = Fen.outpostBase(t, door.getStepX(), door.getStepZ());
+			BlockPos cache = new BlockPos(t[0], floor, t[1]).relative(door.getClockWise(), Fen.HALF - 1).relative(door.getOpposite(), Fen.HALF - 1);
+			if (!server.computeOnServer(sv -> sv.overworld().getBlockState(cache).is(Blocks.CHEST))) {
+				throw new AssertionError("no cache in the outpost watchtower at " + t[0] + ", " + floor + ", " + t[1]);
+			}
+			server.runCommand(String.format(Locale.ROOT, "tp Player0 %d %d %d facing %d %d %d", t[0] + door.getStepX() * 18 + door.getStepZ() * 7,
+					floor + 7, t[1] + door.getStepZ() * 18 + door.getStepX() * 7, t[0], floor + 7, t[1]));
+			context.waitTicks(10);
+			connection.waitForChunksRender();
+			context.waitTicks(30);
+			context.takeScreenshot("layer_fen_outpost_" + i);
+		}
 		// Greed: a purse of gold draws hoarders
 		int gx = (int) s(1800);
 		int gz = 60;

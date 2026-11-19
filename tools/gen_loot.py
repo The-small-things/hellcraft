@@ -11,7 +11,8 @@ Run from the repo root:  python3 tools/gen_loot.py
 - chests/vault: the vaults in Greed's Counting House
 - chests/greed_mine and chests/greed_mine_flooded: the chests in the galleries of Greed's quarry pits (the flooded
   pits' have what the water brought down)
-- chests/fen_cache: the watchtowers and the drowned boats of the Fen of Styx
+- chests/fen_cache: the watchtowers (four by the roads, outposts scattered by chance) and the drowned boats of the
+  Fen of Styx
 - chests/malebolge_cache: the caches on the ridges of Malebolge (one in three is a mimic instead)
 - entities/mimic: what a mimic gives up when killed (better than the caches it pretends to be)
 - entities/<monster>: the circles' own monsters; those of a circle with its own enchantment drop its book now and then

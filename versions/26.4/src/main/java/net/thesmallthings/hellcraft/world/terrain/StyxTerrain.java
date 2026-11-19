@@ -168,7 +168,7 @@ public final class StyxTerrain {
 	}
 
 	/** 1 on a lane or round a tower, fading to 0 beyond. */
-	static double lane(double x, double z) {
+	public static double lane(double x, double z) {
 		double best = Double.MAX_VALUE;
 		for (double[] s : LANES) {
 			double dx = s[2] - s[0], dz = s[3] - s[1];
