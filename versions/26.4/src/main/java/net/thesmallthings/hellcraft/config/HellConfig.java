@@ -170,6 +170,11 @@ public class HellConfig {
 	public String seraphWingsRank = "S";
 	/** Whether the Seraph Wings' rush of wind works while its wearer is in combat with another player. */
 	public boolean seraphWingsRushInCombat = false;
+	/**
+	 * A guardian of a circle with its own enchantment (Minos, Plutus, Phlegyas, Farinata, the Minotaur) gives each
+	 * fighter ranked B or better that circle's enchanted book, every victory.
+	 */
+	public boolean guardianCircleBooks = true;
 	/** Minutes before the Wither, the Warden or the Ender Dragon gives the same player Blood Hearts again. */
 	public int bossSpoilsCooldownMinutes = 180;
 	/** Minutes before a victory over Lucifer earns the same player spoils again (the first victory always does). */
