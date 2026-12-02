@@ -234,6 +234,14 @@ public class HellConfig {
 	public int wardDays = 7;
 	/** How far a Blood Ward feels a soul coming, in blocks. */
 	public int wardRadius = 48;
+	/** The Malebranche hunt: every so many minutes Malacoda's ten demons hunt the soul with the most hearts in Lower Hell. */
+	public boolean malebrancheHunt = true;
+	public int malebrancheHuntMinutes = 60;
+	/** Souls online before a hunt is sent, and the hearts its quarry must hold at least. */
+	public int malebrancheMinPlayers = 8;
+	public int malebrancheMinHearts = 15;
+	/** Blood Hearts the quarry wins by outlasting or slaying the demons. */
+	public int malebrancheRewardHearts = 3;
 	/** The duel pits (/duel): two souls fight in a ring without losing hearts or items, for a rating. */
 	public boolean duels = true;
 	/** The contracts board (/contract): players put Blood Hearts on another's head. */
@@ -410,6 +418,7 @@ public class HellConfig {
 		repeatKillHours = Math.max(0, repeatKillHours);
 		contractHours = Math.max(1, contractHours);
 		contractMaxHearts = Math.max(1, contractMaxHearts);
+		malebrancheHuntMinutes = Math.max(5, malebrancheHuntMinutes);
 		combatTagSeconds = Math.max(0, combatTagSeconds);
 		mudSeconds = Math.max(1, mudSeconds);
 		hoarderGold = Math.max(1, hoarderGold);
