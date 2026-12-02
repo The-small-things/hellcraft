@@ -62,6 +62,8 @@ public final class WallRooms {
 	static final double GATE_CLEAR = 23.5;
 	/** How near a soul comes before a bay is built. */
 	static final double NEAR = 110;
+	/** Bays built at most every half second. */
+	private static final int BUILDS_PER_RUN = 2;
 	/** Floor to floor: 7 blocks of room between. */
 	static final int STOREY = 8;
 	/** The ring of a newel stair round its post, in the order it climbs (world offsets x, z). */
@@ -592,9 +594,12 @@ public final class WallRooms {
 
 	/** Builds the bays players are near (once each; a bay left out is marked as decided too). */
 	public static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 40 != 17) {
+		if (server.getTickCount() % 10 != 7) {
 			return;
 		}
+		// a few bays at a time, on ground already loaded (3.7: a crowd at the wall built twenty at once, and generated their
+		// ground on the spot, holding the server up for most of a second)
+		int budget = BUILDS_PER_RUN;
 		ServerLevel level = server.overworld();
 		if (!HellWorldgen.isInferno(level)) {
 			return;
@@ -617,11 +622,16 @@ public final class WallRooms {
 						continue;
 					}
 					Bay bay = bay(w, k);
-					if (Math.hypot(p.getX() - bay.frame().cx(), p.getZ() - bay.frame().cz()) >= NEAR) {
+					if (Math.hypot(p.getX() - bay.frame().cx(), p.getZ() - bay.frame().cz()) >= NEAR
+							|| !level.hasChunk(((int) Math.floor(bay.frame().cx())) >> 4, ((int) Math.floor(bay.frame().cz())) >> 4)) {
 						continue;
+					}
+					if (budget <= 0) {
+						return;
 					}
 					if (clear(w, k)) {
 						build(level, bay);
+						budget--;
 					}
 					state.wallRooms.add(id);
 					state.setDirty();
