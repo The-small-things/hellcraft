@@ -287,7 +287,7 @@ public final class Champions {
 	private static final double TELL_RANGE = 24;
 
 	public static void register() {
-		ServerTickEvents.END_SERVER_TICK.register(Champions::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Champions", Champions::tick, server));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && entity.entityTags().contains(TAG) && !LIVE.containsKey(entity.getUUID())) {
 				adopt(mob);

@@ -313,7 +313,7 @@ public final class Sins {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Sins::afterDeath);
-		ServerTickEvents.END_SERVER_TICK.register(Sins::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Sins", Sins::tick, server));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			IN_LAIR.remove(handler.getPlayer().getUUID());
 			SHOWN.remove(handler.getPlayer().getUUID());

@@ -41,7 +41,7 @@ public final class RankBonus {
 	private static final Map<UUID, int[]> ON = new HashMap<>();
 
 	public static void register() {
-		ServerTickEvents.END_SERVER_TICK.register(RankBonus::sweep);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("RankBonus", RankBonus::sweep, server));
 	}
 
 	/** Sets the bonus for this rank on the fighter (only touching their attributes when the steps change). */

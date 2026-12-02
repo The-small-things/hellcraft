@@ -70,7 +70,7 @@ public final class SecretWayLift {
 		PayloadTypeRegistry.clientboundPlay().register(SecretsPayload.TYPE, SecretsPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.getPlayer()));
-		ServerTickEvents.END_SERVER_TICK.register(SecretWayLift::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("SecretWayLift", SecretWayLift::tick, server));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && protectedNow(p)));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || level.dimension() != Level.OVERWORLD || sp.isSpectator()

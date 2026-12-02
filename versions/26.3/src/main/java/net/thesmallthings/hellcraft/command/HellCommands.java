@@ -562,6 +562,16 @@ public final class HellCommands {
 									}
 									return toSpine(ctx.getSource(), way);
 								})))
+				.then(Commands.literal("perf")
+						.executes(ctx -> {
+							net.thesmallthings.hellcraft.util.Perf.report(12).forEach(line -> ctx.getSource().sendSuccess(() -> Component.literal(line), false));
+							return 1;
+						})
+						.then(Commands.literal("reset").executes(ctx -> {
+							net.thesmallthings.hellcraft.util.Perf.reset();
+							ctx.getSource().sendSuccess(() -> Component.literal("Hellcraft's tick timings reset."), false);
+							return 1;
+						})))
 				.then(Commands.literal("where").executes(ctx -> where(ctx.getSource())))
 				.then(Commands.literal("reload").executes(ctx -> {
 					HellConfig.load();

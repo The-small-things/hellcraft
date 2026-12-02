@@ -62,7 +62,7 @@ public final class Pilgrimage {
 		PayloadTypeRegistry.clientboundPlay().register(PilgrimPayload.TYPE, PilgrimPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ASKED.remove(handler.getPlayer().getUUID()));
-		ServerTickEvents.END_SERVER_TICK.register(Pilgrimage::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Pilgrimage", Pilgrimage::tick, server));
 		// after DeathHandler (registered earlier), so a hardcore pilgrim's last heart has already been counted
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {

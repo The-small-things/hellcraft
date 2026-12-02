@@ -85,7 +85,7 @@ public final class Combat {
 			Guard.forget(handler.getPlayer());
 			Swing.forget(handler.getPlayer());
 		});
-		ServerTickEvents.END_SERVER_TICK.register(Combat::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Combat", Combat::tick, server));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Combat::struck);
 		Stamina.register();
 		Dodge.register();

@@ -187,6 +187,12 @@ echo "Generating..."
 sleep 60
 rcon "forceload query" || true
 if [ "$MC_VERSION" != "1.21.1" ]; then
+  # every Hellcraft system's time per tick, for admins of a big server
+  perf=$(rcon "hellcraft perf" || true)
+  echo "$perf"
+  echo "$perf" | grep -q "Hellcraft tick: .* ms/tick on average over [0-9]* systems" || { echo "/hellcraft perf does not report tick times"; exit 1; }
+fi
+if [ "$MC_VERSION" != "1.21.1" ]; then
   # the Emperor's Spines: bone walkways over Cocytus at all four points of the compass, bent off the straight
   for p in "400 0" "0 400" "-400 0" "0 -400" "60 0"; do
     read -r px pz <<< "$p"
