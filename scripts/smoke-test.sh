@@ -191,6 +191,14 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   perf=$(rcon "hellcraft perf" || true)
   echo "$perf"
   echo "$perf" | grep -q "Hellcraft tick: .* ms/tick on average over [0-9]* systems" || { echo "/hellcraft perf does not report tick times"; exit 1; }
+  # load-test bots: fake players walking the circles, seen by Hellcraft's systems like real ones
+  rcon "hellcraft bots 4"
+  sleep 10
+  bots=$(rcon "hellcraft bots test" || true)
+  echo "$bots"
+  echo "$bots" | grep -q "Bots test: 4 walking, 4 seen by the overworld" || { echo "The load-test bots are not in the world"; exit 1; }
+  rcon "hellcraft perf" || true
+  rcon "hellcraft bots stop"
 fi
 if [ "$MC_VERSION" != "1.21.1" ]; then
   # the Emperor's Spines: bone walkways over Cocytus at all four points of the compass, bent off the straight

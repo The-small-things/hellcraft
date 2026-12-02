@@ -30,6 +30,9 @@ public final class Perf {
 	private static final Map<String, Stat> STATS = new LinkedHashMap<>();
 	private static double totalAvgNanos;
 	private static long tickStart;
+	private static int savedSouls = -1;
+	private static long saveNanos;
+	private static long worstSaveNanos;
 
 	/** Runs one system's tick and records how long it took. */
 	public static void time(String name, Consumer<MinecraftServer> system, MinecraftServer server) {
@@ -58,6 +61,19 @@ public final class Perf {
 		s.ticks++;
 	}
 
+	/**
+	 * Hellcraft's saved state (blood/HellState, every soul in one file) was written: how many souls and how long it took to
+	 * build. A slow one is logged, since the whole file is written at every autosave.
+	 */
+	public static void saved(int souls, long nanos) {
+		savedSouls = souls;
+		saveNanos = nanos;
+		worstSaveNanos = Math.max(worstSaveNanos, nanos);
+		if (nanos > 50_000_000L) {
+			net.thesmallthings.hellcraft.HellcraftMod.LOGGER.warn("Hellcraft's saved state took {} ms to build ({} souls)", nanos / 1_000_000, souls);
+		}
+	}
+
 	public static void reset() {
 		STATS.clear();
 		totalAvgNanos = 0;
@@ -69,6 +85,8 @@ public final class Perf {
 		sorted.sort((a, b) -> Double.compare(b.getValue().avgNanos, a.getValue().avgNanos));
 		List<String> out = new ArrayList<>();
 		out.add(String.format("Hellcraft tick: %.3f ms/tick on average over %d systems (a tick has 50 ms)", totalAvgNanos / 1e6, STATS.size()));
+		out.add(savedSouls < 0 ? "Saved state: not saved since the server started"
+				: String.format("Saved state: %d souls, last save built in %.1f ms (worst %.1f ms)", savedSouls, saveNanos / 1e6, worstSaveNanos / 1e6));
 		for (int i = 0; i < Math.min(top, sorted.size()); i++) {
 			Stat s = sorted.get(i).getValue();
 			out.add(String.format("  %-22s %.3f ms avg, %.2f ms worst", sorted.get(i).getKey(), s.avgNanos / 1e6, s.worstNanos / 1e6));

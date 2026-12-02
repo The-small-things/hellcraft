@@ -254,6 +254,13 @@ public class HellState extends SavedData {
 		return soul;
 	}
 
+	/** Forgets a soul altogether (the load-test bots, command/Bots, when they're sent away). */
+	public void forget(UUID id) {
+		if (souls.remove(id) != null) {
+			setDirty();
+		}
+	}
+
 	@Nullable
 	public Soul existing(UUID id) {
 		return souls.get(id);
@@ -275,6 +282,7 @@ public class HellState extends SavedData {
 	}
 
 	private CompoundTag save() {
+		long started = System.nanoTime();
 		CompoundTag tag = new CompoundTag();
 		ListTag list = new ListTag();
 		for (Map.Entry<UUID, Soul> e : souls.entrySet()) {
@@ -460,6 +468,7 @@ public class HellState extends SavedData {
 		if (starterAltar != null) {
 			tag.put("starterAltar", starterAltar.save());
 		}
+		net.thesmallthings.hellcraft.util.Perf.saved(souls.size(), System.nanoTime() - started);
 		return tag;
 	}
 

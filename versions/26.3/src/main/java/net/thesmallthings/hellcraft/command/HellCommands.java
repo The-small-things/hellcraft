@@ -562,6 +562,23 @@ public final class HellCommands {
 									}
 									return toSpine(ctx.getSource(), way);
 								})))
+				.then(Commands.literal("bots")
+						.then(Commands.argument("count", IntegerArgumentType.integer(1, 200))
+								.executes(ctx -> {
+									String out = Bots.start(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "count"));
+									ctx.getSource().sendSuccess(() -> Component.literal(out), true);
+									return 1;
+								}))
+						.then(Commands.literal("stop").executes(ctx -> {
+							String out = Bots.stop(ctx.getSource().getServer());
+							ctx.getSource().sendSuccess(() -> Component.literal(out), true);
+							return 1;
+						}))
+						.then(Commands.literal("test").executes(ctx -> {
+							String out = Bots.test(ctx.getSource().getServer());
+							ctx.getSource().sendSuccess(() -> Component.literal(out), false);
+							return 1;
+						})))
 				.then(Commands.literal("perf")
 						.executes(ctx -> {
 							net.thesmallthings.hellcraft.util.Perf.report(12).forEach(line -> ctx.getSource().sendSuccess(() -> Component.literal(line), false));
