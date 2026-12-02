@@ -243,8 +243,8 @@ public record PilgrimRoadFeature() implements Feature {
 		BlockState top;
 		// water or lava goes in only if what already stands beside it (a neighbour paved before this column, perhaps in
 		// another chunk) closes it in; neighbours paved after it see it there and turn their backs to it
-		boolean lava = road.lava(x, z) && closedIn(level, pos, x, y, z);
-		boolean wet = !lava && road.wet(x, z) && closedIn(level, pos, x, y, z);
+		boolean lava = road.lava(x, z) && closedIn(level, pos, x, y, z, false);
+		boolean wet = !lava && road.wet(x, z) && closedIn(level, pos, x, y, z, piece.kind() == Kind.STAIR);
 		if (lava) {
 			// a pool of lava flush with the stones
 			top = Blocks.LAVA.defaultBlockState();
@@ -262,7 +262,10 @@ public record PilgrimRoadFeature() implements Feature {
 				}
 			}
 			if (!liquidSides.isEmpty()) {
-				top = liquidSides.size() == 1
+				// a stair takes its shape from stairs behind and in front of it (the game reshapes it whenever a block
+				// beside it changes): with one there it could turn a corner and open a gap, so it becomes a whole stone
+				top = liquidSides.size() == 1 && !stairAt(road, level, pos, x, y, z, liquidSides.getFirst())
+						&& !stairAt(road, level, pos, x, y, z, liquidSides.getFirst().getOpposite())
 						? look.stair.defaultBlockState().setValue(StairBlock.FACING, liquidSides.getFirst()).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT)
 						: look.paving.defaultBlockState();
 			} else {
@@ -301,18 +304,27 @@ public record PilgrimRoadFeature() implements Feature {
 				|| state.is(Blocks.LAVA) && liquid(x, z) == Liquid.LAVA && InfernoGeometry.onRoad(x + 0.5, z + 0.5);
 	}
 
+	/** True if the column beside (x, z) that way holds a stair, or will once it's paved. */
+	private static boolean stairAt(Road road, WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z, Direction d) {
+		int nx = x + d.getStepX();
+		int nz = z + d.getStepZ();
+		Piece p = road.piece(nx, nz);
+		return p != null && p.kind() == Kind.STAIR || level.getBlockState(pos.set(nx, y, nz)).getBlock() instanceof StairBlock;
+	}
+
 	/**
 	 * True if every block beside (x, y, z) as it stands now leaves no gap for water or lava there: a whole block, the
-	 * road's own water or lava, or a stair with its back to it.
+	 * road's own water or lava, or a stair with its back to it (unless this column is a stair itself, which would turn
+	 * that stair's corner as the game reshapes it).
 	 */
-	private static boolean closedIn(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
+	private static boolean closedIn(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z, boolean stairHere) {
 		for (Direction d : FACINGS) {
 			int nx = x + d.getStepX();
 			int nz = z + d.getStepZ();
 			BlockState n = level.getBlockState(pos.set(nx, y, nz));
 			boolean backTurned = n.getBlock() instanceof StairBlock && n.getValue(StairBlock.FACING) == d.getOpposite()
 					&& n.getValue(StairBlock.SHAPE) == StairsShape.STRAIGHT && n.getValue(StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM;
-			if (!n.isSolidRender() && !ourLiquid(n, nx, nz) && !backTurned) {
+			if (!n.isSolidRender() && !ourLiquid(n, nx, nz) && !(backTurned && !stairHere)) {
 				return false;
 			}
 		}
