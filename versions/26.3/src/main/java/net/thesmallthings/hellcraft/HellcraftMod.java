@@ -197,6 +197,7 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.Pilgrimage.register();
 		// waymarks on the Map of Hell
 		net.thesmallthings.hellcraft.world.Waymarks.register();
+		net.thesmallthings.hellcraft.net.News.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();
 		net.thesmallthings.hellcraft.world.Labyrinth.register();

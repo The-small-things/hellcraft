@@ -10,6 +10,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.GameType;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 
 import java.util.List;
 import java.util.UUID;
@@ -89,8 +90,8 @@ public final class Ghosts {
 		if (player == null) {
 			soul.reviveAt = at;
 			state.setDirty();
-			server.getPlayerList().broadcastSystemMessage(Component.literal(soul.name + " was revived, and will come back when they next log in.")
-					.withStyle(ChatFormatting.GOLD), false);
+			News.announce(server, Component.literal(soul.name + " was revived, and will come back when they next log in.")
+					.withStyle(ChatFormatting.GOLD));
 			return;
 		}
 		finishRevive(player, soul, at);
@@ -106,8 +107,8 @@ public final class Ghosts {
 		teleport(player, at);
 		Hearts.apply(player);
 		player.setHealth(player.getMaxHealth());
-		player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name()
-				+ " was revived.").withStyle(ChatFormatting.GOLD), false);
+		News.announce(player.level().getServer(), Component.literal(player.getGameProfile().name()
+				+ " was revived.").withStyle(ChatFormatting.GOLD));
 	}
 
 	public static void teleport(ServerPlayer player, HellState.GlobalSpot spot) {

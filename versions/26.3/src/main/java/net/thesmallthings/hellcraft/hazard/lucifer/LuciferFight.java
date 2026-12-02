@@ -53,6 +53,7 @@ import net.thesmallthings.hellcraft.hazard.StyleMeter;
 import net.thesmallthings.hellcraft.music.BossMusic;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
@@ -1250,10 +1251,10 @@ public final class LuciferFight {
 		}
 		HellcraftMod.LOGGER.info("Lucifer rewards: {} pending", pending);
 		String who = victors.isEmpty() ? "Someone" : String.join(", ", victors);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(who + " defeated Lucifer!")
-				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("\"Thence we came forth to rebehold the stars.\"")
-				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+		News.announce(level.getServer(), Component.literal(who + " defeated Lucifer!")
+				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		News.announce(level.getServer(), Component.literal("\"Thence we came forth to rebehold the stars.\"")
+				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 
 	// ------------------------------------------------------------------ returning champions

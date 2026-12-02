@@ -61,6 +61,7 @@ import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import net.thesmallthings.hellcraft.entity.monster.Heretic;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
@@ -578,8 +579,8 @@ public final class Champions {
 		got.add("experience");
 		Dialogue.notice(victor, Component.literal("You dealt " + live.name + " the most damage, so its spoils are yours: " + String.join(", ", got) + ".")
 				.withStyle(colour(live.circle)));
-		server.getPlayerList().broadcastSystemMessage(Component.literal(victor.getGameProfile().name() + " has slain " + live.name + ", champion of "
-				+ place(live.circle) + ".").withStyle(colour(live.circle), ChatFormatting.BOLD), false);
+		News.announce(server, Component.literal(victor.getGameProfile().name() + " has slain " + live.name + ", champion of "
+				+ place(live.circle) + ".").withStyle(colour(live.circle), ChatFormatting.BOLD));
 		HellcraftMod.LOGGER.info("Champion slain: {} by {}", live.name, victor.getGameProfile().name());
 	}
 
@@ -804,10 +805,10 @@ public final class Champions {
 		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, mob.getX(), mob.getY() + 1, mob.getZ(), 60, 0.6, 1.0, 0.6, 0.05);
 		String affixList = String.join(", ", affixes.stream().map(a -> a.title).toList());
 		boolean book = book(circle) != null;
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("A champion walks in " + place(circle)
+		News.announce(level.getServer(), Component.literal("A champion walks in " + place(circle)
 				+ (near != null ? ", near " + near.getGameProfile().name() : "") + ": " + kind.name() + (affixList.isEmpty() ? "" : " (" + affixList + ")")
 				+ ". It drops Blood Fragments" + (book ? " and maybe " + place(circle) + "'s enchanted book." : " and maybe an enchanted book."))
-				.withStyle(colour(circle)), false);
+				.withStyle(colour(circle)));
 		return mob;
 	}
 

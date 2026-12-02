@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.net.PilgrimPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
@@ -132,8 +133,8 @@ public final class Pilgrimage {
 		start(soul);
 		HellState.get(player.level().getServer()).setDirty();
 		String name = player.getGameProfile().name();
-		player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal("✦ " + name
-				+ " sets out on a pilgrimage from the Gate of Hell to Purgatory.").withStyle(ChatFormatting.GOLD), false);
+		News.announce(player.level().getServer(), Component.literal("✦ " + name
+				+ " sets out on a pilgrimage from the Gate of Hell to Purgatory.").withStyle(ChatFormatting.GOLD));
 		Dialogue.notice(player, Component.literal("Your pilgrimage has begun: reach Purgatory without dying. Your time and deepest circle show at the "
 				+ "top left of your screen. /pilgrimage abandon gives it up.").withStyle(ChatFormatting.GOLD));
 		Feedback.sound(player, HellSounds.UI_PILGRIMAGE.value(), SoundSource.MASTER, 1.0f, 0.93f);
@@ -176,7 +177,7 @@ public final class Pilgrimage {
 				if (reach(soul, circle.depth())) {
 					String line = player.getGameProfile().name() + ", on pilgrimage, has reached " + circle.title() + " (" + time(soul.pilgrimTicks) + ").";
 					if (circle.depth() >= ANNOUNCE_FROM) {
-						server.getPlayerList().broadcastSystemMessage(Component.literal("✦ " + line).withStyle(ChatFormatting.GOLD), false);
+						News.announce(server, Component.literal("✦ " + line).withStyle(ChatFormatting.GOLD));
 					} else {
 						Dialogue.status(player, Component.literal("Pilgrimage: " + circle.title() + " reached (" + time(soul.pilgrimTicks) + ").")
 								.withStyle(ChatFormatting.GOLD));
@@ -209,8 +210,8 @@ public final class Pilgrimage {
 		String name = player.getGameProfile().name();
 		int ticks = soul.pilgrimTicks;
 		end(state, soul, name, true, "Purgatory");
-		server.getPlayerList().broadcastSystemMessage(Component.literal("✦ " + name + " finished the Pilgrimage: from the Gate of Hell to Purgatory "
-				+ "without dying, in " + time(ticks) + ".").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+		News.announce(server, Component.literal("✦ " + name + " finished the Pilgrimage: from the Gate of Hell to Purgatory "
+				+ "without dying, in " + time(ticks) + ".").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		BloodItems.give(player, new ItemStack(HellItems.PILGRIM_SHELL));
 		Journey.award(player, "journey/pilgrim");
 		Dialogue.headline(player, "Pilgrimage complete", ChatFormatting.GOLD, time(ticks) + " without dying. You got a Pilgrim's Shell, "
@@ -230,15 +231,15 @@ public final class Pilgrimage {
 		int ticks = soul.pilgrimTicks;
 		end(state, soul, name, false, where);
 		MinecraftServer server = player.level().getServer();
-		server.getPlayerList().broadcastSystemMessage(Component.literal("✦ " + name + "'s pilgrimage ended in " + where + " after " + time(ticks) + ".")
-				.withStyle(ChatFormatting.GOLD), false);
+		News.announce(server, Component.literal("✦ " + name + "'s pilgrimage ended in " + where + " after " + time(ticks) + ".")
+				.withStyle(ChatFormatting.GOLD));
 		HellcraftMod.LOGGER.info("Pilgrimage ended: {} in {} after {}", name, where, time(ticks));
 		if (HellConfig.get().pilgrimageHardcore && hardcore(soul)) {
 			soul.deathSpot = new HellState.GlobalSpot(player.level().dimension(), player.blockPosition());
 			Journey.award(player, "journey/hell_is_full");
-			server.getPlayerList().broadcastSystemMessage(Component.literal("Hell is full. ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+			News.announce(server, Component.literal("Hell is full. ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
 					.append(Component.literal(name + " died on a hardcore pilgrimage and is now a ghost. Revive them at a Blood Altar.")
-							.withStyle(ChatFormatting.RED)), false);
+							.withStyle(ChatFormatting.RED)));
 		}
 		Dialogue.notice(player, Component.literal("Your pilgrimage is over: you died. Start a new one at the Pilgrims' Stone by the Gate of Hell "
 				+ "whenever you like.").withStyle(ChatFormatting.GRAY));

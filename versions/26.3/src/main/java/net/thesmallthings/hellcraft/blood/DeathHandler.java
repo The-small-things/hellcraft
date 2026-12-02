@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.util.Journey;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
@@ -140,8 +141,8 @@ public final class DeathHandler {
 			soul.deathSpot = new HellState.GlobalSpot(player.level().dimension(), player.blockPosition());
 			state.setDirty();
 			Journey.award(player, "journey/hell_is_full");
-			player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal("Hell is full. ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
-					.append(Component.literal(name + " lost their last heart and is now a ghost.").withStyle(ChatFormatting.RED)), false);
+			News.announce(player.level().getServer(), Component.literal("Hell is full. ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+					.append(Component.literal(name + " lost their last heart and is now a ghost.").withStyle(ChatFormatting.RED)));
 			// the ghost gets the same instructions when they respawn as one
 			List<Component> howTo = Ghosts.howToRevive(player.level().getServer());
 			for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {

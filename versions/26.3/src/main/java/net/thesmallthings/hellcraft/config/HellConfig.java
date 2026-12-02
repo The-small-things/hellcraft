@@ -226,6 +226,13 @@ public class HellConfig {
 	public int bountyMinHearts = 25;
 	/** Blood Hearts paid to whoever kills the marked soul (on top of the heart a kill always takes). */
 	public int bountyRewardHearts = 3;
+	/**
+	 * A Discord webhook's address (Server Settings, Integrations, Webhooks, New Webhook, Copy Webhook URL): the server's news
+	 * (the Chronicle: guardians slain, Lucifer beaten, bounties, ghosts, records) is posted to that channel. Empty = off.
+	 */
+	public String discordWebhook = "";
+	/** The name the news is posted under in Discord. */
+	public String discordName = "Hellcraft";
 	/** Blood Fragments (with a netherite ingot) the Hellforge takes to make a piece of blood gear infernal. */
 	public int hellforgeCostFragments = 8;
 	/** Blood Altars can send you to any Virgil's Rest you have reached (and the Gate of Hell). */
@@ -353,7 +360,8 @@ public class HellConfig {
 				}
 				f.setBoolean(instance, Boolean.parseBoolean(value));
 			} else if (type == String.class) {
-				f.set(instance, value);
+				// "" (or none) empties it
+				f.set(instance, value.equals("\"\"") || value.equalsIgnoreCase("none") ? "" : value);
 			} else {
 				return key + " can't be set from a command.";
 			}

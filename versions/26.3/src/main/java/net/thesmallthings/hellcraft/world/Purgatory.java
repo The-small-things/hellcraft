@@ -21,6 +21,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
@@ -489,8 +490,8 @@ public final class Purgatory {
 		level.setBlock(at, Blocks.END_GATEWAY.defaultBlockState(), 3);
 		burrow = at;
 		burrowUntil = level.getGameTime() + BURROW_TICKS;
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("A tunnel opened in the ice behind Lucifer's frozen body. "
-				+ "Step into it within 5 minutes to climb out to Purgatory.").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC), false);
+		News.announce(level.getServer(), Component.literal("A tunnel opened in the ice behind Lucifer's frozen body. "
+				+ "Step into it within 5 minutes to climb out to Purgatory.").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
 		HellcraftMod.LOGGER.info("The burrow opens at {}", at.toShortString());
 	}
 

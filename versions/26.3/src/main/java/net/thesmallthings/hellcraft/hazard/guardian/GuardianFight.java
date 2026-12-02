@@ -46,6 +46,7 @@ import net.thesmallthings.hellcraft.hazard.StyleMeter;
 import net.thesmallthings.hellcraft.music.BossTheme;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
@@ -570,8 +571,8 @@ public abstract class GuardianFight {
 			}
 		}
 		String who = names.isEmpty() ? "Someone" : String.join(", ", names);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(who + " slew " + kind.title + (unbound ? " Unbound" : "") + ", " + kind.subtitle + ".")
-				.withStyle(kind.color, ChatFormatting.BOLD), false);
+		News.announce(level.getServer(), Component.literal(who + " slew " + kind.title + (unbound ? " Unbound" : "") + ", " + kind.subtitle + ".")
+				.withStyle(kind.color, ChatFormatting.BOLD));
 		HellcraftMod.LOGGER.info("Guardian slain: {}", kind.id());
 		end(true);
 	}

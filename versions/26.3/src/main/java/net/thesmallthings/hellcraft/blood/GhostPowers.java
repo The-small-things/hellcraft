@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import org.jetbrains.annotations.Nullable;
@@ -149,7 +150,7 @@ public final class GhostPowers {
 		BEACONS.put(ghost.getUUID(), ghost.level().getGameTime() + BEACON_TICKS);
 		Component msg = Component.literal("☠ " + ghost.getGameProfile().name() + "'s ghost lit a beacon at ("
 				+ ghost.getBlockX() + ", " + ghost.getBlockY() + ", " + ghost.getBlockZ() + ").").withStyle(ChatFormatting.AQUA);
-		ghost.level().getServer().getPlayerList().broadcastSystemMessage(msg, false);
+		News.announce(ghost.level().getServer(), msg);
 		return 1;
 	}
 

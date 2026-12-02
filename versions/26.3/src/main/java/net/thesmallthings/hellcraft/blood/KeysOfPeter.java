@@ -25,6 +25,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.hazard.Glow;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import org.jetbrains.annotations.Nullable;
 
@@ -124,7 +125,7 @@ public final class KeysOfPeter {
 		lying = null;
 		unheldSince = -1;
 		BloodItems.give(player, create(state.keysSerial));
-		server.getPlayerList().broadcastSystemMessage(Component.literal(news).withStyle(ChatFormatting.GOLD), false);
+		News.announce(server, Component.literal(news).withStyle(ChatFormatting.GOLD));
 		net.thesmallthings.hellcraft.net.Dialogue.notice(player, Component.literal("You carry the Keys of Peter: +2 hearts, and altars take you to any Rest. "
 				+ "They can't be stored, and they fall if you die.")
 				.withStyle(ChatFormatting.GOLD));
@@ -141,8 +142,8 @@ public final class KeysOfPeter {
 		lying = null;
 		unheldSince = -1;
 		Glow.keys(server, null);
-		server.getPlayerList().broadcastSystemMessage(Component.literal(why + " The angel at Purgatory's gate keeps the Keys of Peter again, "
-				+ "for the next soul to reach the seventh terrace.").withStyle(ChatFormatting.GOLD), false);
+		News.announce(server, Component.literal(why + " The angel at Purgatory's gate keeps the Keys of Peter again, "
+				+ "for the next soul to reach the seventh terrace.").withStyle(ChatFormatting.GOLD));
 	}
 
 	public static void tick(MinecraftServer server) {
@@ -183,8 +184,8 @@ public final class KeysOfPeter {
 				state.keysHolder = holder.getUUID();
 				state.keysHolderName = now;
 				if (!now.equals(before)) {
-					server.getPlayerList().broadcastSystemMessage(Component.literal(now + " took the Keys of Peter"
-							+ (before.isEmpty() ? "." : " from " + before + ".")).withStyle(ChatFormatting.GOLD), false);
+					News.announce(server, Component.literal(now + " took the Keys of Peter"
+							+ (before.isEmpty() ? "." : " from " + before + ".")).withStyle(ChatFormatting.GOLD));
 				}
 			}
 			state.keysSeen = System.currentTimeMillis();
@@ -193,8 +194,8 @@ public final class KeysOfPeter {
 			unheldSince = -1;
 			Glow.keys(server, holder);
 			if (server.getTickCount() % WHEREABOUTS < 20) {
-				server.getPlayerList().broadcastSystemMessage(Component.literal("The Keys of Peter are with " + holder.getGameProfile().name()
-						+ ", " + whereabouts(holder) + ".").withStyle(ChatFormatting.GOLD), false);
+				News.announce(server, Component.literal("The Keys of Peter are with " + holder.getGameProfile().name()
+						+ ", " + whereabouts(holder) + ".").withStyle(ChatFormatting.GOLD));
 			}
 			return;
 		}

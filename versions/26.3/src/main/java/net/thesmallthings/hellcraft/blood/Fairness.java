@@ -18,6 +18,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
@@ -125,8 +126,8 @@ public final class Fairness {
 		} finally {
 			loggedOutFrom = null;
 		}
-		server.getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name() + " logged out in the middle of a fight, and died for it.")
-				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+		News.announce(server, Component.literal(player.getGameProfile().name() + " logged out in the middle of a fight, and died for it.")
+				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 
 	/** The killer of a player dying because they logged out in combat, if their foe is still here. */
@@ -253,8 +254,8 @@ public final class Fairness {
 			state.setDirty();
 			int reward = HellConfig.get().cainBountyHearts;
 			BloodItems.give(killer, BloodItems.heart(reward));
-			server.getPlayerList().broadcastSystemMessage(Component.literal(killer.getGameProfile().name() + " struck down " + dead.getGameProfile().name()
-					+ ", who bore Cain's Mark (" + reward + " Blood Hearts).").withStyle(ChatFormatting.GOLD), false);
+			News.announce(server, Component.literal(killer.getGameProfile().name() + " struck down " + dead.getGameProfile().name()
+					+ ", who bore Cain's Mark (" + reward + " Blood Hearts).").withStyle(ChatFormatting.GOLD));
 		}
 		if (deadSoul.graceTicks > 0) {
 			Dialogue.notice(dead, Component.literal("You're new here, so you kept your hearts (newcomer protection: " + minutesLeft(deadSoul) + " min left).")
@@ -272,10 +273,10 @@ public final class Fairness {
 			Dialogue.notice(killer, Component.literal("Killing a soul with less than half your hearts takes nothing, and marks you: Cain's Mark. For "
 					+ minutes + " min you glow, and whoever kills you gets " + HellConfig.get().cainBountyHearts + " Blood Hearts.")
 					.withStyle(ChatFormatting.DARK_RED));
-			server.getPlayerList().broadcastSystemMessage(Component.literal("☠ " + killer.getGameProfile().name() + " killed a far weaker soul and bears Cain's Mark: ")
+			News.announce(server, Component.literal("☠ " + killer.getGameProfile().name() + " killed a far weaker soul and bears Cain's Mark: ")
 					.withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
 					.append(Component.literal("they glow for " + minutes + " min, and whoever kills them gets " + HellConfig.get().cainBountyHearts
-							+ " Blood Hearts.").withStyle(ChatFormatting.RED)), false);
+							+ " Blood Hearts.").withStyle(ChatFormatting.RED)));
 			HellcraftMod.LOGGER.info("Cain's Mark on {} for killing {}", killer.getGameProfile().name(), dead.getGameProfile().name());
 			return false;
 		}

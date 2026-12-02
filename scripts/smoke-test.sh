@@ -579,6 +579,15 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     fi
     rcon "kill @e[tag=smoke_dummy]"
   done
+  # the Chronicle (net/News): the server's news kept with the world, guardians slain among it; Discord webhooks recognised
+  chron=$(rcon "chronicle" || true)
+  echo "$chron"
+  echo "$chron" | grep -q "slew" || { echo "The Chronicle didn't record the guardians slain"; exit 1; }
+  disc=$(rcon "hellcraft discord check" || true)
+  echo "$disc"
+  echo "$disc" | grep -q "webhook=true discordapp=true other sites=false" || { echo "Discord webhooks aren't recognised"; exit 1; }
+  nohook=$(rcon "hellcraft discord test" || true)
+  echo "$nohook" | grep -q "No Discord webhook is set" || { echo "/hellcraft discord test doesn't say how to set a webhook"; exit 1; }
 fi
 
 # Lucifer: run the whole fight against a dummy target in the pit (between the Emperor's body and the ice pillars)

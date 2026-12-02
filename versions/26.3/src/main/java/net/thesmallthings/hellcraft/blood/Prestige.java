@@ -20,6 +20,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.HudSync;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Journey;
 
@@ -145,8 +146,8 @@ public final class Prestige {
 					1, 0, 0, 0, 0);
 		}
 		level.sendParticles(ParticleTypes.WAX_OFF, player.getX(), player.getY() + 1.9, player.getZ(), 30, 0.3, 0.2, 0.3, 0.1);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name() + " reached prestige "
-				+ soul.prestige + " (" + numeral(soul.prestige) + ")").withStyle(s -> s.withColor(terrace.colour)), false);
+		News.announce(level.getServer(), Component.literal(player.getGameProfile().name() + " reached prestige "
+				+ soul.prestige + " (" + numeral(soul.prestige) + ")").withStyle(s -> s.withColor(terrace.colour)));
 		HellcraftMod.LOGGER.info("{} ascended: P {} ({})", player.getGameProfile().name(), soul.prestige, terrace.virtue);
 		Journey.award(player, "journey/first_p");
 		if (soul.prestige >= MAX) {

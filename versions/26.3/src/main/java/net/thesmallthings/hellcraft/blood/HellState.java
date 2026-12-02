@@ -107,6 +107,8 @@ public class HellState extends SavedData {
 	/** Every waymark placed on the Map of Hell: each player sees their own and the shared ones. */
 	public final java.util.List<Waymark> waymarks = new java.util.ArrayList<>();
 	public int nextWaymark = 1;
+	/** The Chronicle (net/News): the server's news, oldest first, the last News.KEEP lines. */
+	public final java.util.List<Chronicled> chronicle = new java.util.ArrayList<>();
 	/** The Keys of Peter (KeysOfPeter): which set is the real one now, who has it, and when they were last seen with it. */
 	public int keysSerial = 1;
 	public boolean keysClaimed;
@@ -120,6 +122,10 @@ public class HellState extends SavedData {
 	}
 
 	/** A pilgrimage that ended: who, how long it took (ticks of play), the deepest circle reached, and whether it was done. */
+	/** One line of the Chronicle (net/News): what the whole server was told, and when (real time, ms). */
+	public record Chronicled(long millis, String text) {
+	}
+
 	public record Pilgrim(String name, int ticks, int deepest, boolean done, String where) {
 	}
 
@@ -468,6 +474,14 @@ public class HellState extends SavedData {
 		}
 		tag.put("waymarks", waymarkList);
 		tag.putInt("nextWaymark", nextWaymark);
+		ListTag chronicleList = new ListTag();
+		for (Chronicled c : chronicle) {
+			CompoundTag ct = new CompoundTag();
+			ct.putLong("at", c.millis());
+			ct.putString("text", c.text());
+			chronicleList.add(ct);
+		}
+		tag.put("chronicle", chronicleList);
 		tag.putInt("keysSerial", keysSerial);
 		tag.putBoolean("keysClaimed", keysClaimed);
 		if (keysHolder != null) {
@@ -615,6 +629,11 @@ public class HellState extends SavedData {
 			}
 		}
 		state.nextWaymark = tag.getIntOr("nextWaymark", 1);
+		ListTag chronicleList = tag.getListOrEmpty("chronicle");
+		for (int i = 0; i < chronicleList.size(); i++) {
+			CompoundTag ct = chronicleList.getCompoundOrEmpty(i);
+			state.chronicle.add(new Chronicled(ct.getLongOr("at", 0L), ct.getStringOr("text", "")));
+		}
 		state.keysSerial = tag.getIntOr("keysSerial", 1);
 		state.keysClaimed = tag.getBooleanOr("keysClaimed", false);
 		String holder = tag.getStringOr("keysHolder", "");

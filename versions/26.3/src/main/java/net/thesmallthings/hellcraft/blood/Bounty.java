@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
@@ -75,10 +76,10 @@ public final class Bounty {
 		target = best.getUUID();
 		targetName = best.getGameProfile().name();
 		best.addEffect(new MobEffectInstance(MobEffects.GLOWING, 45 * 20, 0, false, false, true));
-		server.getPlayerList().broadcastSystemMessage(Component.literal("☠ A bounty on " + targetName + " (" + bestHearts + " ❤): ")
+		News.announce(server, Component.literal("☠ A bounty on " + targetName + " (" + bestHearts + " ❤): ")
 				.withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
 				.append(Component.literal("last seen " + where(best) + ". Kill them to get " + config.bountyRewardHearts
-						+ " Blood Hearts.").withStyle(ChatFormatting.RED)), false);
+						+ " Blood Hearts.").withStyle(ChatFormatting.RED)));
 		Dialogue.notice(best, Component.literal("You have the most hearts, so everyone has been told where you are.")
 				.withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
 		Feedback.sound(best, HellSounds.UI_BOUNTY.value(), SoundSource.MASTER, 0.8f, 0.9f);
@@ -138,14 +139,14 @@ public final class Bounty {
 		String name = targetName;
 		clear();
 		if (killer == null || killer == dead) {
-			dead.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal("The bounty on " + name + " is over: they died, but not to a player.")
-					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+			News.announce(dead.level().getServer(), Component.literal("The bounty on " + name + " is over: they died, but not to a player.")
+					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			return;
 		}
 		int reward = HellConfig.get().bountyRewardHearts;
 		BloodItems.give(killer, BloodItems.heart(reward));
-		dead.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(killer.getGameProfile().name() + " collected the bounty on "
-				+ name + " (" + reward + " Blood Hearts).").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+		News.announce(dead.level().getServer(), Component.literal(killer.getGameProfile().name() + " collected the bounty on "
+				+ name + " (" + reward + " Blood Hearts).").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		HellcraftMod.LOGGER.info("Bounty on {} collected by {}", name, killer.getGameProfile().name());
 	}
 }

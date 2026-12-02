@@ -30,6 +30,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.thesmallthings.hellcraft.blood.BloodItems;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.Scoreboards;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
@@ -187,8 +188,8 @@ public final class LuciferRewards {
 		player.closeContainer();
 		BloodItems.give(player, reward);
 		Feedback.sound(player, HellSounds.UI_TRIUMPH.value(), SoundSource.MASTER, 1.0f, 1.0f);
-		player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name()
-				+ " claimed " + option.label() + " as their reward for beating Lucifer.").withStyle(ChatFormatting.GOLD), false);
+		News.announce(player.level().getServer(), Component.literal(player.getGameProfile().name()
+				+ " claimed " + option.label() + " as their reward for beating Lucifer.").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** A read-only chest menu: clicking an option claims it; nothing can be taken or moved. */
