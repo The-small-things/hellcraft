@@ -214,6 +214,7 @@ public final class Pilgrimage {
 				+ "without dying, in " + time(ticks) + ".").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		BloodItems.give(player, new ItemStack(HellItems.PILGRIM_SHELL));
 		Journey.award(player, "journey/pilgrim");
+		Firsts.claim(server, "pilgrim", java.util.List.of(name), "the first soul to finish the Pilgrimage");
 		Dialogue.headline(player, "Pilgrimage complete", ChatFormatting.GOLD, time(ticks) + " without dying. You got a Pilgrim's Shell, "
 				+ "and your name is on the Pilgrims' Stone.");
 		HellcraftMod.LOGGER.info("Pilgrimage finished by {} in {}", name, time(ticks));

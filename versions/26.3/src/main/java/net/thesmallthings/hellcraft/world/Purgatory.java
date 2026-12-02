@@ -670,6 +670,8 @@ public final class Purgatory {
 		}
 		teleport(player, level, shore());
 		Journey.award(player, "journey/purgatory");
+		net.thesmallthings.hellcraft.blood.Firsts.claim(player.level().getServer(), "purgatory", java.util.List.of(player.getGameProfile().name()),
+				"the first soul to climb out of Hell to Purgatory");
 		player.resetFallDistance();
 		Feedback.sound(player, HellSounds.UI_TRIUMPH.value(), SoundSource.MASTER, 1.0f, 1.1f);
 		Dialogue.headline(player, "Purgatory", ChatFormatting.AQUA, "Climb the Great Stair to the garden on top: its streams, "

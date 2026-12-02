@@ -159,6 +159,8 @@ public final class Paradiso {
 					+ (band.last() ? "" : " Then its column of light lifts you to the next sphere."));
 			if (band.last()) {
 				Journey.award(player, "journey/empyrean");
+				net.thesmallthings.hellcraft.blood.Firsts.claim(player.level().getServer(), "empyrean", java.util.List.of(player.getGameProfile().name()),
+						"the first soul to reach the Empyrean");
 			}
 		}
 	}

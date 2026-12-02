@@ -574,6 +574,9 @@ public abstract class GuardianFight {
 		News.announce(level.getServer(), Component.literal(who + " slew " + kind.title + (unbound ? " Unbound" : "") + ", " + kind.subtitle + ".")
 				.withStyle(kind.color, ChatFormatting.BOLD));
 		HellcraftMod.LOGGER.info("Guardian slain: {}", kind.id());
+		if (net.thesmallthings.hellcraft.blood.Firsts.claim(level.getServer(), "guardian:" + kind.id(), names, "the first soul to slay " + kind.title)) {
+			GuardianManager.carveFirst(level, kind, lairIndex, names);
+		}
 		end(true);
 	}
 

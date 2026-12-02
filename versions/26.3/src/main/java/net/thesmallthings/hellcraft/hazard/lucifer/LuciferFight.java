@@ -1251,6 +1251,7 @@ public final class LuciferFight {
 		}
 		HellcraftMod.LOGGER.info("Lucifer rewards: {} pending", pending);
 		String who = victors.isEmpty() ? "Someone" : String.join(", ", victors);
+		net.thesmallthings.hellcraft.blood.Firsts.claim(level.getServer(), "lucifer", victors, "the first soul to beat Lucifer");
 		News.announce(level.getServer(), Component.literal(who + " defeated Lucifer!")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		News.announce(level.getServer(), Component.literal("\"Thence we came forth to rebehold the stars.\"")

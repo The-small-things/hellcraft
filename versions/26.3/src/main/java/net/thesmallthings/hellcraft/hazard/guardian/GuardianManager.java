@@ -327,6 +327,29 @@ public final class GuardianManager {
 
 	// ------------------------------------------------------------------ the lairs
 
+	/** Named by the first: a sign beside lair k's own sign, carved with the names of the first to slay its guardian. */
+	static void carveFirst(ServerLevel level, Guardian g, int k, List<String> names) {
+		if (g.offMap()) {
+			return;
+		}
+		BlockPos c = lair(level, g, k);
+		double out = Math.atan2(c.getZ(), c.getX());
+		// two blocks to the side of the lair's sign, which stands 17 out on the side facing out of Hell
+		int sx = c.getX() + (int) Math.round(Math.cos(out) * 17 - Math.sin(out) * 2);
+		int sz = c.getZ() + (int) Math.round(Math.sin(out) * 17 + Math.cos(out) * 2);
+		level.getChunk(sx >> 4, sz >> 4);
+		int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
+		int facing = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-Math.cos(out), Math.sin(out))) / 22.5), 16);
+		String first = names.getFirst();
+		String rest = names.size() > 1 ? (names.size() == 2 ? names.get(1) : "and " + (names.size() - 1) + " more") : "";
+		Signs.place(level, new BlockPos(sx, sy, sz), facing, List.of(
+				Component.literal("FIRST TO SLAY").withStyle(ChatFormatting.BOLD),
+				Component.literal(g.title),
+				Component.literal(first.length() > 15 ? first.substring(0, 15) : first),
+				Component.literal(rest.length() > 15 ? rest.substring(0, 15) : rest)));
+		HellcraftMod.LOGGER.info("Carved the first to slay {} at {} {} {}", g.id(), sx, sy, sz);
+	}
+
 	/** A ring of soul-fire braziers round each lair, and a sign beside it, once per world. */
 	private static void buildLairs(MinecraftServer server) {
 		ServerLevel level = server.overworld();

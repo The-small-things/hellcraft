@@ -109,6 +109,8 @@ public class HellState extends SavedData {
 	public int nextWaymark = 1;
 	/** The Chronicle (net/News): the server's news, oldest first, the last News.KEEP lines. */
 	public final java.util.List<Chronicled> chronicle = new java.util.ArrayList<>();
+	/** Named by the first (blood/Firsts): each first deed (a circle reached, a guardian slain) to "names, tab, real time in ms". */
+	public final Map<String, String> firsts = new java.util.LinkedHashMap<>();
 	/** The open contracts (blood/Contracts). */
 	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
 	public int nextContract = 1;
@@ -530,6 +532,9 @@ public class HellState extends SavedData {
 			contractList.add(ct);
 		}
 		tag.put("contracts", contractList);
+		CompoundTag firstsTag = new CompoundTag();
+		firsts.forEach(firstsTag::putString);
+		tag.put("firsts", firstsTag);
 		tag.putInt("nextContract", nextContract);
 		tag.putInt("keysSerial", keysSerial);
 		tag.putBoolean("keysClaimed", keysClaimed);
@@ -700,6 +705,10 @@ public class HellState extends SavedData {
 			state.contracts.add(c);
 		}
 		state.nextContract = tag.getIntOr("nextContract", 1);
+		CompoundTag firstsTag = tag.getCompoundOrEmpty("firsts");
+		for (String key : firstsTag.keySet()) {
+			state.firsts.put(key, firstsTag.getStringOr(key, ""));
+		}
 		state.keysSerial = tag.getIntOr("keysSerial", 1);
 		state.keysClaimed = tag.getBooleanOr("keysClaimed", false);
 		String holder = tag.getStringOr("keysHolder", "");
