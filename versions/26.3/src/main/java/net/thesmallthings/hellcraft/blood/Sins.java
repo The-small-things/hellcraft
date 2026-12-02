@@ -366,9 +366,9 @@ public final class Sins {
 			}
 			// walked in: when Minos is up (or will wake for them this second), his fight judges them, tail and all;
 			// otherwise his voice carries from the coils, and only to say the verdict has changed
-			boolean wakes = HellConfig.get().guardians && !GuardianManager.resting(level, Guardian.MINOS) && !GuardianManager.awake(Guardian.MINOS)
+			boolean wakes = HellConfig.get().guardians && !GuardianManager.resting(level, Guardian.MINOS, lair) && !GuardianManager.awake(Guardian.MINOS, lair)
 					&& !p.isCreative();
-			if (GuardianManager.awakeIn(Guardian.MINOS) == lair || wakes) {
+			if (GuardianManager.awake(Guardian.MINOS, lair) || wakes) {
 				continue;
 			}
 			Judged j = rejudge(p);

@@ -127,7 +127,7 @@ public final class LairLifts {
 		}
 		for (Guardian g : Guardian.values()) {
 			for (int k = 0; destination(g) != null && k < g.lairs(); k++) {
-				if (GuardianManager.awakeIn(g) != k) {
+				if (!GuardianManager.awake(g, k)) {
 					tick(level, g, k);
 				}
 			}

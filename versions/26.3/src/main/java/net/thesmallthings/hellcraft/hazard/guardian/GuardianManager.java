@@ -28,9 +28,7 @@ import net.thesmallthings.hellcraft.world.Paradiso;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Wakes the circle guardians when someone walks into a lair, runs their fights, and builds the lairs
@@ -41,7 +39,11 @@ public final class GuardianManager {
 	}
 
 	private static final double TRIGGER = 16.0;
-	private static final Map<Guardian, GuardianFight> FIGHTS = new EnumMap<>(Guardian.class);
+	/**
+	 * The fights going on: each guardian can be awake in several of its lairs at once (3.7, for a server of 50 to 100
+	 * players: a crowd beating it in one quarter of Hell doesn't put it to sleep in the others).
+	 */
+	private static final List<GuardianFight> FIGHTS = new ArrayList<>();
 	private static final List<Entity> STRAYS = new ArrayList<>();
 	private static int ticks;
 
@@ -51,7 +53,7 @@ public final class GuardianManager {
 
 	public static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			for (GuardianFight f : FIGHTS.values()) {
+			for (GuardianFight f : FIGHTS) {
 				if (!f.allowDamage(entity, source)) {
 					return false;
 				}
@@ -59,7 +61,7 @@ public final class GuardianManager {
 			return true;
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			for (GuardianFight f : new ArrayList<>(FIGHTS.values())) {
+			for (GuardianFight f : new ArrayList<>(FIGHTS)) {
 				f.afterDamage(entity, source, taken, blocked);
 			}
 		});
@@ -69,7 +71,7 @@ public final class GuardianManager {
 					|| !(player.getItemInHand(hand).getItem() instanceof BlockItem)) {
 				return InteractionResult.PASS;
 			}
-			for (GuardianFight f : FIGHTS.values()) {
+			for (GuardianFight f : FIGHTS) {
 				if (f.level() == world && !f.done() && (f.inArena(player) || f.inArena(hit.getBlockPos()))) {
 					if (player instanceof ServerPlayer sp) {
 						Dialogue.status(sp, Component.literal("You can't build in a guardian's lair while it's awake.").withStyle(ChatFormatting.AQUA));
@@ -81,7 +83,7 @@ public final class GuardianManager {
 			return InteractionResult.PASS;
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			for (GuardianFight f : new ArrayList<>(FIGHTS.values())) {
+			for (GuardianFight f : new ArrayList<>(FIGHTS)) {
 				f.onDeath(entity, source);
 			}
 		});
@@ -94,7 +96,7 @@ public final class GuardianManager {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(GuardianManager::buildLairs);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			for (GuardianFight f : FIGHTS.values()) {
+			for (GuardianFight f : FIGHTS) {
 				f.end(false);
 			}
 			FIGHTS.clear();
@@ -104,17 +106,17 @@ public final class GuardianManager {
 	public static void tick(MinecraftServer server) {
 		if (!STRAYS.isEmpty()) {
 			for (Entity e : STRAYS) {
-				boolean owned = FIGHTS.values().stream().anyMatch(f -> f.owns(e.getUUID()));
+				boolean owned = FIGHTS.stream().anyMatch(f -> f.owns(e.getUUID()));
 				if (!owned) {
 					e.discard();
 				}
 			}
 			STRAYS.clear();
 		}
-		FIGHTS.values().removeIf(f -> {
+		for (GuardianFight f : new ArrayList<>(FIGHTS)) {
 			f.tick();
-			return f.done();
-		});
+		}
+		FIGHTS.removeIf(GuardianFight::done);
 		if (++ticks % 20 != 0 || !HellConfig.get().guardians) {
 			return;
 		}
@@ -122,19 +124,20 @@ public final class GuardianManager {
 		if (!HellWorldgen.isInferno(level)) {
 			return;
 		}
-		HellState state = HellState.get(server);
 		for (Guardian g : Guardian.values()) {
-			if (g.offMap() || FIGHTS.containsKey(g) || level.getGameTime() < state.guardianNext.getOrDefault(g.id(), 0L)) {
+			if (g.offMap()) {
 				continue;
 			}
 			// Phlegyas also comes to his first landing when the east watchtower's twin beacons are lit
-			if (g.wakesByBeacon() && Fen.beaconsLit(level, 0)) {
+			if (g.wakesByBeacon() && !awake(g, 0) && !resting(level, g, 0) && Fen.beaconsLit(level, 0)) {
 				start(level, g, 0, false);
-				continue;
 			}
-			// it wakes in whichever of its lairs someone walks into (one fight at a time)
+			// it wakes in whichever of its lairs someone walks into, each lair on its own
 			lairs:
 			for (int k = 0; k < g.lairs(); k++) {
+				if (awake(g, k) || resting(level, g, k)) {
+					continue;
+				}
 				BlockPos column = g.lairColumn(k);
 				for (ServerPlayer p : level.players()) {
 					double dx = p.getX() - (column.getX() + 0.5);
@@ -148,8 +151,7 @@ public final class GuardianManager {
 		}
 		// Vulcan, at the Great Forge of Dis
 		ServerLevel nether = GreatForge.nether(server);
-		if (nether != null && GreatForge.built(server) && !FIGHTS.containsKey(Guardian.VULCAN)
-				&& nether.getGameTime() >= state.guardianNext.getOrDefault(Guardian.VULCAN.id(), 0L)) {
+		if (nether != null && GreatForge.built(server) && !awake(Guardian.VULCAN) && !resting(nether, Guardian.VULCAN, 0)) {
 			BlockPos c = GreatForge.center();
 			for (ServerPlayer p : nether.players()) {
 				if (!p.isSpectator() && !p.isCreative() && p.distanceToSqr(c.getX() + 0.5, c.getY(), c.getZ() + 0.5) < TRIGGER * TRIGGER) {
@@ -160,8 +162,7 @@ public final class GuardianManager {
 		}
 		// the Seraph, on the Primum Mobile's floor in Paradiso
 		ServerLevel paradiso = Paradiso.level(server);
-		if (paradiso != null && !FIGHTS.containsKey(Guardian.SERAPH)
-				&& paradiso.getGameTime() >= state.guardianNext.getOrDefault(Guardian.SERAPH.id(), 0L)) {
+		if (paradiso != null && !awake(Guardian.SERAPH) && !resting(paradiso, Guardian.SERAPH, 0)) {
 			BlockPos c = lair(paradiso, Guardian.SERAPH, 0);
 			for (ServerPlayer p : paradiso.players()) {
 				if (!p.isSpectator() && !p.isCreative() && p.distanceToSqr(c.getX() + 0.5, c.getY(), c.getZ() + 0.5) < TRIGGER * TRIGGER) {
@@ -193,7 +194,7 @@ public final class GuardianManager {
 	private static void start(ServerLevel level, Guardian g, int k, boolean debug, boolean unbound) {
 		GuardianFight fight = g.factory.apply(new GuardianContext(level, g, lair(level, g, k), k, debug));
 		fight.forceUnbound = unbound;
-		FIGHTS.put(g, fight);
+		FIGHTS.add(fight);
 		fight.start();
 	}
 
@@ -211,8 +212,9 @@ public final class GuardianManager {
 
 	/** Wakes a guardian in lair k, Unbound if asked (as if a soul who has beaten Lucifer had walked in). */
 	public static String summon(MinecraftServer server, Guardian g, int k, boolean unbound) {
-		if (FIGHTS.containsKey(g)) {
-			return g.title + " is already awake.";
+		int lair = g.offMap() ? 0 : Math.max(0, Math.min(g.lairs() - 1, k));
+		if (awake(g, lair)) {
+			return g.title + " is already awake" + (g.offMap() ? "." : " in lair " + (lair + 1) + ".");
 		}
 		ServerLevel level = g.inNether() ? GreatForge.nether(server) : g.inParadiso() ? Paradiso.level(server) : server.overworld();
 		if (g.inNether()) {
@@ -229,26 +231,56 @@ public final class GuardianManager {
 		} else if (!HellWorldgen.isInferno(level)) {
 			return "This world is not an Inferno world.";
 		}
-		int lair = g.offMap() ? 0 : Math.max(0, Math.min(g.lairs() - 1, k));
 		start(level, g, lair, true, unbound);
 		return g.title + (unbound ? " Unbound" : "") + " awakens at " + lair(level, g, lair).toShortString() + ".";
 	}
 
 	/** A blow passed through this player's dodge roll: style, if they're in a guardian's fight. */
 	public static void dodged(ServerPlayer player) {
-		for (GuardianFight f : FIGHTS.values()) {
+		for (GuardianFight f : FIGHTS) {
 			f.dodged(player);
 		}
 	}
 
-	/** True while this guardian is awake. */
+	/** True while this guardian is awake in any of its lairs. */
 	public static boolean awake(Guardian g) {
-		return FIGHTS.containsKey(g);
+		return first(g) != null;
+	}
+
+	/** True while this guardian is awake in lair k. */
+	public static boolean awake(Guardian g, int k) {
+		return fight(g, k) != null;
+	}
+
+	@org.jetbrains.annotations.Nullable
+	private static GuardianFight fight(Guardian g, int k) {
+		for (GuardianFight f : FIGHTS) {
+			if (f.kind == g && f.lairIndex == k && !f.done()) {
+				return f;
+			}
+		}
+		return null;
+	}
+
+	/** This guardian's first fight going on (for the test commands), or null. */
+	@org.jetbrains.annotations.Nullable
+	private static GuardianFight first(Guardian g) {
+		for (GuardianFight f : FIGHTS) {
+			if (f.kind == g && !f.done()) {
+				return f;
+			}
+		}
+		return null;
+	}
+
+	/** The key of lair k's rest in HellState.guardianNext. */
+	static String restKey(Guardian g, int k) {
+		return g.id() + "#" + k;
 	}
 
 	/** True while this player stands in the arena of a guardian that is awake (any realm: Vulcan's, the Seraph's too). */
 	public static boolean fighting(ServerPlayer player) {
-		for (GuardianFight f : FIGHTS.values()) {
+		for (GuardianFight f : FIGHTS) {
 			if (f.level == player.level() && !f.done() && f.inArena(player)) {
 				return true;
 			}
@@ -256,19 +288,13 @@ public final class GuardianManager {
 		return false;
 	}
 
-	/** The lair this guardian is awake in, or -1. */
-	public static int awakeIn(Guardian g) {
-		GuardianFight f = FIGHTS.get(g);
-		return f == null ? -1 : f.lairIndex;
-	}
-
-	/** True while this guardian sleeps after being beaten (or is otherwise not ready to wake). */
-	public static boolean resting(ServerLevel level, Guardian g) {
-		return level.getGameTime() < HellState.get(level.getServer()).guardianNext.getOrDefault(g.id(), 0L);
+	/** True while this guardian sleeps in lair k after being beaten there. */
+	public static boolean resting(ServerLevel level, Guardian g, int k) {
+		return level.getGameTime() < HellState.get(level.getServer()).guardianNext.getOrDefault(restKey(g, k), 0L);
 	}
 
 	public static String slay(Guardian g) {
-		GuardianFight f = FIGHTS.get(g);
+		GuardianFight f = first(g);
 		if (f == null) {
 			return g.title + " is not awake.";
 		}
@@ -277,21 +303,22 @@ public final class GuardianManager {
 	}
 
 	public static String stop(Guardian g) {
-		GuardianFight f = FIGHTS.remove(g);
+		GuardianFight f = first(g);
 		if (f == null) {
 			return g.title + " is not awake.";
 		}
+		FIGHTS.remove(f);
 		f.end(false);
 		return g.title + " sleeps again.";
 	}
 
 	public static String status(Guardian g) {
-		GuardianFight f = FIGHTS.get(g);
+		GuardianFight f = first(g);
 		return f == null ? g.title + " is not awake." : f.status();
 	}
 
 	public static String attack(Guardian g, String attack) {
-		GuardianFight f = FIGHTS.get(g);
+		GuardianFight f = first(g);
 		if (f == null) {
 			return g.title + " is not awake.";
 		}

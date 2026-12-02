@@ -934,7 +934,8 @@ public class MapTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:zombie %d %d %d {Tags:[\"ruin_inside\"]}", ruin.getX() + 4, ruin.getY(), ruin.getZ()));
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:zombie %d %d %d {Tags:[\"ruin_outside\"]}", ruin.getX() + 18, ruin.getY() + 2, ruin.getZ()));
 		context.waitTicks(10);
-		server.runCommand(String.format(Locale.ROOT, "tp @e[tag=ruin_outside] %d %d %d", ruin.getX() + 4, ruin.getY(), ruin.getZ() + 3));
+		// (carried in on the Rest's side: the ground the other way may climb towards the circle's cliff)
+		server.runCommand(String.format(Locale.ROOT, "tp @e[tag=ruin_outside] %d %d %d", ruin.getX() - 5, ruin.getY(), ruin.getZ()));
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %.1f %d %.1f 0 25", ruin.getX() + 0.5, ruin.getY() + 4, ruin.getZ() - 13.5));
 		context.waitTicks(30);
 		connection.waitForChunksRender();
@@ -946,12 +947,13 @@ public class MapTest implements FabricClientGameTest {
 			var inside = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, box, z -> z.entityTags().contains("ruin_inside"));
 			var carried = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, box, z -> z.entityTags().contains("ruin_outside"));
 			double off = carried.isEmpty() ? 99 : Math.hypot(carried.getFirst().getX() - ruin.getX() - 0.5, carried.getFirst().getZ() - ruin.getZ() - 0.5);
-			return new double[]{inside.size(), off};
+			return new double[]{inside.size(), off, carried.isEmpty() ? 0 : carried.getFirst().getX(), carried.isEmpty() ? 0 : carried.getFirst().getY(),
+					carried.isEmpty() ? 0 : carried.getFirst().getZ(), net.thesmallthings.hellcraft.world.RuinedAltars.inside(ruin.getX() + 4.5, ruin.getY(), ruin.getZ() + 0.5) ? 1 : 0};
 		});
 		server.runCommand("kill @e[tag=ruin_outside]");
 		if (zombies[0] > 0 || zombies[1] < 7) {
-			throw new AssertionError(String.format(Locale.ROOT, "the ruined altar didn't keep monsters off: %.0f still inside, the carried one %.1f blocks out",
-					zombies[0], zombies[1]));
+			throw new AssertionError(String.format(Locale.ROOT, "the ruined altar at %s didn't keep monsters off: %.0f still inside, the carried one %.1f blocks out"
+					+ " (at %.1f %.1f %.1f; ring known: %s)", ruin.toShortString(), zombies[0], zombies[1], zombies[2], zombies[3], zombies[4], zombies[5] > 0));
 		}
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %.1f %d %.1f 180 30", ruin.getX() + 0.5, ruin.getY(), ruin.getZ() - 2.5));
 		context.waitTicks(10);

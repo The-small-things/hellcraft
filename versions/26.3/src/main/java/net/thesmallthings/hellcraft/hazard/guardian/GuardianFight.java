@@ -104,6 +104,9 @@ public abstract class GuardianFight {
 	private double clock;
 	private int emptyTicks;
 	private int missingTicks;
+	/** The most fighters seen in the arena at once, and the body's health for one fighter: health grows as a crowd gathers. */
+	private int peakFighters = 1;
+	private double soloHealth;
 	private boolean done;
 	private int nextPull;
 	/** Until this tick, a shield block of the body's blow staggers it (the white flash). */
@@ -231,7 +234,9 @@ public abstract class GuardianFight {
 		}
 		body.setCustomNameVisible(true);
 		body.setPersistenceRequired();
-		setBase(body, Attributes.MAX_HEALTH, kind.health * HellConfig.get().guardianHealthMultiplier * (1.0 + 0.5 * (players - 1)) * (unbound ? UNBOUND_HEALTH : 1.0));
+		soloHealth = kind.health * HellConfig.get().guardianHealthMultiplier * (unbound ? UNBOUND_HEALTH : 1.0);
+		peakFighters = players;
+		setBase(body, Attributes.MAX_HEALTH, soloHealth * crowd(players));
 		setBase(body, Attributes.FOLLOW_RANGE, 48.0);
 		setBase(body, Attributes.KNOCKBACK_RESISTANCE, 0.8);
 		body.setHealth(body.getMaxHealth());
@@ -327,6 +332,9 @@ public abstract class GuardianFight {
 			return;
 		}
 		missingTicks = 0;
+		if (tick % 20 == 0) {
+			gather(body);
+		}
 		List<ServerPlayer> watchers = audience();
 		model.tick(watchers);
 		updateBar(body, watchers);
@@ -647,7 +655,7 @@ public abstract class GuardianFight {
 		onEnd(won);
 		if (won) {
 			HellState state = HellState.get(level.getServer());
-			state.guardianNext.put(kind.id(), level.getGameTime() + HellConfig.get().guardianRespawnMinutes * 1200L);
+			state.guardianNext.put(GuardianManager.restKey(kind, lairIndex), level.getGameTime() + HellConfig.get().guardianRespawnMinutes * 1200L);
 			state.setDirty();
 		}
 		forceLoad(false);
@@ -691,6 +699,32 @@ public abstract class GuardianFight {
 
 	ServerLevel level() {
 		return level;
+	}
+
+	/**
+	 * How much health a guardian has for n fighters, times its own: half as much again for each of the second to fourth,
+	 * a third for the fifth to eighth, a quarter for every one after (3.7: a crowd of twenty no longer makes it ten times
+	 * as tough, and a guardian beaten by one soul isn't a sponge for the next).
+	 */
+	static double crowd(int n) {
+		double m = 1.0;
+		for (int i = 2; i <= n; i++) {
+			m += i <= 4 ? 0.5 : i <= 8 ? 0.35 : 0.25;
+		}
+		return m;
+	}
+
+	/** More fighters walked in than it woke for: its health grows to match, the share already lost kept. */
+	private void gather(Mob body) {
+		int n = (int) level.players().stream().filter(p -> inArena(p) && !p.isSpectator() && !p.isCreative()).count();
+		if (n <= peakFighters || soloHealth <= 0) {
+			return;
+		}
+		peakFighters = n;
+		float share = body.getHealth() / body.getMaxHealth();
+		setBase(body, Attributes.MAX_HEALTH, soloHealth * crowd(n));
+		body.setHealth(share * body.getMaxHealth());
+		HellcraftMod.LOGGER.info("Guardian {} gathers strength for {} fighters ({} hp)", kind.id(), n, Math.round(body.getMaxHealth()));
 	}
 
 	protected List<ServerPlayer> audience() {

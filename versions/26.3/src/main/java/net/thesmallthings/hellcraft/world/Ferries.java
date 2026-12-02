@@ -47,7 +47,7 @@ public final class Ferries {
 			if (ACTIVE[k] != null || !Fen.beaconsLit(level, k)) {
 				continue;
 			}
-			if (k == 0 && (GuardianManager.awake(Guardian.PHLEGYAS) || !GuardianManager.resting(level, Guardian.PHLEGYAS))) {
+			if (k == 0 && (GuardianManager.awake(Guardian.PHLEGYAS, 0) || !GuardianManager.resting(level, Guardian.PHLEGYAS, 0))) {
 				// these beacons call Phlegyas himself
 				continue;
 			}

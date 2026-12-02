@@ -524,6 +524,17 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$unb" | grep -q "Test passed" || { echo "The Unbound guardian has no Unbound body"; exit 1; }
   rcon "hellcraft guardian minos stop"
   sleep 3
+  # 3.7: a guardian wakes in each of its lairs on its own (two fights of Cerberus at once, in opposite quarters)
+  one=$(rcon "execute positioned 3000 100 3000 run hellcraft guardian cerberus summon")
+  two=$(rcon "execute positioned -3000 100 -3000 run hellcraft guardian cerberus summon")
+  again=$(rcon "execute positioned -3000 100 -3000 run hellcraft guardian cerberus summon")
+  echo "$one / $two / $again"
+  echo "$one" | grep -q "awakens" && echo "$two" | grep -q "awakens" || { echo "A guardian can't fight in two lairs at once"; exit 1; }
+  echo "$again" | grep -q "already awake in lair" || { echo "A guardian woke twice in one lair"; exit 1; }
+  sleep 3
+  rcon "hellcraft guardian cerberus stop"
+  rcon "hellcraft guardian cerberus stop"
+  sleep 3
   for g in minos cerberus plutus phlegyas furies farinata minotaur geryon vulcan seraph; do
     out=$(rcon "hellcraft guardian $g summon")
     echo "$out"
