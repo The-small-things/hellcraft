@@ -116,6 +116,15 @@ public final class TravelMenu {
 		return rest(server, soul, site, floor);
 	}
 
+	/** True if this player's side holds the circle a Virgil's Rest stands in (Sides: the holders' perk). */
+	private static boolean heldByMySide(ServerPlayer player, Destination to) {
+		if (ShrineSites.byId(to.id()) == null || to.altar().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return false;
+		}
+		net.thesmallthings.hellcraft.world.Circle c = net.thesmallthings.hellcraft.world.InfernoGeometry.circleAt(to.altar().pos().getX(), to.altar().pos().getZ());
+		return c != null && Sides.holds(player, c.depth());
+	}
+
 	/** Seconds until this player may travel again (0 = now). */
 	public static long cooldownLeft(ServerPlayer player) {
 		long now = player.level().getServer().overworld().getGameTime();
@@ -210,6 +219,9 @@ public final class TravelMenu {
 			return "You're in a fight with another player: Blood Altars won't carry you for " + Fairness.combatSeconds(player) + " s more.";
 		}
 		long wait = cooldownLeft(player);
+		if (wait > 0 && heldByMySide(player, to)) {
+			wait = 0; // the side holding a circle travels to its Rests freely
+		}
 		if (!ignoreCooldown && wait > 0) {
 			return "Travel is on cooldown: you can travel again in " + wait + " s.";
 		}

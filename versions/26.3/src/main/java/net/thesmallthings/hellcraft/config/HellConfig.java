@@ -242,6 +242,10 @@ public class HellConfig {
 	public int malebrancheMinHearts = 15;
 	/** Blood Hearts the quarry wins by outlasting or slaying the demons. */
 	public int malebrancheRewardHearts = 3;
+	/** Guelphs and Ghibellines (/side): on, days between changes of side, and the influence a side needs to hold a circle. */
+	public boolean sides = true;
+	public int sideSwitchDays = 7;
+	public int holdMinPoints = 10;
 	/** Companies (/company): how many souls one can hold, and whether members can hurt each other. */
 	public int companyMaxMembers = 12;
 	public boolean companyFriendlyFire = false;

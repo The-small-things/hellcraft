@@ -277,7 +277,9 @@ public final class Bazaar {
 		if (stock(chest, item) < stall.count()) {
 			return "Sold out.";
 		}
-		int pay = afterTithe(stall.price());
+		// the side holding Fraud pays no tithe in its Bazaar (Sides)
+		boolean free = Sides.holds(buyer, net.thesmallthings.hellcraft.world.Circle.FRAUD.depth());
+		int pay = free ? stall.price() : afterTithe(stall.price());
 		if (!fits(chest, pay)) {
 			return "The stall's chest is too full to take payment. Tell " + stall.ownerName() + ".";
 		}
@@ -311,7 +313,7 @@ public final class Bazaar {
 			Dialogue.notice(owner, Component.literal(buyer.getGameProfile().name() + " bought " + stall.count() + " from your stall at "
 					+ pos.getX() + " " + pos.getY() + " " + pos.getZ() + ": " + pay + " Blood Fragments are in its chest.").withStyle(ChatFormatting.GOLD));
 		}
-		return "Bought. " + (stall.price() - pay) + " of your fragments went to the Bazaar's tithe.";
+		return free ? "Bought. Your side holds Fraud, so you paid no tithe." : "Bought. " + (stall.price() - pay) + " of your fragments went to the Bazaar's tithe.";
 	}
 
 	private static boolean fits(Container chest, int fragments) {

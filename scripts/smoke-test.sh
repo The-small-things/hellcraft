@@ -604,6 +604,8 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$bazaar" | grep -q "tithe 1->0 10->9 64->57; in Fraud true" || { echo "The Bazaar is wrong: $bazaar"; exit 1; }
   comp=$(rcon "hellcraft companies test" || true)
   echo "$comp" | grep -q "tags HELL=true ab=true A=false TOOLONG=false D1S=true; a coloured, bracketed name -> 'Dis'" || { echo "Companies are wrong: $comp"; exit 1; }
+  sides=$(rcon "hellcraft sides test" || true)
+  echo "$sides" | grep -q "holds 3=guelph 5=none 7=none" || { echo "Sides are wrong: $sides"; exit 1; }
   ward=$(rcon "ward" || true)
   echo "$ward" | grep -q "player is required" || { echo "/ward is not registered: $ward"; exit 1; }
   nohook=$(rcon "hellcraft discord test" || true)

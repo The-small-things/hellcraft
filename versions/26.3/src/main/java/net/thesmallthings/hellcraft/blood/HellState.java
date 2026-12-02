@@ -145,6 +145,12 @@ public class HellState extends SavedData {
 	}
 
 	public final java.util.List<CompanyRest> companyRests = new java.util.ArrayList<>();
+	/** Guelphs and Ghibellines (blood/Sides): each deed's side, circle, influence and time (ms); and who holds each circle ("1".."9" to side). */
+	public record SideDeed(String side, int circle, int points, long millis) {
+	}
+
+	public final java.util.List<SideDeed> sideDeeds = new java.util.ArrayList<>();
+	public final Map<String, String> sideHolds = new HashMap<>();
 	/** The open contracts (blood/Contracts). */
 	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
 	public int nextContract = 1;
@@ -239,6 +245,10 @@ public class HellState extends SavedData {
 		public int duelRating = 1000;
 		public int duelWins;
 		public int duelLosses;
+		/** Guelphs and Ghibellines (blood/Sides): the side ("guelph", "ghibelline" or ""), when it last changed, the last day's tribute (ms). */
+		public String side = "";
+		public long sideChanged;
+		public long sideTribute;
 		/** Virgil's Rests this soul has reached (by site id): the places they can travel back to. */
 		public final Set<String> visited = new HashSet<>();
 		/** The names this soul gave Virgil's Rests (Rest id to name; only they see them: world/RestNames). */
@@ -413,6 +423,11 @@ public class HellState extends SavedData {
 				}
 			});
 			st.put("takenFrom", takenFrom);
+			if (!s.side.isEmpty()) {
+				st.putString("side", s.side);
+				st.putLong("sideChanged", s.sideChanged);
+				st.putLong("sideTribute", s.sideTribute);
+			}
 			if (s.duelWins + s.duelLosses > 0) {
 				st.putInt("duelRating", s.duelRating);
 				st.putInt("duelWins", s.duelWins);
@@ -625,6 +640,19 @@ public class HellState extends SavedData {
 			restList.add(t);
 		}
 		tag.put("companyRests", restList);
+		ListTag deedList = new ListTag();
+		for (SideDeed d : sideDeeds) {
+			CompoundTag t = new CompoundTag();
+			t.putString("side", d.side());
+			t.putInt("circle", d.circle());
+			t.putInt("points", d.points());
+			t.putLong("millis", d.millis());
+			deedList.add(t);
+		}
+		tag.put("sideDeeds", deedList);
+		CompoundTag holds = new CompoundTag();
+		sideHolds.forEach(holds::putString);
+		tag.put("sideHolds", holds);
 		CompoundTag firstsTag = new CompoundTag();
 		firsts.forEach(firstsTag::putString);
 		tag.put("firsts", firstsTag);
@@ -681,6 +709,9 @@ public class HellState extends SavedData {
 			s.tamedKilled = st.getIntOr("tamedKilled", 0);
 			s.weakKills = st.getIntOr("weakKills", 0);
 			s.visited.addAll(st.getCompoundOrEmpty("visited").keySet());
+			s.side = st.getStringOr("side", "");
+			s.sideChanged = st.getLongOr("sideChanged", 0L);
+			s.sideTribute = st.getLongOr("sideTribute", 0L);
 			s.duelRating = st.getIntOr("duelRating", 1000);
 			s.duelWins = st.getIntOr("duelWins", 0);
 			s.duelLosses = st.getIntOr("duelLosses", 0);
@@ -814,6 +845,15 @@ public class HellState extends SavedData {
 				members.getCompoundOrEmpty(k).read("id", UUIDUtil.CODEC).ifPresent(c.members::add);
 			}
 			state.companies.add(c);
+		}
+		ListTag deedList = tag.getListOrEmpty("sideDeeds");
+		for (int i = 0; i < deedList.size(); i++) {
+			CompoundTag t = deedList.getCompoundOrEmpty(i);
+			state.sideDeeds.add(new SideDeed(t.getStringOr("side", ""), t.getIntOr("circle", 0), t.getIntOr("points", 0), t.getLongOr("millis", 0L)));
+		}
+		CompoundTag holds = tag.getCompoundOrEmpty("sideHolds");
+		for (String k : holds.keySet()) {
+			state.sideHolds.put(k, holds.getStringOr(k, ""));
 		}
 		ListTag restList = tag.getListOrEmpty("companyRests");
 		for (int i = 0; i < restList.size(); i++) {

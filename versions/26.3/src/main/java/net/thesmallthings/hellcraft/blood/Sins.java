@@ -395,13 +395,17 @@ public final class Sins {
 	@Nullable
 	public static Component tabName(ServerPlayer p) {
 		String company = Companies.tagOf(p);
+		Sides.Side side = Sides.of(p);
 		HellState.Soul soul = HellState.get(p.level().getServer()).existing(p.getUUID());
 		Sin sin = soul == null || !HellConfig.get().judgementTitles ? null : Sin.byId(soul.judged);
-		if (sin == null && company == null) {
+		if (sin == null && company == null && side == null) {
 			return null;
 		}
 		// the company's tag, then the name as the game would draw it (a team's colour, prefix and suffix: "(new)"), then the title
-		MutableComponent name = company == null ? Component.empty() : Component.literal("[" + company + "] ").withStyle(ChatFormatting.DARK_AQUA);
+		MutableComponent name = side == null ? Component.empty() : Component.literal(side.mark + " ").withStyle(side.colour);
+		if (company != null) {
+			name.append(Component.literal("[" + company + "] ").withStyle(ChatFormatting.DARK_AQUA));
+		}
 		name.append(PlayerTeam.formatNameForTeam(p.getTeam(), Component.literal(p.getGameProfile().name())));
 		return sin == null ? name : name.append(Component.literal(" " + sin.title).withStyle(ChatFormatting.GRAY));
 	}
