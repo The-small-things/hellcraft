@@ -79,6 +79,14 @@ public final class Perf {
 		totalAvgNanos = 0;
 	}
 
+	/** The report with the whole server's tick (all of Minecraft, Hellcraft included) on top. */
+	public static List<String> report(MinecraftServer server, int top) {
+		List<String> out = report(top);
+		out.addFirst(String.format("Server tick: %.1f ms on average (all of Minecraft; 50 ms is the most before it lags), %d players online",
+				server.getAverageTickTimeNanos() / 1e6, server.getPlayerList().getPlayerCount()));
+		return out;
+	}
+
 	/** The report: the whole handler's average, then the slowest systems first. */
 	public static List<String> report(int top) {
 		List<Map.Entry<String, Stat>> sorted = new ArrayList<>(STATS.entrySet());

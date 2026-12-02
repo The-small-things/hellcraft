@@ -581,7 +581,7 @@ public final class HellCommands {
 						})))
 				.then(Commands.literal("perf")
 						.executes(ctx -> {
-							net.thesmallthings.hellcraft.util.Perf.report(12).forEach(line -> ctx.getSource().sendSuccess(() -> Component.literal(line), false));
+							net.thesmallthings.hellcraft.util.Perf.report(ctx.getSource().getServer(), 12).forEach(line -> ctx.getSource().sendSuccess(() -> Component.literal(line), false));
 							return 1;
 						})
 						.then(Commands.literal("reset").executes(ctx -> {
