@@ -1,7 +1,5 @@
-# 3.7 steeds and stalls: horse entity types and methods, chests, raycasts
-find (?i)horse|equine|SkeletonHorse|Camel$|Mule$
-EntityType (?i)HORSE|MULE|DONKEY|CAMEL|SKELETON
-AbstractHorse (?i)tame|owner|saddle|equip
-ChestBlock (public static)
-Entity (public .*pick\(|getTags|entityTags)
-Container (public)
+# 3.7 steeds: horse entity types and methods
+EntityType HORSE|Horse|SKELETON|MULE
+AbstractHorse tame|Tame|wner|addle|quip
+SkeletonHorse public
+EquipmentSlot SADDLE|BODY
