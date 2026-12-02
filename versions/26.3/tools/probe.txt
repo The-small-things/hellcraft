@@ -1,12 +1,7 @@
-# minimap detail, round 2: model cubes for head UVs, block top textures and tints
-net.minecraft.client.model.geom.ModelPart$Cube
-net.minecraft.client.model.geom.ModelPart$Polygon
-net.minecraft.client.model.geom.ModelPart$Vertex
-net.minecraft.client.model.geom.ModelPart$Visitor
-find BlockStateModelPart$|block.dispatch.*Quad|model.*BakedQuad$|sprite.Material|BlockTintSource$
-net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
-net.minecraft.client.resources.model.sprite.Material$Baked
-net.minecraft.client.color.block.BlockTintSource
-BakedQuad
-BlockStateModelSet (public)
-NativeImage (public static .*read|getPixel|public int)
+# 3.7 steeds and stalls: horse entity types and methods, chests, raycasts
+find (?i)horse|equine|SkeletonHorse|Camel$|Mule$
+EntityType (?i)HORSE|MULE|DONKEY|CAMEL|SKELETON
+AbstractHorse (?i)tame|owner|saddle|equip
+ChestBlock (public static)
+Entity (public .*pick\(|getTags|entityTags)
+Container (public)
