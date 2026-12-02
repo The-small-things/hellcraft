@@ -23,10 +23,12 @@ import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -53,6 +55,8 @@ public final class Contracts {
 
 	/** The players last sent a mark that wasn't empty, so they get an empty one once they're out of every contract. */
 	private static final Set<UUID> SHOWN = new HashSet<>();
+	/** The Hunter's Mark: "hunter:quarry" to when it fades (millis). Kept in memory; a restart ends it. */
+	private static final Map<String, Long> MARKED = new HashMap<>();
 	private static int ticks;
 
 	public static void register() {
@@ -64,7 +68,25 @@ public final class Contracts {
 
 	/** Every 5 s: contracts past their time pay back their posters, and everyone in a contract gets their mark. */
 	public static void tick(MinecraftServer server) {
-		if (++ticks % 100 != 0) {
+		++ticks;
+		if (!MARKED.isEmpty() && ticks % 20 == 0) {
+			long now = System.currentTimeMillis();
+			Set<UUID> hunters = new HashSet<>();
+			MARKED.entrySet().removeIf(e -> {
+				UUID hunter = UUID.fromString(e.getKey().substring(0, e.getKey().indexOf(':')));
+				hunters.add(hunter);
+				return e.getValue() <= now;
+			});
+			if (ticks % 100 != 0) {
+				for (UUID h : hunters) {
+					ServerPlayer p = server.getPlayerList().getPlayer(h);
+					if (p != null) {
+						send(server, p);
+					}
+				}
+			}
+		}
+		if (ticks % 100 != 0) {
 			return;
 		}
 		HellState state = HellState.get(server);
@@ -306,7 +328,7 @@ public final class Contracts {
 				}
 			}
 			ServerPlayer quarry = server.getPlayerList().getPlayer(target);
-			hunting.add(name + "  " + hearts + " ❤  " + whereabouts(player, quarry));
+			hunting.add(name + "  " + hearts + " ❤  " + (marked(player.getUUID(), target) ? exactly(player, quarry) : whereabouts(player, quarry)));
 		}
 		Set<String> hunters = new LinkedHashSet<>();
 		for (HellState.Contract c : state.contracts) {
@@ -324,6 +346,56 @@ public final class Contracts {
 			huntedBy.add("and " + more + " more");
 		}
 		return new ContractsPayload(hunting, huntedBy);
+	}
+
+	static boolean marked(UUID hunter, UUID quarry) {
+		Long until = MARKED.get(hunter + ":" + quarry);
+		return until != null && until > System.currentTimeMillis();
+	}
+
+	/** Under the Hunter's Mark: "312 m northeast, at 1234 -567", or where the quarry is when not beside the hunter. */
+	static String exactly(ServerPlayer hunter, ServerPlayer quarry) {
+		if (quarry == null || quarry.level() != hunter.level()) {
+			return whereabouts(hunter, quarry);
+		}
+		return exactly(quarry.getX() - hunter.getX(), quarry.getZ() - hunter.getZ(), quarry.getBlockX(), quarry.getBlockZ());
+	}
+
+	static String exactly(double dx, double dz, int x, int z) {
+		String[] ways = {"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"};
+		int way = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45.0), 8);
+		return Math.round(Math.hypot(dx, dz)) + " m " + ways[way] + ", at " + x + " " + z;
+	}
+
+	/**
+	 * The Hunter's Mark (/contract mark name): huntersMarkFragments Blood Fragments for huntersMarkSeconds of the quarry's exact
+	 * place in the hunt's mark, sent every second. The quarry is told.
+	 */
+	static String mark(ServerPlayer hunter, String targetName) {
+		MinecraftServer server = hunter.level().getServer();
+		HellState state = HellState.get(server);
+		List<HellState.Contract> on = on(state, targetName);
+		if (on.isEmpty() || on.stream().noneMatch(c -> c.hunters.contains(hunter.getUUID()))) {
+			return "You don't hunt " + targetName + ": /contract take " + targetName + " first.";
+		}
+		HellState.Contract first = on.getFirst();
+		ServerPlayer quarry = server.getPlayerList().getPlayer(first.target);
+		if (quarry == null) {
+			return first.targetName + " is offline: the mark would find nothing.";
+		}
+		if (marked(hunter.getUUID(), first.target)) {
+			return "Your mark on " + first.targetName + " still holds.";
+		}
+		int cost = HellConfig.get().huntersMarkFragments;
+		if (!BloodItems.takeFragments(hunter, cost)) {
+			return "The Hunter's Mark takes " + cost + " Blood Fragments; you carry " + BloodItems.countFragments(hunter) + ".";
+		}
+		int seconds = HellConfig.get().huntersMarkSeconds;
+		MARKED.put(hunter.getUUID() + ":" + first.target, System.currentTimeMillis() + seconds * 1000L);
+		Dialogue.notice(quarry, Component.literal("A hunter has marked you: for " + seconds + " seconds they know exactly where you are. Keep moving.")
+				.withStyle(ChatFormatting.DARK_RED));
+		send(server, hunter);
+		return "Marked: for " + seconds + " seconds the top left of your screen shows exactly where " + first.targetName + " is.";
 	}
 
 	/** "about 350 m northeast", "close by", "in the Nether", "offline". */
@@ -384,6 +456,9 @@ public final class Contracts {
 				.then(Commands.literal("drop")
 						.then(Commands.argument("name", StringArgumentType.word()).suggests(Contracts::suggestTargets)
 								.executes(ctx -> reply(ctx.getSource(), drop(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name"))))))
+				.then(Commands.literal("mark")
+						.then(Commands.argument("name", StringArgumentType.word()).suggests(Contracts::suggestTargets)
+								.executes(ctx -> reply(ctx.getSource(), mark(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name"))))))
 				.then(Commands.literal("cancel")
 						.then(Commands.argument("name", StringArgumentType.word()).suggests(Contracts::suggestTargets)
 								.executes(ctx -> reply(ctx.getSource(), cancel(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name")))))));
@@ -451,6 +526,6 @@ public final class Contracts {
 			state.contracts.remove(c);
 		}
 		return "Contracts test: stranger paid " + toStranger + ", hunter paid " + toHunter + ", open after " + state.contracts.contains(c)
-				+ "; " + whereabouts(240, -250) + "; " + whereabouts(10, 20);
+				+ "; " + whereabouts(240, -250) + "; " + whereabouts(10, 20) + "; " + exactly(240, -250, 1234, -567);
 	}
 }

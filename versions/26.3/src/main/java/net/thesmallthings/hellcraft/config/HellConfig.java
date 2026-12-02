@@ -240,6 +240,9 @@ public class HellConfig {
 	public int contractHours = 24;
 	/** The most Blood Hearts one contract can pay. */
 	public int contractMaxHearts = 10;
+	/** The Hunter's Mark (/contract mark): Blood Fragments it costs, for this many seconds of a quarry's exact place. */
+	public int huntersMarkFragments = 4;
+	public int huntersMarkSeconds = 60;
 	/**
 	 * A Discord webhook's address (Server Settings, Integrations, Webhooks, New Webhook, Copy Webhook URL): the server's news
 	 * (the Chronicle: guardians slain, Lucifer beaten, bounties, ghosts, records) is posted to that channel. Empty = off.

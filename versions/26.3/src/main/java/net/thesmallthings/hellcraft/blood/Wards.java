@@ -187,7 +187,7 @@ public final class Wards {
 									return SharedSuggestionProvider.suggest(HellState.get(ctx.getSource().getServer()).wards.stream()
 											.filter(w -> w.owner().equals(me)).map(HellState.Ward::name), builder);
 								})
-								.executes(ctx -> reply(ctx.getSource(), remove(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name"))))));
+								.executes(ctx -> reply(ctx.getSource(), remove(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name")))))));
 	}
 
 	private static int reply(CommandSourceStack source, String text) {

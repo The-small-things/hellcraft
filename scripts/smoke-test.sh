@@ -588,7 +588,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$disc" | grep -q "webhook=true discordapp=true other sites=false" || { echo "Discord webhooks aren't recognised"; exit 1; }
   contracts=$(rcon "hellcraft contracts test" || true)
   echo "$contracts"
-  echo "$contracts" | grep -q "stranger paid 0, hunter paid 4, open after false; about 350 m northeast; close by" || { echo "Contracts don't pay their hunters"; exit 1; }
+  echo "$contracts" | grep -q "stranger paid 0, hunter paid 4, open after false; about 350 m northeast; close by; 347 m northeast, at 1234 -567" || { echo "Contracts don't pay their hunters"; exit 1; }
   firsts=$(rcon "firsts" || true)
   echo "$firsts"
   echo "$firsts" | grep -qE "Nobody has been first|Named by the first" || { echo "/firsts is not registered"; exit 1; }
