@@ -11,10 +11,19 @@ class NavigationTest {
 		return InfernoGeometry.bandIndex(InfernoGeometry.effectiveRadius(x, z));
 	}
 
+	private static double wellInner() {
+		for (InfernoGeometry.Band b : InfernoGeometry.BANDS) {
+			if (b.zone() == Zone.WELL_OF_GIANTS) {
+				return b.inner();
+			}
+		}
+		throw new IllegalStateException("no Well of Giants");
+	}
+
 	@Test
 	void followingTheCompassLeadsToThePit() {
 		// from all round the Dark Wood, do what the compass says: walk to the way down it points at, go down it
-		// (60 blocks further in), and look again
+		// (60 blocks further in; a Spine, on along it into Cocytus), and look again
 		for (int k = 0; k < 24; k++) {
 			double a = k * Math.PI / 12 + 0.05;
 			double x = Math.cos(a) * InfernoGeometry.scaled(3420);
@@ -28,7 +37,9 @@ class NavigationTest {
 				// never sent the long way round: at most an eighth of the way around, plus a little
 				assertTrue(walk <= r * Math.PI / 4 + 150, next.label() + " is " + (int) walk + " blocks from " + (int) x + ", " + (int) z);
 				double tr = Math.hypot(next.x(), next.z());
-				double f = Math.max(0, tr - 60) / tr;
+				// a Spine is walked on along its deck until it has left the Well of Giants behind
+				double in = next.label().equals("The Spine") ? Math.min(tr - 60, wellInner() - 40) : tr - 60;
+				double f = Math.max(0, in) / tr;
 				x = next.x() * f;
 				z = next.z() * f;
 				int now = band(x, z);
