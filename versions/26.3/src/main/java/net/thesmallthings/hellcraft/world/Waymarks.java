@@ -186,6 +186,10 @@ public final class Waymarks {
 		} finally {
 			state.waymarks.removeIf(w -> w.owner().equals(a) || w.owner().equals(b));
 			state.setDirty();
+			// (the made-up souls' shared marks were sent to everyone: take them away again)
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				send(player);
+			}
 		}
 		return wrong.isEmpty() ? "Waymarks test OK: placed, renamed, shared, guarded, removed and capped" : "Waymarks test FAILED: " + String.join(", ", wrong);
 	}
