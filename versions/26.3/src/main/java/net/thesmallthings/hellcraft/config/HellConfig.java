@@ -242,6 +242,9 @@ public class HellConfig {
 	public int malebrancheMinHearts = 15;
 	/** Blood Hearts the quarry wins by outlasting or slaying the demons. */
 	public int malebrancheRewardHearts = 3;
+	/** Companies (/company): how many souls one can hold, and whether members can hurt each other. */
+	public int companyMaxMembers = 12;
+	public boolean companyFriendlyFire = false;
 	/** The Bazaar of Simony (/stall, /bazaar): player stalls in Malebolge's third ditch (or anywhere), and the share of every sale destroyed as a tithe. */
 	public boolean bazaar = true;
 	public boolean bazaarAnywhere = false;

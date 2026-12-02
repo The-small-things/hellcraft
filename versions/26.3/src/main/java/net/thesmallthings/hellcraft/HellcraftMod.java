@@ -214,6 +214,7 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.hazard.MalebrancheHunt.register();
 		net.thesmallthings.hellcraft.blood.Steeds.register();
 		net.thesmallthings.hellcraft.blood.Bazaar.register();
+		net.thesmallthings.hellcraft.blood.Companies.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();
 		net.thesmallthings.hellcraft.world.Labyrinth.register();

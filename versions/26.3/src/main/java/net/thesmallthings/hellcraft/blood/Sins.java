@@ -394,17 +394,16 @@ public final class Sins {
 	/** The title after a soul's name in the tab list (grey), or null to leave the name as the game draws it. */
 	@Nullable
 	public static Component tabName(ServerPlayer p) {
-		if (!HellConfig.get().judgementTitles) {
-			return null;
-		}
+		String company = Companies.tagOf(p);
 		HellState.Soul soul = HellState.get(p.level().getServer()).existing(p.getUUID());
-		Sin sin = soul == null ? null : Sin.byId(soul.judged);
-		if (sin == null) {
+		Sin sin = soul == null || !HellConfig.get().judgementTitles ? null : Sin.byId(soul.judged);
+		if (sin == null && company == null) {
 			return null;
 		}
-		// as the game would draw it (a team's colour, prefix and suffix: "(new)"), then the title
-		MutableComponent name = PlayerTeam.formatNameForTeam(p.getTeam(), Component.literal(p.getGameProfile().name())).copy();
-		return name.append(Component.literal(" " + sin.title).withStyle(ChatFormatting.GRAY));
+		// the company's tag, then the name as the game would draw it (a team's colour, prefix and suffix: "(new)"), then the title
+		MutableComponent name = company == null ? Component.empty() : Component.literal("[" + company + "] ").withStyle(ChatFormatting.DARK_AQUA);
+		name.append(PlayerTeam.formatNameForTeam(p.getTeam(), Component.literal(p.getGameProfile().name())));
+		return sin == null ? name : name.append(Component.literal(" " + sin.title).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Tells everyone's tab list about this soul's title (when it changed, or its team did). */

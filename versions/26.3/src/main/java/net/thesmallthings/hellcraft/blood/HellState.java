@@ -121,6 +121,25 @@ public class HellState extends SavedData {
 	}
 
 	public final java.util.List<Stall> stalls = new java.util.ArrayList<>();
+
+	/** A company (blood/Companies): a band of souls with a name, a short tag shown in the tab list, a leader and members (the leader among them). */
+	public static final class Company {
+		public String name;
+		public String tag;
+		public UUID leader;
+		public final java.util.LinkedHashSet<UUID> members = new java.util.LinkedHashSet<>();
+		public long founded;
+
+		public Company(String name, String tag, UUID leader, long founded) {
+			this.name = name;
+			this.tag = tag;
+			this.leader = leader;
+			this.founded = founded;
+			members.add(leader);
+		}
+	}
+
+	public final java.util.List<Company> companies = new java.util.ArrayList<>();
 	/** The open contracts (blood/Contracts). */
 	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
 	public int nextContract = 1;
@@ -574,6 +593,23 @@ public class HellState extends SavedData {
 			stallList.add(t);
 		}
 		tag.put("stalls", stallList);
+		ListTag companyList = new ListTag();
+		for (Company c : companies) {
+			CompoundTag t = new CompoundTag();
+			t.putString("name", c.name);
+			t.putString("tag", c.tag);
+			t.store("leader", UUIDUtil.CODEC, c.leader);
+			t.putLong("founded", c.founded);
+			ListTag members = new ListTag();
+			for (UUID m : c.members) {
+				CompoundTag mt = new CompoundTag();
+				mt.store("id", UUIDUtil.CODEC, m);
+				members.add(mt);
+			}
+			t.put("members", members);
+			companyList.add(t);
+		}
+		tag.put("companies", companyList);
 		CompoundTag firstsTag = new CompoundTag();
 		firsts.forEach(firstsTag::putString);
 		tag.put("firsts", firstsTag);
@@ -750,6 +786,20 @@ public class HellState extends SavedData {
 			state.contracts.add(c);
 		}
 		state.nextContract = tag.getIntOr("nextContract", 1);
+		ListTag companyList = tag.getListOrEmpty("companies");
+		for (int i = 0; i < companyList.size(); i++) {
+			CompoundTag t = companyList.getCompoundOrEmpty(i);
+			Optional<UUID> leader = t.read("leader", UUIDUtil.CODEC);
+			if (leader.isEmpty()) {
+				continue;
+			}
+			Company c = new Company(t.getStringOr("name", "?"), t.getStringOr("tag", "?"), leader.get(), t.getLongOr("founded", 0L));
+			ListTag members = t.getListOrEmpty("members");
+			for (int k = 0; k < members.size(); k++) {
+				members.getCompoundOrEmpty(k).read("id", UUIDUtil.CODEC).ifPresent(c.members::add);
+			}
+			state.companies.add(c);
+		}
 		ListTag stallList = tag.getListOrEmpty("stalls");
 		for (int i = 0; i < stallList.size(); i++) {
 			CompoundTag t = stallList.getCompoundOrEmpty(i);
