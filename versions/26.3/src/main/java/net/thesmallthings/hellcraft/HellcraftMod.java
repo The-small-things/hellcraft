@@ -179,6 +179,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("Bounty", Bounty::tick, server);
 			Perf.time("Contracts", net.thesmallthings.hellcraft.blood.Contracts::tick, server);
 			Perf.time("Firsts", net.thesmallthings.hellcraft.blood.Firsts::tick, server);
+			Perf.time("Mercy", net.thesmallthings.hellcraft.blood.Mercy::tick, server);
 			Perf.time("Fairness", Fairness::tick, server);
 			Perf.endTick();
 		});
@@ -202,6 +203,7 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.net.News.register();
 		net.thesmallthings.hellcraft.blood.Contracts.register();
 		net.thesmallthings.hellcraft.blood.Firsts.register();
+		net.thesmallthings.hellcraft.blood.Mercy.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();
 		net.thesmallthings.hellcraft.world.Labyrinth.register();

@@ -53,6 +53,9 @@ public final class Ghosts {
 				Component.literal(" 3. Right-click the altar with an empty hand and click the ghost's head"
 						+ " (or stand next to it and type /revive <name>).").withStyle(ChatFormatting.GRAY),
 				Component.literal(" The ghost comes back on top of the altar with " + HellConfig.get().reviveHearts + " hearts.")
+						.withStyle(ChatFormatting.GRAY),
+				Component.literal(HellConfig.get().mercyGivers > 0 ? " Or a ghost's mercy: " + HellConfig.get().mercyGivers
+						+ " of the living each give one of their own hearts at a Blood Altar within " + Mercy.WAIT_MINUTES + " min (/mercy <name>)." : "")
 						.withStyle(ChatFormatting.GRAY));
 	}
 

@@ -813,6 +813,8 @@ When you lose your last heart you are not banned. *There is no more room in hell
 2. Go to a **Blood Altar**. There's one beside the Gate of Hell, and `/revive` tells you its coordinates.
 3. **Right-click it with an empty hand** and click your friend's head. They rise on the altar with 3 hearts, even if they are offline (they come back when they next join).
 
+**A ghost's mercy (3.7):** no Blood Hearts? Three of the living (`mercyGivers`) can each give one of their own hearts instead: stand by any Blood Altar and type `/mercy <name>`. The whole server is told how many more are needed. If the last one gives within 10 minutes, the ghost rises on that altar; if not, everyone gets their heart back. You can't give your last 2 hearts.
+
 **Ghost powers (26.3).** Ghosts aren't just spectators:
 - `/ghost mark`: whatever you're looking at (up to 32 blocks) glows for everyone for 10 s. Cooldown 30 s.
 - `/ghost haunt`: whoever or whatever killed you, if within 48 blocks, gets 6 s of Darkness and Slowness and feels your breath on their neck. Cooldown 2 min.
@@ -862,6 +864,9 @@ When you lose your last heart you are not banned. *There is no more room in hell
 | `/rest name [name]`, `/rest list` | all | Name the Rest you're standing in, or a Blood Altar you've found that you stand beside (only you see it); no name gives it back its own; the list shows your names and found altars (3.4) |
 | `/revive` | all | How reviving works, who is a ghost, and where the nearest altar is (26.3) |
 | `/revive <name>` | all | Revive a ghost while standing next to a Blood Altar, paying the Blood Hearts (26.3) |
+| `/mercy <name>` | all | Give one of your own hearts at a Blood Altar towards raising a ghost; three givers raise it (3.7) |
+| `/contract [post\|take\|drop\|cancel]` | all | The contracts board: Blood Hearts on a soul's head (3.7) |
+| `/chronicle [page]`, `/firsts` | all | The server's news, and who was first to each deed (3.7) |
 | `/guide` | all | Open the Pilgrim's Journal (the same as J) |
 | `/lessons [off\|on\|again]` | all | How many of Virgil's first-steps lessons you've had; turn them off or on; hear the last one again (3.2) |
 | `/judge` | all | Minos's judgement of you, read afresh from what you've done (3.1) |

@@ -36,6 +36,8 @@ public class HellConfig {
 	public int bindCostHearts = 0;
 	/** Blood Hearts consumed at an altar to bring a ghost back. */
 	public int reviveCostHearts = 4;
+	/** A ghost's mercy: this many players each give one of their own hearts at a Blood Altar to raise a ghost (/mercy; 0 = off). */
+	public int mercyGivers = 3;
 	/** Hearts a revived player comes back with. */
 	public int reviveHearts = 3;
 	/** Blood Fragments that clot into one Blood Heart. */
