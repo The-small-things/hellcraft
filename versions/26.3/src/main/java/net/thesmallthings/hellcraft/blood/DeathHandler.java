@@ -50,6 +50,9 @@ public final class DeathHandler {
 	 * death takes the last heart, or else lets a carried Soul Anchor catch the soul.
 	 */
 	public static boolean beforeDeath(LivingEntity entity, DamageSource source) {
+		if (entity instanceof ServerPlayer duellist && Duels.spare(duellist)) {
+			return false;
+		}
 		if (!(entity instanceof ServerPlayer player) || player.isSpectator() || player.isCreative() || savedByTotem(player, source)) {
 			return true;
 		}

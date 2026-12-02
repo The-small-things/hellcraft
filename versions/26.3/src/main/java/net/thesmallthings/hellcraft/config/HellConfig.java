@@ -234,6 +234,8 @@ public class HellConfig {
 	public int wardDays = 7;
 	/** How far a Blood Ward feels a soul coming, in blocks. */
 	public int wardRadius = 48;
+	/** The duel pits (/duel): two souls fight in a ring without losing hearts or items, for a rating. */
+	public boolean duels = true;
 	/** The contracts board (/contract): players put Blood Hearts on another's head. */
 	public boolean contracts = true;
 	/** How long a contract stands before its hearts go back to whoever posted it, in hours. */

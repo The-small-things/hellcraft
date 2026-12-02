@@ -53,6 +53,9 @@ public final class Fairness {
 			if (!(entity instanceof ServerPlayer victim) || !(source.getEntity() instanceof ServerPlayer attacker) || attacker == victim) {
 				return true;
 			}
+			if (Duels.inDuel(victim) || Duels.inDuel(attacker)) {
+				return true; // Duels decides: duellists fight anywhere, untagged, and nobody else joins in
+			}
 			if (HellConfig.get().sanctuaryNoPvp && (inSanctuary(victim) || inSanctuary(attacker))) {
 				Dialogue.status(attacker, Component.literal("No fighting other players in the Dark Wood, on the Shore or in Limbo.")
 						.withStyle(ChatFormatting.AQUA));

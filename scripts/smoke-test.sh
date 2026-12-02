@@ -592,6 +592,9 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   firsts=$(rcon "firsts" || true)
   echo "$firsts"
   echo "$firsts" | grep -qE "Nobody has been first|Named by the first" || { echo "/firsts is not registered"; exit 1; }
+  duels=$(rcon "hellcraft duels test" || true)
+  echo "$duels"
+  echo "$duels" | grep -q "even +16, favourite +8, underdog +24; rated yyyn" || { echo "Duel ratings are wrong"; exit 1; }
   ward=$(rcon "ward" || true)
   echo "$ward" | grep -q "player is required" || { echo "/ward is not registered: $ward"; exit 1; }
   nohook=$(rcon "hellcraft discord test" || true)

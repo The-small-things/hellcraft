@@ -206,6 +206,10 @@ public class HellState extends SavedData {
 		public long cainUntil;
 		/** Whose hearts this soul has taken, and when (victim's UUID to the real time in ms): Fairness's repeat-kill rule. */
 		public final Map<String, Long> takenFrom = new HashMap<>();
+		/** The duel pits (blood/Duels): rating (starts at Duels.START), wins and losses. */
+		public int duelRating = 1000;
+		public int duelWins;
+		public int duelLosses;
 		/** Virgil's Rests this soul has reached (by site id): the places they can travel back to. */
 		public final Set<String> visited = new HashSet<>();
 		/** The names this soul gave Virgil's Rests (Rest id to name; only they see them: world/RestNames). */
@@ -380,6 +384,11 @@ public class HellState extends SavedData {
 				}
 			});
 			st.put("takenFrom", takenFrom);
+			if (s.duelWins + s.duelLosses > 0) {
+				st.putInt("duelRating", s.duelRating);
+				st.putInt("duelWins", s.duelWins);
+				st.putInt("duelLosses", s.duelLosses);
+			}
 			CompoundTag restNames = new CompoundTag();
 			s.restNames.forEach(restNames::putString);
 			st.put("restNames", restNames);
@@ -604,6 +613,9 @@ public class HellState extends SavedData {
 			s.tamedKilled = st.getIntOr("tamedKilled", 0);
 			s.weakKills = st.getIntOr("weakKills", 0);
 			s.visited.addAll(st.getCompoundOrEmpty("visited").keySet());
+			s.duelRating = st.getIntOr("duelRating", 1000);
+			s.duelWins = st.getIntOr("duelWins", 0);
+			s.duelLosses = st.getIntOr("duelLosses", 0);
 			CompoundTag takenFrom = st.getCompoundOrEmpty("takenFrom");
 			for (String key : takenFrom.keySet()) {
 				s.takenFrom.put(key, takenFrom.getLongOr(key, 0L));

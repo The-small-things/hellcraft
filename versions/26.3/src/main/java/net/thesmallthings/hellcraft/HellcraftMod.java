@@ -181,6 +181,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("Firsts", net.thesmallthings.hellcraft.blood.Firsts::tick, server);
 			Perf.time("Mercy", net.thesmallthings.hellcraft.blood.Mercy::tick, server);
 			Perf.time("Wards", net.thesmallthings.hellcraft.blood.Wards::tick, server);
+			Perf.time("Duels", net.thesmallthings.hellcraft.blood.Duels::tick, server);
 			Perf.time("Fairness", Fairness::tick, server);
 			Perf.endTick();
 		});
@@ -206,6 +207,7 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.Firsts.register();
 		net.thesmallthings.hellcraft.blood.Mercy.register();
 		net.thesmallthings.hellcraft.blood.Wards.register();
+		net.thesmallthings.hellcraft.blood.Duels.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();
 		net.thesmallthings.hellcraft.world.Labyrinth.register();
