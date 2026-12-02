@@ -242,6 +242,10 @@ public class HellConfig {
 	public int malebrancheMinHearts = 15;
 	/** Blood Hearts the quarry wins by outlasting or slaying the demons. */
 	public int malebrancheRewardHearts = 3;
+	/** The Bazaar of Simony (/stall, /bazaar): player stalls in Malebolge's third ditch (or anywhere), and the share of every sale destroyed as a tithe. */
+	public boolean bazaar = true;
+	public boolean bazaarAnywhere = false;
+	public int bazaarTithePercent = 10;
 	/** Nessus's fare (/steed): Blood Fragments to hire a skeleton steed at a Rest (-1 = no steeds), and how long it stays. */
 	public int steedFragments = 3;
 	public int steedMinutes = 20;

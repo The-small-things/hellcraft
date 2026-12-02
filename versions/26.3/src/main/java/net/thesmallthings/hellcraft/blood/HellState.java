@@ -116,6 +116,11 @@ public class HellState extends SavedData {
 	}
 
 	public final java.util.List<Ward> wards = new java.util.ArrayList<>();
+	/** The Bazaar of Simony's stalls (blood/Bazaar): whose, where the chest stands, what it sells (item id, how many a lot) and for how many fragments. */
+	public record Stall(UUID owner, String ownerName, GlobalSpot at, String item, int count, int price) {
+	}
+
+	public final java.util.List<Stall> stalls = new java.util.ArrayList<>();
 	/** The open contracts (blood/Contracts). */
 	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
 	public int nextContract = 1;
@@ -557,6 +562,18 @@ public class HellState extends SavedData {
 			wardList.add(wt);
 		}
 		tag.put("wards", wardList);
+		ListTag stallList = new ListTag();
+		for (Stall st : stalls) {
+			CompoundTag t = new CompoundTag();
+			t.store("owner", UUIDUtil.CODEC, st.owner());
+			t.putString("ownerName", st.ownerName());
+			t.put("at", st.at().save());
+			t.putString("item", st.item());
+			t.putInt("count", st.count());
+			t.putInt("price", st.price());
+			stallList.add(t);
+		}
+		tag.put("stalls", stallList);
 		CompoundTag firstsTag = new CompoundTag();
 		firsts.forEach(firstsTag::putString);
 		tag.put("firsts", firstsTag);
@@ -733,6 +750,15 @@ public class HellState extends SavedData {
 			state.contracts.add(c);
 		}
 		state.nextContract = tag.getIntOr("nextContract", 1);
+		ListTag stallList = tag.getListOrEmpty("stalls");
+		for (int i = 0; i < stallList.size(); i++) {
+			CompoundTag t = stallList.getCompoundOrEmpty(i);
+			Optional<UUID> owner = t.read("owner", UUIDUtil.CODEC);
+			GlobalSpot at = GlobalSpot.load(t, "at");
+			if (owner.isPresent() && at != null) {
+				state.stalls.add(new Stall(owner.get(), t.getStringOr("ownerName", ""), at, t.getStringOr("item", ""), t.getIntOr("count", 1), t.getIntOr("price", 1)));
+			}
+		}
 		ListTag wardList = tag.getListOrEmpty("wards");
 		for (int i = 0; i < wardList.size(); i++) {
 			CompoundTag wt = wardList.getCompoundOrEmpty(i);

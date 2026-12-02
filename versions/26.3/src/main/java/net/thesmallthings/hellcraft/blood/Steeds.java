@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -62,7 +62,7 @@ public final class Steeds {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> dismiss(handler.getPlayer().getUUID()));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity.getType() == EntityType.SKELETON_HORSE && entity.entityTags().contains(TAG) && HIRED.values().stream().noneMatch(h -> h.horse == entity)) {
+			if (entity.getType() == EntityTypes.SKELETON_HORSE && entity.entityTags().contains(TAG) && HIRED.values().stream().noneMatch(h -> h.horse == entity)) {
 				entity.discard();
 			}
 		});
@@ -129,7 +129,7 @@ public final class Steeds {
 		}
 		dismiss(player.getUUID());
 		ServerLevel level = player.level();
-		var horse = EntityType.SKELETON_HORSE.create(level, EntitySpawnReason.EVENT);
+		var horse = EntityTypes.SKELETON_HORSE.create(level, EntitySpawnReason.EVENT);
 		if (horse == null) {
 			BloodItems.give(player, BloodItems.fragment(config.steedFragments));
 			return "No steed came. Your fragments are back.";
