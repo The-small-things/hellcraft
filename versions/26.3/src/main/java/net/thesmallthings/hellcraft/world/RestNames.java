@@ -198,7 +198,7 @@ public final class RestNames {
 		name(alice, site, "");
 		boolean undone = of(alice, site).equals(site.label());
 		// a found altar: kept by its place, named, given back its own name
-		String key = FoundAltars.key(Level.OVERWORLD, new net.minecraft.core.BlockPos(3100, 120, 40));
+		String key = FoundAltars.key(Level.OVERWORLD, new net.minecraft.core.BlockPos((int) InfernoGeometry.scaled(2067), 120, 40)); // in Gluttony
 		alice.altars.put(key, "");
 		FoundAltars.Altar altar = FoundAltars.parse(key, alice.altars.get(key));
 		String own = altar == null ? "?" : altar.name();
