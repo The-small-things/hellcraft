@@ -242,6 +242,9 @@ public class HellConfig {
 	public int malebrancheMinHearts = 15;
 	/** Blood Hearts the quarry wins by outlasting or slaying the demons. */
 	public int malebrancheRewardHearts = 3;
+	/** Nessus's fare (/steed): Blood Fragments to hire a skeleton steed at a Rest (-1 = no steeds), and how long it stays. */
+	public int steedFragments = 3;
+	public int steedMinutes = 20;
 	/** The duel pits (/duel): two souls fight in a ring without losing hearts or items, for a rating. */
 	public boolean duels = true;
 	/** The contracts board (/contract): players put Blood Hearts on another's head. */

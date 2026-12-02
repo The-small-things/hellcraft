@@ -598,6 +598,8 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   hunt=$(rcon "hellcraft malebranche test" || true)
   echo "$hunt"
   echo "$hunt" | grep -q "10 demons led by Barbariccia; Lower Hell is circles 6,7,8,9; hunt on: false" || { echo "The Malebranche hunt is wrong"; exit 1; }
+  steeds=$(rcon "hellcraft steeds test" || true)
+  echo "$steeds" | grep -q "steeds cost 3 fragments for 20 min; hired now: 0" || { echo "Steeds are wrong: $steeds"; exit 1; }
   ward=$(rcon "ward" || true)
   echo "$ward" | grep -q "player is required" || { echo "/ward is not registered: $ward"; exit 1; }
   nohook=$(rcon "hellcraft discord test" || true)
