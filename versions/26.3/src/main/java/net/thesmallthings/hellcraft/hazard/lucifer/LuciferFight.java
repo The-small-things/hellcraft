@@ -127,6 +127,10 @@ public final class LuciferFight {
 	private int readyLeft = READY_TICKS;
 	private boolean warnedNoReturn;
 	private int emptyTicks;
+	/** Who came down onto the pit's floor during the ready check, in order (3.7: the pit takes luciferPartyCap at a time). */
+	private final java.util.LinkedHashSet<UUID> arrivals = new java.util.LinkedHashSet<>();
+	/** Souls the pit turned away last time, first come first served next time (kept across fights). */
+	static final java.util.List<UUID> QUEUE = new java.util.ArrayList<>();
 	private int lastHurtBark = -1000;
 	private int missingTicks;
 	/** Until this fight tick, a shield block of the boss's blow staggers it (the white flash). */
@@ -345,6 +349,7 @@ public final class LuciferFight {
 				near.add(p);
 				if (LuciferArena.inside(p.getX(), p.getZ()) && p.getY() < floorY + 12) {
 					in++;
+					arrivals.add(p.getUUID());
 				}
 			}
 		}
@@ -364,7 +369,9 @@ public final class LuciferFight {
 		}
 		readyLeft--;
 		if (readyLeft % 20 == 0) {
-			Component text = Component.literal("The pit seals in " + (readyLeft / 20) + " s. Everyone fighting: down on the pit's floor.")
+			int cap = HellConfig.get().luciferPartyCap;
+			String places = cap > 0 && in > cap ? " The pit takes " + cap + ": the first down (and those turned away last time) fight; the rest wait for the next." : "";
+			Component text = Component.literal("The pit seals in " + (readyLeft / 20) + " s. Everyone fighting: down on the pit's floor." + places)
 					.withStyle(readyLeft <= 200 ? ChatFormatting.RED : ChatFormatting.GOLD);
 			for (ServerPlayer p : near) {
 				Dialogue.status(p, text);
@@ -383,6 +390,49 @@ public final class LuciferFight {
 		}
 	}
 
+	/**
+	 * The pit takes luciferPartyCap souls (3.7, for a crowded server): those turned away last time first, then in the order they
+	 * came down. The rest are set down outside the wall and go to the front of the queue for the next fight.
+	 */
+	private void turnAwayExtras() {
+		int cap = HellConfig.get().luciferPartyCap;
+		List<ServerPlayer> inside = new ArrayList<>();
+		for (ServerPlayer p : level.players()) {
+			if (!p.isSpectator() && !p.isCreative() && LuciferArena.inside(p.getX(), p.getZ()) && p.getY() < floorY + 30) {
+				inside.add(p);
+			}
+		}
+		if (cap <= 0 || inside.size() <= cap) {
+			inside.forEach(p -> QUEUE.remove(p.getUUID()));
+			return;
+		}
+		List<UUID> order = new ArrayList<>(arrivals);
+		inside.sort(java.util.Comparator.comparingInt((ServerPlayer p) -> {
+			int q = QUEUE.indexOf(p.getUUID());
+			return q >= 0 ? q : QUEUE.size() + (order.contains(p.getUUID()) ? order.indexOf(p.getUUID()) : order.size());
+		}));
+		for (int i = 0; i < inside.size(); i++) {
+			ServerPlayer p = inside.get(i);
+			if (i < cap) {
+				QUEUE.remove(p.getUUID());
+				continue;
+			}
+			double a = Math.atan2(p.getZ(), p.getX());
+			double r = LuciferArena.RADIUS + 6;
+			int x = (int) Math.floor(Math.cos(a) * r);
+			int z = (int) Math.floor(Math.sin(a) * r);
+			int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			p.teleportTo(level, x + 0.5, y, z + 0.5, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
+			if (!QUEUE.contains(p.getUUID())) {
+				QUEUE.add(p.getUUID());
+			}
+			Dialogue.notice(p, Component.literal("The pit takes " + cap + " souls at a time and was full, so you were set down outside its wall. "
+					+ "You're number " + (QUEUE.indexOf(p.getUUID()) + 1) + " in line for the next fight: come down when this one is over.")
+					.withStyle(ChatFormatting.GOLD));
+		}
+		HellcraftMod.LOGGER.info("Lucifer's pit took {} of {}; {} waiting", cap, inside.size(), QUEUE.size());
+	}
+
 	// ------------------------------------------------------------------ lifecycle
 
 	/** The pit seals and the Fallen Seraph comes down. */
@@ -392,6 +442,7 @@ public final class LuciferFight {
 		LuciferArena.seal(level);
 		LuciferArena.fillHoles(level, floorY);
 		LuciferArena.raisePillars(level, floorY);
+		turnAwayExtras();
 		floor = LuciferArena.snapshot(level);
 		for (ServerPlayer p : level.players()) {
 			if (!p.isSpectator() && LuciferArena.inside(p.getX(), p.getZ()) && p.getY() < floorY + 30) {
