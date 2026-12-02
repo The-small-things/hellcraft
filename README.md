@@ -666,7 +666,7 @@ He drops the usual guardian spoils and returns after 30 minutes. `/hellcraft for
 
 **The Hellforge** is any anvil standing on magma in the Nether. Right-click it (not sneaking) with a hell weapon or a piece of blood armour, carrying a netherite ingot and 8 Blood Fragments (`hellforgeCostFragments`), and it is forged anew as **infernal** gear:
 - **All infernal gear:** netherite and fire-proof.
-- **Weapons:** passives half again as strong, charge fills a quarter faster, and bigger Blood Arts (a 9-block lunge, a 7-block Harvest, a 20 s Frenzy). The Tithe Axe's kills drop fragments three times as often.
+- **Weapons:** passives half again as strong, charge fills a quarter faster, and bigger Blood Arts (a 9-block lunge, a 7-block Harvest, a 20 s Frenzy). The Tithe Axe's kills drop fragments three times as often. **Mending (3.7):** sneak and right-click the Hellforge with a damaged hell weapon or piece of blood armour (infernal gear needs no sneaking) and 4 Blood Fragments (`hellforgeMendFragments`) make it whole.
 
 Near lava in the Nether, the **forge-heat** makes you hungry. Fire Resistance or water keeps it off.
 

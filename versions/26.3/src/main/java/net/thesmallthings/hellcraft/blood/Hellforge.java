@@ -31,7 +31,8 @@ import java.util.Map;
 /**
  * The Hellforge: any anvil standing on magma in the Nether (one waits in the Great Forge of Dis). Right-click
  * it with a hell weapon or a piece of blood armour, carrying a netherite ingot and some Blood Fragments, and it
- * is forged anew as infernal gear: netherite, fire-proof, and (weapons) a good deal stronger.
+ * is forged anew as infernal gear: netherite, fire-proof, and (weapons) a good deal stronger. Infernal gear, or any piece
+ * right-clicked while sneaking, is mended instead (3.7): hellforgeMendFragments Blood Fragments make it whole.
  */
 public final class Hellforge {
 	private Hellforge() {
@@ -49,7 +50,7 @@ public final class Hellforge {
 
 	public static void register() {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || !(player instanceof ServerPlayer sp)
+			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)
 					|| level.dimension() != Level.NETHER || !isHellforge(level, hit.getBlockPos())) {
 				return InteractionResult.PASS;
 			}
@@ -57,7 +58,11 @@ public final class Hellforge {
 			if (HellWeapons.of(held) == null && BloodArmour.of(held) == null) {
 				return InteractionResult.PASS;
 			}
-			forge(sp, (ServerLevel) level, hit.getBlockPos(), held);
+			if (player.isShiftKeyDown() || HellWeapons.infernal(held)) {
+				mend(sp, (ServerLevel) level, hit.getBlockPos(), held);
+			} else {
+				forge(sp, (ServerLevel) level, hit.getBlockPos(), held);
+			}
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -116,6 +121,26 @@ public final class Hellforge {
 		}
 		player.setItemInHand(InteractionHand.MAIN_HAND, forged);
 		finish(player, level, at, name);
+	}
+
+	/** Mends hell gear whole for a few Blood Fragments (3.7: Hell is wide, and Mending books are hard to come by in it). */
+	private static void mend(ServerPlayer player, ServerLevel level, BlockPos at, ItemStack held) {
+		if (!held.isDamaged()) {
+			Dialogue.status(player, Component.literal(HellWeapons.infernal(held) ? "Already infernal and whole: nothing for the Hellforge to do."
+					: "It's whole. (Right-click without sneaking to make it infernal.)").withStyle(ChatFormatting.GOLD));
+			return;
+		}
+		int fragments = HellConfig.get().hellforgeMendFragments;
+		if (!BloodItems.takeFragments(player, fragments)) {
+			Dialogue.notice(player, Component.literal("Mending at the Hellforge takes " + fragments + " Blood Fragments (you have "
+					+ BloodItems.countFragments(player) + ").").withStyle(ChatFormatting.RED));
+			return;
+		}
+		held.setDamageValue(0);
+		level.playSound(null, at, HellSounds.BLOOD_FORGE.value(), SoundSource.BLOCKS, 1.0f, 1.1f);
+		level.sendParticles(ParticleTypes.FLAME, at.getX() + 0.5, at.getY() + 1.2, at.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.03);
+		Dialogue.notice(player, Component.literal("The Hellforge mended your ").withStyle(ChatFormatting.GOLD)
+				.append(held.getHoverName()).append(Component.literal(".").withStyle(ChatFormatting.GOLD)));
 	}
 
 	private static void finish(ServerPlayer player, ServerLevel level, BlockPos at, Component name) {

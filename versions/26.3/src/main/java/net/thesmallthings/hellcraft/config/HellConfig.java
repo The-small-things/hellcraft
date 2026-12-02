@@ -277,6 +277,8 @@ public class HellConfig {
 	public String discordName = "Hellcraft";
 	/** Blood Fragments (with a netherite ingot) the Hellforge takes to make a piece of blood gear infernal. */
 	public int hellforgeCostFragments = 8;
+	/** Blood Fragments the Hellforge takes to mend a hell weapon or piece of blood armour whole (sneak and right-click; infernal gear always). */
+	public int hellforgeMendFragments = 4;
 	/** Blood Altars can send you to any Virgil's Rest you have reached (and the Gate of Hell). */
 	public boolean travel = true;
 	/** Seconds between one player's trips. */
