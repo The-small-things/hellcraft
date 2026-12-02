@@ -226,6 +226,12 @@ public class HellConfig {
 	public int bountyMinHearts = 25;
 	/** Blood Hearts paid to whoever kills the marked soul (on top of the heart a kill always takes). */
 	public int bountyRewardHearts = 3;
+	/** The contracts board (/contract): players put Blood Hearts on another's head. */
+	public boolean contracts = true;
+	/** How long a contract stands before its hearts go back to whoever posted it, in hours. */
+	public int contractHours = 24;
+	/** The most Blood Hearts one contract can pay. */
+	public int contractMaxHearts = 10;
 	/**
 	 * A Discord webhook's address (Server Settings, Integrations, Webhooks, New Webhook, Copy Webhook URL): the server's news
 	 * (the Chronicle: guardians slain, Lucifer beaten, bounties, ghosts, records) is posted to that channel. Empty = off.
@@ -389,6 +395,8 @@ public class HellConfig {
 		cainMarkMinutes = Math.max(1, cainMarkMinutes);
 		cainBountyHearts = Math.max(0, cainBountyHearts);
 		repeatKillHours = Math.max(0, repeatKillHours);
+		contractHours = Math.max(1, contractHours);
+		contractMaxHearts = Math.max(1, contractMaxHearts);
 		combatTagSeconds = Math.max(0, combatTagSeconds);
 		mudSeconds = Math.max(1, mudSeconds);
 		hoarderGold = Math.max(1, hoarderGold);

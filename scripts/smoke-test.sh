@@ -586,6 +586,9 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   disc=$(rcon "hellcraft discord check" || true)
   echo "$disc"
   echo "$disc" | grep -q "webhook=true discordapp=true other sites=false" || { echo "Discord webhooks aren't recognised"; exit 1; }
+  contracts=$(rcon "hellcraft contracts test" || true)
+  echo "$contracts"
+  echo "$contracts" | grep -q "stranger paid 0, hunter paid 4, open after false; about 350 m northeast; close by" || { echo "Contracts don't pay their hunters"; exit 1; }
   nohook=$(rcon "hellcraft discord test" || true)
   echo "$nohook" | grep -q "No Discord webhook is set" || { echo "/hellcraft discord test doesn't say how to set a webhook"; exit 1; }
 fi

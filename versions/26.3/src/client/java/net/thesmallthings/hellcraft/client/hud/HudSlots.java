@@ -28,7 +28,8 @@ import net.thesmallthings.hellcraft.net.BloodPayload;
  *     <li>30: the minimap, in its corner (top left unless moved);</li>
  *     <li>40: the style panel, top right under the status effects;</li>
  *     <li>50: the compass, top middle (it gives way to boss bars);</li>
- *     <li>60: the pilgrim's mark, top left (under the minimap).</li>
+ *     <li>60: the pilgrim's mark, top left (under the minimap);</li>
+ *     <li>65: the hunt's mark, top left (under the pilgrim's: contracts, who you hunt and who hunts you).</li>
  * </ol>
  * Also here: the blood aura on the hotbar, the oath meter's and the minimap's ticks, and /hellcraft-client minimap.
  */
@@ -46,6 +47,7 @@ public final class HudSlots {
 		HudLayout.register(StylePanel.ID, () -> HudLayout.Anchor.TOP_RIGHT, 40, StylePanel::measure);
 		HudLayout.register(CompassHud.ID, () -> HudLayout.Anchor.TOP_CENTER, 50, CompassHud::measure);
 		HudLayout.register(PilgrimHud.ID, () -> HudLayout.Anchor.TOP_LEFT, 60, PilgrimHud::measure);
+		HudLayout.register(ContractHud.ID, () -> HudLayout.Anchor.TOP_LEFT, 65, ContractHud::measure);
 
 		// the layout is worked out first, before anything else of the HUD is drawn
 		HudElementRegistry.addFirst(HudLayout.ID, HudLayout.INSTANCE);
@@ -53,11 +55,14 @@ public final class HudSlots {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, BloodAura.OVER_ID, BloodAura.OVER);
 		HudElementRegistry.attachElementAfter(StaminaHud.ID, OathMeter.ID, new OathMeter());
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Minimap.ID, new Minimap());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, ContractHud.ID, new ContractHud());
 		Minimap.register();
 
 		ClientPlayNetworking.registerGlobalReceiver(BloodPayload.TYPE, (payload, context) -> BloodClient.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.ContractsPayload.TYPE, (payload, context) -> ContractHud.receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			BloodClient.reset();
+			ContractHud.reset();
 			OathMeter.reset();
 			Minimap.reset();
 		});

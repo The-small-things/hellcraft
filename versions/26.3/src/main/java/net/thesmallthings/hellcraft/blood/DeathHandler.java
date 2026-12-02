@@ -123,6 +123,7 @@ public final class DeathHandler {
 		LivingEntity credit = player.getKillCredit();
 		if (killer != null) {
 			Fairness.tookHeart(killer, player);
+			Contracts.onKill(player, killer);
 			if (Hearts.add(killer, 1) > 0) {
 				Dialogue.notice(killer, Component.literal("You took a heart from " + name + ". +1 ❤").withStyle(ChatFormatting.DARK_RED));
 			} else {

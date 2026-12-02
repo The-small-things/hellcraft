@@ -177,6 +177,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("HallOfTheDamned", HallOfTheDamned::tick, server);
 			Perf.time("WhiteRoom", WhiteRoom::tick, server);
 			Perf.time("Bounty", Bounty::tick, server);
+			Perf.time("Contracts", net.thesmallthings.hellcraft.blood.Contracts::tick, server);
 			Perf.time("Fairness", Fairness::tick, server);
 			Perf.endTick();
 		});
@@ -198,6 +199,7 @@ public class HellcraftMod implements ModInitializer {
 		// waymarks on the Map of Hell
 		net.thesmallthings.hellcraft.world.Waymarks.register();
 		net.thesmallthings.hellcraft.net.News.register();
+		net.thesmallthings.hellcraft.blood.Contracts.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();
 		net.thesmallthings.hellcraft.world.Labyrinth.register();

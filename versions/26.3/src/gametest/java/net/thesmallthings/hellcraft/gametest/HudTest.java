@@ -189,7 +189,13 @@ public class HudTest implements FabricClientGameTest {
 			net.thesmallthings.hellcraft.client.StylePanel.preview(7, 0.4f, "- HIT");
 			net.thesmallthings.hellcraft.client.combat.StaminaHud.predict(30);
 		});
+		// and the hunt's mark (contracts): one soul hunted, one hunter
+		world.getServer().runOnServer(sv -> net.thesmallthings.hellcraft.blood.Contracts.preview(sv.getPlayerList().getPlayerByName("Player0"), true));
 		context.waitTicks(20);
+		java.util.List<String> hunt = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.ContractHud.lines());
+		if (!hunt.equals(java.util.List.of("Hunting Farfarello  3 ❤  offline", "Hunted by Malacoda"))) {
+			throw new AssertionError("the hunt's mark says " + hunt);
+		}
 		boolean clear = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.HudLayout.clear());
 		String placed = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.HudLayout.everything().toString());
 		context.takeScreenshot("hud_chaos");
@@ -198,6 +204,7 @@ public class HudTest implements FabricClientGameTest {
 		}
 		world.getServer().runCommand("bossbar remove hellcraft:hud_test");
 		world.getServer().runCommand("effect clear Player0");
+		world.getServer().runOnServer(sv -> net.thesmallthings.hellcraft.blood.Contracts.preview(sv.getPlayerList().getPlayerByName("Player0"), false));
 		context.runOnClient(client -> {
 			net.thesmallthings.hellcraft.client.StylePanel.receive(new net.thesmallthings.hellcraft.net.StylePayload(false, 0, 0, "", 1, ""));
 			net.thesmallthings.hellcraft.client.hud.BloodClient.reset();

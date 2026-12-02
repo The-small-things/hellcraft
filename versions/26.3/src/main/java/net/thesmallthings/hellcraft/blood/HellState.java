@@ -109,6 +109,9 @@ public class HellState extends SavedData {
 	public int nextWaymark = 1;
 	/** The Chronicle (net/News): the server's news, oldest first, the last News.KEEP lines. */
 	public final java.util.List<Chronicled> chronicle = new java.util.ArrayList<>();
+	/** The open contracts (blood/Contracts). */
+	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
+	public int nextContract = 1;
 	/** The Keys of Peter (KeysOfPeter): which set is the real one now, who has it, and when they were last seen with it. */
 	public int keysSerial = 1;
 	public boolean keysClaimed;
@@ -122,6 +125,31 @@ public class HellState extends SavedData {
 	}
 
 	/** A pilgrimage that ended: who, how long it took (ticks of play), the deepest circle reached, and whether it was done. */
+	/**
+	 * A contract on a soul (blood/Contracts): who posted it, on whom, the Blood Hearts it pays, when it runs out (real time,
+	 * ms) and the souls who have taken it.
+	 */
+	public static final class Contract {
+		public final int id;
+		public final UUID poster;
+		public final String posterName;
+		public final UUID target;
+		public final String targetName;
+		public final int hearts;
+		public final long expires;
+		public final java.util.List<UUID> hunters = new java.util.ArrayList<>();
+
+		public Contract(int id, UUID poster, String posterName, UUID target, String targetName, int hearts, long expires) {
+			this.id = id;
+			this.poster = poster;
+			this.posterName = posterName;
+			this.target = target;
+			this.targetName = targetName;
+			this.hearts = hearts;
+			this.expires = expires;
+		}
+	}
+
 	/** One line of the Chronicle (net/News): what the whole server was told, and when (real time, ms). */
 	public record Chronicled(long millis, String text) {
 	}
@@ -482,6 +510,27 @@ public class HellState extends SavedData {
 			chronicleList.add(ct);
 		}
 		tag.put("chronicle", chronicleList);
+		ListTag contractList = new ListTag();
+		for (Contract c : contracts) {
+			CompoundTag ct = new CompoundTag();
+			ct.putInt("id", c.id);
+			ct.store("poster", UUIDUtil.CODEC, c.poster);
+			ct.putString("posterName", c.posterName);
+			ct.store("target", UUIDUtil.CODEC, c.target);
+			ct.putString("targetName", c.targetName);
+			ct.putInt("hearts", c.hearts);
+			ct.putLong("expires", c.expires);
+			ListTag hunters = new ListTag();
+			for (UUID h : c.hunters) {
+				CompoundTag ht = new CompoundTag();
+				ht.store("id", UUIDUtil.CODEC, h);
+				hunters.add(ht);
+			}
+			ct.put("hunters", hunters);
+			contractList.add(ct);
+		}
+		tag.put("contracts", contractList);
+		tag.putInt("nextContract", nextContract);
 		tag.putInt("keysSerial", keysSerial);
 		tag.putBoolean("keysClaimed", keysClaimed);
 		if (keysHolder != null) {
@@ -634,6 +683,23 @@ public class HellState extends SavedData {
 			CompoundTag ct = chronicleList.getCompoundOrEmpty(i);
 			state.chronicle.add(new Chronicled(ct.getLongOr("at", 0L), ct.getStringOr("text", "")));
 		}
+		ListTag contractList = tag.getListOrEmpty("contracts");
+		for (int i = 0; i < contractList.size(); i++) {
+			CompoundTag ct = contractList.getCompoundOrEmpty(i);
+			Optional<UUID> poster = ct.read("poster", UUIDUtil.CODEC);
+			Optional<UUID> target = ct.read("target", UUIDUtil.CODEC);
+			if (poster.isEmpty() || target.isEmpty()) {
+				continue;
+			}
+			Contract c = new Contract(ct.getIntOr("id", 0), poster.get(), ct.getStringOr("posterName", ""), target.get(),
+					ct.getStringOr("targetName", ""), ct.getIntOr("hearts", 1), ct.getLongOr("expires", 0L));
+			ListTag hunters = ct.getListOrEmpty("hunters");
+			for (int j = 0; j < hunters.size(); j++) {
+				hunters.getCompoundOrEmpty(j).read("id", UUIDUtil.CODEC).ifPresent(c.hunters::add);
+			}
+			state.contracts.add(c);
+		}
+		state.nextContract = tag.getIntOr("nextContract", 1);
 		state.keysSerial = tag.getIntOr("keysSerial", 1);
 		state.keysClaimed = tag.getBooleanOr("keysClaimed", false);
 		String holder = tag.getStringOr("keysHolder", "");
