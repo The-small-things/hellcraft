@@ -81,6 +81,8 @@ public final class TravelMenu {
 		for (FoundAltars.Altar a : FoundAltars.of(soul)) {
 			out.add(altar(a));
 		}
+		// and their company's own Rests
+		out.addAll(FoundingRests.destinations(server, soul));
 		return out;
 	}
 
@@ -97,6 +99,11 @@ public final class TravelMenu {
 			String key = id.substring("altar:".length());
 			FoundAltars.Altar a = soul == null || !soul.altars.containsKey(key) ? null : FoundAltars.parse(key, soul.altars.get(key));
 			return a == null ? null : altar(a);
+		}
+		if (id.startsWith("company:")) {
+			HellState.CompanyRest r = FoundingRests.byKey(state, id.substring("company:".length()));
+			HellState.Company c = r == null ? null : Companies.named(server, r.company());
+			return c == null || soul == null || !FoundingRests.mayUse(state, soul, r) ? null : FoundingRests.destination(c, r);
 		}
 		if (id.equals("gate") && state.starterAltar != null) {
 			return new Destination("gate", "The Gate of Hell", state.starterAltar);
@@ -138,7 +145,8 @@ public final class TravelMenu {
 			Destination d = places.get(page * PAGE + i);
 			BlockPos p = d.altar().pos();
 			int dist = (int) Math.sqrt(p.distSqr(player.blockPosition()));
-			ItemStack icon = new ItemStack(d.id().equals("gate") ? Items.RESPAWN_ANCHOR : d.id().startsWith("altar:") ? Items.CRYING_OBSIDIAN : Items.LODESTONE);
+			ItemStack icon = new ItemStack(d.id().equals("gate") ? Items.RESPAWN_ANCHOR : d.id().startsWith("altar:") ? Items.CRYING_OBSIDIAN
+					: d.id().startsWith("company:") ? Items.SOUL_CAMPFIRE : Items.LODESTONE);
 			icon.set(DataComponents.ITEM_NAME, Component.literal(d.title()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			List<Component> lore = new ArrayList<>();
 			if (d.place() != null) {
@@ -219,6 +227,19 @@ public final class TravelMenu {
 				return "That Blood Altar is gone (someone broke it), so it's no longer on your travel menu.";
 			}
 			arrive = FoundAltars.arrival(player.level().getServer().getLevel(a.dimension()), altar);
+		} else if (to.id().startsWith("company:")) {
+			MinecraftServer server = player.level().getServer();
+			HellState.CompanyRest r = FoundingRests.byKey(HellState.get(server), to.id().substring("company:".length()));
+			ServerLevel there = server.getLevel(to.altar().dimension());
+			if (r == null || there == null) {
+				return "That Rest is gone.";
+			}
+			there.getChunk(altar.getX() >> 4, altar.getZ() >> 4);
+			if (!BloodAltar.isAltar(there, altar)) {
+				FoundingRests.raze(server, r, null);
+				return "Your company's Rest has fallen: its altar is gone.";
+			}
+			arrive = FoundAltars.arrival(there, altar);
 		}
 		Ghosts.teleport(player, new HellState.GlobalSpot(to.altar().dimension(), arrive));
 		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 1));

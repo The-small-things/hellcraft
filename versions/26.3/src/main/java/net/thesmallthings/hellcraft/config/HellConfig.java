@@ -245,6 +245,9 @@ public class HellConfig {
 	/** Companies (/company): how many souls one can hold, and whether members can hurt each other. */
 	public int companyMaxMembers = 12;
 	public boolean companyFriendlyFire = false;
+	/** Founding Rests (/company rest found): the offering in Blood Hearts, and how many Rests one company can keep. */
+	public int foundingRestHearts = 8;
+	public int companyRestsMax = 2;
 	/** The Bazaar of Simony (/stall, /bazaar): player stalls in Malebolge's third ditch (or anywhere), and the share of every sale destroyed as a tithe. */
 	public boolean bazaar = true;
 	public boolean bazaarAnywhere = false;

@@ -181,6 +181,7 @@ public final class Companies {
 		HellState state = HellState.get(server);
 		if (c.members.isEmpty()) {
 			state.companies.remove(c);
+			FoundingRests.forget(server, c.name);
 			News.announce(server, Component.literal("⚑ " + c.name + " [" + c.tag + "] is no more.").withStyle(ChatFormatting.DARK_AQUA));
 		} else if (c.leader.equals(p.getUUID())) {
 			c.leader = c.members.getFirst();
@@ -241,6 +242,7 @@ public final class Companies {
 			return "Only the leader can disband a company.";
 		}
 		state.companies.remove(c);
+		FoundingRests.forget(server, c.name);
 		state.setDirty();
 		for (UUID m : c.members) {
 			ServerPlayer p = server.getPlayerList().getPlayer(m);

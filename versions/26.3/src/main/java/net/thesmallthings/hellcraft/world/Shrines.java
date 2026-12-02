@@ -145,6 +145,10 @@ public final class Shrines {
 		if (RuinedAltars.inside(x, y, z)) {
 			return true;
 		}
+		// and so is a company's own Rest
+		if (net.thesmallthings.hellcraft.blood.FoundingRests.inside(server, x, y, z)) {
+			return true;
+		}
 		ShrineSites.Site site = ShrineSites.nearest(x, z);
 		if (site == null || dist2(site, x, z) > SAFE_RADIUS * SAFE_RADIUS) {
 			return false;

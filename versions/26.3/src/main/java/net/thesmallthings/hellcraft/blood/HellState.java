@@ -140,6 +140,11 @@ public class HellState extends SavedData {
 	}
 
 	public final java.util.List<Company> companies = new java.util.ArrayList<>();
+	/** Founding Rests (blood/FoundingRests): a company's own Rest, by the company's name, the Rest's name and its altar. */
+	public record CompanyRest(String company, String name, GlobalSpot altar, long founded) {
+	}
+
+	public final java.util.List<CompanyRest> companyRests = new java.util.ArrayList<>();
 	/** The open contracts (blood/Contracts). */
 	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
 	public int nextContract = 1;
@@ -610,6 +615,16 @@ public class HellState extends SavedData {
 			companyList.add(t);
 		}
 		tag.put("companies", companyList);
+		ListTag restList = new ListTag();
+		for (CompanyRest r : companyRests) {
+			CompoundTag t = new CompoundTag();
+			t.putString("company", r.company());
+			t.putString("name", r.name());
+			t.put("altar", r.altar().save());
+			t.putLong("founded", r.founded());
+			restList.add(t);
+		}
+		tag.put("companyRests", restList);
 		CompoundTag firstsTag = new CompoundTag();
 		firsts.forEach(firstsTag::putString);
 		tag.put("firsts", firstsTag);
@@ -799,6 +814,14 @@ public class HellState extends SavedData {
 				members.getCompoundOrEmpty(k).read("id", UUIDUtil.CODEC).ifPresent(c.members::add);
 			}
 			state.companies.add(c);
+		}
+		ListTag restList = tag.getListOrEmpty("companyRests");
+		for (int i = 0; i < restList.size(); i++) {
+			CompoundTag t = restList.getCompoundOrEmpty(i);
+			GlobalSpot altar = GlobalSpot.load(t, "altar");
+			if (altar != null) {
+				state.companyRests.add(new CompanyRest(t.getStringOr("company", ""), t.getStringOr("name", ""), altar, t.getLongOr("founded", 0L)));
+			}
 		}
 		ListTag stallList = tag.getListOrEmpty("stalls");
 		for (int i = 0; i < stallList.size(); i++) {
