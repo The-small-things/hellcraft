@@ -427,8 +427,9 @@ public final class Torments {
 	 * punishment can be shown in the chunks the smoke test loads along the east road.
 	 */
 	public static String selfTest(ServerLevel level) {
-		int x = 3247;
-		int z = 1875;
+		// the smoke test's spot in Lust, a way down at 30 degrees (3247, 1875 when the map was drawn 1.5 times its first size)
+		int x = (int) (InfernoGeometry.scaled(2500) * Math.cos(Math.PI / 6));
+		int z = (int) (InfernoGeometry.scaled(2500) * Math.sin(Math.PI / 6));
 		if (!level.isLoaded(new BlockPos(x, 0, z))) {
 			BlockPos spawn = level.getRespawnData().pos();
 			x = spawn.getX();

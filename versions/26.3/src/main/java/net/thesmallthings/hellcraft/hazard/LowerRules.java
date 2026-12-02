@@ -304,14 +304,15 @@ public final class LowerRules {
 
 	/**
 	 * For the smoke test: the Wood of the Suicides is a thicket. Counts the trees' logs and the thorns in the chunk the
-	 * smoke test loads beside the east road (x 1440..1455), and checks the road through it is clear.
+	 * smoke test loads beside the east road (the chunk holding x = scaled(970)), and checks the road through it is clear.
 	 */
 	public static String woodTest(ServerLevel level) {
 		int logs = 0;
 		int thorns = 0;
 		boolean roadClear = true;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int x = 1440; x < 1456; x++) {
+		int x0 = ((int) Math.floor(InfernoGeometry.scaled(970))) & ~15;
+		for (int x = x0; x < x0 + 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				boolean road = InfernoGeometry.onRoad(x + 0.5, z + 0.5);
 				int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);

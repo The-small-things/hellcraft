@@ -457,7 +457,9 @@ Decided first (2026-10-12):
 - **A client mod is now required.** The "vanilla client, no blocks, no items" rule is gone: real blocks, items,
   mobs, models, cutscenes and HUD. Bosses use Minecraft's own keyframe animation system (no GeckoLib).
 - Medium world: radius about 3,500; since the 3.0 playtest every distance across the map is drawn at that size and
-  multiplied by `InfernoGeometry.SCALE` (1.5: radius 5,250) with `InfernoGeometry.scaled(...)`. Lucifer's pit, arenas, cliffs,
+  multiplied by `InfernoGeometry.SCALE` (1.5: radius 5,250; 2.0 since 3.7 for a server of 50 to 100 players: radius 7,000, a new world;
+  `HellState.mapScale` remembers a world's scale and `net/WindSync` warns operators when it differs) with `InfernoGeometry.scaled(...)`.
+  The smoke test reads SCALE from the source and writes places at the first size (`sc`). Lucifer's pit, arenas, cliffs,
   ramps and roads keep their size; tests and the smoke test use scaled coordinates too.
 - Keep lifesteal and ghosts, blood weapons and armour, style ranks and spoils, and the P's, Hall and Journey.
 - 1.21.1 is dropped for now (done: out of CI, `versions/26.3` self-contained, version 3.0.0).

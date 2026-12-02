@@ -99,7 +99,8 @@ jobs:
   # started by hand (Actions tab, "Run workflow") publishes the beta too, for when a push's run gets stuck.
   release:
     needs: [build-26, smoke-test-26, client-test-26]
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/')
+    # a commit whose message says [no beta] is built and tested but leaves the public beta alone (work in progress)
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && !contains(github.event.head_commit.message, '[no beta]')
     runs-on: ubuntu-latest
     # one test release at a time: two pushes in a row must not race over the same tag
     concurrency:

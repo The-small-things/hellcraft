@@ -39,6 +39,11 @@ public class HellState extends SavedData {
 	public long windSeed;
 	/** False only for a world made just now, before its wind seed is picked. */
 	public boolean windChosen;
+	/**
+	 * The map's scale when this world was made (world/InfernoGeometry.SCALE): worlds saved before 3.7 were made at 1.5. If it
+	 * differs from today's, new chunks won't line up with the old ones (net/WindSync warns).
+	 */
+	public double mapScale;
 	/** Where Antaeus stands (x, y, z of his feet, then his facing), once AntaeusCleft has placed him; null before. */
 	public double[] antaeus;
 	/** The Emperor's Spine has been laid (it is added to worlds made before it existed, too). */
@@ -359,6 +364,7 @@ public class HellState extends SavedData {
 		tag.put("souls", list);
 		tag.putBoolean("landmarks", landmarksBuilt);
 		tag.putLong("windSeed", windSeed);
+		tag.putDouble("mapScale", mapScale);
 		if (antaeus != null) {
 			ListTag place = new ListTag();
 			for (double v : antaeus) {
@@ -534,6 +540,7 @@ public class HellState extends SavedData {
 		// a world saved before 3.4 has no wind seed: it keeps the streams it was made with
 		state.windSeed = tag.getLongOr("windSeed", 0L);
 		state.windChosen = true;
+		state.mapScale = tag.getDoubleOr("mapScale", 1.5);
 		ListTag place = tag.getListOrEmpty("antaeus");
 		if (place.size() == 4) {
 			state.antaeus = new double[]{place.getDoubleOr(0, 0), place.getDoubleOr(1, 0), place.getDoubleOr(2, 0), place.getDoubleOr(3, 0)};
