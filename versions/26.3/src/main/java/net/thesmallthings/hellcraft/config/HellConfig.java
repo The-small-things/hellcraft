@@ -252,6 +252,8 @@ public class HellConfig {
 	public boolean bazaar = true;
 	public boolean bazaarAnywhere = false;
 	public int bazaarTithePercent = 10;
+	/** Seconds between Blood Vials (each heals about 5 hearts over 3 s). */
+	public int bloodVialCooldownSeconds = 30;
 	/** Nessus's fare (/steed): Blood Fragments to hire a skeleton steed at a Rest (-1 = no steeds), and how long it stays. */
 	public int steedFragments = 3;
 	public int steedMinutes = 20;

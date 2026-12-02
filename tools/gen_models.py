@@ -22,6 +22,7 @@ FLAT_ITEMS = {
     "lucifers_bane": "minecraft:item/generated",
     "vigil_candle": "minecraft:item/generated",
     "soul_anchor": "minecraft:item/generated",
+    "blood_vial": "minecraft:item/generated",
     "pilgrim_shell": "minecraft:item/generated",
     "halo": "minecraft:item/generated",
     "seraph_wings": "minecraft:item/generated",
@@ -470,7 +471,7 @@ def gear():
 # missing.
 ITEM_NAMES = {
     "blood_heart": "Blood Heart", "blood_fragment": "Blood Fragment", "lucifers_bane": "Lucifer's Bane",
-    "vigil_candle": "Vigil Candle", "soul_anchor": "Soul Anchor", "pilgrim_shell": "Pilgrim's Shell",
+    "vigil_candle": "Vigil Candle", "soul_anchor": "Soul Anchor", "blood_vial": "Blood Vial", "pilgrim_shell": "Pilgrim's Shell",
     "keys_of_peter": "The Keys of Peter", "ariadnes_thread": "Ariadne's Thread",
     "halo": "Halo", "seraph_wings": "Seraph Wings", "beatrices_rose": "Beatrice's Rose",
 }
@@ -503,6 +504,11 @@ def item_recipes():
         "type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": ["minecraft:torch", "minecraft:bone", "minecraft:string"],
         "result": {"id": "hellcraft:vigil_candle"}})
+    # the Blood Vial (3.7): three fragments in a bottle
+    write(os.path.join(DATA, "recipe", "blood_vial.json"), {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": ["minecraft:glass_bottle", "hellcraft:blood_fragment", "hellcraft:blood_fragment", "hellcraft:blood_fragment"],
+        "result": {"id": "hellcraft:blood_vial"}})
 
 
 # Hellcraft's blocks (HellBlocks.java): block models and blockstates

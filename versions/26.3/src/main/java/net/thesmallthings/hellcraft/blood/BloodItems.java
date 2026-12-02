@@ -94,9 +94,13 @@ public final class BloodItems {
 		return stack.is(HellItems.SOUL_ANCHOR);
 	}
 
-	/** Any of these five Hellcraft items. */
+	public static boolean isVial(ItemStack stack) {
+		return stack.is(HellItems.BLOOD_VIAL);
+	}
+
+	/** Any of these Hellcraft items. */
 	public static boolean isBlood(ItemStack stack) {
-		return isHeart(stack) || isFragment(stack) || isBane(stack) || isVigil(stack) || isAnchor(stack);
+		return isHeart(stack) || isFragment(stack) || isBane(stack) || isVigil(stack) || isAnchor(stack) || isVial(stack);
 	}
 
 	/**

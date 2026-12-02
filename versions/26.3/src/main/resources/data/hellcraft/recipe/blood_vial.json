@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "hellcraft:blood_fragment",
+    "hellcraft:blood_fragment",
+    "hellcraft:blood_fragment"
+  ],
+  "result": {
+    "id": "hellcraft:blood_vial"
+  }
+}

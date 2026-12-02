@@ -392,5 +392,6 @@
   "subtitles.hellcraft.thief.steal": "Thief steals",
   "subtitles.hellcraft.thief.ambient": "Thief hisses",
   "subtitles.hellcraft.thief.hurt": "Thief hurts",
-  "subtitles.hellcraft.thief.death": "Thief dies"
+  "subtitles.hellcraft.thief.death": "Thief dies",
+  "item.hellcraft.blood_vial": "Blood Vial"
 }

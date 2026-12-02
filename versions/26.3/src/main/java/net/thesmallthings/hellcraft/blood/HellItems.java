@@ -69,6 +69,15 @@ public final class HellItems {
 					line("come back where you died, and it breaks.", ChatFormatting.GRAY)))
 			.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
 			.rarity(Rarity.RARE));
+	/** The Blood Vial (3.7): three fragments in a bottle (blood_vial.json); drunk, it heals about five hearts over three seconds. */
+	public static final Item BLOOD_VIAL = register("blood_vial", new Item.Properties()
+			.component(DataComponents.ITEM_NAME, Component.literal("Blood Vial").withStyle(ChatFormatting.RED))
+			.component(DataComponents.LORE, lore(
+					line("Right-click to drink: heals about 5 hearts", ChatFormatting.GRAY),
+					line("over 3 seconds. Then 30 s until the next.", ChatFormatting.GRAY),
+					line("A glass bottle and 3 Blood Fragments make one.", ChatFormatting.DARK_GRAY)))
+			.stacksTo(16)
+			.rarity(Rarity.UNCOMMON));
 	/** The Pilgrimage's reward: given to whoever walks from the Gate of Hell to Purgatory without dying (Pilgrimage). */
 	public static final Item PILGRIM_SHELL = register("pilgrim_shell", new Item.Properties()
 			.component(DataComponents.ITEM_NAME, Component.literal("Pilgrim's Shell").withStyle(ChatFormatting.GOLD))
@@ -243,6 +252,7 @@ public final class HellItems {
 				.displayItems((parameters, output) -> {
 					output.accept(BloodItems.heart(1));
 					output.accept(BloodItems.fragment(1));
+					output.accept(new ItemStack(BLOOD_VIAL));
 					output.accept(BloodItems.bane(1));
 					output.accept(BloodItems.vigil(1));
 					output.accept(BloodItems.anchor(1));

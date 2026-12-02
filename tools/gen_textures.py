@@ -149,6 +149,26 @@ art("soul_anchor", {"o": "0a0a12", "I": "3e3e4c", "i": "6a6a7a", "j": "a4a4b4", 
     "..oooooooooooo..",
 ])
 
+# the Blood Vial (3.7): a stoppered glass vial of dark blood, a highlight down its left side
+art("blood_vial", {"o": "1a0c10", "k": "5a3a22", "K": "8a6038", "g": "b8d0d8", "G": "e8f6fa", "R": "4a0008", "r": "8c0010", "s": "c81828", "S": "f04050"}, [
+    "................",
+    "......oooo......",
+    "......oKko......",
+    "......oKko......",
+    ".....oooooo.....",
+    "......ogGo......",
+    "......ogGo......",
+    ".....ogGgoo.....",
+    "....ogGrrrRo....",
+    "...oGSsrrrrRo...",
+    "...oGsrrrrrRo...",
+    "...oGsrrrrRRo...",
+    "...ogrrrrRRRo...",
+    "....orrRRRRo....",
+    ".....oooooo.....",
+    "................",
+])
+
 # the Pilgrim's Shell: a scallop, the pilgrim's badge, ribbed and sun-bleached, lit from the upper left, a red cross at its hinge
 art("pilgrim_shell", {"o": "4a2a10", "1": "8a5a28", "2": "b8843c", "3": "d8aa60", "4": "f0d090", "5": "fff0c8", "r": "8a1010", "R": "d83030"}, [
     "................",

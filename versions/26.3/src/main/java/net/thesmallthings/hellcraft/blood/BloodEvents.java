@@ -101,6 +101,9 @@ public final class BloodEvents {
 
 	/** How long after one use the next can come: a moment for most, a second for a candle or the Bane. */
 	static int cooldownTicks(ItemStack stack) {
+		if (BloodItems.isVial(stack)) {
+			return Math.max(10, HellConfig.get().bloodVialCooldownSeconds * 20);
+		}
 		return BloodItems.isVigil(stack) || BloodItems.isBane(stack) ? 20 : 10;
 	}
 
@@ -137,6 +140,17 @@ public final class BloodEvents {
 		}
 		if (BloodItems.isVigil(stack)) {
 			return Respawns.lightVigil(player, stack);
+		}
+		if (BloodItems.isVial(stack)) {
+			if (player.getHealth() >= player.getMaxHealth()) {
+				Dialogue.status(player, Component.literal("You're not hurt: keep the vial for when you are.").withStyle(ChatFormatting.GRAY));
+				return false;
+			}
+			stack.shrink(1);
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 60, 3));
+			BloodItems.give(player, new ItemStack(Items.GLASS_BOTTLE));
+			player.level().playSound(null, player.blockPosition(), HellSounds.BLOOD_DRINK.value(), SoundSource.PLAYERS, 0.8f, 1.1f);
+			return true;
 		}
 		if (BloodItems.isAnchor(stack)) {
 			Dialogue.status(player, Component.literal("Keep it in your inventory: if you die, you come back where you died.").withStyle(ChatFormatting.AQUA));
