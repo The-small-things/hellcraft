@@ -228,6 +228,12 @@ public class HellConfig {
 	public int bountyMinHearts = 25;
 	/** Blood Hearts paid to whoever kills the marked soul (on top of the heart a kill always takes). */
 	public int bountyRewardHearts = 3;
+	/** Blood Wards (/ward): Blood Hearts each, they warn whoever set them when another soul comes near (0 = no wards). */
+	public int wardCostHearts = 2;
+	/** How long a Blood Ward lasts before it fades, in days (/ward set again where it stands renews it). */
+	public int wardDays = 7;
+	/** How far a Blood Ward feels a soul coming, in blocks. */
+	public int wardRadius = 48;
 	/** The contracts board (/contract): players put Blood Hearts on another's head. */
 	public boolean contracts = true;
 	/** How long a contract stands before its hearts go back to whoever posted it, in hours. */

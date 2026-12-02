@@ -111,6 +111,11 @@ public class HellState extends SavedData {
 	public final java.util.List<Chronicled> chronicle = new java.util.ArrayList<>();
 	/** Named by the first (blood/Firsts): each first deed (a circle reached, a guardian slain) to "names, tab, real time in ms". */
 	public final Map<String, String> firsts = new java.util.LinkedHashMap<>();
+	/** Blood Wards (blood/Wards): who set each, its name, where it stands, and when it fades (real time, ms). */
+	public record Ward(UUID owner, String ownerName, String name, GlobalSpot at, long expires) {
+	}
+
+	public final java.util.List<Ward> wards = new java.util.ArrayList<>();
 	/** The open contracts (blood/Contracts). */
 	public final java.util.List<Contract> contracts = new java.util.ArrayList<>();
 	public int nextContract = 1;
@@ -532,6 +537,17 @@ public class HellState extends SavedData {
 			contractList.add(ct);
 		}
 		tag.put("contracts", contractList);
+		ListTag wardList = new ListTag();
+		for (Ward w : wards) {
+			CompoundTag wt = new CompoundTag();
+			wt.store("owner", UUIDUtil.CODEC, w.owner());
+			wt.putString("ownerName", w.ownerName());
+			wt.putString("name", w.name());
+			wt.put("at", w.at().save());
+			wt.putLong("expires", w.expires());
+			wardList.add(wt);
+		}
+		tag.put("wards", wardList);
 		CompoundTag firstsTag = new CompoundTag();
 		firsts.forEach(firstsTag::putString);
 		tag.put("firsts", firstsTag);
@@ -705,6 +721,15 @@ public class HellState extends SavedData {
 			state.contracts.add(c);
 		}
 		state.nextContract = tag.getIntOr("nextContract", 1);
+		ListTag wardList = tag.getListOrEmpty("wards");
+		for (int i = 0; i < wardList.size(); i++) {
+			CompoundTag wt = wardList.getCompoundOrEmpty(i);
+			Optional<UUID> owner = wt.read("owner", UUIDUtil.CODEC);
+			GlobalSpot at = GlobalSpot.load(wt, "at");
+			if (owner.isPresent() && at != null) {
+				state.wards.add(new Ward(owner.get(), wt.getStringOr("ownerName", ""), wt.getStringOr("name", ""), at, wt.getLongOr("expires", 0L)));
+			}
+		}
 		CompoundTag firstsTag = tag.getCompoundOrEmpty("firsts");
 		for (String key : firstsTag.keySet()) {
 			state.firsts.put(key, firstsTag.getStringOr(key, ""));
