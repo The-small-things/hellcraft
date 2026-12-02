@@ -211,6 +211,13 @@ public class HellConfig {
 	public int cainMarkMinutes = 10;
 	/** Blood Hearts paid to whoever kills a soul bearing Cain's Mark. */
 	public int cainBountyHearts = 2;
+	/** Killing a soul whose heart you took less than this many hours ago takes none (0 = no limit). */
+	public double repeatKillHours = 2.0;
+	/**
+	 * Seconds a player stays in combat after hitting or being hit by another player. Logging out in combat counts as a
+	 * death (to the one fighting them), and Blood Altars won't carry anyone in combat (0 = off).
+	 */
+	public int combatTagSeconds = 15;
 	/** The bounty: every so often the strongest soul online is marked, and whoever kills them is paid in blood. */
 	public boolean bounty = true;
 	/** Minutes between bounties. */
@@ -373,6 +380,8 @@ public class HellConfig {
 		newcomerGraceMinutes = Math.max(0, newcomerGraceMinutes);
 		cainMarkMinutes = Math.max(1, cainMarkMinutes);
 		cainBountyHearts = Math.max(0, cainBountyHearts);
+		repeatKillHours = Math.max(0, repeatKillHours);
+		combatTagSeconds = Math.max(0, combatTagSeconds);
 		mudSeconds = Math.max(1, mudSeconds);
 		hoarderGold = Math.max(1, hoarderGold);
 		hoarderGoldPerExtra = Math.max(1, hoarderGoldPerExtra);

@@ -163,6 +163,8 @@ public class HellState extends SavedData {
 		public int graceTicks;
 		/** Game time until which this soul bears Cain's Mark (Fairness), or 0. */
 		public long cainUntil;
+		/** Whose hearts this soul has taken, and when (victim's UUID to the real time in ms): Fairness's repeat-kill rule. */
+		public final Map<String, Long> takenFrom = new HashMap<>();
 		/** Virgil's Rests this soul has reached (by site id): the places they can travel back to. */
 		public final Set<String> visited = new HashSet<>();
 		/** The names this soul gave Virgil's Rests (Rest id to name; only they see them: world/RestNames). */
@@ -329,6 +331,14 @@ public class HellState extends SavedData {
 			CompoundTag visited = new CompoundTag();
 			s.visited.forEach(v -> visited.putBoolean(v, true));
 			st.put("visited", visited);
+			CompoundTag takenFrom = new CompoundTag();
+			long dayAgo = System.currentTimeMillis() - 86_400_000L;
+			s.takenFrom.forEach((k, v) -> {
+				if (v > dayAgo) {
+					takenFrom.putLong(k, v);
+				}
+			});
+			st.put("takenFrom", takenFrom);
 			CompoundTag restNames = new CompoundTag();
 			s.restNames.forEach(restNames::putString);
 			st.put("restNames", restNames);
@@ -510,6 +520,10 @@ public class HellState extends SavedData {
 			s.tamedKilled = st.getIntOr("tamedKilled", 0);
 			s.weakKills = st.getIntOr("weakKills", 0);
 			s.visited.addAll(st.getCompoundOrEmpty("visited").keySet());
+			CompoundTag takenFrom = st.getCompoundOrEmpty("takenFrom");
+			for (String key : takenFrom.keySet()) {
+				s.takenFrom.put(key, takenFrom.getLongOr(key, 0L));
+			}
 			CompoundTag restNames = st.getCompoundOrEmpty("restNames");
 			for (String key : restNames.keySet()) {
 				String name = restNames.getStringOr(key, "");

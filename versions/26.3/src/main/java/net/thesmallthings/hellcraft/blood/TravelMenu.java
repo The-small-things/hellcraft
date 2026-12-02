@@ -198,6 +198,9 @@ public final class TravelMenu {
 		if (Pilgrimage.on(soul)) {
 			return "Pilgrims walk: Blood Altars won't carry you while you're on a pilgrimage (/pilgrimage abandon gives it up).";
 		}
+		if (Fairness.inCombat(player)) {
+			return "You're in a fight with another player: Blood Altars won't carry you for " + Fairness.combatSeconds(player) + " s more.";
+		}
 		long wait = cooldownLeft(player);
 		if (!ignoreCooldown && wait > 0) {
 			return "Travel is on cooldown: you can travel again in " + wait + " s.";

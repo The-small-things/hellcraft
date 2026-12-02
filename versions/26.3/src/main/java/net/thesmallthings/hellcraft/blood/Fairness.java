@@ -1,10 +1,15 @@
 package net.thesmallthings.hellcraft.blood;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
@@ -18,6 +23,10 @@ import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 /**
  * Fair play between players (the plan's F1-F3):
  * <ul>
@@ -27,6 +36,9 @@ import org.jetbrains.annotations.Nullable;
  *     take its hearts, and everyone can see it: "(new)" after its name. Attacking a player ends it early.</li>
  *     <li><b>Cain's Mark.</b> Killing a soul with less than half your hearts takes nothing from it, and marks you:
  *     you glow, and whoever kills you while it lasts (cainMarkMinutes) is paid Blood Hearts (cainBountyHearts).</li>
+ *     <li><b>No farming.</b> Killing a soul whose heart you took less than repeatKillHours ago takes none.</li>
+ *     <li><b>Combat tag.</b> Hitting or being hit by a player keeps both in combat for combatTagSeconds: logging out then
+ *     counts as a death to the one fighting you, and Blood Altars won't carry you.</li>
  * </ul>
  */
 public final class Fairness {
@@ -45,6 +57,7 @@ public final class Fairness {
 						.withStyle(ChatFormatting.AQUA));
 				return false;
 			}
+			tag(attacker, victim);
 			HellState.Soul soul = Hearts.soul(attacker);
 			if (soul.graceTicks > 0) {
 				soul.graceTicks = 0;
@@ -55,6 +68,84 @@ public final class Fairness {
 			}
 			return true;
 		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> loggedOut(handler.getPlayer(), server));
+	}
+
+	/** Who each player in combat is fighting, and until which server tick. */
+	private record Fight(UUID foe, long until) {
+	}
+
+	private static final Map<UUID, Fight> COMBAT = new HashMap<>();
+	/** The foe of a player dying because they logged out in a fight, while that death is handled. */
+	@Nullable
+	private static ServerPlayer loggedOutFrom;
+
+	private static void tag(ServerPlayer attacker, ServerPlayer victim) {
+		int seconds = HellConfig.get().combatTagSeconds;
+		if (seconds <= 0) {
+			return;
+		}
+		long until = attacker.level().getServer().getTickCount() + seconds * 20L;
+		for (ServerPlayer[] pair : new ServerPlayer[][] {{attacker, victim}, {victim, attacker}}) {
+			if (!inCombat(pair[0])) {
+				Dialogue.status(pair[0], Component.literal("In combat: logging out now counts as a death.").withStyle(ChatFormatting.RED));
+			}
+			COMBAT.put(pair[0].getUUID(), new Fight(pair[1].getUUID(), until));
+		}
+	}
+
+	/** True while a player is in combat with another player. */
+	public static boolean inCombat(ServerPlayer player) {
+		Fight f = COMBAT.get(player.getUUID());
+		return f != null && f.until > player.level().getServer().getTickCount();
+	}
+
+	/** Seconds of combat left (0 if none). */
+	public static int combatSeconds(ServerPlayer player) {
+		Fight f = COMBAT.get(player.getUUID());
+		return f == null ? 0 : (int) Math.max(0, (f.until - player.level().getServer().getTickCount() + 19) / 20);
+	}
+
+	/** A player in combat logs out: they die, to the one fighting them if that one is still here. */
+	static void loggedOut(ServerPlayer player, MinecraftServer server) {
+		boolean fighting = inCombat(player);
+		Fight fight = COMBAT.remove(player.getUUID());
+		if (!fighting || !server.isRunning() || !player.isAlive() || player.isCreative() || player.isSpectator()) {
+			return;
+		}
+		ServerPlayer foe = server.getPlayerList().getPlayer(fight.foe);
+		if (foe == player) {
+			foe = null;
+		}
+		HellcraftMod.LOGGER.info("{} logged out in combat{} and dies", player.getGameProfile().name(), foe != null ? " with " + foe.getGameProfile().name() : "");
+		loggedOutFrom = foe;
+		try {
+			ServerLevel level = player.level();
+			player.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC_KILL), foe), Float.MAX_VALUE);
+		} finally {
+			loggedOutFrom = null;
+		}
+		server.getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name() + " logged out in the middle of a fight, and died for it.")
+				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+	}
+
+	/** The killer of a player dying because they logged out in combat, if their foe is still here. */
+	@Nullable
+	static ServerPlayer loggedOutFrom() {
+		return loggedOutFrom;
+	}
+
+	/** True if this killer took the dead soul's heart within repeatKillHours. */
+	static boolean repeatKill(UUID dead, HellState.Soul killer, long nowMillis) {
+		double hours = HellConfig.get().repeatKillHours;
+		Long at = killer.takenFrom.get(dead.toString());
+		return hours > 0 && at != null && nowMillis - at < hours * 3_600_000L;
+	}
+
+	/** A killer took the dead soul's heart: remembered for the repeat-kill rule. */
+	static void tookHeart(ServerPlayer killer, ServerPlayer dead) {
+		Hearts.soul(killer).takenFrom.put(dead.getUUID().toString(), System.currentTimeMillis());
+		HellState.get(killer.level().getServer()).setDirty();
 	}
 
 	/** A new soul's protection starts (first join only). */
@@ -77,7 +168,20 @@ public final class Fairness {
 		}
 		long now = server.overworld().getGameTime();
 		HellState state = HellState.get(server);
+		COMBAT.entrySet().removeIf(e -> {
+			if (e.getValue().until > server.getTickCount()) {
+				return false;
+			}
+			ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+			if (p != null) {
+				Dialogue.status(p, Component.literal("Out of combat.").withStyle(ChatFormatting.GRAY));
+			}
+			return true;
+		});
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (inCombat(p)) {
+				Dialogue.status(p, Component.literal("In combat: " + combatSeconds(p) + " s (logging out now counts as a death)").withStyle(ChatFormatting.RED));
+			}
 			HellState.Soul soul = state.existing(p.getUUID());
 			if (soul == null) {
 				continue;
@@ -130,7 +234,8 @@ public final class Fairness {
 		if (killer == null) {
 			return HellConfig.get().pveDeathsCostHearts;
 		}
-		return !bullying(soul.hearts, Hearts.soul(killer).hearts);
+		HellState.Soul killerSoul = Hearts.soul(killer);
+		return !bullying(soul.hearts, killerSoul.hearts) && !repeatKill(dead.getUUID(), killerSoul, System.currentTimeMillis());
 	}
 
 	/**
@@ -174,6 +279,14 @@ public final class Fairness {
 			HellcraftMod.LOGGER.info("Cain's Mark on {} for killing {}", killer.getGameProfile().name(), dead.getGameProfile().name());
 			return false;
 		}
+		if (repeatKill(dead.getUUID(), killerSoul, System.currentTimeMillis())) {
+			String hours = hours((int) Math.round(HellConfig.get().repeatKillHours * 60));
+			Dialogue.notice(dead, Component.literal(killer.getGameProfile().name() + " took a heart from you less than " + hours + " ago, so you kept this one.")
+					.withStyle(ChatFormatting.GOLD));
+			Dialogue.notice(killer, Component.literal("You took a heart from " + dead.getGameProfile().name() + " less than " + hours
+					+ " ago: killing them again takes none.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			return false;
+		}
 		return true;
 	}
 
@@ -205,9 +318,18 @@ public final class Fairness {
 		return minutes % 60 == 0 ? (minutes / 60) + (minutes == 60 ? " hour" : " hours") : minutes + " minutes";
 	}
 
-	/** For the smoke test: the sanctuary circles and the half-your-hearts rule. */
+	/** For the smoke test: the sanctuary circles, the half-your-hearts rule and the repeat-kill rule. */
 	public static String selfTest() {
+		UUID dead = UUID.nameUUIDFromBytes("hellcraft-fairness-dead".getBytes());
+		HellState.Soul killer = new HellState.Soul();
+		long now = System.currentTimeMillis();
+		boolean fresh = repeatKill(dead, killer, now);
+		killer.takenFrom.put(dead.toString(), now - 60_000L);
+		boolean again = repeatKill(dead, killer, now);
+		killer.takenFrom.put(dead.toString(), now - (long) (HellConfig.get().repeatKillHours * 3_600_000L) - 60_000L);
+		boolean later = repeatKill(dead, killer, now);
 		return "Fairness test: sanctuary dark_wood=" + sanctuary(Circle.DARK_WOOD) + " limbo=" + sanctuary(Circle.LIMBO)
-				+ " lust=" + sanctuary(Circle.LUST) + "; 10 vs 25 bullying=" + bullying(10, 25) + ", 15 vs 25 bullying=" + bullying(15, 25);
+				+ " lust=" + sanctuary(Circle.LUST) + "; 10 vs 25 bullying=" + bullying(10, 25) + ", 15 vs 25 bullying=" + bullying(15, 25)
+				+ "; repeat first=" + fresh + " again=" + again + " later=" + later;
 	}
 }

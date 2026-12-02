@@ -34,6 +34,10 @@ public final class Waymarks {
 	/** How many waymarks one player may have. */
 	public static final int MAX_EACH = 48;
 	public static final int MAX_NAME = 32;
+	/** How many of a player's waymarks can be shared: everyone's shared ones go to every player. */
+	public static final int MAX_SHARED_EACH = 12;
+	/** Edits a player can make: 6 at once, then 2 a second (each shared change goes to every player). */
+	private static final net.thesmallthings.hellcraft.util.RateLimit EDITS = new net.thesmallthings.hellcraft.util.RateLimit(2, 6);
 	public static final int COLOURS = 8;
 
 	public static void register() {
@@ -41,28 +45,44 @@ public final class Waymarks {
 		PayloadTypeRegistry.serverboundPlay().register(WaymarkEditPayload.TYPE, WaymarkEditPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(WaymarkEditPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
+			if (!EDITS.allow(player.getUUID())) {
+				Dialogue.status(player, Component.literal("Too many waymark changes at once: wait a moment."));
+				send(player);
+				return;
+			}
 			String result = edit(player.level().getServer(), player.getUUID(), player.getGameProfile().name(), payload);
 			if (result != null) {
 				Dialogue.status(player, Component.literal(result));
+				send(player);
 			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> EDITS.forget(handler.getPlayer().getUUID()));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 	}
 
 	/** Places, changes or removes a waymark for a player; null if done, else a plain line saying why not. */
 	static String edit(MinecraftServer server, UUID who, String whoName, WaymarkEditPayload p) {
 		HellState state = HellState.get(server);
+		// who has to hear of it: the owner, and everyone if the mark is shared now or was before
+		boolean everyone;
 		if (p.remove()) {
-			boolean removed = state.waymarks.removeIf(w -> w.id() == p.id() && w.owner().equals(who));
-			if (!removed) {
+			int i = indexOf(state, p.id());
+			if (i < 0 || !state.waymarks.get(i).owner().equals(who)) {
 				return "That waymark isn't yours to remove.";
 			}
+			everyone = state.waymarks.remove(i).shared();
 		} else {
 			String name = clean(p.name());
 			int x = Mth.clamp(p.x(), -(int) InfernoGeometry.BORDER_RADIUS, (int) InfernoGeometry.BORDER_RADIUS);
 			int z = Mth.clamp(p.z(), -(int) InfernoGeometry.BORDER_RADIUS, (int) InfernoGeometry.BORDER_RADIUS);
 			int colour = Math.floorMod(p.colour(), COLOURS);
+			int index = p.id() == 0 ? -1 : indexOf(state, p.id());
+			boolean wasShared = index >= 0 && state.waymarks.get(index).shared();
+			if (p.shared() && !wasShared && state.waymarks.stream().filter(w -> w.owner().equals(who) && w.shared()).count() >= MAX_SHARED_EACH) {
+				return "You share " + MAX_SHARED_EACH + " waymarks already: unshare or remove one first.";
+			}
+			everyone = p.shared() || wasShared;
 			if (p.id() == 0) {
 				long mine = state.waymarks.stream().filter(w -> w.owner().equals(who)).count();
 				if (mine >= MAX_EACH) {
@@ -70,7 +90,7 @@ public final class Waymarks {
 				}
 				state.waymarks.add(new HellState.Waymark(state.nextWaymark++, who, whoName, name, x, z, colour, p.shared()));
 			} else {
-				int i = indexOf(state, p.id());
+				int i = index;
 				if (i < 0 || !state.waymarks.get(i).owner().equals(who)) {
 					return "That waymark isn't yours to change.";
 				}
@@ -79,7 +99,9 @@ public final class Waymarks {
 		}
 		state.setDirty();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			send(player);
+			if (everyone || player.getUUID().equals(who)) {
+				send(player);
+			}
 		}
 		return null;
 	}
@@ -151,11 +173,21 @@ public final class Waymarks {
 			if (!visible(state, a).isEmpty()) {
 				wrong.add("removing");
 			}
+			for (int k = 0; k < MAX_SHARED_EACH; k++) {
+				edit(server, a, "TestA", new WaymarkEditPayload(0, "Shared " + k, k, 0, 0, true, false));
+			}
+			if (edit(server, a, "TestA", new WaymarkEditPayload(0, "One too many", 0, 0, 0, true, false)) == null) {
+				wrong.add("no cap on shared waymarks");
+			}
+			String rate = net.thesmallthings.hellcraft.util.RateLimit.selfTest();
+			if (!rate.endsWith("3 at once, 1 a second later")) {
+				wrong.add(rate);
+			}
 		} finally {
 			state.waymarks.removeIf(w -> w.owner().equals(a) || w.owner().equals(b));
 			state.setDirty();
 		}
-		return wrong.isEmpty() ? "Waymarks test OK: placed, renamed, shared, guarded and removed" : "Waymarks test FAILED: " + String.join(", ", wrong);
+		return wrong.isEmpty() ? "Waymarks test OK: placed, renamed, shared, guarded, removed and capped" : "Waymarks test FAILED: " + String.join(", ", wrong);
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {

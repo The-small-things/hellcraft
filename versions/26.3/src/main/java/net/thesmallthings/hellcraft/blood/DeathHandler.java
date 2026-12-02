@@ -73,7 +73,7 @@ public final class DeathHandler {
 
 	@Nullable
 	private static ServerPlayer killer(ServerPlayer player) {
-		return player.getKillCredit() instanceof ServerPlayer killer && killer != player && !killer.isSpectator() ? killer : null;
+		return player.getKillCredit() instanceof ServerPlayer killer && killer != player && !killer.isSpectator() ? killer : Fairness.loggedOutFrom();
 	}
 
 	private static boolean savedByTotem(ServerPlayer player, DamageSource source) {
@@ -121,6 +121,7 @@ public final class DeathHandler {
 
 		LivingEntity credit = player.getKillCredit();
 		if (killer != null) {
+			Fairness.tookHeart(killer, player);
 			if (Hearts.add(killer, 1) > 0) {
 				Dialogue.notice(killer, Component.literal("You took a heart from " + name + ". +1 ❤").withStyle(ChatFormatting.DARK_RED));
 			} else {
