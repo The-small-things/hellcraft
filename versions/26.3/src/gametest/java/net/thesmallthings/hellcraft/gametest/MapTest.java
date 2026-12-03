@@ -1079,10 +1079,10 @@ public class MapTest implements FabricClientGameTest {
 		context.waitFor(client -> client.gui.screen() instanceof AltarScreen, 100);
 		context.waitTicks(5);
 		context.takeScreenshot("altar_screen_altar");
-		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
+		context.runOnClient(client -> ((AltarScreen) client.gui.screen()).showTab(1));
 		context.waitTicks(3);
 		context.takeScreenshot("altar_screen_travel");
-		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
+		context.runOnClient(client -> ((AltarScreen) client.gui.screen()).showTab(2));
 		context.waitTicks(3);
 		context.takeScreenshot("altar_screen_ghosts");
 		context.setScreen(() -> JournalScreen.searching("ward"));

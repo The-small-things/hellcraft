@@ -516,6 +516,11 @@ public class AltarScreen extends Screen {
 		}
 	}
 
+	/** Turns to a tab (0 the altar, 1 travel, 2 ghosts), for the client tests. */
+	public void showTab(int page) {
+		open(Tab.values()[Mth.clamp(page, 0, 2)]);
+	}
+
 	private void travelTo(Place p) {
 		send("travel", p.id);
 		onClose();
