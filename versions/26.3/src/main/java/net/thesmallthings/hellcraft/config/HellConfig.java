@@ -74,6 +74,8 @@ public class HellConfig {
 	public boolean onlookers = true;
 	/** About how many minutes pass, for each player, between one onlooker and the next. */
 	public int onlookerMinutes = 5;
+	/** At most this many onlookers stand at once on the whole server (each seen only by the player it watches). */
+	public int onlookersMax = 12;
 	/** The Keys of Peter: one set on the server, given by the angel at Purgatory's gate (KeysOfPeter). */
 	public boolean keysOfPeter = true;
 	/** How long the keys' holder may stay offline before the keys go back to the angel (hours). */

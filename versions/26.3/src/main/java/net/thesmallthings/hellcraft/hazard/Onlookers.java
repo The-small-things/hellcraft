@@ -120,8 +120,11 @@ public final class Onlookers {
 		if (now % 20 != 7 || !HellConfig.get().onlookers || !HellWorldgen.isInferno(server.overworld())) {
 			return;
 		}
-		double chance = 1.0 / Math.max(20, HellConfig.get().onlookerMinutes * 60);
+		double chance = chance(server.getPlayerCount());
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (LIVE.size() >= HellConfig.get().onlookersMax) {
+				break;
+			}
 			if (player.isSpectator() || watching(player.getUUID()) || !where(player) || player.getRandom().nextDouble() >= chance) {
 				continue;
 			}
@@ -140,6 +143,26 @@ public final class Onlookers {
 		}
 		Zone zone = InfernoGeometry.zoneAt(player.getX(), player.getZ());
 		return zone != Zone.DARK_WOOD && zone != Zone.JUDECCA;
+	}
+
+	/**
+	 * An onlooker is its viewer's alone (3.7): every other player is never sent it (mixin/EntityTrackingMixin), so on a
+	 * crowded server nobody sees another's shades. The self-test's onlooker (nobody's) is seen by all.
+	 */
+	public static boolean hiddenFrom(Entity entity, ServerPlayer player) {
+		if (LIVE.isEmpty()) {
+			return false;
+		}
+		Watch w = LIVE.get(entity.getUUID());
+		return w != null && !w.viewer.equals(NOBODY) && !w.viewer.equals(player.getUUID());
+	}
+
+	private static final UUID NOBODY = new UUID(0, 0);
+
+	/** At most this many onlookers stand at once on the whole server, and they come more rarely to each player in a crowd. */
+	static double chance(int online) {
+		double minutes = Math.max(20, HellConfig.get().onlookerMinutes * 60);
+		return 1.0 / minutes / Math.max(1.0, online / 20.0);
 	}
 
 	private static boolean watching(UUID viewer) {
@@ -255,9 +278,10 @@ public final class Onlookers {
 			}
 			ServerLevel level = (ServerLevel) m.level();
 			ServerPlayer viewer = server.getPlayerList().getPlayer(w.viewer);
+			// only its own viewer sees it, so only they make it fade (the self-test's, anyone)
 			ServerPlayer near = null;
 			for (ServerPlayer p : level.players()) {
-				if (!p.isSpectator() && p.distanceToSqr(m) < FADE * FADE) {
+				if (!p.isSpectator() && p.distanceToSqr(m) < FADE * FADE && (w.viewer.equals(NOBODY) || p.getUUID().equals(w.viewer))) {
 					near = p;
 				}
 			}
@@ -336,6 +360,9 @@ public final class Onlookers {
 		LIVE.remove(m.getUUID());
 		if (!m.isRemoved()) {
 			wrong.add("it didn't fade");
+		}
+		if (!(chance(100) < chance(20) && chance(20) == chance(5))) {
+			wrong.add("a crowd doesn't thin them");
 		}
 		Mannequin left = spawnAt(level, new Vec3(x + 2, ground, z), skinned(soul, "Farinata", "e30=", ""), null);
 		LIVE.remove(left.getUUID());

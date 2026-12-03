@@ -12,7 +12,8 @@
 		"MannequinAccess",
 		"PlayerMixin",
 		"AvatarMixin",
-		"SlotMixin"
+		"SlotMixin",
+		"EntityTrackingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
