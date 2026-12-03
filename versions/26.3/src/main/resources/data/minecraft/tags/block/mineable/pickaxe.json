@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "hellcraft:blood_ore",
-    "hellcraft:deepslate_blood_ore"
+    "hellcraft:deepslate_blood_ore",
+    "hellcraft:vigil_brazier",
+    "hellcraft:brimstone_vent",
+    "hellcraft:judgement_bell"
   ]
 }

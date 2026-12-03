@@ -221,6 +221,8 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.FoundingRests.register();
 		net.thesmallthings.hellcraft.blood.Sides.register();
 		net.thesmallthings.hellcraft.net.MapLayers.register();
+		net.thesmallthings.hellcraft.blood.AltarScreens.register();
+		net.thesmallthings.hellcraft.block.BlockUses.register();
 		net.thesmallthings.hellcraft.world.Protection.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();

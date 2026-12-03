@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "hellcraft:block/vigil_brazier"
+    },
+    "lit=true": {
+      "model": "hellcraft:block/vigil_brazier_lit"
+    }
+  }
+}

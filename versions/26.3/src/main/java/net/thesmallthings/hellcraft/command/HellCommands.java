@@ -452,6 +452,17 @@ public final class HellCommands {
 							Bounty.clear(ctx.getSource().getServer());
 							return reply(ctx.getSource(), "The bounty is cleared.");
 						})))
+				.then(Commands.literal("blocks")
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+								net.thesmallthings.hellcraft.block.BlockUses.selfTest(ctx.getSource().getServer())))))
+				.then(Commands.literal("altarscreen")
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+								net.thesmallthings.hellcraft.blood.AltarScreens.selfTest(ctx.getSource().getServer()))))
+						.then(Commands.literal("open").executes(ctx -> {
+							net.minecraft.server.level.ServerPlayer p = ctx.getSource().getPlayerOrException();
+							boolean shown = net.thesmallthings.hellcraft.blood.AltarScreens.offer(p, p.level(), p.blockPosition());
+							return reply(ctx.getSource(), shown ? "Sent the altar screen." : "This game can't show it (or altarScreen is off).");
+						})))
 				.then(Commands.literal("maplayers")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.net.MapLayers.selfTest()))))
 				.then(Commands.literal("crypt")

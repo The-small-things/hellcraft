@@ -397,5 +397,13 @@
   "item.hellcraft.blood_ore": "Blood Ore",
   "item.hellcraft.deepslate_blood_ore": "Deepslate Blood Ore",
   "block.hellcraft.blood_ore": "Blood Ore",
-  "block.hellcraft.deepslate_blood_ore": "Deepslate Blood Ore"
+  "block.hellcraft.deepslate_blood_ore": "Deepslate Blood Ore",
+  "item.hellcraft.vigil_brazier": "Vigil Brazier",
+  "item.hellcraft.brimstone_vent": "Brimstone Vent",
+  "item.hellcraft.snare": "Malebolge's Snare",
+  "item.hellcraft.judgement_bell": "Bell of Judgement",
+  "block.hellcraft.vigil_brazier": "Vigil Brazier",
+  "block.hellcraft.brimstone_vent": "Brimstone Vent",
+  "block.hellcraft.snare": "Malebolge's Snare",
+  "block.hellcraft.judgement_bell": "Bell of Judgement"
 }

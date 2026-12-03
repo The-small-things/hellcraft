@@ -304,6 +304,15 @@ public class HellConfig {
 	public int hellforgeMendFragments = 4;
 	/** Blood Altars can send you to any Virgil's Rest you have reached (and the Gate of Hell). */
 	public boolean travel = true;
+	/** Players with the mod get the Blood Altar's own screen (3.7); off, everyone gets the chest menus. */
+	public boolean altarScreen = true;
+	/** Minutes a Blood Fragment burns in a Vigil Brazier (3.7). */
+	public int brazierMinutes = 20;
+	/** No monster appears within this many blocks of a lit Vigil Brazier. */
+	public int brazierRadius = 24;
+	/** How far a Bell of Judgement shows the invisible, and how often it rings. */
+	public int bellRadius = 32;
+	public int bellCooldownSeconds = 30;
 	/** Seconds between one player's trips. */
 	public int travelCooldownSeconds = 120;
 	/** The Seven P's: a soul whose veins are full can ascend at a Blood Altar for more heart capacity and a virtue. */
@@ -464,6 +473,10 @@ public class HellConfig {
 		giantKillerRatio = Math.max(0, giantKillerRatio);
 		giantKillerHearts = Math.max(0, giantKillerHearts);
 		contractHours = Math.max(1, contractHours);
+		brazierMinutes = Math.max(1, brazierMinutes);
+		brazierRadius = Math.max(1, Math.min(128, brazierRadius));
+		bellRadius = Math.max(1, Math.min(128, bellRadius));
+		bellCooldownSeconds = Math.max(0, bellCooldownSeconds);
 		contractMaxHearts = Math.max(1, contractMaxHearts);
 		malebrancheHuntMinutes = Math.max(5, malebrancheHuntMinutes);
 		combatTagSeconds = Math.max(0, combatTagSeconds);

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hellcraft:block/snare",
+        "y": 0
+      },
+      {
+        "model": "hellcraft:block/snare",
+        "y": 90
+      },
+      {
+        "model": "hellcraft:block/snare",
+        "y": 180
+      },
+      {
+        "model": "hellcraft:block/snare",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -258,6 +258,10 @@ public final class HellItems {
 					output.accept(new ItemStack(BLOOD_VIAL));
 					output.accept(new ItemStack(BLOOD_ORE));
 					output.accept(new ItemStack(DEEPSLATE_BLOOD_ORE));
+					output.accept(new ItemStack(VIGIL_BRAZIER));
+					output.accept(new ItemStack(BRIMSTONE_VENT));
+					output.accept(new ItemStack(SNARE));
+					output.accept(new ItemStack(JUDGEMENT_BELL));
 					output.accept(BloodItems.bane(1));
 					output.accept(BloodItems.vigil(1));
 					output.accept(BloodItems.anchor(1));
@@ -286,8 +290,30 @@ public final class HellItems {
 	public static final Item BLOOD_ORE = blockItem("blood_ore", HellBlocks.BLOOD_ORE);
 	public static final Item DEEPSLATE_BLOOD_ORE = blockItem("deepslate_blood_ore", HellBlocks.DEEPSLATE_BLOOD_ORE);
 
+	/** The 3.7 blocks with uses (block/BlockUses): what each does is on the item. */
+	public static final Item VIGIL_BRAZIER = blockItem("vigil_brazier", HellBlocks.VIGIL_BRAZIER, new Item.Properties().component(DataComponents.LORE, lore(
+			line("Feed it Blood Fragments (right-click): each burns", ChatFormatting.GRAY),
+			line("20 minutes, up to four at once.", ChatFormatting.GRAY),
+			line("While it burns, no monster appears within 24 blocks.", ChatFormatting.GOLD))));
+	public static final Item BRIMSTONE_VENT = blockItem("brimstone_vent", HellBlocks.BRIMSTONE_VENT, new Item.Properties().component(DataComponents.LORE, lore(
+			line("Step on it to be thrown about 9 blocks up,", ChatFormatting.GRAY),
+			line("with Slow Falling to land softly.", ChatFormatting.GRAY),
+			line("Sneak to stand on it.", ChatFormatting.GOLD))));
+	public static final Item SNARE = blockItem("snare", HellBlocks.SNARE, new Item.Properties().component(DataComponents.LORE, lore(
+			line("A trap laid flat on the ground. Whoever walks", ChatFormatting.GRAY),
+			line("in without sneaking can barely move for 3 s", ChatFormatting.GRAY),
+			line("and glows through walls. Spent once sprung.", ChatFormatting.GOLD))));
+	public static final Item JUDGEMENT_BELL = blockItem("judgement_bell", HellBlocks.JUDGEMENT_BELL, new Item.Properties().component(DataComponents.LORE, lore(
+			line("Ring it (right-click): everything invisible", ChatFormatting.GRAY),
+			line("within 32 blocks glows for 10 s.", ChatFormatting.GRAY),
+			line("Rings once every 30 s.", ChatFormatting.GOLD))));
+
 	private static Item blockItem(String name, Block block) {
-		Item item = register(name, p -> new BlockItem(block, p), new Item.Properties());
+		return blockItem(name, block, new Item.Properties());
+	}
+
+	private static Item blockItem(String name, Block block, Item.Properties properties) {
+		Item item = register(name, p -> new BlockItem(block, p), properties);
 		// as vanilla's own block items do, so the block knows its item (pick block, drops)
 		((BlockItem) item).registerBlocks(Item.BY_BLOCK, item);
 		return item;

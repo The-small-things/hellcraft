@@ -3,6 +3,7 @@ package net.thesmallthings.hellcraft.client.nav;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -24,6 +25,7 @@ import net.thesmallthings.hellcraft.world.ShrineSites;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The Pilgrim's Journal (J), drawn as an open book: a leather cover and two parchment pages. The left page is the table of
@@ -34,16 +36,16 @@ import java.util.List;
  */
 public class JournalScreen extends Screen {
 	// ink on parchment
-	private static final int TITLE = 0xFF6E0E08;
-	private static final int HEADING = 0xFF6E0E08;
-	private static final int TEXT = 0xFF3A2414;
-	private static final int DIM = 0xFF8A7458;
-	private static final int PARCHMENT = 0xFFEADFC3;
-	private static final int PARCHMENT_DARK = 0xFFD6C49C;
-	private static final int LEATHER = 0xFF551810;
-	private static final int LEATHER_DARK = 0xFF2A0A06;
-	private static final int GOLD = 0xFFC09040;
-	private static final int RIBBON = 0xFFA82418;
+	static final int TITLE = 0xFF6E0E08;
+	static final int HEADING = 0xFF6E0E08;
+	static final int TEXT = 0xFF3A2414;
+	static final int DIM = 0xFF8A7458;
+	static final int PARCHMENT = 0xFFEADFC3;
+	static final int PARCHMENT_DARK = 0xFFD6C49C;
+	static final int LEATHER = 0xFF551810;
+	static final int LEATHER_DARK = 0xFF2A0A06;
+	static final int GOLD = 0xFFC09040;
+	static final int RIBBON = 0xFFA82418;
 	private static final int ROW = 18;
 	private static final int LINE = 10;
 	private static final String[] DIRECTIONS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
@@ -57,6 +59,9 @@ public class JournalScreen extends Screen {
 	private int bookH;
 	private int listScroll;
 	private int textScroll;
+	/** The search over the contents (3.7): page titles and every word on the pages. Kept between openings. */
+	private static String query = "";
+	private EditBox search;
 
 	/** A line of the open page, already wrapped. */
 	private record Line(FormattedCharSequence text, int colour) {
@@ -68,6 +73,12 @@ public class JournalScreen extends Screen {
 
 	public JournalScreen() {
 		super(Component.literal("Pilgrim's Journal"));
+	}
+
+	/** Opens the Journal with a search typed in (for the client tests). */
+	public static JournalScreen searching(String text) {
+		query = text;
+		return new JournalScreen();
 	}
 
 	/** Opens the Journal at a page (for the client tests). */
@@ -83,6 +94,15 @@ public class JournalScreen extends Screen {
 		bookX = (width - bookW) / 2;
 		bookY = (height - bookH) / 2;
 		selected = Mth.clamp(selected, 0, pageCount() - 1);
+		search = new EditBox(font, leftPageX() + 14, pageTop() + 27, spine() - 26 - (leftPageX() + 14), 14, Component.literal("Search"));
+		search.setMaxLength(40);
+		search.setValue(query);
+		search.setHint(Component.literal("Search the Journal").withColor(DIM));
+		search.setResponder(text -> {
+			query = text;
+			listScroll = 0;
+		});
+		addRenderableWidget(search);
 		reveal();
 	}
 
@@ -95,8 +115,50 @@ public class JournalScreen extends Screen {
 		return 1 + ClientNav.codex().size() + ClientNav.pages().size();
 	}
 
-	/** The table of contents, in sections. */
+	/** The table of contents, in sections, narrowed by the search: a section whose pages all miss is left out. */
 	private List<Row> index() {
+		String q = query.trim().toLowerCase(Locale.ROOT);
+		if (q.isEmpty()) {
+			return allRows();
+		}
+		List<Row> out = new ArrayList<>();
+		Row heading = null;
+		for (Row row : allRows()) {
+			if (row.heading) {
+				heading = row;
+			} else if (row.text.toLowerCase(Locale.ROOT).contains(q) || pageText(row.page).contains(q)) {
+				if (heading != null) {
+					out.add(heading);
+					heading = null;
+				}
+				out.add(row);
+			}
+		}
+		if (out.isEmpty()) {
+			out.add(new Row("Nothing matches \"" + query.trim() + "\"", -1, true, ItemStack.EMPTY));
+		}
+		return out;
+	}
+
+	/** A page's words, lower case, for the search. */
+	private static String pageText(int page) {
+		StringBuilder out = new StringBuilder();
+		List<Codex.Entry> codex = ClientNav.codex();
+		if (page >= 1 && page <= codex.size()) {
+			Codex.Entry e = codex.get(page - 1);
+			out.append(e.title()).append(' ').append(e.subtitle()).append(' ').append(String.join(" ", e.who())).append(' ')
+					.append(String.join(" ", e.fight())).append(' ').append(e.quote());
+		} else if (page > codex.size()) {
+			int guide = page - 1 - codex.size();
+			if (guide < ClientNav.pages().size()) {
+				Guide.Page p = ClientNav.pages().get(guide);
+				out.append(p.title()).append(' ').append(String.join(" ", p.lines()));
+			}
+		}
+		return out.toString().toLowerCase(Locale.ROOT);
+	}
+
+	private List<Row> allRows() {
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row("HERE AND NOW", -1, true, ItemStack.EMPTY));
 		rows.add(new Row("Where you are", 0, false, first(icons(0))));
@@ -178,7 +240,7 @@ public class JournalScreen extends Screen {
 	}
 
 	private int listTop() {
-		return pageTop() + 30;
+		return pageTop() + 46;
 	}
 
 	private int listRows() {
@@ -202,8 +264,9 @@ public class JournalScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		super.extractRenderState(g, mouseX, mouseY, a);
 		book(g);
+		// the search box goes on the page
+		super.extractRenderState(g, mouseX, mouseY, a);
 
 		// the left page: the table of contents
 		int lx = leftPageX();
@@ -239,7 +302,7 @@ public class JournalScreen extends Screen {
 			g.text(font, text, lx + 38, y + 5, open ? TITLE : TEXT, false);
 		}
 		scrollbar(g, spine() - 12, listTop(), visible * ROW, listScroll, visible, rows.size());
-		centred(g, Component.literal("← → turn the page   J closes"), lx + lw / 2, pageBottom() - 12, DIM);
+		centred(g, Component.literal(search != null && search.isFocused() ? "Enter opens the first match   Esc closes" : "← → turn the page   J closes"), lx + lw / 2, pageBottom() - 12, DIM);
 
 		// the right page: the open page
 		int rx = spine() + 8;
@@ -359,7 +422,7 @@ public class JournalScreen extends Screen {
 	}
 
 	/** A thin red rule with a diamond in the middle, under a page's title. */
-	private static void rule(GuiGraphicsExtractor g, int x0, int x1, int y) {
+	static void rule(GuiGraphicsExtractor g, int x0, int x1, int y) {
 		int mid = (x0 + x1) / 2;
 		g.fill(x0, y, mid - 4, y + 1, 0xA08E1C12);
 		g.fill(mid + 5, y, x1, y + 1, 0xA08E1C12);
@@ -367,7 +430,7 @@ public class JournalScreen extends Screen {
 	}
 
 	/** A slim scrollbar, when there's more than fits. */
-	private static void scrollbar(GuiGraphicsExtractor g, int x, int y, int height, int scroll, int visible, int total) {
+	static void scrollbar(GuiGraphicsExtractor g, int x, int y, int height, int scroll, int visible, int total) {
 		if (total <= visible) {
 			return;
 		}
@@ -636,6 +699,22 @@ public class JournalScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		if (search != null && search.isFocused()) {
+			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
+				for (Row row : index()) {
+					if (!row.heading) {
+						turn(row.page);
+						break;
+					}
+				}
+				search.setFocused(false);
+				setFocused(null);
+				return true;
+			}
+			if (event.key() != InputConstants.KEY_ESCAPE) {
+				return search.keyPressed(event) || super.keyPressed(event);
+			}
+		}
 		if (NavKeys.JOURNAL.matches(event)) {
 			onClose();
 			return true;

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hellcraft:snare"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hellcraft:blocks/snare"
+}

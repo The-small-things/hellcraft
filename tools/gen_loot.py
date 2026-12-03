@@ -344,6 +344,11 @@ TABLES["chests/blood_crypt"] = chest(
 TABLES["blocks/blood_ore"] = ore("blood_ore")
 TABLES["blocks/deepslate_blood_ore"] = ore("deepslate_blood_ore")
 
+# the 3.7 blocks with uses drop themselves (a sprung snare is gone: SnareBlock breaks it without drops)
+for _block in ("vigil_brazier", "brimstone_vent", "snare", "judgement_bell"):
+    TABLES["blocks/" + _block] = {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
+        {"type": "minecraft:item", "name": "hellcraft:" + _block}]}], "random_sequence": "hellcraft:blocks/" + _block}
+
 
 def main():
     for name, table in TABLES.items():

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:iron_chain",
+    "G": "minecraft:gold_ingot",
+    "F": "hellcraft:blood_fragment"
+  },
+  "pattern": [
+    " C ",
+    "GFG",
+    "G G"
+  ],
+  "result": {
+    "id": "hellcraft:judgement_bell"
+  }
+}

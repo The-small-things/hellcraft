@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hellcraft:vigil_brazier"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hellcraft:blocks/vigil_brazier"
+}

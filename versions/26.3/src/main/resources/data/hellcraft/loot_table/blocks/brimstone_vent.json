@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hellcraft:brimstone_vent"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hellcraft:blocks/brimstone_vent"
+}

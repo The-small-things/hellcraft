@@ -63,6 +63,45 @@ public final class HellBlocks {
 					.sound(SoundType.DEEPSLATE)
 					.lightLevel(state -> 3));
 
+	/** The Vigil Brazier (3.7, VigilBrazierBlock): fed fragments, it keeps monsters from appearing round it. */
+	public static final Block VIGIL_BRAZIER = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("vigil_brazier")), VigilBrazierBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.METAL)
+					.requiresCorrectToolForDrops()
+					.strength(3.5f, 6.0f)
+					.sound(SoundType.LANTERN)
+					.noOcclusion()
+					.lightLevel(state -> state.getValue(VigilBrazierBlock.LIT) ? 15 : 0));
+
+	/** The Brimstone Vent (3.7, BrimstoneVentBlock): throws whoever steps on it up into the air. */
+	public static final Block BRIMSTONE_VENT = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("brimstone_vent")), BrimstoneVentBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.COLOR_BLACK)
+					.requiresCorrectToolForDrops()
+					.strength(1.5f, 6.0f)
+					.sound(SoundType.BASALT)
+					.lightLevel(state -> 4));
+
+	/** Malebolge's Snare (3.7, SnareBlock): a trap that holds whoever walks into it. */
+	public static final Block SNARE = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("snare")), SnareBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.COLOR_RED)
+					.noCollision()
+					.noOcclusion()
+					.strength(0.2f)
+					.sound(SoundType.WOOL)
+					.pushReaction(PushReaction.DESTROY));
+
+	/** The Bell of Judgement (3.7, JudgementBellBlock): shows the invisible round it. */
+	public static final Block JUDGEMENT_BELL = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("judgement_bell")), JudgementBellBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.GOLD)
+					.requiresCorrectToolForDrops()
+					.strength(5.0f)
+					.sound(SoundType.ANVIL)
+					.noOcclusion()
+					.pushReaction(PushReaction.DESTROY));
+
 	/** Loads the class (the blocks register as it does). */
 	public static void register() {
 	}

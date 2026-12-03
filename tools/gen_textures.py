@@ -1213,6 +1213,87 @@ def blood_ore_textures():
 
 blood_ore_textures()
 
+
+# The 3.7 blocks with uses (HellBlocks, block/BlockUses): the Vigil Brazier's iron bowl and its coals (dead, and burning
+# with soul fire), the Brimstone Vent's blackstone with its sulphur-crusted mouth, Malebolge's Snare (a net of dark red
+# cord, the rest transparent) and the Bell of Judgement's bronze with a band of blood.
+def use_block_textures():
+    rnd = random.Random(3707)
+
+    def noise_fill(shades, power=1.0):
+        return [[hexc(shades[min(len(shades) - 1, int(rnd.random() ** power * len(shades)))]) for x in range(16)] for y in range(16)]
+
+    # the brazier's side: dark iron plates, riveted, a lighter rim along the top
+    side = noise_fill(["2c2c30", "34343a", "3c3c42"], 1.2)
+    for x in range(16):
+        side[0][x] = hexc("6a6a72")
+        side[1][x] = hexc("4a4a52")
+        side[15][x] = hexc("1c1c20")
+    for x in (2, 7, 13):
+        for y in range(2, 15):
+            side[y][x] = hexc("222226")
+    for x, y in ((4, 4), (10, 4), (4, 11), (10, 11)):
+        side[y][x] = hexc("7a7a84")
+        side[y + 1][x] = hexc("1c1c20")
+    png(os.path.join(OUT, "block", "vigil_brazier_side.png"), side)
+    # its coals: cold and grey, or alight with blue soul fire
+    for name, glow in (("vigil_brazier_top", False), ("vigil_brazier_top_lit", True)):
+        top = noise_fill(["141416", "1e1e22", "28282c"], 1.0)
+        for y in range(16):
+            for x in range(16):
+                if x in (0, 15) or y in (0, 15):
+                    top[y][x] = hexc("5a5a62")
+                elif rnd.random() < (0.22 if glow else 0.08):
+                    top[y][x] = hexc(rnd.choice(["3ad8e8", "72f0ff", "1aa6c0"]) if glow else rnd.choice(["3a3a3e", "4a4a50"]))
+        png(os.path.join(OUT, "block", name + ".png"), top)
+
+    # the vent: blackstone, its mouth a glowing slot crusted with sulphur
+    vside = noise_fill(["1a171c", "221e25", "2a252e", "332d38"], 1.3)
+    for _ in range(9):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        for k in range(rnd.randint(2, 4)):
+            vside[(y + k) % 16][(x + (k // 2)) % 16] = hexc(rnd.choice(["b8a020", "d8c040", "8a7a18"]))
+    png(os.path.join(OUT, "block", "brimstone_vent_side.png"), vside)
+    vtop = noise_fill(["1a171c", "221e25", "2a252e", "332d38"], 1.3)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 2.2:
+                vtop[y][x] = hexc("ffd040" if d < 1.2 else "f08a1a")
+            elif d < 3.4:
+                vtop[y][x] = hexc("3a0e08")
+            elif d < 5.2 and rnd.random() < 0.6:
+                vtop[y][x] = hexc(rnd.choice(["c8b030", "e0cc50", "9a8820"]))
+    png(os.path.join(OUT, "block", "brimstone_vent_top.png"), vtop)
+
+    # the snare: a diamond net of cord, knotted where the cords cross
+    net = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 6 == 0 or (x - y) % 6 == 0:
+                net[y][x] = hexc(rnd.choice(["5a0c10", "6e1218", "48080c"]))
+            if (x + y) % 6 == 0 and (x - y) % 6 == 0:
+                net[y][x] = hexc("2a0406")
+    png(os.path.join(OUT, "block", "snare.png"), net)
+
+    # the bell: bronze, lit from the left, a band of blood round its waist
+    bell = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            shade = ["5a3a10", "7a5418", "9a7020", "b88a30", "d0a848", "e8c868", "b88a30", "8a6018"][min(7, x // 2)]
+            c = hexc(shade)
+            if 6 <= y <= 8:
+                c = hexc(["5a0a0e", "7a1016", "9a1a20"][min(2, max(0, (x - 2) // 5))])
+            if y in (0, 15):
+                c = hexc("4a300c")
+            row.append(c)
+        bell.append(row)
+    png(os.path.join(OUT, "block", "judgement_bell.png"), bell)
+
+
+use_block_textures()
+
 # The title screen's logo (gui/title/hellcraft.png, 256x64, drawn by client/title/HellTitle like vanilla's 256x44 logo):
 # HELLCRAFT in thick blocky letters of hellstone, dark and cracked at the top and glowing molten at the foot, cut out
 # in black, with a deep red extrusion behind, fire licking up over the letters and blood dripping from them.

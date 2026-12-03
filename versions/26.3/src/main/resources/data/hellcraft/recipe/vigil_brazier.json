@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "F": "hellcraft:blood_fragment",
+    "B": "minecraft:iron_bars",
+    "S": "minecraft:soul_campfire"
+  },
+  "pattern": [
+    "IFI",
+    "BSB"
+  ],
+  "result": {
+    "id": "hellcraft:vigil_brazier"
+  }
+}

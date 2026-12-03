@@ -399,6 +399,12 @@ fi
 if [ "$MC_VERSION" != "1.21.1" ]; then
   layers=$(rcon "hellcraft maplayers test")
   echo "$layers" | grep -q "golden apple; stall|1|-2|A/B|c" || { echo "The Map of Hell's layers are wrong: $layers"; exit 1; }
+  altarscreen=$(rcon "hellcraft altarscreen test")
+  echo "$altarscreen"
+  echo "$altarscreen" | grep -q "gate group=The Gate of Hell; rest group=.*; fields=9; on=true" || { echo "The Blood Altar screen's places are wrong"; exit 1; }
+  blocks=$(rcon "hellcraft blocks test")
+  echo "$blocks"
+  echo "$blocks" | grep -q "brazier fed=true guards near=true far=false gone=false; snare=true; bell=0 again=-1; vent=9; items=true" || { echo "The new blocks are wrong"; exit 1; }
   prot=$(rcon "hellcraft protect test")
   echo "$prot"
   echo "$prot" | grep -q "gate=true gate deep=false dis=true lair=true castle=true wilds=false" || { echo "Landmark protection is wrong"; exit 1; }

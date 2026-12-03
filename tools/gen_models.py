@@ -475,9 +475,12 @@ ITEM_NAMES = {
     "keys_of_peter": "The Keys of Peter", "ariadnes_thread": "Ariadne's Thread",
     "halo": "Halo", "seraph_wings": "Seraph Wings", "beatrices_rose": "Beatrice's Rose",
     "blood_ore": "Blood Ore", "deepslate_blood_ore": "Deepslate Blood Ore",
+    "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent", "snare": "Malebolge's Snare",
+    "judgement_bell": "Bell of Judgement",
 }
 BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood", "blood_ore": "Blood Ore",
-               "deepslate_blood_ore": "Deepslate Blood Ore"}
+               "deepslate_blood_ore": "Deepslate Blood Ore", "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent",
+               "snare": "Malebolge's Snare", "judgement_bell": "Bell of Judgement"}
 ENTITY_NAMES = {
     "test_rig": "Test Rig", "minos": "Minos", "cerberus": "Cerberus", "plutus": "Plutus", "rolling_coin": "Plutus's Coin",
     "phlegyas": "Phlegyas", "ferry": "Phlegyas's Ferry", "hoarder": "Hoarder", "shade": "Shade", "lovers": "The Lovers",
@@ -511,6 +514,20 @@ def item_recipes():
         "type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": ["minecraft:glass_bottle", "hellcraft:blood_fragment", "hellcraft:blood_fragment", "hellcraft:blood_fragment"],
         "result": {"id": "hellcraft:blood_vial"}})
+    # the 3.7 blocks with uses (block/BlockUses)
+    shaped = [
+        ("vigil_brazier", ["IFI", "BSB"], {"I": "minecraft:iron_ingot", "F": "hellcraft:blood_fragment", "B": "minecraft:iron_bars",
+                                            "S": "minecraft:soul_campfire"}, 1),
+        ("brimstone_vent", ["KFK", "KMK", "KKK"], {"K": "minecraft:blackstone", "F": "hellcraft:blood_fragment", "M": "minecraft:magma_block"}, 2),
+        ("snare", ["S S", " F ", "S S"], {"S": "minecraft:string", "F": "hellcraft:blood_fragment"}, 4),
+        ("judgement_bell", [" C ", "GFG", "G G"], {"C": "minecraft:iron_chain", "G": "minecraft:gold_ingot", "F": "hellcraft:blood_fragment"}, 1),
+    ]
+    for rid, pattern, key, count in shaped:
+        result = {"id": "hellcraft:" + rid}
+        if count > 1:
+            result["count"] = count
+        write(os.path.join(DATA, "recipe", rid + ".json"), {
+            "type": "minecraft:crafting_shaped", "category": "misc", "key": key, "pattern": pattern, "result": result})
 
 
 # Hellcraft's blocks (HellBlocks.java): block models and blockstates
@@ -533,10 +550,70 @@ def blocks():
               {"parent": "minecraft:block/cube_all", "textures": {"all": "hellcraft:block/" + ore}})
         write(os.path.join(ASSETS, "blockstates", ore + ".json"), {"variants": {"": {"model": "hellcraft:block/" + ore}}})
         write(os.path.join(ASSETS, "items", ore + ".json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/" + ore}})
-    # mined with an iron pickaxe or better, like diamond ore
-    for tag in ("mineable/pickaxe", "needs_iron_tool"):
-        write(os.path.join(DATA, "..", "minecraft", "tags", "block", tag + ".json"),
-              {"replace": False, "values": ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore"]})
+    use_blocks()
+    # mined with an iron pickaxe or better, like diamond ore; the 3.7 blocks with any pickaxe
+    for tag, values in (("mineable/pickaxe", ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore", "hellcraft:vigil_brazier",
+                                              "hellcraft:brimstone_vent", "hellcraft:judgement_bell"]),
+                        ("needs_iron_tool", ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore"])):
+        write(os.path.join(DATA, "..", "minecraft", "tags", "block", tag + ".json"), {"replace": False, "values": values})
+
+
+def element(frm, to, textures, shade=True):
+    """A model element: faces named by their textures ({"north": "#side", ...}), uv from the element's own bounds."""
+    el = {"from": frm, "to": to, "faces": {face: {"texture": tex} for face, tex in textures.items()}}
+    if not shade:
+        el["shade"] = False
+    return el
+
+
+def use_blocks():
+    """The 3.7 blocks with uses (HellBlocks, block/BlockUses): models, blockstates and item definitions."""
+    six = lambda side, top=None, bottom=None: {"north": side, "south": side, "east": side, "west": side, "up": top or side,
+                                               "down": bottom or side}
+    # the Vigil Brazier: an iron bowl on four legs; lit, two crossed sheets of soul fire stand in it
+    legs = [element([x, 0, z], [x + 2, 6, z + 2], six("#side")) for x in (3, 11) for z in (3, 11)]
+    bowl = element([2, 5, 2], [14, 10, 14], six("#side", "#top"))
+    rim = [element([2, 10, 2], [14, 11, 3], six("#side")), element([2, 10, 13], [14, 11, 14], six("#side")),
+           element([2, 10, 3], [3, 11, 13], six("#side")), element([13, 10, 3], [14, 11, 13], six("#side"))]
+    fire = [element([3, 10, 8], [13, 18, 8], {"north": "#fire", "south": "#fire"}, shade=False),
+            element([8, 10, 3], [8, 18, 13], {"east": "#fire", "west": "#fire"}, shade=False)]
+    for name, top, lit in (("vigil_brazier", "vigil_brazier_top", False), ("vigil_brazier_lit", "vigil_brazier_top_lit", True)):
+        textures = {"particle": "hellcraft:block/vigil_brazier_side", "side": "hellcraft:block/vigil_brazier_side",
+                    "top": "hellcraft:block/" + top}
+        if lit:
+            textures["fire"] = "minecraft:block/soul_fire_0"
+        write(os.path.join(ASSETS, "models", "block", name + ".json"),
+              {"textures": textures, "elements": legs + [bowl] + rim + (fire if lit else [])})
+    write(os.path.join(ASSETS, "blockstates", "vigil_brazier.json"), {"variants": {
+        "lit=false": {"model": "hellcraft:block/vigil_brazier"}, "lit=true": {"model": "hellcraft:block/vigil_brazier_lit"}}})
+    write(os.path.join(ASSETS, "items", "vigil_brazier.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/vigil_brazier"}})
+    # the Brimstone Vent: a cube, its mouth on top
+    write(os.path.join(ASSETS, "models", "block", "brimstone_vent.json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": "hellcraft:block/brimstone_vent_top", "side": "hellcraft:block/brimstone_vent_side", "bottom": "hellcraft:block/brimstone_vent_side"}})
+    write(os.path.join(ASSETS, "blockstates", "brimstone_vent.json"), {"variants": {"": {"model": "hellcraft:block/brimstone_vent"}}})
+    write(os.path.join(ASSETS, "items", "brimstone_vent.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/brimstone_vent"}})
+    # the Snare: a sheet of net a hair above the ground, turned four ways; carried as a flat picture of itself
+    write(os.path.join(ASSETS, "models", "block", "snare.json"), {"ambientocclusion": False, "textures": {
+        "particle": "hellcraft:block/snare", "net": "hellcraft:block/snare"},
+        "elements": [element([0, 0.25, 0], [16, 0.25, 16], {"up": "#net", "down": "#net"})]})
+    write(os.path.join(ASSETS, "blockstates", "snare.json"), {"variants": {
+        "": [{"model": "hellcraft:block/snare", "y": rot} for rot in (0, 90, 180, 270)]}})
+    write(os.path.join(ASSETS, "models", "item", "snare.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "hellcraft:block/snare"}})
+    write(os.path.join(ASSETS, "items", "snare.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:item/snare"}})
+    # the Bell of Judgement: a bronze bell hung from a dark oak yoke on a blackstone plinth
+    bell_tex = {"particle": "hellcraft:block/judgement_bell", "bell": "hellcraft:block/judgement_bell",
+                "plinth": "minecraft:block/polished_blackstone", "wood": "minecraft:block/dark_oak_log"}
+    write(os.path.join(ASSETS, "models", "block", "judgement_bell.json"), {"textures": bell_tex, "elements": [
+        element([3, 0, 3], [13, 2, 13], six("#plinth")),
+        element([3, 2, 7], [5, 14, 9], six("#wood")),
+        element([11, 2, 7], [13, 14, 9], six("#wood")),
+        element([5, 12, 7], [11, 14, 9], six("#wood")),
+        element([7, 10, 7], [9, 12, 9], six("#bell")),
+        element([6, 5, 6], [10, 10, 10], six("#bell")),
+        element([5, 3, 5], [11, 5, 11], six("#bell")),
+    ]})
+    write(os.path.join(ASSETS, "blockstates", "judgement_bell.json"), {"variants": {"": {"model": "hellcraft:block/judgement_bell"}}})
+    write(os.path.join(ASSETS, "items", "judgement_bell.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/judgement_bell"}})
 
 
 def main():
@@ -558,6 +635,8 @@ def main():
             m = json.load(open(os.path.join(root, f)))
             for tex in m.get("textures", {}).values():
                 ns, path = tex.split(":")
+                if ns == "minecraft":
+                    continue  # vanilla's own (soul fire, blackstone, dark oak)
                 assert os.path.exists(os.path.join(ASSETS, "textures", path + ".png")), (f, tex)
     print("Wrote %d item definitions." % (len(FLAT_ITEMS) + 2 + len(GUARDIANS)))
 

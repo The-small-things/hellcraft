@@ -23,6 +23,7 @@ import net.thesmallthings.hellcraft.blood.TravelMenu;
 import net.thesmallthings.hellcraft.client.dialogue.DialogueHud;
 import net.thesmallthings.hellcraft.client.layer.SoulFlocks;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
+import net.thesmallthings.hellcraft.client.nav.AltarScreen;
 import net.thesmallthings.hellcraft.client.nav.JournalScreen;
 import net.thesmallthings.hellcraft.client.nav.LayerCard;
 import net.thesmallthings.hellcraft.client.nav.MapOfHellScreen;
@@ -247,6 +248,7 @@ public class MapTest implements FabricClientGameTest {
 			arenaTeleport(context, server, connection);
 			restNames(context, server, connection);
 			dialogueBox(context, server);
+			altarScreen(context, server);
 			nobleCastle(context, server, connection);
 			setPieces(context, server, connection);
 			layerRules(context, server, connection);
@@ -1068,6 +1070,39 @@ public class MapTest implements FabricClientGameTest {
 	 * sends one of each at once; the box shows them one at a time, most important first (the headline, then the shout,
 	 * then the tip and the notice), with the status word under the first.
 	 */
+	/**
+	 * A Blood Altar's own screen (3.7), sent by the server as for a real right-click: its three tabs; then the Journal with a
+	 * search typed in.
+	 */
+	private static void altarScreen(ClientGameTestContext context, TestDedicatedServerContext server) {
+		server.runCommand("execute as Player0 run hellcraft altarscreen open");
+		context.waitFor(client -> client.screen instanceof AltarScreen, 100);
+		context.waitTicks(5);
+		context.takeScreenshot("altar_screen_altar");
+		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
+		context.waitTicks(3);
+		context.takeScreenshot("altar_screen_travel");
+		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
+		context.waitTicks(3);
+		context.takeScreenshot("altar_screen_ghosts");
+		context.setScreen(() -> JournalScreen.searching("ward"));
+		context.waitTicks(5);
+		context.takeScreenshot("journal_search");
+		context.setScreen(() -> JournalScreen.searching(""));
+		context.setScreen(() -> null);
+		// the 3.7 blocks with uses, set out in front of the player: a lit brazier, a snare, the bell and a vent
+		server.runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 180 30");
+		server.runCommand("execute at Player0 run fill ~-3 ~ ~-6 ~3 ~3 ~-1 air");
+		server.runCommand("execute at Player0 run fill ~-3 ~-1 ~-6 ~3 ~-1 ~-1 polished_blackstone");
+		server.runCommand("execute at Player0 run setblock ~-2 ~ ~-4 hellcraft:vigil_brazier[lit=true,fuel=2]");
+		server.runCommand("execute at Player0 run setblock ~ ~ ~-2 hellcraft:snare");
+		server.runCommand("execute at Player0 run setblock ~ ~ ~-4 hellcraft:judgement_bell");
+		server.runCommand("execute at Player0 run setblock ~2 ~ ~-4 hellcraft:brimstone_vent");
+		context.waitTicks(20);
+		context.takeScreenshot("blocks_37");
+		server.runCommand("execute at Player0 run fill ~-3 ~ ~-6 ~3 ~3 ~-1 air");
+	}
+
 	private static void dialogueBox(ClientGameTestContext context, TestDedicatedServerContext server) {
 		context.waitFor(client -> DialogueHud.idle(), 1200);
 		int before = context.computeOnClient(client -> DialogueHud.shown());

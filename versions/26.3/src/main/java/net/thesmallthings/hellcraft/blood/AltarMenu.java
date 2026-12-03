@@ -45,6 +45,10 @@ public final class AltarMenu {
 	private static final int MAX_GHOSTS = 9;
 
 	public static void open(ServerPlayer player, ServerLevel level, BlockPos altar) {
+		if (AltarScreens.offer(player, level, altar)) {
+			// the altar's own screen, for games with the mod
+			return;
+		}
 		HellConfig config = HellConfig.get();
 		int carried = BloodItems.countHearts(player);
 		int cost = config.reviveCostHearts;
