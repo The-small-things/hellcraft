@@ -215,6 +215,14 @@ public class HellConfig {
 	public int cainBountyHearts = 2;
 	/** Killing a soul whose heart you took less than this many hours ago takes none (0 = no limit). */
 	public double repeatKillHours = 2.0;
+	/** Heavy hearts: a soul with more than this many hearts loses two when a death costs hearts (0 = off). */
+	public int heavyHeartsAbove = 15;
+	/** Diminishing returns: a killer with more than this many hearts gets half a heart in Blood Fragments, not a heart (0 = off). */
+	public int slowGainAbove = 15;
+	/** Giant-killer: killing a soul with at least this many times your hearts pays extra Blood Hearts (0 = off). */
+	public double giantKillerRatio = 1.5;
+	/** Blood Hearts paid for a giant kill. */
+	public int giantKillerHearts = 1;
 	/**
 	 * Seconds a player stays in combat after hitting or being hit by another player. Logging out in combat counts as a
 	 * death (to the one fighting them), and Blood Altars won't carry anyone in combat (0 = off).
@@ -439,6 +447,10 @@ public class HellConfig {
 		cainMarkMinutes = Math.max(1, cainMarkMinutes);
 		cainBountyHearts = Math.max(0, cainBountyHearts);
 		repeatKillHours = Math.max(0, repeatKillHours);
+		heavyHeartsAbove = Math.max(0, heavyHeartsAbove);
+		slowGainAbove = Math.max(0, slowGainAbove);
+		giantKillerRatio = Math.max(0, giantKillerRatio);
+		giantKillerHearts = Math.max(0, giantKillerHearts);
 		contractHours = Math.max(1, contractHours);
 		contractMaxHearts = Math.max(1, contractMaxHearts);
 		malebrancheHuntMinutes = Math.max(5, malebrancheHuntMinutes);

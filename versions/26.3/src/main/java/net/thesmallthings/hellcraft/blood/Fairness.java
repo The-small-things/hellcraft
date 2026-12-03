@@ -227,6 +227,30 @@ public final class Fairness {
 	}
 
 	/**
+	 * Heavy hearts: how many hearts a death costs a soul holding {@code hearts}. Above {@code heavyHeartsAbove} it is
+	 * two (the second is lost to Hell, not passed on), so staying on top is a risk.
+	 */
+	public static int heartsLost(int hearts) {
+		int above = HellConfig.get().heavyHeartsAbove;
+		return Math.min(hearts, above > 0 && hearts > above ? 2 : 1);
+	}
+
+	/**
+	 * Diminishing returns: Blood Fragments a killer holding {@code hearts} gets instead of a whole heart, or 0 for a
+	 * whole heart as usual. Above {@code slowGainAbove} a kill pays half a heart in fragments.
+	 */
+	public static int slowGainFragments(int hearts) {
+		HellConfig config = HellConfig.get();
+		return config.slowGainAbove > 0 && hearts > config.slowGainAbove ? Math.max(1, config.fragmentsPerHeart / 2) : 0;
+	}
+
+	/** Giant-killer: true when the dead soul had at least {@code giantKillerRatio} times the killer's hearts. */
+	public static boolean giantKill(int victimHearts, int killerHearts) {
+		double ratio = HellConfig.get().giantKillerRatio;
+		return ratio > 0 && HellConfig.get().giantKillerHearts > 0 && victimHearts >= ratio * Math.max(1, killerHearts);
+	}
+
+	/**
 	 * Whether this death costs the dead their heart: never during newcomer grace, never when the killer had more than
 	 * twice their hearts, and for deaths to monsters only if the server says so.
 	 */
@@ -322,7 +346,7 @@ public final class Fairness {
 		return minutes % 60 == 0 ? (minutes / 60) + (minutes == 60 ? " hour" : " hours") : minutes + " minutes";
 	}
 
-	/** For the smoke test: the sanctuary circles, the half-your-hearts rule and the repeat-kill rule. */
+	/** For the smoke test: the sanctuary circles, the half-your-hearts rule, the repeat-kill rule and the snowball rules. */
 	public static String selfTest() {
 		UUID dead = UUID.nameUUIDFromBytes("hellcraft-fairness-dead".getBytes());
 		HellState.Soul killer = new HellState.Soul();
@@ -334,6 +358,9 @@ public final class Fairness {
 		boolean later = repeatKill(dead, killer, now);
 		return "Fairness test: sanctuary dark_wood=" + sanctuary(Circle.DARK_WOOD) + " limbo=" + sanctuary(Circle.LIMBO)
 				+ " lust=" + sanctuary(Circle.LUST) + "; 10 vs 25 bullying=" + bullying(10, 25) + ", 15 vs 25 bullying=" + bullying(15, 25)
-				+ "; repeat first=" + fresh + " again=" + again + " later=" + later;
+				+ "; repeat first=" + fresh + " again=" + again + " later=" + later
+				+ "; lost at 15=" + heartsLost(15) + " at 16=" + heartsLost(16) + " at 1=" + heartsLost(1)
+				+ "; gain at 15=" + slowGainFragments(15) + " at 16=" + slowGainFragments(16)
+				+ "; giant 10 vs 15=" + giantKill(15, 10) + " 10 vs 14=" + giantKill(14, 10);
 	}
 }

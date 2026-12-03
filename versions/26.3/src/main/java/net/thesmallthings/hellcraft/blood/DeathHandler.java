@@ -120,18 +120,37 @@ public final class DeathHandler {
 			}
 			return;
 		}
-		soul.hearts = Math.max(0, soul.hearts - 1);
+		int victimHearts = soul.hearts;
+		int lost = Fairness.heartsLost(victimHearts);
+		soul.hearts = Math.max(0, soul.hearts - lost);
 		state.setDirty();
+		if (lost > 1) {
+			Dialogue.notice(player, Component.literal("Heavy hearts: with more than " + config.heavyHeartsAbove + " hearts, a death costs " + lost
+					+ ". -" + lost + " ❤").withStyle(ChatFormatting.DARK_RED));
+		}
 
 		LivingEntity credit = player.getKillCredit();
 		if (killer != null) {
 			Fairness.tookHeart(killer, player);
 			Contracts.onKill(player, killer);
-			if (Hearts.add(killer, 1) > 0) {
+			int killerHearts = Hearts.soul(killer).hearts;
+			int fragments = Fairness.slowGainFragments(killerHearts);
+			if (fragments > 0) {
+				BloodItems.give(killer, BloodItems.fragment(fragments));
+				Dialogue.notice(killer, Component.literal("You killed " + name + ". With more than " + config.slowGainAbove
+						+ " hearts, a kill pays half a heart: " + fragments + " Blood Fragments.").withStyle(ChatFormatting.DARK_RED));
+			} else if (Hearts.add(killer, 1) > 0) {
 				Dialogue.notice(killer, Component.literal("You took a heart from " + name + ". +1 ❤").withStyle(ChatFormatting.DARK_RED));
 			} else {
 				BloodItems.give(killer, BloodItems.heart(1));
 				Dialogue.notice(killer, Component.literal("You're at max hearts, so " + name + "'s heart was given to you as a Blood Heart item.").withStyle(ChatFormatting.DARK_RED));
+			}
+			if (Fairness.giantKill(victimHearts, killerHearts)) {
+				int extra = config.giantKillerHearts;
+				BloodItems.give(killer, BloodItems.heart(extra));
+				News.announce(player.level().getServer(), Component.literal("⚔ Giant-killer: ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+						.append(Component.literal(killer.getGameProfile().name() + " (" + killerHearts + " ❤) brought down " + name + " (" + victimHearts
+								+ " ❤) and earned " + extra + (extra == 1 ? " Blood Heart." : " Blood Hearts.")).withStyle(ChatFormatting.GOLD)));
 			}
 		} else if (config.naturalDeathDropsHeart) {
 			ItemEntity drop = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), BloodItems.heart(1));
