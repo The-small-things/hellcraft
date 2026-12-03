@@ -2,8 +2,10 @@ package net.thesmallthings.hellcraft.block;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -38,6 +40,28 @@ public final class HellBlocks {
 					.ignitedByLava()
 					.pushReaction(PushReaction.POPPED)
 					.noLootTable());
+
+	/**
+	 * Blood Ore (3.7): veins of crystallised blood in the rock, about as rare as diamonds (richest under the river of
+	 * blood, Phlegethon). Needs an iron pickaxe; drops Blood Fragments (more with Fortune), itself with Silk Touch. A faint
+	 * red glow gives it away in the dark. Its loot tables are from tools/gen_loot.py, its art from gen_textures/gen_models.
+	 */
+	public static final Block BLOOD_ORE = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("blood_ore")),
+			p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.STONE)
+					.requiresCorrectToolForDrops()
+					.strength(3.0f, 3.0f)
+					.lightLevel(state -> 3));
+
+	public static final Block DEEPSLATE_BLOOD_ORE = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("deepslate_blood_ore")),
+			p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.DEEPSLATE)
+					.requiresCorrectToolForDrops()
+					.strength(4.5f, 3.0f)
+					.sound(SoundType.DEEPSLATE)
+					.lightLevel(state -> 3));
 
 	/** Loads the class (the blocks register as it does). */
 	public static void register() {

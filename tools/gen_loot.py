@@ -311,6 +311,40 @@ def leaves(wood):
     ], "random_sequence": "minecraft:blocks/%s_leaves" % wood}
 
 
+def ore(block):
+    """Blood Ore (HellBlocks): itself with Silk Touch, else 1-2 Blood Fragments, more with Fortune (like diamonds)."""
+    return {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
+        {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": "hellcraft:" + block},
+        {"type": "minecraft:item", "name": "hellcraft:blood_fragment", "modifier": [
+            {"type": "minecraft:set_count", "count": uniform(1, 2)},
+            {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+            {"type": "minecraft:explosion_decay"}]}]}]}],
+        "random_sequence": "hellcraft:blocks/" + block}
+
+
+# the Blood Crypts (3.7, BloodCryptFeature): grave goods, blood, and now and then a heart
+TABLES["chests/blood_crypt"] = chest(
+    pool(4, 7, [
+        item("bone", 12, 3, 9),
+        item("rotten_flesh", 8, 2, 6),
+        item("candle", 6, 1, 4),
+        item("gold_ingot", 8, 1, 5),
+        item("iron_ingot", 8, 2, 6),
+        item("diamond", 3, 1, 2),
+        item("emerald", 4, 1, 3),
+        item("experience_bottle", 5, 2, 6),
+        item("name_tag", 2),
+        item("golden_apple", 3),
+        fragments(12, 2, 5),
+        item("hellcraft:blood_vial", 5, 1, 2),
+        vigils(4),
+        book(5, 15, 30),
+    ]),
+    pool(1, 1, [item("hellcraft:blood_heart", 1), item("hellcraft:soul_anchor", 2), item("enchanted_golden_apple", 1), empty(12)]))
+TABLES["blocks/blood_ore"] = ore("blood_ore")
+TABLES["blocks/deepslate_blood_ore"] = ore("deepslate_blood_ore")
+
+
 def main():
     for name, table in TABLES.items():
         write(os.path.join(DATA, name + ".json"), table)

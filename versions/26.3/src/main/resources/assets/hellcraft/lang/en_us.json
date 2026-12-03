@@ -393,5 +393,9 @@
   "subtitles.hellcraft.thief.ambient": "Thief hisses",
   "subtitles.hellcraft.thief.hurt": "Thief hurts",
   "subtitles.hellcraft.thief.death": "Thief dies",
-  "item.hellcraft.blood_vial": "Blood Vial"
+  "item.hellcraft.blood_vial": "Blood Vial",
+  "item.hellcraft.blood_ore": "Blood Ore",
+  "item.hellcraft.deepslate_blood_ore": "Deepslate Blood Ore",
+  "block.hellcraft.blood_ore": "Blood Ore",
+  "block.hellcraft.deepslate_blood_ore": "Deepslate Blood Ore"
 }

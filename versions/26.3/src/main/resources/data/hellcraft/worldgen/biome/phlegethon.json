@@ -112,7 +112,8 @@
     [],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "hellcraft:blood_crypt"
     ],
     [],
     [],
@@ -142,7 +143,9 @@
       "minecraft:ore_lapis",
       "minecraft:ore_lapis_buried",
       "minecraft:ore_copper",
-      "hellcraft:ore_quartz_crust"
+      "hellcraft:ore_quartz_crust",
+      "hellcraft:ore_blood",
+      "hellcraft:ore_blood_phlegethon"
     ],
     [],
     [

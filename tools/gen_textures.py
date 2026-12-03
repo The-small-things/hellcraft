@@ -1175,6 +1175,44 @@ def thorns_textures():
 
 thorns_textures()
 
+
+# ------------------------------------------------------------------------------------ Blood Ore (3.7)
+# block/blood_ore and block/deepslate_blood_ore: the rock (stone's speckled grey, or deepslate's dark streaks) with
+# five clusters of crystallised blood: a near-black rim, deep red, bright red and a pale glint on top.
+
+def blood_ore_textures():
+    rnd = random.Random(7731)
+
+    def rock(deep):
+        if deep:
+            shades = ["3a3a3e", "45454a", "505055", "5c5c62"]
+            band = [rnd.uniform(-0.6, 0.6) for _ in range(16)]
+            return [[hexc(shades[max(0, min(3, int((rnd.random() * 0.7 + 0.15 + band[y] * 0.5) * 4)))]) for x in range(16)]
+                    for y in range(16)]
+        shades = ["6a6a6a", "767676", "7f7f7f", "8b8b8b", "959595"]
+        return [[hexc(shades[min(4, int(rnd.random() ** 1.3 * 5))]) for x in range(16)] for y in range(16)]
+
+    # each cluster: (left, top, shape rows), "o" rim, "r" deep red, "R" bright, "w" glint
+    clusters = [
+        (1, 1, [" oo ", "oRro", "orro", " oo "]),
+        (9, 2, [" ooo", "oRwr", "orro", " oo "]),
+        (3, 8, ["oo  ", "oRo ", "orro", " oo "]),
+        (10, 9, [" oo ", "oRRo", "owro", "orr ", " oo "]),
+        (6, 5, [" o ", "oRo", " o "]),
+    ]
+    colour = {"o": "3a050a", "r": "8e0c16", "R": "d01c28", "w": "ff8a8a"}
+    for name, deep in (("blood_ore", False), ("deepslate_blood_ore", True)):
+        pixels = rock(deep)
+        for left, top, rows in clusters:
+            for dy, row in enumerate(rows):
+                for dx, ch in enumerate(row):
+                    if ch != " ":
+                        pixels[(top + dy) % 16][(left + dx) % 16] = hexc(colour[ch])
+        png(os.path.join(OUT, "block", name + ".png"), pixels)
+
+
+blood_ore_textures()
+
 # The title screen's logo (gui/title/hellcraft.png, 256x64, drawn by client/title/HellTitle like vanilla's 256x44 logo):
 # HELLCRAFT in thick blocky letters of hellstone, dark and cracked at the top and glowing molten at the foot, cut out
 # in black, with a deep red extrusion behind, fire licking up over the letters and blood dripping from them.

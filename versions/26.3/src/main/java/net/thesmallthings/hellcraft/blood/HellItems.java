@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -20,7 +21,9 @@ import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Block;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.block.HellBlocks;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import org.jetbrains.annotations.Nullable;
 
@@ -253,6 +256,8 @@ public final class HellItems {
 					output.accept(BloodItems.heart(1));
 					output.accept(BloodItems.fragment(1));
 					output.accept(new ItemStack(BLOOD_VIAL));
+					output.accept(new ItemStack(BLOOD_ORE));
+					output.accept(new ItemStack(DEEPSLATE_BLOOD_ORE));
 					output.accept(BloodItems.bane(1));
 					output.accept(BloodItems.vigil(1));
 					output.accept(BloodItems.anchor(1));
@@ -275,6 +280,17 @@ public final class HellItems {
 					}
 				})
 				.build());
+	}
+
+	/** Blood Ore as blocks to carry (Silk Touch), named in the lang file (gen_models.py). */
+	public static final Item BLOOD_ORE = blockItem("blood_ore", HellBlocks.BLOOD_ORE);
+	public static final Item DEEPSLATE_BLOOD_ORE = blockItem("deepslate_blood_ore", HellBlocks.DEEPSLATE_BLOOD_ORE);
+
+	private static Item blockItem(String name, Block block) {
+		Item item = register(name, p -> new BlockItem(block, p), new Item.Properties());
+		// as vanilla's own block items do, so the block knows its item (pick block, drops)
+		((BlockItem) item).registerBlocks(Item.BY_BLOCK, item);
+		return item;
 	}
 
 	private static Item register(String name, Item.Properties properties) {

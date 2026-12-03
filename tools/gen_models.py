@@ -474,8 +474,10 @@ ITEM_NAMES = {
     "vigil_candle": "Vigil Candle", "soul_anchor": "Soul Anchor", "blood_vial": "Blood Vial", "pilgrim_shell": "Pilgrim's Shell",
     "keys_of_peter": "The Keys of Peter", "ariadnes_thread": "Ariadne's Thread",
     "halo": "Halo", "seraph_wings": "Seraph Wings", "beatrices_rose": "Beatrice's Rose",
+    "blood_ore": "Blood Ore", "deepslate_blood_ore": "Deepslate Blood Ore",
 }
-BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood"}
+BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood", "blood_ore": "Blood Ore",
+               "deepslate_blood_ore": "Deepslate Blood Ore"}
 ENTITY_NAMES = {
     "test_rig": "Test Rig", "minos": "Minos", "cerberus": "Cerberus", "plutus": "Plutus", "rolling_coin": "Plutus's Coin",
     "phlegyas": "Phlegyas", "ferry": "Phlegyas's Ferry", "hoarder": "Hoarder", "shade": "Shade", "lovers": "The Lovers",
@@ -525,6 +527,16 @@ def blocks():
               {"parent": "minecraft:block/cross", "textures": {"cross": "hellcraft:block/thorns_%d" % k}})
     write(os.path.join(ASSETS, "blockstates", "thorns.json"), {"variants": {
         "": [{"model": "hellcraft:block/thorns_%d" % k, "y": rot} for k in range(2) for rot in (0, 90, 180, 270)]}})
+    # Blood Ore (3.7): plain cubes, carried as items that show the block
+    for ore in ("blood_ore", "deepslate_blood_ore"):
+        write(os.path.join(ASSETS, "models", "block", ore + ".json"),
+              {"parent": "minecraft:block/cube_all", "textures": {"all": "hellcraft:block/" + ore}})
+        write(os.path.join(ASSETS, "blockstates", ore + ".json"), {"variants": {"": {"model": "hellcraft:block/" + ore}}})
+        write(os.path.join(ASSETS, "items", ore + ".json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/" + ore}})
+    # mined with an iron pickaxe or better, like diamond ore
+    for tag in ("mineable/pickaxe", "needs_iron_tool"):
+        write(os.path.join(DATA, "..", "minecraft", "tags", "block", tag + ".json"),
+              {"replace": False, "values": ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore"]})
 
 
 def main():

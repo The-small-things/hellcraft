@@ -1,0 +1,12 @@
+{
+  "feature": "hellcraft:blood_crypt",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 140
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

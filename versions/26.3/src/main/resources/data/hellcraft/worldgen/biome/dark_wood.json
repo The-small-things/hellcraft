@@ -157,7 +157,9 @@
   "carvers": [
     "minecraft:cave",
     "minecraft:cave_extra_underground",
-    "minecraft:canyon"
+    "minecraft:canyon",
+    "hellcraft:hollows",
+    "hellcraft:rift"
   ],
   "downfall": 0.8,
   "effects": {
@@ -175,7 +177,8 @@
     [],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "hellcraft:blood_crypt"
     ],
     [
       "hellcraft:altar_ruin"
@@ -207,7 +210,8 @@
       "minecraft:ore_lapis",
       "minecraft:ore_lapis_buried",
       "minecraft:ore_copper",
-      "minecraft:ore_emerald"
+      "minecraft:ore_emerald",
+      "hellcraft:ore_blood"
     ],
     [],
     [

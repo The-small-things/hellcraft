@@ -42,7 +42,7 @@ CANON = {
     RAW: [],
     LAKES: ["hellcraft:ring_fluid", "minecraft:lake_lava_underground", "hellcraft:filth_pool"],
     LOCAL: ["minecraft:amethyst_geode"],
-    UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep"],
+    UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep", "hellcraft:blood_crypt"],
     SURF_STRUCT: ["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:altar_ruin", "hellcraft:feast_table", "hellcraft:vault",
                   "hellcraft:giant_scales", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache"],
     STRONGHOLDS: [],
@@ -55,7 +55,7 @@ CANON = {
         "minecraft:ore_redstone", "minecraft:ore_redstone_lower", "minecraft:ore_diamond",
         "minecraft:ore_diamond_medium", "minecraft:ore_diamond_large", "minecraft:ore_diamond_buried",
         "minecraft:ore_lapis", "minecraft:ore_lapis_buried", "minecraft:ore_copper", "minecraft:ore_emerald",
-        "hellcraft:ore_quartz_crust",
+        "hellcraft:ore_quartz_crust", "hellcraft:ore_blood", "hellcraft:ore_blood_phlegethon",
     ],
     UG_DECO: [],
     SPRINGS: ["minecraft:spring_water", "minecraft:spring_lava"],
@@ -88,7 +88,9 @@ OVERWORLD_ORES = [
 ]
 BASE_FEATURES = ["hellcraft:ring_fluid", "hellcraft:pilgrim_road", "hellcraft:secret_way", "minecraft:lake_lava_underground", "minecraft:monster_room",
                  "minecraft:monster_room_deep", "hellcraft:altar_ruin", "minecraft:spring_water",
-                 "minecraft:spring_lava", "minecraft:glow_lichen", "minecraft:freeze_top_layer"] + OVERWORLD_ORES
+                 "minecraft:spring_lava", "minecraft:glow_lichen", "minecraft:freeze_top_layer",
+                 # 3.7: Blood Ore everywhere, and the Blood Crypts under every circle (BloodCryptFeature)
+                 "hellcraft:ore_blood", "hellcraft:blood_crypt"] + OVERWORLD_ORES
 
 
 def ordered_features(extra, exclude=()):
@@ -370,7 +372,8 @@ BIOMES = {
         colors=dict(fog_color=0x5A0A0A, sky_color=0x3A0505, water_color=0x8A0A0A, water_fog_color=0x3A0000,
                     grass_color=0x6A2A1A, foliage_color=0x5A1A10),
         particle=("minecraft:crimson_spore", 0.03), sound=nether_sounds("crimson_forest"), music="music.nether.crimson_forest",
-        features=["hellcraft:crimson_fungus", "hellcraft:crimson_roots", "hellcraft:surface_fire", "hellcraft:ore_quartz_crust"],
+        features=["hellcraft:crimson_fungus", "hellcraft:crimson_roots", "hellcraft:surface_fire", "hellcraft:ore_quartz_crust",
+                  "hellcraft:ore_blood_phlegethon"],
         monster=[spawn("skeleton", 100, 2, 4), spawn("zombified_piglin", 30, 2, 4), spawn("magma_cube", 60)],
         creature=[spawn("strider", 60, 1, 2)],
     ),
@@ -440,6 +443,11 @@ BIOMES = {
 
 NO_ALTAR = {"acheron", "walls_of_dis", "phlegethon", "malebolge_pitch"}
 
+# 3.7: Hellcraft's own caves (CARVERS below), only under the upper circles, where the ground stands 60 to 200 blocks
+# above the bottom: deeper in the funnel there is no rock to spare, and they would open under the lairs and the pit.
+DEEP_ROCK = {"dark_wood", "vestibule", "limbo", "lust", "gluttony", "greed"}
+HELL_CARVERS = ["hellcraft:hollows", "hellcraft:rift"]
+
 
 def make_biome(biome_id, d):
     effects = dict(d["colors"])
@@ -464,7 +472,8 @@ def make_biome(biome_id, d):
             "misc": [],
         },
         "spawn_costs": {},
-        "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
+        "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]
+                    + (HELL_CARVERS if biome_id in DEEP_ROCK else [])},
         "features": ordered_features(d["features"], exclude),
     }
 
@@ -603,6 +612,69 @@ PLACED = {
     "sugar_cane": placed("hellcraft:sugar_cane", count(8), IN_SQUARE, heightmap(), BIOME),
 }
 
+
+def ore_targets(stone, deepslate):
+    """Vanilla's ore targets (26.3): the stone form above y 0, the deepslate form below 8, by what the rock is."""
+    def rule(tag, lo, hi):
+        return {"predicate_type": "minecraft:any_of", "rules": [
+            {"predicate_type": "minecraft:all_of", "rules": [
+                {"predicate_type": "minecraft:tag_match", "tag": "minecraft:height_specific_ore_replaceables"},
+                {"predicate_type": "minecraft:height_match", "min_inclusive": lo, "max_inclusive": hi}]},
+            {"predicate_type": "minecraft:all_of", "rules": [
+                {"predicate_type": "minecraft:not", "rule": {"predicate_type": "minecraft:tag_match",
+                                                             "tag": "minecraft:height_specific_ore_replaceables"}},
+                {"predicate_type": "minecraft:tag_match", "tag": tag}]}]}
+    return [{"target": rule("minecraft:stone_ore_replaceables", 0, 2031), "state": {"Name": stone}},
+            {"target": rule("minecraft:deepslate_ore_replaceables", -2032, 8), "state": {"Name": deepslate}}]
+
+
+def trapezoid_range(lo, hi):
+    return {"type": "minecraft:height_range",
+            "height": {"type": "minecraft:trapezoid", "min_inclusive": {"absolute": lo}, "max_inclusive": {"absolute": hi}}}
+
+
+# Blood Ore (3.7, HellBlocks): small veins about half as common as diamonds, peaking near y -8, half of any vein
+# touching air left out (like diamonds); three times as rich under Phlegethon, the river of blood.
+CONFIGURED_37 = {
+    "ore_blood": {"type": "minecraft:ore", "config": {"size": 4, "discard_chance_on_air_exposure": 0.5,
+                                                      "targets": ore_targets("hellcraft:blood_ore", "hellcraft:deepslate_blood_ore")}},
+    "blood_crypt": {"type": "hellcraft:blood_crypt", "config": {}},
+}
+PLACED_37 = {
+    "ore_blood": placed("hellcraft:ore_blood", count(4), IN_SQUARE, trapezoid_range(-80, 64), BIOME),
+    "ore_blood_phlegethon": placed("hellcraft:ore_blood", count(8), IN_SQUARE, height_range(-60, 40), BIOME),
+    # a Blood Crypt about one chunk in 140 (BloodCryptFeature works out its depth and keeps off the lairs and the pit)
+    "blood_crypt": placed("hellcraft:blood_crypt", rarity(140), BIOME),
+}
+
+# Hellcraft's caves (3.7, the upper circles only: DEEP_ROCK): the Hollows, wide low caverns deep down, and the Rifts,
+# long deep cracks that stay well under the surface.
+CARVERS = {
+    "hollows": {
+        "type": "minecraft:cave", "probability": 0.05,
+        "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 4},
+        "y": {"type": "minecraft:uniform", "min_inclusive": {"above_bottom": 14}, "max_inclusive": {"absolute": 16}},
+        "floor_level": {"type": "minecraft:uniform", "min_inclusive": -0.9, "max_exclusive": -0.6},
+        "horizontal_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 2.0, "max_exclusive": 3.2},
+        "vertical_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 1.2, "max_exclusive": 1.8},
+        "room_vertical_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 0.6, "max_exclusive": 1.1},
+        "thickness": {"type": "minecraft:trapezoid", "min": 1.0, "max": 4.0, "plateau": 1.0},
+        "weird_thickness_bias": False,
+    },
+    "rift": {
+        "type": "minecraft:canyon", "probability": 0.02,
+        "y": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -30}, "max_inclusive": {"absolute": 4}},
+        "vertical_rotation": {"type": "minecraft:uniform", "min_inclusive": -0.08, "max_exclusive": 0.08},
+        "shape": {
+            "distance_factor": {"type": "minecraft:uniform", "min_inclusive": 1.0, "max_exclusive": 1.5},
+            "horizontal_radius_factor": {"type": "minecraft:uniform", "min_inclusive": 0.4, "max_exclusive": 0.7},
+            "thickness": {"type": "minecraft:trapezoid", "min": 2.0, "max": 5.0, "plateau": 1.0},
+            "vertical_radius_center_factor": 0.0, "vertical_radius_default_factor": 1.0,
+            "width_smoothness": 3, "y_scale": 4.0,
+        },
+    },
+}
+
 # --------------------------------------------------------------------------------------------
 # Noise settings / dimension / preset
 
@@ -647,6 +719,9 @@ DIMENSION_TYPE = {
 }
 
 INFERNO_GENERATOR = {"type": "minecraft:noise", "biome_source": {"type": "hellcraft:circles"}, "settings": "hellcraft:inferno"}
+
+CONFIGURED.update(CONFIGURED_37)
+PLACED.update(PLACED_37)
 
 # --------------------------------------------------------------------------------------------
 # Biome tags
@@ -1035,7 +1110,7 @@ def main26():
     hc = os.path.join(ROOT26, "hellcraft")
     mc = os.path.join(ROOT26, "minecraft")
     for sub in ["worldgen/biome", "worldgen/feature", "worldgen/placed_feature", "worldgen/noise_settings",
-                "worldgen/noise", "worldgen/world_preset", "dimension_type"]:
+                "worldgen/noise", "worldgen/world_preset", "worldgen/carver", "dimension_type"]:
         shutil.rmtree(os.path.join(hc, sub), ignore_errors=True)
     shutil.rmtree(os.path.join(mc, "tags", "worldgen"), ignore_errors=True)
 
@@ -1045,6 +1120,8 @@ def main26():
         write(os.path.join(hc, "worldgen", "feature", name + ".json"), feature26(name, cfg))
     for name, pf in PLACED.items():
         write(os.path.join(hc, "worldgen", "placed_feature", name + ".json"), placed26(name, pf))
+    for name, carver in CARVERS.items():
+        write(os.path.join(hc, "worldgen", "carver", name + ".json"), carver)
     # base_amplitude is the overall scale (the old format derived it from the octave count)
     write(os.path.join(hc, "worldgen", "noise", "surface_detail.json"), noise26(-8, [1.0, 1.0, 0.6, 0.3, 0.15], 1.0))
     write(os.path.join(hc, "worldgen", "noise", "jagged.json"), noise26(-5, [1.0, 0.8, 0.5], 0.95))

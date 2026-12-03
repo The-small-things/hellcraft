@@ -82,6 +82,7 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("paradiso_islands"), net.thesmallthings.hellcraft.world.feature.ParadisoIslandFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("purgatory_island"), net.thesmallthings.hellcraft.world.feature.PurgatoryIslandFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("cyclops_camp"), CyclopsCampFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("blood_crypt"), net.thesmallthings.hellcraft.world.feature.BloodCryptFeature.CODEC);
 	}
 
 	/** True when this level was generated as the Inferno (so gameplay only applies there). */

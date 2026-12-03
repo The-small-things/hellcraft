@@ -252,6 +252,7 @@ New players start with 5 bread and 2 **Vigil Candles** (26.3), and chat points t
   - Killing a player steals one of their hearts.
   - **26.3: only players take hearts.** Dying to monsters, lava, falls or the circles costs your items and XP like vanilla, never a heart. Set `pveDeathsCostHearts` to bring back the old rule.
   - 1.21.1 (or with `pveDeathsCostHearts`): dying to anything else costs a heart too, and it drops as a **Blood Heart** where you fell, so you can go back for it.
+- **Blood Ore (3.7).** Small veins of crystallised blood in the rock, about half as common as diamonds and found at the same depths (most near y -8), in stone and in deepslate. Its faint red glow gives it away in a dark cave. Mine it with an iron pickaxe or better for 1 or 2 **Blood Fragments** (more with Fortune; Silk Touch keeps the ore). It is three times as rich under **Phlegethon**, the river of blood.
 - **Blood Heart**. Right-click to gain a heart. `/withdraw [n]` turns your own hearts into Blood Hearts you can trade.
 - **Blood Fragment**. Hostile mobs killed by players drop fragments. The chance rises from 5% in the outer circles to about 19% in Cocytus (26.3; 2% to 12% on 1.21.1). Right-click with 8 in one stack (`fragmentsPerHeart`) to clot them into a Blood Heart.
 - **A way back (26.3).** Two one-time respawn items:
@@ -731,6 +732,18 @@ They are built the first time someone comes near. The compass and the Map of Hel
 
 **Naming a Rest (3.4).** Stand inside a Rest and type `/rest name <name>`: it goes by that name in your travel menu, on your Map of Hell and in your Journal. Only you see your names. `/rest name` on its own gives the Rest back its own name, and `/rest list` shows the names you've given.
 
+## Under Hell (3.7)
+
+**Blood Crypts.** Deep under the circles (at least a dozen blocks under the ground, and never under a guardian's lair or near the pit) lie buried crypts of deepslate, about one in every 140 chunks. Caves often break into them; otherwise you dig in. Each has a vaulted hall with bone pillars, soul lanterns and a **forgotten Blood Altar** in its middle (right-click it to remember it: you can travel back to it from any altar). Four passages lead to four rooms in a different order each time:
+- a **tomb**, with skulls in the wall niches and a chest;
+- an **ossuary** heaped with bone, and a chest;
+- a **skeleton spawner** guarding a chest;
+- a **vein room** whose walls glitter with Blood Ore.
+
+The chests hold bones and grave goods, Blood Fragments, Blood Vials, enchanted books and, now and then, a Blood Heart or a Soul Anchor.
+
+**Hellcraft's caves.** Under the upper circles (the Dark Wood to Greed), where the ground stands highest, Hell has caves of its own besides the usual ones: the **Hollows**, wide low caverns deep down, and the **Rifts**, long deep cracks that stay well under the surface. Deeper in the funnel there is no rock to spare, so they keep out of the lower circles. Blood Crypts, Blood Ore and the new caves need a **new world** (or new ground: chunks generated after the update).
+
 ## Secret ways down (3.1)
 
 The roads and ramps are the easy way down, and they always stay open. Off the roads, each circle from Limbo to Malebolge also hides **three secret ways down** (27 in all), each dressed as part of its circle:
@@ -939,6 +952,7 @@ When you lose your last heart you are not banned. *There is no more room in hell
 | `/hellcraft hall [build]` | op | The Hall of the Damned standings; (re)build the monument (26.3) |
 | `/pilgrimage [start\|abandon]` | all | How your pilgrimage is going; start one at the Gate (twice, to confirm); give it up (3.1) |
 | `/hellcraft pilgrimage test\|start <player>\|abandon <player>` | op | Self-test the Pilgrimage's rules; start or end one for a player (3.1) |
+| `/hellcraft crypt test\|build` | op | Build a Blood Crypt deep under Lust and check it; build one 12 blocks below you (3.7) |
 | `/hellcraft secrets test\|list` | op | Check every secret way (off the roads, lairs and Rests, landing in the next circle; the first one built); list them (3.1) |
 | `/hellcraft secrets goto <id> [landing]` | op | Go to a secret way (or where it sets you down) to test it (3.1) |
 | `/hellcraft secrets find <player> <id\|all>` / `secrets forget <player>` | op | Mark secret ways found for a player, or forget them (3.1) |

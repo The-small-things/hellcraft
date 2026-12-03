@@ -452,6 +452,15 @@ public final class HellCommands {
 							Bounty.clear();
 							return reply(ctx.getSource(), "The bounty is cleared.");
 						})))
+				.then(Commands.literal("crypt")
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+								net.thesmallthings.hellcraft.world.feature.BloodCryptFeature.selfTest(ctx.getSource().getServer().overworld(), 5638, 2052))))
+						.then(Commands.literal("build").executes(ctx -> {
+							var at = ctx.getSource().getPlayerOrException().blockPosition();
+							var built = net.thesmallthings.hellcraft.world.feature.BloodCryptFeature.build(ctx.getSource().getLevel(),
+									ctx.getSource().getLevel().getRandom(), at.below(12));
+							return reply(ctx.getSource(), "Built a Blood Crypt 12 blocks below you (" + built.chests() + " chests).");
+						})))
 				.then(Commands.literal("fairness")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), Fairness.selfTest()))))
 				.then(Commands.literal("dialogue")
