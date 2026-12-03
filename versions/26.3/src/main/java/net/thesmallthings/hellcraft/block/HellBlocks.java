@@ -90,7 +90,7 @@ public final class HellBlocks {
 					.noOcclusion()
 					.strength(0.2f)
 					.sound(SoundType.WOOL)
-					.pushReaction(PushReaction.DESTROY));
+					.pushReaction(PushReaction.POPPED));
 
 	/** The Bell of Judgement (3.7, JudgementBellBlock): shows the invisible round it. */
 	public static final Block JUDGEMENT_BELL = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("judgement_bell")), JudgementBellBlock::new,
@@ -100,7 +100,7 @@ public final class HellBlocks {
 					.strength(5.0f)
 					.sound(SoundType.ANVIL)
 					.noOcclusion()
-					.pushReaction(PushReaction.DESTROY));
+					.pushReaction(PushReaction.POPPED));
 
 	/** Loads the class (the blocks register as it does). */
 	public static void register() {
