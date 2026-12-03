@@ -449,9 +449,11 @@ public final class HellCommands {
 							return reply(ctx.getSource(), who == null ? "Nobody online has enough hearts for a bounty." : "The bounty is on " + who + ".");
 						}))
 						.then(Commands.literal("clear").executes(ctx -> {
-							Bounty.clear();
+							Bounty.clear(ctx.getSource().getServer());
 							return reply(ctx.getSource(), "The bounty is cleared.");
 						})))
+				.then(Commands.literal("maplayers")
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.net.MapLayers.selfTest()))))
 				.then(Commands.literal("crypt")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
 								net.thesmallthings.hellcraft.world.feature.BloodCryptFeature.selfTest(ctx.getSource().getServer().overworld(), 5638, 2052))))

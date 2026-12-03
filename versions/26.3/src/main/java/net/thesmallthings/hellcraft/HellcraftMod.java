@@ -187,6 +187,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("Bazaar", net.thesmallthings.hellcraft.blood.Bazaar::tick, server);
 			Perf.time("FoundingRests", net.thesmallthings.hellcraft.blood.FoundingRests::tick, server);
 			Perf.time("Sides", net.thesmallthings.hellcraft.blood.Sides::tick, server);
+			Perf.time("MapLayers", net.thesmallthings.hellcraft.net.MapLayers::tick, server);
 			Perf.time("Fairness", Fairness::tick, server);
 			Perf.endTick();
 		});
@@ -219,6 +220,8 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.Companies.register();
 		net.thesmallthings.hellcraft.blood.FoundingRests.register();
 		net.thesmallthings.hellcraft.blood.Sides.register();
+		net.thesmallthings.hellcraft.net.MapLayers.register();
+		net.thesmallthings.hellcraft.world.Protection.register();
 		net.thesmallthings.hellcraft.hazard.Onlookers.register();
 		net.thesmallthings.hellcraft.blood.KeysOfPeter.register();
 		net.thesmallthings.hellcraft.world.Labyrinth.register();
@@ -227,6 +230,8 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.Lessons.register();
 		net.thesmallthings.hellcraft.hazard.Glow.register();
 		net.thesmallthings.hellcraft.world.PilgrimStone.register();
+		// last: staff levels go on /hellcraft once every module has added its words
+		net.thesmallthings.hellcraft.command.Staff.register();
 
 		LOGGER.info("Hellcraft loaded. Lasciate ogne speranza, voi ch'intrate.");
 	}

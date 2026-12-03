@@ -32,6 +32,47 @@ public final class ClientNav {
 	/** The Blood Altars outside the Rests this player has found, in the overworld (world/FoundAltars). */
 	private static volatile List<Altar> altars = List.of();
 
+	/** The Map of Hell's live layers (net/MapLayers): who holds circles I to IX ("guelph", "ghibelline", ""), and places. */
+	private static volatile List<String> holds = List.of();
+	private static volatile String side = "";
+	private static volatile List<Place> places = List.of();
+
+	/** A live place on the map: {@code kind} "rest" (a Rest of this player's company) or "stall" (the Bazaar's). */
+	public record Place(String kind, int x, int z, String label, String detail) {
+	}
+
+	public static void layers(net.thesmallthings.hellcraft.net.MapLayersPayload payload) {
+		holds = List.copyOf(payload.holds());
+		side = payload.side();
+		List<Place> out = new ArrayList<>();
+		for (String p : payload.places()) {
+			String[] f = p.split("\\|", 5);
+			if (f.length == 5) {
+				try {
+					out.add(new Place(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]), f[3], f[4]));
+				} catch (NumberFormatException ignored) {
+					// a malformed entry is left off the map
+				}
+			}
+		}
+		places = List.copyOf(out);
+	}
+
+	/** Who holds a circle (depth 1 to 9): "guelph", "ghibelline" or "". */
+	public static String holder(int depth) {
+		List<String> h = holds;
+		return depth >= 1 && depth <= h.size() ? h.get(depth - 1) : "";
+	}
+
+	/** This player's side ("" for none). */
+	public static String side() {
+		return side;
+	}
+
+	public static List<Place> places() {
+		return places;
+	}
+
 	/** A found altar: where it stands and the name the player knows it by. */
 	public record Altar(int x, int y, int z, String name) {
 	}
@@ -89,6 +130,9 @@ public final class ClientNav {
 		pages = List.of();
 		restNames = java.util.Map.of();
 		altars = List.of();
+		holds = List.of();
+		side = "";
+		places = List.of();
 	}
 
 	/** True in the overworld of an Inferno world: the compass, cards and map apply. */

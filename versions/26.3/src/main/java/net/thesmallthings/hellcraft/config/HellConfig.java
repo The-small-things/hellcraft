@@ -228,12 +228,19 @@ public class HellConfig {
 	 * death (to the one fighting them), and Blood Altars won't carry anyone in combat (0 = off).
 	 */
 	public int combatTagSeconds = 15;
+	/** Landmark protection (world/Protection): Rests, the walls and gates, lairs, the Noble Castle and the Hall can't be broken or built on. */
+	public boolean protectLandmarks = true;
+	/**
+	 * Who may use each /hellcraft command (command/Staff): "moderator" (op level 1), "gamemaster" (2), "admin" (3) or "owner" (4),
+	 * by its first word, e.g. {"perf": "moderator", "sethearts": "owner"}. Commands not listed keep Hellcraft's own levels.
+	 */
+	public java.util.Map<String, String> commandLevels = new java.util.LinkedHashMap<>();
 	/** The bounty: every so often the strongest soul online is marked, and whoever kills them is paid in blood. */
 	public boolean bounty = true;
 	/** Minutes between bounties. */
 	public int bountyIntervalMinutes = 20;
 	/** Only a soul holding at least this many hearts can carry a bounty. */
-	public int bountyMinHearts = 25;
+	public int bountyMinHearts = 15;
 	/** Blood Hearts paid to whoever kills the marked soul (on top of the heart a kill always takes). */
 	public int bountyRewardHearts = 3;
 	/** Blood Wards (/ward): Blood Hearts each, they warn whoever set them when another soul comes near (0 = no wards). */
@@ -447,6 +454,9 @@ public class HellConfig {
 		cainMarkMinutes = Math.max(1, cainMarkMinutes);
 		cainBountyHearts = Math.max(0, cainBountyHearts);
 		repeatKillHours = Math.max(0, repeatKillHours);
+		if (commandLevels == null) {
+			commandLevels = new java.util.LinkedHashMap<>();
+		}
 		heavyHeartsAbove = Math.max(0, heavyHeartsAbove);
 		slowGainAbove = Math.max(0, slowGainAbove);
 		giantKillerRatio = Math.max(0, giantKillerRatio);

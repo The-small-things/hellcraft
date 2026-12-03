@@ -50,6 +50,13 @@ public final class Contracts {
 	public static final int MAX_HUNTING = 2;
 	/** Hearts a poster keeps: a contract can't be paid with the last of them. */
 	public static final int KEEP_HEARTS = 3;
+	/** The poster of Hell's own contracts: the bounty (Bounty), posted by the server on the strongest soul. */
+	public static final UUID HELL = UUID.nameUUIDFromBytes("hellcraft-hell-contract".getBytes());
+
+	/** True for a contract Hell posted itself (the bounty): it pays whoever takes the heart, taken or not. */
+	public static boolean byHell(HellState.Contract c) {
+		return HELL.equals(c.poster);
+	}
 	/** How far to round a quarry's whereabouts, in blocks. */
 	private static final int ROUND = 50;
 
@@ -95,6 +102,11 @@ public final class Contracts {
 			if (c.expires <= now) {
 				state.contracts.remove(c);
 				state.setDirty();
+				if (byHell(c)) {
+					News.announce(server, Component.literal("The bounty on " + c.targetName + " ran out: nobody took their heart.")
+							.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+					continue;
+				}
 				refund(server, c.poster, c.hearts);
 				ServerPlayer poster = server.getPlayerList().getPlayer(c.poster);
 				if (poster != null) {
@@ -249,7 +261,7 @@ public final class Contracts {
 	static int pay(HellState state, UUID dead, UUID killer) {
 		int paid = 0;
 		for (HellState.Contract c : new ArrayList<>(state.contracts)) {
-			if (c.target.equals(dead) && c.hunters.contains(killer)) {
+			if (c.target.equals(dead) && (c.hunters.contains(killer) || byHell(c))) {
 				paid += c.hearts;
 				state.contracts.remove(c);
 				state.setDirty();
@@ -432,9 +444,13 @@ public final class Contracts {
 		out.add(Component.literal("Contracts (/contract take <name> to hunt):").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 		for (HellState.Contract c : state.contracts) {
 			long hours = Math.max(0, (c.expires - now + 3_599_999L) / 3_600_000L);
+			long minutes = Math.max(0, (c.expires - now + 59_999L) / 60_000L);
 			out.add(Component.literal("  " + c.targetName).withStyle(ChatFormatting.RED)
-					.append(Component.literal(String.format(Locale.ROOT, "  %d ❤, %d hunting, %d h left", c.hearts, c.hunters.size(), hours))
-							.withStyle(ChatFormatting.GRAY)));
+					.append(byHell(c)
+							? Component.literal(String.format(Locale.ROOT, "  %d ❤, the bounty: pays anyone, %d min left", c.hearts, minutes))
+									.withStyle(ChatFormatting.GOLD)
+							: Component.literal(String.format(Locale.ROOT, "  %d ❤, %d hunting, %d h left", c.hearts, c.hunters.size(), hours))
+									.withStyle(ChatFormatting.GRAY)));
 		}
 		return out;
 	}
@@ -525,7 +541,16 @@ public final class Contracts {
 		} finally {
 			state.contracts.remove(c);
 		}
+		HellState.Contract bounty = new HellState.Contract(-4, HELL, "Hell", target, "Target", 3, System.currentTimeMillis() + 60_000L);
+		state.contracts.add(bounty);
+		int bountyToStranger;
+		try {
+			bountyToStranger = pay(state, target, stranger);
+		} finally {
+			state.contracts.remove(bounty);
+		}
 		return "Contracts test: stranger paid " + toStranger + ", hunter paid " + toHunter + ", open after " + state.contracts.contains(c)
+				+ "; bounty pays a stranger " + bountyToStranger
 				+ "; " + whereabouts(240, -250) + "; " + whereabouts(10, 20) + "; " + exactly(240, -250, 1234, -567);
 	}
 }

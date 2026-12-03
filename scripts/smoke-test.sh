@@ -397,6 +397,13 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
 fi
 
 if [ "$MC_VERSION" != "1.21.1" ]; then
+  layers=$(rcon "hellcraft maplayers test")
+  echo "$layers" | grep -q "golden apple; stall|1|-2|A/B|c" || { echo "The Map of Hell's layers are wrong: $layers"; exit 1; }
+  prot=$(rcon "hellcraft protect test")
+  echo "$prot"
+  echo "$prot" | grep -q "gate=true gate deep=false dis=true lair=true castle=true wilds=false" || { echo "Landmark protection is wrong"; exit 1; }
+  staff=$(rcon "hellcraft staff")
+  echo "$staff" | grep -q "moderator: perf, whois, protect, hall, bounty, where" || { echo "Staff levels are wrong: $staff"; exit 1; }
   # a Blood Crypt built deep under Lust: its altar, spawner, chests and Blood Ore
   crypt=$(rcon "hellcraft crypt test")
   echo "$crypt"
@@ -592,7 +599,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$disc" | grep -q "webhook=true discordapp=true other sites=false" || { echo "Discord webhooks aren't recognised"; exit 1; }
   contracts=$(rcon "hellcraft contracts test" || true)
   echo "$contracts"
-  echo "$contracts" | grep -q "stranger paid 0, hunter paid 4, open after false; about 350 m northeast; close by; 347 m northeast, at 1234 -567" || { echo "Contracts don't pay their hunters"; exit 1; }
+  echo "$contracts" | grep -q "stranger paid 0, hunter paid 4, open after false; bounty pays a stranger 3; about 350 m northeast; close by; 347 m northeast, at 1234 -567" || { echo "Contracts don't pay their hunters"; exit 1; }
   firsts=$(rcon "firsts" || true)
   echo "$firsts"
   echo "$firsts" | grep -qE "Nobody has been first|Named by the first" || { echo "/firsts is not registered"; exit 1; }

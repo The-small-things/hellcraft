@@ -42,6 +42,11 @@ public class MapOfHellScreen extends Screen {
 	private static final int SECRET = 0xFF40D8E8;
 	/** A Blood Altar found outside the Rests: crying obsidian's purple. */
 	private static final int ALTAR = 0xFFB04CF0;
+	/** 3.7: a Rest your company founded (a banner's crimson), a stall of the Bazaar (gold), the sides' colours. */
+	private static final int COMPANY = 0xFFE03050;
+	private static final int STALL = 0xFFF0C040;
+	private static final int GUELPH = 0xFFFFAA00;
+	private static final int GHIBELLINE = 0xFFAA0000;
 	/** Laid over the painted map, so the ground you've seen stands out from what you haven't. */
 	private static final int UNSEEN_FADE = 0x58CBB894;
 	private static final float MAX_ZOOM = 48;
@@ -328,6 +333,7 @@ public class MapOfHellScreen extends Screen {
 	 */
 	private static List<double[]> labels;
 	private static List<String> labelNames;
+	private static List<net.thesmallthings.hellcraft.world.Zone> labelZones;
 
 	private static synchronized void prepareLabels() {
 		if (labels != null) {
@@ -335,6 +341,7 @@ public class MapOfHellScreen extends Screen {
 		}
 		labels = new ArrayList<>();
 		labelNames = new ArrayList<>();
+		labelZones = new ArrayList<>();
 		double dx = Math.cos(Math.toRadians(-105));
 		double dz = Math.sin(Math.toRadians(-105));
 		net.thesmallthings.hellcraft.world.Zone current = null;
@@ -348,6 +355,7 @@ public class MapOfHellScreen extends Screen {
 						double mid = (start + r) / 2;
 						labels.add(new double[]{mid * dx, mid * dz, start - r});
 						labelNames.add(name);
+						labelZones.add(current);
 					}
 				}
 				current = z;
@@ -392,8 +400,19 @@ public class MapOfHellScreen extends Screen {
 				continue;
 			}
 			lastY = y;
-			g.fill(x - w / 2 - 3, y - 5, x + w / 2 + 3, y + 6, 0x90140A06);
+			// a held circle (Guelphs and Ghibellines) carries its side's mark and colour
+			String held = ClientNav.holder(labelZones.get(i).circle().depth());
+			int sideColour = held.equals("guelph") ? GUELPH : held.equals("ghibelline") ? GHIBELLINE : 0;
+			String mark = held.equals("guelph") ? " ⚜" : held.equals("ghibelline") ? " ✠" : "";
+			int mw = font.width(mark);
+			g.fill(x - w / 2 - 3, y - 5, x + w / 2 + 3 + mw, y + 6, 0x90140A06);
+			if (sideColour != 0) {
+				g.fill(x - w / 2 - 3, y + 5, x + w / 2 + 3 + mw, y + 6, sideColour);
+			}
 			g.text(font, name, x - w / 2, y - 4, 0xFFEDE3C8, false);
+			if (!mark.isEmpty()) {
+				g.text(font, mark, x + w / 2, y - 4, sideColour, false);
+			}
 		}
 	}
 
@@ -486,7 +505,8 @@ public class MapOfHellScreen extends Screen {
 		g.fill(x, y - 3, x + 1, y + 1, 0xFF000000);
 	}
 
-	private static final String[] LEGEND = {"Way down", "Rest found", "Rest not found", "Guardian", "Beaten", "Secret way", "Altar found", "Waymark", "You", "Ground seen"};
+	private static final String[] LEGEND = {"Way down", "Rest found", "Rest not found", "Guardian", "Beaten", "Secret way", "Altar found",
+			"Company Rest", "Bazaar stall", "Held: Guelphs", "Held: Ghibellines", "Waymark", "You", "Ground seen"};
 
 	private void legendMark(GuiGraphicsExtractor g, int i, int mx, int y) {
 		switch (i) {
@@ -504,8 +524,12 @@ public class MapOfHellScreen extends Screen {
 				g.fill(mx - 2, y + 2, mx + 3, y + 7, 0xFF000000);
 				g.fill(mx - 1, y + 3, mx + 2, y + 6, ALTAR);
 			}
-			case 7 -> pin(g, mx, y + 8, ClientWaymarks.COLOURS[0], false);
-			case 8 -> g.fill(mx - 2, y + 2, mx + 3, y + 7, 0xFFFFFFFF);
+			case 7 -> companyRest(g, mx, y + 4);
+			case 8 -> stall(g, mx, y + 4);
+			case 9 -> g.text(font, "⚜", mx - 3, y, GUELPH, false);
+			case 10 -> g.text(font, "✠", mx - 3, y, GHIBELLINE, false);
+			case 11 -> pin(g, mx, y + 8, ClientWaymarks.COLOURS[0], false);
+			case 12 -> g.fill(mx - 2, y + 2, mx + 3, y + 7, 0xFFFFFFFF);
 			default -> {
 				// a patch of real ground: grass, a path, water
 				g.fill(mx - 3, y + 1, mx + 4, y + 8, 0xFF000000);
@@ -553,6 +577,9 @@ public class MapOfHellScreen extends Screen {
 		g.text(font, "Key", x, y, 0xFFE6D8B6);
 		y += 14;
 		for (int i = 0; i < LEGEND.length; i++) {
+			if (y > y1 - 16) {
+				break;
+			}
 			legendMark(g, i, x + 3, y);
 			g.text(font, font.plainSubstrByWidth(LEGEND[i], x1 - x - 18), x + 12, y, TEXT);
 			y += 11;
@@ -613,6 +640,12 @@ public class MapOfHellScreen extends Screen {
 				lines.add(Component.literal("The Noble Castle: shades who talk, trade and give you Codex pages"));
 			}
 			lines.add(Component.literal(InfernoGeometry.circleAt(x, z).rule()).withColor(DIM));
+			String held = ClientNav.holder(InfernoGeometry.circleAt(x, z).depth());
+			if (!held.isEmpty()) {
+				boolean ours = held.equals(ClientNav.side());
+				lines.add(Component.literal((held.equals("guelph") ? "⚜ Held by the Guelphs" : "✠ Held by the Ghibellines")
+						+ (ours ? ": your side. Free travel to its Rests, and a daily tribute." : ".")).withColor(held.equals("guelph") ? GUELPH : GHIBELLINE));
+			}
 		}
 		String where = (int) x + ", " + (int) z;
 		if (here) {
@@ -661,6 +694,30 @@ public class MapOfHellScreen extends Screen {
 					Component.literal("A Blood Altar you've found: travel here from any Blood Altar.").withColor(DIM),
 					Component.literal("Beside it, /rest name <name> names it.").withColor(DIM))));
 		}
+		// 3.7: your company's Rests, and the Bazaar's stalls (one mark for the whole market until you zoom in)
+		int stalls = 0;
+		for (ClientNav.Place p : ClientNav.places()) {
+			if (p.kind().equals("rest")) {
+				out.add(new Marker(sx(p.x() + 0.5), sy(p.z() + 0.5), Shape.COMPANY, true, List.of(
+						Component.literal("⚑ " + p.label()).withColor(COMPANY),
+						Component.literal("A Rest of " + p.detail() + ", your company: travel here from any Blood Altar.").withColor(DIM))));
+			} else if (p.kind().equals("stall")) {
+				stalls++;
+				if (zoom >= 4) {
+					out.add(new Marker(sx(p.x() + 0.5), sy(p.z() + 0.5), Shape.STALL, true, List.of(
+							Component.literal(p.label()).withColor(STALL),
+							Component.literal("Sells " + p.detail() + ". /bazaar lists every stall.").withColor(DIM))));
+				}
+			}
+		}
+		if (zoom < 4) {
+			double r = (net.thesmallthings.hellcraft.world.FraudSites.ridgeRadius(2) + net.thesmallthings.hellcraft.world.FraudSites.ridgeRadius(3)) / 2;
+			out.add(new Marker(sx(0), sy(-r), Shape.STALL, true, List.of(
+					Component.literal("The Bazaar of Simony").withColor(STALL),
+					Component.literal("Malebolge's third ditch, all the way round: chests sold for Blood Fragments. "
+							+ (stalls == 0 ? "No stalls yet." : stalls + (stalls == 1 ? " stall" : " stalls") + ": zoom in to see each.")).withColor(DIM),
+					Component.literal("/bazaar lists them all.").withColor(DIM))));
+		}
 		for (Guardian guardian : Guardian.values()) {
 			if (guardian.offMap()) {
 				continue;
@@ -688,7 +745,7 @@ public class MapOfHellScreen extends Screen {
 		return out;
 	}
 
-	private enum Shape {RAMP, GATE, PIT, REST, LAIR, SECRET, ALTAR, NONE}
+	private enum Shape {RAMP, GATE, PIT, REST, LAIR, SECRET, ALTAR, COMPANY, STALL, NONE}
 
 	private record Marker(int x, int y, Shape shape, boolean done, List<Component> lines) {
 		void draw(GuiGraphicsExtractor g) {
@@ -719,6 +776,8 @@ public class MapOfHellScreen extends Screen {
 					g.fill(x - 2, y - 2, x + 3, y + 3, 0xFF000000);
 					g.fill(x - 1, y - 1, x + 2, y + 2, ALTAR);
 				}
+				case COMPANY -> companyRest(g, x, y);
+				case STALL -> stall(g, x, y);
 				case SECRET -> {
 					// a secret way: a dark hole ringed in soul-fire blue
 					g.fill(x - 3, y - 2, x + 4, y + 3, 0xFF000000);
@@ -730,6 +789,22 @@ public class MapOfHellScreen extends Screen {
 				}
 			}
 		}
+	}
+
+	/** A company's Rest: a small crimson flag on a dark pole. */
+	private static void companyRest(GuiGraphicsExtractor g, int x, int y) {
+		g.fill(x - 2, y - 5, x, y + 4, 0xFF000000);
+		g.fill(x - 1, y - 4, x, y + 3, 0xFFB09070);
+		g.fill(x, y - 5, x + 5, y, 0xFF000000);
+		g.fill(x, y - 4, x + 4, y - 1, COMPANY);
+	}
+
+	/** A stall of the Bazaar: a gold coin with a dark rim. */
+	private static void stall(GuiGraphicsExtractor g, int x, int y) {
+		g.fill(x - 2, y - 3, x + 3, y + 4, 0xFF000000);
+		g.fill(x - 3, y - 2, x + 4, y + 3, 0xFF000000);
+		g.fill(x - 2, y - 2, x + 3, y + 3, STALL);
+		g.fill(x - 1, y - 1, x + 1, y + 1, 0xFFFFF0A0);
 	}
 
 	/** A guardian's lair: a red square with a dark heart (a grey one with a tick once beaten). */
