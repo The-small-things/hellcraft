@@ -203,7 +203,7 @@ public record BloodCryptFeature() implements Feature {
 	}
 
 	private static BlockState candles(RandomSource random) {
-		return Blocks.RED_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 1 + random.nextInt(4)).setValue(CandleBlock.LIT, true);
+		return Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 1 + random.nextInt(4)).setValue(CandleBlock.LIT, true);
 	}
 
 	@FunctionalInterface
