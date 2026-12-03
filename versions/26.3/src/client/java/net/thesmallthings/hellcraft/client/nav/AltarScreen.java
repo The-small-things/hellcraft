@@ -79,10 +79,10 @@ public class AltarScreen extends Screen {
 	/** What the server sent: opens the screen, or refreshes the one open. */
 	public static void receive(AltarScreenPayload payload) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.screen instanceof AltarScreen open) {
+		if (mc.gui.screen() instanceof AltarScreen open) {
 			open.update(payload);
 		} else if (payload.number(0) == 1) {
-			mc.setScreen(new AltarScreen(payload));
+			mc.gui.setScreen(new AltarScreen(payload));
 		}
 	}
 

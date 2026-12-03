@@ -1076,7 +1076,7 @@ public class MapTest implements FabricClientGameTest {
 	 */
 	private static void altarScreen(ClientGameTestContext context, TestDedicatedServerContext server) {
 		server.runCommand("execute as Player0 run hellcraft altarscreen open");
-		context.waitFor(client -> client.screen instanceof AltarScreen, 100);
+		context.waitFor(client -> client.gui.screen() instanceof AltarScreen, 100);
 		context.waitTicks(5);
 		context.takeScreenshot("altar_screen_altar");
 		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
