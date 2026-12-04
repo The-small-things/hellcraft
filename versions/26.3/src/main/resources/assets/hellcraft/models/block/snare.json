@@ -18,10 +18,22 @@
       ],
       "faces": {
         "up": {
-          "texture": "#net"
+          "texture": "#net",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#net"
+          "texture": "#net",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     }

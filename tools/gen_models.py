@@ -558,9 +558,29 @@ def blocks():
         write(os.path.join(DATA, "..", "minecraft", "tags", "block", tag + ".json"), {"replace": False, "values": values})
 
 
+def face_uv(frm, to, face):
+    """A face's uv as the game works it out from the element's bounds, kept within 0..16 (an element reaching past the
+    block, like the brazier's flames, otherwise gets a uv outside it, and 26.3 then refuses the whole model)."""
+    x1, y1, z1 = frm
+    x2, y2, z2 = to
+    uv = {"up": [x1, z1, x2, z2], "down": [x1, 16 - z2, x2, 16 - z1], "north": [16 - x2, 16 - y2, 16 - x1, 16 - y1],
+          "south": [x1, 16 - y2, x2, 16 - y1], "west": [z1, 16 - y2, z2, 16 - y1], "east": [16 - z2, 16 - y2, 16 - z1, 16 - y1]}[face]
+    # slide a uv that runs off the texture back onto it, keeping its size
+    for lo, hi in ((0, 2), (1, 3)):
+        if uv[lo] < 0:
+            uv[hi] -= uv[lo]
+            uv[lo] = 0
+        if uv[hi] > 16:
+            uv[lo] -= uv[hi] - 16
+            uv[hi] = 16
+    return uv
+
+
 def element(frm, to, textures, shade=True):
     """A model element: faces named by their textures ({"north": "#side", ...}), uv from the element's own bounds."""
-    el = {"from": frm, "to": to, "faces": {face: {"texture": tex} for face, tex in textures.items()}}
+    el = {"from": frm, "to": to, "faces": {}}
+    for face, tex in textures.items():
+        el["faces"][face] = {"texture": tex, "uv": face_uv(frm, to, face)}
     if not shade:
         el["shade"] = False
     return el
@@ -629,6 +649,12 @@ def main():
     for name, build in [("lucifer_morning_star", morning_star), ("lucifer_emperor", emperor)] + list(GUARDIANS.items()):
         item_definition(name)
         write(os.path.join(ASSETS, "models", "item", name + ".json"), build())
+    # every uv on the texture (26.3 drops a model with any outside 0..16)
+    for root, _, files in os.walk(os.path.join(ASSETS, "models")):
+        for f in files:
+            for el in json.load(open(os.path.join(root, f))).get("elements", []):
+                for face in el.get("faces", {}).values():
+                    assert all(0 <= v <= 16 for v in face.get("uv", [0])), (f, face)
     # every texture a model names must exist
     for root, _, files in os.walk(os.path.join(ASSETS, "models")):
         for f in files:
