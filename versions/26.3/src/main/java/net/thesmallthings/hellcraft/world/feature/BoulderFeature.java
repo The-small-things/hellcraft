@@ -28,6 +28,7 @@ public record BoulderFeature(BlockState state) implements Feature {
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
 		// not in a guardian's arena, nor on one of Cocytus's braziers
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
+				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 3)
 				|| BrazierFeature.near(origin.getX(), origin.getZ(), BRAZIER_CLEARANCE)) {
 			return false;
 		}

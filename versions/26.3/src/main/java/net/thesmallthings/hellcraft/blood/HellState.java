@@ -39,6 +39,11 @@ public class HellState extends SavedData {
 	public long windSeed;
 	/** False only for a world made just now, before its wind seed is picked. */
 	public boolean windChosen;
+	/** Lust's wind layout version (WindStreams.VERSION): 1 for worlds made before 3.7, whose streams all spiral in. */
+	public int windVersion = 1;
+	/** An operator's streams (/hellcraft wind), WindStreams.Plan.flatten'ed; null while the world keeps its own. */
+	@Nullable
+	public java.util.List<Double> windEdits;
 	/**
 	 * The map's scale when this world was made (world/InfernoGeometry.SCALE): worlds saved before 3.7 were made at 1.5. If it
 	 * differs from today's, new chunks won't line up with the old ones (net/WindSync warns).
@@ -477,6 +482,14 @@ public class HellState extends SavedData {
 		tag.putBoolean("landmarks", landmarksBuilt);
 		tag.putLong("windSeed", windSeed);
 		tag.putDouble("mapScale", mapScale);
+		tag.putInt("windVersion", windVersion);
+		if (windEdits != null) {
+			ListTag edits = new ListTag();
+			for (double v : windEdits) {
+				edits.add(DoubleTag.valueOf(v));
+			}
+			tag.put("windEdits", edits);
+		}
 		if (antaeus != null) {
 			ListTag place = new ListTag();
 			for (double v : antaeus) {
@@ -759,6 +772,14 @@ public class HellState extends SavedData {
 		state.windSeed = tag.getLongOr("windSeed", 0L);
 		state.windChosen = true;
 		state.mapScale = tag.getDoubleOr("mapScale", 1.5);
+		state.windVersion = tag.getIntOr("windVersion", 1);
+		if (tag.contains("windEdits")) {
+			ListTag edits = tag.getListOrEmpty("windEdits");
+			state.windEdits = new java.util.ArrayList<>();
+			for (int i = 0; i < edits.size(); i++) {
+				state.windEdits.add(edits.getDoubleOr(i, 0));
+			}
+		}
 		ListTag place = tag.getListOrEmpty("antaeus");
 		if (place.size() == 4) {
 			state.antaeus = new double[]{place.getDoubleOr(0, 0), place.getDoubleOr(1, 0), place.getDoubleOr(2, 0), place.getDoubleOr(3, 0)};

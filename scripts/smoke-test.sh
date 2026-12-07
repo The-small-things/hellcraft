@@ -432,6 +432,15 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$layers" | grep -q "mud soft=true roots soft=false stone soft=false; 72 wind streams (this world's own), in Lust=true; sullen spots on a line across the Styx=true" \
     || { echo "The layer rules are wrong"; exit 1; }
   echo "$layers" | grep -q "4 ingots draw 0, 20 draw 1, a stack of blocks (576) draws 6; a gold block is worth 9 ingots" || { echo "Greed's hoarders are wrong"; exit 1; }
+  # open sky over the roads (3.7.1): nothing stands over the paving along the east road, the walls and castle aside
+  road=$(rcon "hellcraft road test")
+  echo "$road"
+  echo "$road" | grep -q "covered=0" || { echo "Something hangs over the Pilgrim Road"; exit 1; }
+  echo "$road" | grep -qE "Road test: [1-9][0-9]* columns" || { echo "The road test found no road to check"; exit 1; }
+  # Lust's wind can be reshaped by operators (3.7): reverse, move and add streams, sent intact
+  wind=$(rcon "hellcraft wind test")
+  echo "$wind"
+  echo "$wind" | grep -q "Wind edit test OK" || { echo "Lust's wind can't be reshaped"; exit 1; }
   rcon "summon hellcraft:hoarder $LUST_X 200 $LUST_Z {NoAI:1b,Tags:[\"smoke_hoarder\"]}"
   hoarder=$(rcon "execute if entity @e[type=hellcraft:hoarder,tag=smoke_hoarder]" || true)
   echo "Hoarder: $hoarder"

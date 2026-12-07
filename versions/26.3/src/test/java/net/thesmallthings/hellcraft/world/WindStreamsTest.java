@@ -3,7 +3,9 @@ package net.thesmallthings.hellcraft.world;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -90,6 +92,45 @@ class WindStreamsTest {
 			int mid = s.size() / 2;
 			WindStreams.Hit hit = WindStreams.find(s.x()[mid], s.y()[mid], s.z()[mid]);
 			assertTrue(hit != null && hit.distance() < 1e-6, "stream " + s.index() + " can't be found from its own middle");
+		}
+	}
+	@Test
+	void newerWorldsBlowEveryWhichWay() {
+		for (long worldSeed : SEEDS) {
+			WindStreams.use(WindStreams.seedFor(worldSeed), WindStreams.VERSION, null);
+			List<WindStreams.Plan> plans = WindStreams.plans();
+			assertTrue(plans.size() >= WindStreams.COUNT - 2, "seed " + worldSeed + ": only " + plans.size() + " streams");
+			long in = plans.stream().filter(WindStreams.Plan::inward).count();
+			long cw = plans.stream().filter(WindStreams.Plan::clockwise).count();
+			assertTrue(in > 0 && in < plans.size(), "seed " + worldSeed + ": every stream blows the same way in or out");
+			assertTrue(cw > 0 && cw < plans.size(), "seed " + worldSeed + ": every stream turns the same way");
+			for (WindStreams.Stream s : WindStreams.all()) {
+				for (int i = 0; i < s.size(); i++) {
+					assertEquals(Zone.LUST, InfernoGeometry.zoneAt(s.x()[i], s.z()[i]), "seed " + worldSeed + ": stream " + s.index() + " leaves Lust");
+				}
+			}
+		}
+	}
+
+	@Test
+	void anOperatorsStreamsBlowAsSet() {
+		long seed = WindStreams.seedFor(42L);
+		WindStreams.use(seed, WindStreams.VERSION, null);
+		double[][] ground = WindStreams.pads();
+		List<WindStreams.Plan> plans = new ArrayList<>(WindStreams.plans());
+		WindStreams.Plan first = plans.getFirst();
+		plans.set(0, first.reversed());
+		plans.remove(1);
+		WindStreams.use(seed, WindStreams.VERSION, plans);
+		assertTrue(WindStreams.edited());
+		assertEquals(plans.size(), WindStreams.all().size());
+		WindStreams.Stream s = WindStreams.all().getFirst();
+		assertEquals(first.end()[0], s.x()[0], 1e-6);
+		assertEquals(first.end()[1], s.z()[0], 1e-6);
+		assertEquals(plans, WindStreams.Plan.unflatten(WindStreams.Plan.flatten(plans)));
+		// the levelled ground stays where the world's seed put the pads
+		for (double[] g : ground) {
+			assertEquals(1.0, WindStreams.padLevelling(g[0], g[1]), 1e-9);
 		}
 	}
 }

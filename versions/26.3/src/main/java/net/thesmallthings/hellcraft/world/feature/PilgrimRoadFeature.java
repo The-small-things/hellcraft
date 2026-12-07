@@ -444,6 +444,16 @@ public record PilgrimRoadFeature() implements Feature {
 		return Integer.MIN_VALUE;
 	}
 
+	/** The road's paving at a column (the top of the ground under it), or Integer.MIN_VALUE: for world/RoadClearance. */
+	public static int surface(WorldGenLevel level, int x, int z) {
+		return ground(level, new BlockPos.MutableBlockPos(), x, z);
+	}
+
+	/** Plants, leaves, logs and the like, which the road clears off itself and off the ground beside it. */
+	public static boolean overgrowth(BlockState state) {
+		return clearable(state);
+	}
+
 	/** Every circle's paving and worn stone. */
 	private static final java.util.Set<Block> PAVING = java.util.Arrays.stream(Zone.values()).map(PilgrimRoadFeature::look)
 			.flatMap(l -> java.util.stream.Stream.of(l.paving, l.worn)).collect(java.util.stream.Collectors.toSet());

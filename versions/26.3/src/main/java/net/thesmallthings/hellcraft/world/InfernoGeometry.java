@@ -24,11 +24,12 @@ public final class InfernoGeometry {
 	/**
 	 * How much wider the map is than as first drawn (radius 3,500): every distance across it, the circles' radii, the
 	 * landmarks' places, is drawn at the old size and multiplied by this ({@link #scaled}). The 3.0 playtest found the circles
-	 * too narrow (1.5, radius 5,250); a server of 50 to 100 players needs more room still (2.0, radius 7,000, 3.7). Lucifer's
+	 * too narrow (1.5, radius 5,250); a server of 50 to 100 players needs more room still (2.0, radius 7,000, 3.7), and the
+	 * owner asked for wider circles again (2.5, radius 8,750, 3.7). Lucifer's
 	 * pit, the cliffs, ramps, roads and every arena keep their size; heights don't change. A world remembers the scale it was
 	 * made at (HellState.mapScale): new chunks only line up with old ones at that scale.
 	 */
-	public static final double SCALE = 2.0;
+	public static final double SCALE = 2.5;
 
 	/** A distance across the map as first drawn, at today's size. */
 	public static double scaled(double r) {
@@ -417,6 +418,17 @@ public final class InfernoGeometry {
 	/** True on a road's paving. */
 	public static boolean onRoad(double x, double z) {
 		return roadFactor(x, z) >= 0.5;
+	}
+
+	/**
+	 * How far beside a road's paving the worldgen's set pieces (trees, boulders, tables, vaults...) keep, so nothing they build
+	 * leans over it; anything that still does is cleared away once the chunk is made (RoadClearance).
+	 */
+	public static final double ROAD_PADDING = 6.0;
+
+	/** True within {@code within} blocks of a road's paving (or on it). */
+	public static boolean nearRoad(double x, double z, double within) {
+		return roadShape(Math.atan2(z, x), Math.sqrt(x * x + z * z), ROAD_HALF_WIDTH + within, 0.5) >= 0.5;
 	}
 
 	/** The roads run from just outside the Gate of Hell to the Well of Giants, where the Spines take over. */
