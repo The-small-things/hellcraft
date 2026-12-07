@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/forge",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "text": "One Eye Shut"
+    },
+    "description": {
+      "text": "Defeat a Cyclops in the Forge of Dis"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

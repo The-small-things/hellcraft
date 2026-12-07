@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/company",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:respawn_anchor"
+    },
+    "title": {
+      "text": "A Rest of Our Own"
+    },
+    "description": {
+      "text": "Found your company's own Rest at a Blood Altar"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

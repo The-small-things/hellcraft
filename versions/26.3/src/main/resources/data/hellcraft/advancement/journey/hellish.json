@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "text": "HELLISH"
+    },
+    "description": {
+      "text": "Reach the HELLISH style rank in a boss fight"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

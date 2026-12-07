@@ -1,0 +1,34 @@
+{
+  "parent": "hellcraft:journey/root",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hellcraft:blood_heart"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:blood_heart"
+    },
+    "title": {
+      "text": "Blood Is Fuel"
+    },
+    "description": {
+      "text": "Get a Blood Heart: take one from a player, or win one from Hell"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}

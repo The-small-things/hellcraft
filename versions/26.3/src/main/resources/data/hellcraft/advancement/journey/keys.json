@@ -1,0 +1,34 @@
+{
+  "parent": "hellcraft:journey/purgatory",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hellcraft:keys_of_peter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:keys_of_peter"
+    },
+    "title": {
+      "text": "The Keys of Peter"
+    },
+    "description": {
+      "text": "Climb to Purgatory's seventh terrace and receive the Keys of Peter"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}

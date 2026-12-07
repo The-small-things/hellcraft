@@ -583,6 +583,7 @@ public final class Champions {
 		News.announce(server, Component.literal(victor.getGameProfile().name() + " has slain " + live.name + ", champion of "
 				+ place(live.circle) + ".").withStyle(colour(live.circle), ChatFormatting.BOLD));
 		HellcraftMod.LOGGER.info("Champion slain: {} by {}", live.name, victor.getGameProfile().name());
+		net.thesmallthings.hellcraft.util.Journey.award(victor, "journey/champion");
 	}
 
 	/** One of the five circle books: this circle's own, or any of them for a circle without one. */

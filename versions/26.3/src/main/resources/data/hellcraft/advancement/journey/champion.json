@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/limbo",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_sword"
+    },
+    "title": {
+      "text": "Champion of the Circle"
+    },
+    "description": {
+      "text": "Defeat a circle's champion, a named monster with dangerous powers"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

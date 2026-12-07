@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/heresy",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "text": "Who Were Thine Ancestors?"
+    },
+    "description": {
+      "text": "Defeat Farinata in his burning tomb, a guardian boss"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

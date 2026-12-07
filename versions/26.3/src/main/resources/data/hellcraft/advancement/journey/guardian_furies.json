@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/heresy",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:wither_rose"
+    },
+    "title": {
+      "text": "Turn Thy Back"
+    },
+    "description": {
+      "text": "Defeat the Furies at the Walls of Dis, Medusa and all, a guardian boss"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

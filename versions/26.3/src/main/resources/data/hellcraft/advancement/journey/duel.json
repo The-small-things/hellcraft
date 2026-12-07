@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/wrath",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "text": "Trial by Combat"
+    },
+    "description": {
+      "text": "Win a duel in the pits of the Styx (/duel)"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

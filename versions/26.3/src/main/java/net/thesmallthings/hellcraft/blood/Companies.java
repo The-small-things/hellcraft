@@ -118,6 +118,7 @@ public final class Companies {
 		state.companies.add(c);
 		state.setDirty();
 		Sins.refreshTab(founder);
+		net.thesmallthings.hellcraft.util.Journey.award(founder, "journey/company");
 		News.announce(server, Component.literal("⚑ " + founder.getGameProfile().name() + " founded a company: " + name + " [" + tag + "].")
 				.withStyle(ChatFormatting.DARK_AQUA));
 		HellcraftMod.LOGGER.info("Company {} [{}] founded by {}", name, tag, founder.getGameProfile().name());
@@ -167,6 +168,7 @@ public final class Companies {
 		c.members.add(p.getUUID());
 		HellState.get(server).setDirty();
 		Sins.refreshTab(p);
+		net.thesmallthings.hellcraft.util.Journey.award(p, "journey/company");
 		tell(server, c, Component.literal(p.getGameProfile().name() + " joined " + c.name + ".").withStyle(ChatFormatting.DARK_AQUA));
 		return "You're in " + c.name + " now. /cc <message> talks to the company alone.";
 	}

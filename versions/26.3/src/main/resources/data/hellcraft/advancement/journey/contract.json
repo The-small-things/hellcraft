@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/blood_heart",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": {
+      "text": "Blood Money"
+    },
+    "description": {
+      "text": "Claim a contract by taking your quarry's heart"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

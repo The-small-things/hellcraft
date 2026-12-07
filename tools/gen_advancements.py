@@ -33,6 +33,17 @@ def at_biomes(*biomes):
     return criteria, [list(criteria)]
 
 
+def holding(*items):
+    """Carrying any one of these items (the vanilla inventory_changed trigger; no code needed)."""
+    return {"got": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": list(items)}]}}}, [["got"]]
+
+
+def holding_all(*items):
+    """Carrying every one of these items at once."""
+    return ({"got": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": i} for i in items]}}},
+            [["got"]])
+
+
 def deed():
     return {"done": {"trigger": "minecraft:impossible"}}, [["done"]]
 
@@ -60,6 +71,11 @@ def write(name, parent, title, description, ico, criteria, frame="task", hidden=
         json.dump(adv, f, indent=2)
         f.write("\n")
     return name
+
+
+# Hellcraft's own gear (blood/HellWeapons, blood/BloodArmour item ids)
+WEAPONS = ["bloodletter", "reaper_of_minos", "tithe_axe", "blood_pickaxe"]
+ARMOUR = ["blood_helmet", "blood_chestplate", "blood_leggings", "blood_boots"]
 
 
 def main():
@@ -110,15 +126,31 @@ def main():
         ("minos", "Judge of the Damned", "Defeat Minos, a guardian boss", "limbo"),
         ("cerberus", "Three Throats", "Defeat Cerberus, a guardian boss", "gluttony"),
         ("plutus", "Pape Satàn, Pape Satàn Aleppe", "Defeat Plutus, a guardian boss", "greed"),
+        ("phlegyas", "Now Art Thou Caught", "Defeat Phlegyas, the ferryman of the Styx, a guardian boss", "wrath"),
+        ("furies", "Turn Thy Back", "Defeat the Furies at the Walls of Dis, Medusa and all, a guardian boss", "heresy"),
+        ("farinata", "Who Were Thine Ancestors?", "Defeat Farinata in his burning tomb, a guardian boss", "heresy"),
         ("minotaur", "The Infamy of Crete", "Defeat the Minotaur, a guardian boss", "violence"),
         ("geryon", "The Face of a Just Man", "Defeat Geryon, a guardian boss", "fraud"),
     ]
+    plain_icons = {"phlegyas": "minecraft:dark_oak_boat", "furies": "minecraft:wither_rose", "farinata": "minecraft:campfire"}
     for gid, title, desc, parent in guardians:
-        w("guardian_" + gid, parent, title, desc, icon("minecraft:stick", "hellcraft:guardian_" + gid), deed(), frame="goal")
+        ico = icon(plain_icons[gid]) if gid in plain_icons else icon("minecraft:stick", "hellcraft:guardian_" + gid)
+        w("guardian_" + gid, parent, title, desc, ico, deed(), frame="goal")
+    w("unbound", "lucifer", "Unbound", "Defeat a guardian Unbound: they wake stronger for souls who cast Lucifer down",
+      icon("minecraft:iron_chain"), deed(), frame="challenge")
+    w("champion", "limbo", "Champion of the Circle", "Defeat a circle's champion, a named monster with dangerous powers",
+      icon("minecraft:golden_sword"), deed())
+    w("hellish", "root", "HELLISH", "Reach the HELLISH style rank in a boss fight",
+      icon("minecraft:blaze_powder"), deed(), frame="challenge")
 
     w("forge", "root", "The Forge of Dis", "Enter the Nether",
       icon("minecraft:anvil"), ({"entered": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "minecraft:the_nether"}}},
                                 [["entered"]]))
+    w("cyclops", "forge", "One Eye Shut", "Defeat a Cyclops in the Forge of Dis",
+      icon("minecraft:ender_eye"), deed())
+    w("infernal", "forge", "Tempered in Dis", "Temper blood gear into its infernal form at the Hellforge",
+      icon("hellcraft:infernal_bloodletter"),
+      holding(*["hellcraft:infernal_" + i for i in WEAPONS + ARMOUR]), frame="goal")
     w("guardian_vulcan", "forge", "Hammer of the Gods", "Defeat Vulcan at the Great Forge in the Nether",
       icon("minecraft:stick", "hellcraft:guardian_vulcan"), deed(), frame="challenge")
 
@@ -139,10 +171,33 @@ def main():
       icon("minecraft:recovery_compass"), deed(), frame="challenge")
     w("pilgrim", "purgatory", "Pilgrim", "Walk from the Gate of Hell to Purgatory without dying once",
       icon("hellcraft:pilgrim_shell"), deed(), frame="challenge")
+    # blood: hearts, the gear they make, and what souls do with them
+    w("blood_heart", "root", "Blood Is Fuel", "Get a Blood Heart: take one from a player, or win one from Hell",
+      icon("hellcraft:blood_heart"), holding("hellcraft:blood_heart"))
+    w("hell_weapon", "blood_heart", "Forged in Blood", "Make a hell weapon",
+      icon("hellcraft:bloodletter"), holding(*["hellcraft:" + i for i in WEAPONS]))
+    w("blood_armour", "blood_heart", "Clad in Blood", "Carry a whole set of blood armour",
+      icon("hellcraft:blood_chestplate"), holding_all(*["hellcraft:" + i for i in ARMOUR]), frame="goal")
+    w("contract", "blood_heart", "Blood Money", "Claim a contract by taking your quarry's heart",
+      icon("minecraft:paper"), deed())
+    w("company", "root", "Sworn Company", "Found or join a company (/company)",
+      icon("minecraft:white_banner"), deed())
+    w("founding_rest", "company", "A Rest of Our Own", "Found your company's own Rest at a Blood Altar",
+      icon("minecraft:respawn_anchor"), deed(), frame="goal")
+    w("duel", "wrath", "Trial by Combat", "Win a duel in the pits of the Styx (/duel)",
+      icon("minecraft:iron_sword"), deed())
+    w("malebranche", "fraud", "Outrun the Malebranche", "Survive Malacoda's hunt and win its Blood Hearts",
+      icon("minecraft:trident"), deed(), frame="challenge")
+    w("labyrinth", "violence", "Ariadne's Thread", "Take Ariadne's thread from the heart of a Labyrinth",
+      icon("hellcraft:ariadnes_thread"), holding("hellcraft:ariadnes_thread"))
+    w("keys", "purgatory", "The Keys of Peter", "Climb to Purgatory's seventh terrace and receive the Keys of Peter",
+      icon("hellcraft:keys_of_peter"), holding("hellcraft:keys_of_peter"), frame="goal")
     w("hell_is_full", "root", "Hell Is Full", "Lose your last heart and become a ghost",
       icon("minecraft:skeleton_skull"), deed(), hidden=True)
     w("harrowing", "root", "The Harrowing", "Revive a ghost at a Blood Altar",
       icon("minecraft:respawn_anchor"), deed())
+    w("mercy", "harrowing", "A Ghost's Mercy", "Give one of your own hearts to raise a ghost (/mercy)",
+      icon("minecraft:totem_of_undying"), deed())
     print("Wrote", n, "advancements to", os.path.normpath(OUT))
 
 

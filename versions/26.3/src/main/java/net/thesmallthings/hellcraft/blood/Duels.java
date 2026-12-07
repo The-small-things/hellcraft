@@ -253,6 +253,10 @@ public final class Duels {
 			l.duelRating -= change;
 			w.duelWins++;
 			l.duelLosses++;
+			ServerPlayer victor = server.getPlayerList().getPlayer(winner);
+			if (victor != null) {
+				net.thesmallthings.hellcraft.util.Journey.award(victor, "journey/duel");
+			}
 			state.setDirty();
 			String loserWhy = how.equals("was beaten") ? "" : " (" + d.name(loser) + " " + how + ")";
 			text = d.name(winner) + " won a duel against " + d.name(loser) + loserWhy + ". "

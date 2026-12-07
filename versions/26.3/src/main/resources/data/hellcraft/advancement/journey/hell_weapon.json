@@ -1,0 +1,37 @@
+{
+  "parent": "hellcraft:journey/blood_heart",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hellcraft:bloodletter",
+              "hellcraft:reaper_of_minos",
+              "hellcraft:tithe_axe",
+              "hellcraft:blood_pickaxe"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:bloodletter"
+    },
+    "title": {
+      "text": "Forged in Blood"
+    },
+    "description": {
+      "text": "Make a hell weapon"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}

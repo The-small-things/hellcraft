@@ -1,0 +1,41 @@
+{
+  "parent": "hellcraft:journey/blood_heart",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "hellcraft:blood_helmet"
+          },
+          {
+            "items": "hellcraft:blood_chestplate"
+          },
+          {
+            "items": "hellcraft:blood_leggings"
+          },
+          {
+            "items": "hellcraft:blood_boots"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:blood_chestplate"
+    },
+    "title": {
+      "text": "Clad in Blood"
+    },
+    "description": {
+      "text": "Carry a whole set of blood armour"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}

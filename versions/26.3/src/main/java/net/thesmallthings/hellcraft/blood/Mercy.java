@@ -111,6 +111,7 @@ public final class Mercy {
 		}
 		Hearts.add(giver, -1);
 		pledge.givers.add(giver.getUUID());
+		net.thesmallthings.hellcraft.util.Journey.award(giver, "journey/mercy");
 		pledge.until = System.currentTimeMillis() + WAIT_MINUTES * 60_000L;
 		ServerLevel level = giver.level();
 		BloodAltar.ritual(level, altar, 20);

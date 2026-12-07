@@ -204,6 +204,7 @@ public final class FoundingRests {
 		state.companyRests.add(r);
 		state.setDirty();
 		BloodAltar.ritual(level, altar, 60);
+		net.thesmallthings.hellcraft.util.Journey.award(leader, "journey/founding_rest");
 		News.announce(server, Component.literal("⚑ " + c.name + " [" + c.tag + "] founded a Rest of its own: " + name + ".").withStyle(ChatFormatting.DARK_AQUA));
 		Companies.tell(server, c, Component.literal("Your company's Rest, " + name + ", is on every member's travel menu now. Guard its altar: if it's broken, the Rest falls.")
 				.withStyle(ChatFormatting.AQUA));

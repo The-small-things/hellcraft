@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/lucifer",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_chain"
+    },
+    "title": {
+      "text": "Unbound"
+    },
+    "description": {
+      "text": "Defeat a guardian Unbound: they wake stronger for souls who cast Lucifer down"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -563,6 +563,9 @@ public abstract class GuardianFight {
 			spoils(p, soul);
 			HellState.get(level.getServer()).setDirty();
 			Journey.award(p, "journey/guardian_" + kind.id());
+			if (unbound) {
+				Journey.award(p, "journey/unbound");
+			}
 			onVictor(p);
 			LairLifts.announce(p, kind);
 			if (rumour != null) {
