@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.WindStreams;
@@ -27,15 +28,15 @@ public final class WindSync {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(WindPayload.TYPE, WindPayload.CODEC);
-		ServerLevelEvents.LOAD.register((server, level) -> {
+		ServerLevelEvents.LOAD.register(Replay.level((server, level) -> {
 			if (level.dimension() == Level.OVERWORLD) {
 				choose(level);
 			}
-		});
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+		}));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> {
 			send(handler.getPlayer());
 			warnScale(handler.getPlayer());
-		});
+		}));
 	}
 
 	/** The scale this world was made at differs from this version's map: new chunks won't line up with the old. */

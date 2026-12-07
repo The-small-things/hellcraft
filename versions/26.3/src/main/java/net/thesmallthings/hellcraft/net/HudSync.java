@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.util.Replay;
 
 /**
  * Tells each player's game how to draw their health bar: on join, when their prestige rank changes, and
@@ -19,7 +20,7 @@ public final class HudSync {
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(HudPayload.TYPE, HudPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StylePayload.TYPE, StylePayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(handler.getPlayer())));
 	}
 
 	public static void send(ServerPlayer player) {

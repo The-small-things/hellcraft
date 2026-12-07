@@ -33,6 +33,7 @@ import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,20 +100,20 @@ public final class BlockUses {
 			}
 			return InteractionResult.PASS;
 		});
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity instanceof Enemy && entity instanceof Mob mob && !mob.isPersistenceRequired() && !entity.hasCustomName()
 					&& !GuardianManager.isGuardian(entity) && !LuciferManager.isLucifer(entity) && guarded(level, entity.blockPosition())) {
 				SNUFFED.add(entity);
 			}
-		});
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		}));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			if (!SNUFFED.isEmpty()) {
 				for (Entity e : SNUFFED) {
 					e.discard();
 				}
 				SNUFFED.clear();
 			}
-		});
+		}));
 	}
 
 	/** Ticks a Blood Fragment burns. */

@@ -26,6 +26,7 @@ import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.hazard.Glow;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,7 +61,7 @@ public final class KeysOfPeter {
 	private static long unheldSince = -1;
 
 	public static void register() {
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity instanceof ItemEntity item && isKeys(item.getItem())) {
 				// keys on the ground don't burn or despawn
 				item.setUnlimitedLifetime();
@@ -69,7 +70,7 @@ public final class KeysOfPeter {
 					lying = item.getUUID();
 				}
 			}
-		});
+		}));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 	}
 

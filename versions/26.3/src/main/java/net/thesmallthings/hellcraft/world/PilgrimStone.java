@@ -20,6 +20,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.Pilgrimage;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.util.Signs;
 
 import java.util.ArrayList;
@@ -36,12 +37,12 @@ public final class PilgrimStone {
 	private static String shown = "";
 
 	public static void register() {
-		ServerLifecycleEvents.SERVER_STARTED.register(PilgrimStone::buildOnce);
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(PilgrimStone::buildOnce));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			if (server.getTickCount() % 1200 == 600) {
 				refresh(server);
 			}
-		});
+		}));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || level.dimension() != Level.OVERWORLD) {
 				return InteractionResult.PASS;

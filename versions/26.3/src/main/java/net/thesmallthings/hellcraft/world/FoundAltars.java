@@ -21,6 +21,7 @@ import net.thesmallthings.hellcraft.blood.Pilgrimage;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.FoundAltarsPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Replay;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ public final class FoundAltars {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(FoundAltarsPayload.TYPE, FoundAltarsPayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(handler.getPlayer())));
 	}
 
 	public static String key(ResourceKey<Level> dimension, BlockPos pos) {

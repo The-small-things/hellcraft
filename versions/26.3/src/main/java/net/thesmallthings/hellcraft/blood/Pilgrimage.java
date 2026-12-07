@@ -25,6 +25,7 @@ import net.thesmallthings.hellcraft.net.PilgrimPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
@@ -61,9 +62,9 @@ public final class Pilgrimage {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(PilgrimPayload.TYPE, PilgrimPayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(handler.getPlayer())));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ASKED.remove(handler.getPlayer().getUUID()));
-		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Pilgrimage", Pilgrimage::tick, server));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> net.thesmallthings.hellcraft.util.Perf.time("Pilgrimage", Pilgrimage::tick, server)));
 		// after DeathHandler (registered earlier), so a hardcore pilgrim's last heart has already been counted
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {

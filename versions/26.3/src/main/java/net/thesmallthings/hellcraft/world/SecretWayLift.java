@@ -34,6 +34,7 @@ import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.SecretsPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Journey;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.feature.SecretWayFeature;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,9 +69,9 @@ public final class SecretWayLift {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(SecretsPayload.TYPE, SecretsPayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(handler.getPlayer())));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.getPlayer()));
-		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("SecretWayLift", SecretWayLift::tick, server));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> net.thesmallthings.hellcraft.util.Perf.time("SecretWayLift", SecretWayLift::tick, server)));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && protectedNow(p)));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || level.dimension() != Level.OVERWORLD || sp.isSpectator()

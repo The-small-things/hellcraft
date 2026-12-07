@@ -21,6 +21,7 @@ import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.ContractsPayload;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -69,7 +70,7 @@ public final class Contracts {
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(ContractsPayload.TYPE, ContractsPayload.CODEC);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(server, handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(server, handler.getPlayer())));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SHOWN.remove(handler.getPlayer().getUUID()));
 	}
 

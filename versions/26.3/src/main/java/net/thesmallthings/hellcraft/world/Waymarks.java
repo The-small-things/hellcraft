@@ -16,6 +16,7 @@ import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.WaymarkEditPayload;
 import net.thesmallthings.hellcraft.net.WaymarksPayload;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +57,7 @@ public final class Waymarks {
 				send(player);
 			}
 		});
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(handler.getPlayer())));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> EDITS.forget(handler.getPlayer().getUUID()));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 	}

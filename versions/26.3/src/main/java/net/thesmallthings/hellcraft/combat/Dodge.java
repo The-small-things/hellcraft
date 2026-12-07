@@ -14,6 +14,7 @@ import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.net.FeelPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,7 +40,7 @@ public final class Dodge {
 	private static final Map<UUID, Long> PRAISED = new HashMap<>();
 
 	static void register() {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> RollShape.tick(false));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> RollShape.tick(false)));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (entity instanceof ServerPlayer player && evading(player) && dodgeable(source)) {
 				passedThrough(player);

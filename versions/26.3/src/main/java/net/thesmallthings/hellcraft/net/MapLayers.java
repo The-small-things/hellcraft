@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.blood.Companies;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.Sides;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,7 @@ public final class MapLayers {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(MapLayersPayload.TYPE, MapLayersPayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(server, handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(server, handler.getPlayer())));
 	}
 
 	public static void tick(MinecraftServer server) {

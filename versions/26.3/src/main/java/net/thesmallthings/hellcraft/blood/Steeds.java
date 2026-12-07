@@ -23,6 +23,7 @@ import net.minecraft.world.item.Items;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Shrines;
 
 import java.util.HashMap;
@@ -61,11 +62,11 @@ public final class Steeds {
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> dismiss(handler.getPlayer().getUUID()));
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity.getType() == EntityTypes.SKELETON_HORSE && entity.entityTags().contains(TAG) && HIRED.values().stream().noneMatch(h -> h.horse == entity)) {
 				entity.discard();
 			}
-		});
+		}));
 	}
 
 	public static void tick(MinecraftServer server) {

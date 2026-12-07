@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.util.Discord;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public final class News {
 
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> Discord.post("The gates of Hell are open (the server has started)."));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(server -> Discord.post("The gates of Hell are open (the server has started).")));
 	}
 
 	/** Tells the whole server, writes it in the Chronicle and posts it to Discord. */

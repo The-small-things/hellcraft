@@ -50,6 +50,7 @@ import net.thesmallthings.hellcraft.net.WindSync;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Journey;
 import net.thesmallthings.hellcraft.util.Perf;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Ferries;
 import net.thesmallthings.hellcraft.world.FoundAltars;
 import net.thesmallthings.hellcraft.world.GreatForge;
@@ -123,21 +124,21 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.Sins.register();
 		net.thesmallthings.hellcraft.hazard.Champions.register();
 
-		ServerLifecycleEvents.SERVER_STARTED.register(Landmarks::buildOnce);
-		ServerLifecycleEvents.SERVER_STARTED.register(HallOfTheDamned::buildOnce);
-		ServerLifecycleEvents.SERVER_STARTED.register(Spine::buildOnce);
-		ServerLifecycleEvents.SERVER_STARTED.register(Purgatory::buildOnce);
-		ServerLifecycleEvents.SERVER_STARTED.register(Heaven::buildAscent);
-		ServerLifecycleEvents.SERVER_STARTED.register(Prestige::setUp);
-		ServerLifecycleEvents.SERVER_STARTED.register(Scoreboards::setUp);
-		ServerLifecycleEvents.SERVER_STARTED.register(Journey::check);
-		ServerLifecycleEvents.SERVER_STARTED.register(RecipeCheck::run);
-		ServerLifecycleEvents.SERVER_STARTED.register(Villages::setUp);
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> BossMusic.log());
-		ServerEntityEvents.ENTITY_LOAD.register(MobEmpowerment::onLoad);
-		ServerEntityEvents.ENTITY_LOAD.register(Spine::onLoad);
-		ServerEntityEvents.ENTITY_LOAD.register(Shrines::onLoad);
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Landmarks::buildOnce));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(HallOfTheDamned::buildOnce));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Spine::buildOnce));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Purgatory::buildOnce));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Heaven::buildAscent));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Prestige::setUp));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Scoreboards::setUp));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Journey::check));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(RecipeCheck::run));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(Villages::setUp));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(server -> BossMusic.log()));
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(MobEmpowerment::onLoad));
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(Spine::onLoad));
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(Shrines::onLoad));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			Perf.beginTick();
 			Perf.time("CircleHazards", CircleHazards::tick, server);
 			Perf.time("LayerRules", LayerRules::tick, server);
@@ -190,7 +191,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("MapLayers", net.thesmallthings.hellcraft.net.MapLayers::tick, server);
 			Perf.time("Fairness", Fairness::tick, server);
 			Perf.endTick();
-		});
+		}));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			CircleHazards.forget(handler.getPlayer());
 			net.thesmallthings.hellcraft.blood.Lessons.forget(handler.getPlayer());

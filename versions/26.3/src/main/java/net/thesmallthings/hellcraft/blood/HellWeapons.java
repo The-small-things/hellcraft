@@ -34,6 +34,7 @@ import net.thesmallthings.hellcraft.net.BloodPayload;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
+import net.thesmallthings.hellcraft.util.Replay;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -134,7 +135,7 @@ public final class HellWeapons {
 
 	public static void register() {
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(BloodPayload.TYPE, BloodPayload.CODEC);
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.getPlayer()));
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> sync(handler.getPlayer())));
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> sync(newPlayer));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(HellWeapons::afterDamage);
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {

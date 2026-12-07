@@ -12,6 +12,7 @@ import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.codex.Codex;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 
 import java.util.List;
@@ -28,10 +29,10 @@ public final class MapSync {
 		PayloadTypeRegistry.clientboundPlay().register(MapPayload.TYPE, MapPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(JournalPayload.TYPE, JournalPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenJournalPayload.TYPE, OpenJournalPayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> {
 			send(handler.getPlayer());
 			sendJournal(handler.getPlayer());
-		});
+		}));
 	}
 
 	/** Everything, to everyone: after the settings change (the cards can be turned off, the Guide's numbers move). */

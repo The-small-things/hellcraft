@@ -21,6 +21,7 @@ import net.minecraft.world.level.GameType;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,15 +35,15 @@ public final class BloodEvents {
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> DeathHandler.beforeDeath(entity, source));
 		ServerLivingEntityEvents.AFTER_DEATH.register(DeathHandler::afterDeath);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> onRespawn(newPlayer, alive));
-		ServerPlayerEvents.JOIN.register(BloodEvents::onJoin);
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		ServerPlayerEvents.JOIN.register(Replay.playerJoin(BloodEvents::onJoin));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			Respawns.tick(server);
 			if (server.getTickCount() % 100 == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					BloodItems.refresh(player);
 				}
 			}
-		});
+		}));
 
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			ItemStack stack = player.getItemInHand(hand);

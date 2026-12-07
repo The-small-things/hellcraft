@@ -32,6 +32,7 @@ import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
@@ -88,11 +89,11 @@ public final class MalebrancheHunt {
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 		// a hunt cut short by a restart leaves its demons saved: they go when loaded
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity instanceof Malebranche devil && devil.entityTags().contains(TAG) && (hunt == null || !hunt.up.contains(devil))) {
 				devil.discard();
 			}
-		});
+		}));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (hunt == null || !(entity.level() instanceof ServerLevel level)) {
 				return;

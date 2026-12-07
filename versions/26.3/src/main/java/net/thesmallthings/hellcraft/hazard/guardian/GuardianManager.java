@@ -20,6 +20,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.util.Signs;
 import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.GreatForge;
@@ -89,12 +90,12 @@ public final class GuardianManager {
 		});
 		// a guardian body or model left over from a restart belongs to no fight: it goes (a tick later,
 		// once a fresh body's fight has recorded it)
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity.entityTags().contains(GuardianFight.TAG + "_body") || entity.entityTags().contains(GuardianFight.TAG + "_model")) {
 				STRAYS.add(entity);
 			}
-		});
-		ServerLifecycleEvents.SERVER_STARTED.register(GuardianManager::buildLairs);
+		}));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(GuardianManager::buildLairs));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (GuardianFight f : FIGHTS) {
 				f.end(false);

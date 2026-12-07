@@ -33,6 +33,7 @@ import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import org.jetbrains.annotations.Nullable;
@@ -313,7 +314,7 @@ public final class Sins {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Sins::afterDeath);
-		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Sins", Sins::tick, server));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> net.thesmallthings.hellcraft.util.Perf.time("Sins", Sins::tick, server)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			IN_LAIR.remove(handler.getPlayer().getUUID());
 			SHOWN.remove(handler.getPlayer().getUUID());

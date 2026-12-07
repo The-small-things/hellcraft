@@ -34,6 +34,7 @@ import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -80,7 +81,7 @@ public final class LuciferRewards {
 	private static final Map<UUID, Integer> OPEN_IN = new HashMap<>();
 
 	public static void register() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			if (OPEN_IN.isEmpty()) {
 				return;
 			}
@@ -96,13 +97,13 @@ public final class LuciferRewards {
 					open(player);
 				}
 			}
-		});
-		ServerPlayerEvents.JOIN.register(player -> {
+		}));
+		ServerPlayerEvents.JOIN.register(Replay.playerJoin(player -> {
 			HellState.Soul soul = HellState.get(player.level().getServer()).existing(player.getUUID());
 			if (soul != null && soul.pendingReward != NONE) {
 				remind(player);
 			}
-		});
+		}));
 	}
 
 	/** Marks a victor's reward as pending (never downgrading an unclaimed first-victory choice). */

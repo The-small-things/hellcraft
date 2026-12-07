@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 
 import java.nio.charset.StandardCharsets;
@@ -49,8 +50,8 @@ public final class Bots {
 	private static int ticks;
 
 	public static void register() {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server ->
-				net.thesmallthings.hellcraft.util.Perf.time("Bots", Bots::tick, server));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server ->
+				net.thesmallthings.hellcraft.util.Perf.time("Bots", Bots::tick, server)));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(Bots::stop);
 	}
 

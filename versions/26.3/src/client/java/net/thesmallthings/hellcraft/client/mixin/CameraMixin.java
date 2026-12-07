@@ -2,6 +2,7 @@ package net.thesmallthings.hellcraft.client.mixin;
 
 import net.minecraft.client.Camera;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.client.combat.HitFeel;
 import net.thesmallthings.hellcraft.client.cutscene.CutscenePlayer;
 import net.thesmallthings.hellcraft.client.danger.Impacts;
@@ -53,6 +54,10 @@ public abstract class CameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void hellcraft$cutscene(float partialTicks, CallbackInfo ci) {
+		if (FlashbackCompat.watching()) {
+			// a Flashback replay: its camera (free or keyframed) is the editor's, untouched
+			return;
+		}
 		CutscenePlayer.Frame frame = CutscenePlayer.frame(partialTicks, position(), yRot(), xRot());
 		if (frame != null) {
 			setPosition(frame.pos());

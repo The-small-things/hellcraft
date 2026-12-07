@@ -12,6 +12,7 @@ import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.net.CutsceneDonePayload;
 import net.thesmallthings.hellcraft.net.CutscenePayload;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,16 +35,16 @@ public final class CutsceneManager {
 		PayloadTypeRegistry.serverboundPlay().register(CutsceneDonePayload.TYPE, CutsceneDonePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CutsceneDonePayload.TYPE, (payload, context) -> WATCHING.remove(context.player().getUUID()));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && WATCHING.containsKey(p.getUUID())));
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			now++;
 			WATCHING.values().removeIf(until -> until < now);
-		});
+		}));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> WATCHING.remove(handler.getPlayer().getUUID()));
 	}
 
 	/** Plays a cutscene to a player, filmed around an anchor (a point, and the way it faces). */
 	public static void play(ServerPlayer player, Cutscene cutscene, Vec3 anchor, float yaw) {
-		if (!ServerPlayNetworking.canSend(player, CutscenePayload.TYPE)) {
+		if (Replay.is(player.level().getServer()) || !ServerPlayNetworking.canSend(player, CutscenePayload.TYPE)) {
 			return;
 		}
 		HellState.Soul soul = Hearts.soul(player);

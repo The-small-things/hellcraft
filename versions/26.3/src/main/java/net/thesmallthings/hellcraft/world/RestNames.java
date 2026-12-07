@@ -13,9 +13,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.Hearts;
+import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.net.RestNamesPayload;
+import net.thesmallthings.hellcraft.util.Replay;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ public final class RestNames {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(RestNamesPayload.TYPE, RestNamesPayload.CODEC);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> send(handler.getPlayer())));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 	}
 

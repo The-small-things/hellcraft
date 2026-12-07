@@ -23,6 +23,7 @@ import net.thesmallthings.hellcraft.net.CombatPayload;
 import net.thesmallthings.hellcraft.net.FeelPayload;
 import net.thesmallthings.hellcraft.net.MovePayload;
 import net.thesmallthings.hellcraft.net.StaminaPayload;
+import net.thesmallthings.hellcraft.util.Replay;
 
 /**
  * Hellcraft's combat (docs/COMBAT.md): stamina ({@link Stamina}), the dodge roll ({@link Dodge}), guarding and parrying
@@ -72,20 +73,20 @@ public final class Combat {
 				HellWeapons.art(player);
 			}
 		});
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> {
 			ServerPlayer player = handler.getPlayer();
 			if (ServerPlayNetworking.canSend(player, CombatPayload.TYPE)) {
 				ServerPlayNetworking.send(player, rules(false));
 			}
 			Stamina.join(player);
-		});
+		}));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			Stamina.forget(handler.getPlayer());
 			Dodge.forget(handler.getPlayer());
 			Guard.forget(handler.getPlayer());
 			Swing.forget(handler.getPlayer());
 		});
-		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Combat", Combat::tick, server));
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> net.thesmallthings.hellcraft.util.Perf.time("Combat", Combat::tick, server)));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Combat::struck);
 		Stamina.register();
 		Dodge.register();

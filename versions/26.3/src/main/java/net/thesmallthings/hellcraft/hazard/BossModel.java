@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.mixin.DisplayAccess;
+import net.thesmallthings.hellcraft.util.Replay;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -110,11 +111,11 @@ public final class BossModel {
 
 	/** A falling model left over from a restart has nobody to finish its fall: it goes. */
 	public static void register() {
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity.entityTags().contains(DYING_TAG) && FALLING.stream().noneMatch(f -> f.display().equals(entity.getUUID()))) {
 				entity.discard();
 			}
-		});
+		}));
 	}
 
 	/** Plays the falls of dead bosses' models (every tick). */

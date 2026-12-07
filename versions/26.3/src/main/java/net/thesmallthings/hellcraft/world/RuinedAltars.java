@@ -25,6 +25,7 @@ import net.thesmallthings.hellcraft.blood.BloodAltar;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
 import net.thesmallthings.hellcraft.util.Feedback;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +58,7 @@ public final class RuinedAltars {
 
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
-		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> scan(level, chunk));
+		ServerChunkEvents.CHUNK_LOAD.register(Replay.chunk((level, chunk, generated) -> scan(level, chunk)));
 		ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
 			if (level.dimension() == Level.OVERWORLD) {
 				RUINS.remove(chunk.getPos().pack());

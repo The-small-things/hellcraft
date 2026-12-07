@@ -34,6 +34,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.mixin.MannequinAccess;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Purgatory;
@@ -86,8 +87,8 @@ public final class Onlookers {
 	private static final Map<UUID, Watch> LIVE = new HashMap<>();
 
 	public static void register() {
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> remember(handler.getPlayer()));
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> onLoad(entity));
+		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> remember(handler.getPlayer())));
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> onLoad(entity)));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
 	}
 

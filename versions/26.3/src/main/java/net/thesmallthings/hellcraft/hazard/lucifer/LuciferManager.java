@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Spine;
@@ -107,19 +108,19 @@ public final class LuciferManager {
 		// leftovers from a fight interrupted by a restart
 		// never more than one Lucifer: anything tagged as him that the current fight doesn't own goes
 		// (ownership is checked a tick later: a freshly spawned body loads before the fight records its UUID)
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (isLucifer(entity)) {
 				strays.add(entity);
 			}
-		});
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+		}));
+		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(server -> {
 			ServerLevel level = server.overworld();
 			if (HellWorldgen.isInferno(level) && HellState.get(server).arenaSealed) {
 				// a fight was interrupted by a shutdown or crash
 				LuciferArena.unseal(level);
 				LuciferArena.forceLoad(level, false);
 			}
-		});
+		}));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			if (fight != null) {
 				fight.stop();

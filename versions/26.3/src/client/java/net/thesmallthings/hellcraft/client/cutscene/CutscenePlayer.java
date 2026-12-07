@@ -10,6 +10,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
 import net.thesmallthings.hellcraft.net.CutsceneDonePayload;
@@ -22,7 +23,8 @@ import java.util.List;
  * Plays a cutscene (common/cutscene): flies the camera along its shots (Catmull-Rom curves through them, so it
  * glides), with letterbox bars, a fade in, camera shake, the name card and captions, then glides back to the
  * player's own eyes. The player can't move or look around meanwhile, and the HUD is hidden. A cutscene seen before
- * can be skipped with the jump key; a skipped one still shows its name card.
+ * can be skipped with the jump key; a skipped one still shows its name card. A recorded cutscene in a Flashback replay
+ * doesn't play (FlashbackCompat).
  */
 public final class CutscenePlayer {
 	private CutscenePlayer() {
@@ -47,6 +49,10 @@ public final class CutscenePlayer {
 	private static int lateAge;
 
 	public static void start(CutscenePayload payload) {
+		if (FlashbackCompat.watching()) {
+			// a recorded intro: Flashback's camera is the editor's, and there is no server waiting for "done"
+			return;
+		}
 		Minecraft mc = Minecraft.getInstance();
 		Cutscene cutscene = Cutscenes.byId(payload.id());
 		if (cutscene == null || mc.player == null) {

@@ -63,6 +63,7 @@ import net.thesmallthings.hellcraft.entity.monster.Heretic;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
@@ -288,12 +289,12 @@ public final class Champions {
 	private static final double TELL_RANGE = 24;
 
 	public static void register() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> net.thesmallthings.hellcraft.util.Perf.time("Champions", Champions::tick, server));
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> net.thesmallthings.hellcraft.util.Perf.time("Champions", Champions::tick, server)));
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
 			if (entity instanceof Mob mob && entity.entityTags().contains(TAG) && !LIVE.containsKey(entity.getUUID())) {
 				adopt(mob);
 			}
-		});
+		}));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Champions::afterDamage);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Champions::afterDeath);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
