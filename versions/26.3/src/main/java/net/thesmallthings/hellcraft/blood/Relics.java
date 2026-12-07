@@ -82,6 +82,8 @@ public final class Relics {
 	}
 
 	private static final Map<UUID, Long> WIND_READY = new HashMap<>();
+	/** Until when each flier's wingtips still stream wind after a rush. */
+	private static final Map<UUID, Long> WIND_TRAIL = new HashMap<>();
 	private static final Map<UUID, Long> ROSE_READY = new HashMap<>();
 	private static int ticks;
 
@@ -170,10 +172,72 @@ public final class Relics {
 					Vec3 look = player.getLookAngle();
 					player.push(look.x * 1.6, look.y * 1.6 + 0.2, look.z * 1.6);
 					Feedback.syncMotion(player);
-					player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(), player.getZ(), 20, 0.4, 0.4, 0.4, 0.05);
+					windBurst(player, look);
+					WIND_TRAIL.put(player.getUUID(), now + WIND_TRAIL_TICKS);
 					player.level().playSound(null, player.blockPosition(), HellSounds.RELIC_WINGS.value(), SoundSource.PLAYERS, 0.8f, 1.15f);
 				}
 			}
+			Long trail = WIND_TRAIL.get(player.getUUID());
+			if (trail != null) {
+				if (player.level().getGameTime() >= trail || !player.isFallFlying()) {
+					WIND_TRAIL.remove(player.getUUID());
+				} else {
+					windTrail(player, trail - player.level().getGameTime());
+				}
+			}
+		}
+	}
+
+	/** How long the wingtips stream wind after a rush. */
+	private static final long WIND_TRAIL_TICKS = 30L;
+
+	/**
+	 * The rush itself: a ring of wind thrown out round the flier, square to where they look (a cloud ring like a sonic
+	 * boom), and a puff of light where they were. Sent forced, so everyone near sees it whatever their particle setting.
+	 */
+	private static void windBurst(ServerPlayer player, Vec3 look) {
+		var level = player.level();
+		Vec3 dir = look.lengthSqr() < 1.0e-6 ? new Vec3(0, 0, 1) : look.normalize();
+		Vec3 side = dir.cross(new Vec3(0, 1, 0));
+		if (side.lengthSqr() < 1.0e-4) {
+			side = new Vec3(1, 0, 0);
+		}
+		side = side.normalize();
+		Vec3 up = side.cross(dir).normalize();
+		double cx = player.getX(), cy = player.getY() + 0.6, cz = player.getZ();
+		int n = 28;
+		for (int i = 0; i < n; i++) {
+			double a = Math.PI * 2 * i / n;
+			Vec3 out = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+			// count 0: the offsets are the particle's velocity
+			level.sendParticles(ParticleTypes.CLOUD, true, true, cx + out.x * 0.6, cy + out.y * 0.6, cz + out.z * 0.6, 0, out.x, out.y, out.z, 0.35);
+			if (i % 2 == 0) {
+				level.sendParticles(ParticleTypes.END_ROD, true, true, cx + out.x * 0.4, cy + out.y * 0.4, cz + out.z * 0.4, 0, out.x, out.y, out.z, 0.2);
+			}
+		}
+		level.sendParticles(ParticleTypes.POOF, true, true, cx - dir.x, cy - dir.y, cz - dir.z, 16, 0.3, 0.3, 0.3, 0.05);
+		level.sendParticles(ParticleTypes.WHITE_ASH, true, true, cx, cy, cz, 40, 1.0, 0.6, 1.0, 0.1);
+	}
+
+	/** After a rush: two streams of wind and light off the wingtips, thinning as it fades. */
+	private static void windTrail(ServerPlayer player, long left) {
+		var level = player.level();
+		double yaw = Math.toRadians(player.getYRot());
+		// the wings' span, sideways to the body
+		double sx = Math.cos(yaw), sz = Math.sin(yaw);
+		Vec3 motion = player.getDeltaMovement();
+		double cy = player.getY() + 0.5;
+		for (int w = -1; w <= 1; w += 2) {
+			double tx = player.getX() + sx * w * 1.3 - motion.x * 0.5;
+			double tz = player.getZ() + sz * w * 1.3 - motion.z * 0.5;
+			double ty = cy - motion.y * 0.5;
+			level.sendParticles(ParticleTypes.END_ROD, true, true, tx, ty, tz, left > 15 ? 2 : 1, 0.05, 0.05, 0.05, 0.0);
+			if (left % 2 == 0) {
+				level.sendParticles(ParticleTypes.CLOUD, true, true, tx, ty, tz, 1, 0.1, 0.1, 0.1, 0.01);
+			}
+		}
+		if (left % 3 == 0) {
+			level.sendParticles(ParticleTypes.WHITE_ASH, true, true, player.getX(), cy, player.getZ(), 6, 0.8, 0.4, 0.8, 0.05);
 		}
 	}
 
@@ -185,5 +249,6 @@ public final class Relics {
 
 	public static void forget(ServerPlayer player) {
 		WIND_READY.remove(player.getUUID());
+		WIND_TRAIL.remove(player.getUUID());
 	}
 }

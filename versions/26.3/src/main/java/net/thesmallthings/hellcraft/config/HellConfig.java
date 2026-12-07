@@ -46,6 +46,16 @@ public class HellConfig {
 	public double fragmentChanceBase = 0.05;
 	/** ...plus this much per circle of depth (Cocytus is depth 9). */
 	public double fragmentChancePerDepth = 0.015;
+	/** Farming blood thins it (blood/FarmDecay): fragment chances fall as one player's recent kills pile up. */
+	public boolean farmDecay = true;
+	/** Recent kills anywhere that halve a player's fragment chance (a third at twice this, and so on). */
+	public double farmKillsToHalve = 30;
+	/** Recent kills in one spot (a 24-block square) that halve it again: a mob farm kills in one place. */
+	public double farmSpotKillsToHalve = 6;
+	/** Minutes for a kill to be forgotten by two-thirds (the counts ebb away smoothly). */
+	public double farmMemoryMinutes = 15;
+	/** Chance kept for a mob that died to the world (a fall, lava, drowning) with only a player's credit. */
+	public double farmIndirectShare = 0.25;
 
 	// --- Hell is full
 	/** Multiplier on the hostile mob cap. */
@@ -187,6 +197,12 @@ public class HellConfig {
 	public int parryTicks = 6;
 	/** Ticks a parried monster is staggered for. */
 	public int parryStaggerTicks = 30;
+	/** A parry strikes back: this share of your own attack damage (the weapon in hand)... */
+	public double parryCounterShare = 0.75;
+	/** ...plus this share of the blow you turned... */
+	public double parryReflectShare = 0.25;
+	/** ...never more than this (half of it against a player). 0 turns the counter off. */
+	public double parryCounterMax = 20.0;
 	/** Ticks a broken guard leaves your weapon unusable for. */
 	public int guardBreakTicks = 30;
 	/** Stamina a charged heavy attack costs. */
@@ -465,6 +481,10 @@ public class HellConfig {
 		cainMarkMinutes = Math.max(1, cainMarkMinutes);
 		cainBountyHearts = Math.max(0, cainBountyHearts);
 		repeatKillHours = Math.max(0, repeatKillHours);
+		farmKillsToHalve = Math.max(1, farmKillsToHalve);
+		farmSpotKillsToHalve = Math.max(1, farmSpotKillsToHalve);
+		farmMemoryMinutes = Math.max(0.1, farmMemoryMinutes);
+		farmIndirectShare = Math.max(0, Math.min(1, farmIndirectShare));
 		if (commandLevels == null) {
 			commandLevels = new java.util.LinkedHashMap<>();
 		}
@@ -499,6 +519,9 @@ public class HellConfig {
 		guardStaminaPerDamage = Math.max(0.0, guardStaminaPerDamage);
 		parryTicks = Math.max(0, parryTicks);
 		parryStaggerTicks = Math.max(0, parryStaggerTicks);
+		parryCounterShare = Math.max(0, parryCounterShare);
+		parryReflectShare = Math.max(0, parryReflectShare);
+		parryCounterMax = Math.max(0, parryCounterMax);
 		guardBreakTicks = Math.max(0, guardBreakTicks);
 		heavyCost = Math.max(0, heavyCost);
 		bossHeartScaling = Math.max(0.0, bossHeartScaling);

@@ -52,6 +52,8 @@ public final class Guide {
 		pages.add(page("BLOOD FRAGMENTS",
 				"Monsters killed by players drop Blood Fragments, more the deeper you go.",
 				"",
+				"Farming thins the blood: the more you kill in a short time, and above all in one spot, the rarer the drops. Monsters killed by a fall, lava or drowning rarely drop any. Move on, or rest a while, and the drops come back.",
+				"",
 				"Hold " + c.fragmentsPerHeart + " in one stack and right-click to turn them into a Blood Heart.",
 				"",
 				"They also craft hell weapons and blood armour."));
@@ -161,7 +163,7 @@ public final class Guide {
 					"",
 					"Guard: hold right-click with a sword, an axe, a mace or a hell weapon in your main hand (and nothing to use in the other). It turns aside most of a blow from the front, not arrows or blasts, and each blow costs stamina. Out of stamina, the guard breaks and the weapon is beaten down for a moment.",
 					"",
-					"Parry: raise the guard just before the blow lands. Nothing gets through, the attacker reels, and you get stamina back. A boss's white flash can be parried this way.",
+					"Parry: raise the guard just before the blow lands. Nothing gets through, the attacker reels, you strike them back for most of a hit, and you get stamina back. A boss's white flash can be parried this way (with a shield too), and the parry hurts it.",
 					"",
 					"A shield still blocks everything and costs no stamina, but it is slower to raise."));
 		}

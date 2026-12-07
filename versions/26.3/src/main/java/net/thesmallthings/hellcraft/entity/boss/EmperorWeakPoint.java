@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,6 +25,10 @@ public class EmperorWeakPoint extends Entity {
 	private UUID emperor;
 	private float multiplier = 1.0f;
 	private int life = 200;
+	/** The hand or face it sits on (EmperorEntity.RIGHT_HAND...), or -1: it stays where it was put. */
+	private int bone = -1;
+	/** It never sinks below this (the ice), so a hand pressed into the ice can still be struck where it goes in. */
+	private double lowest = Double.NEGATIVE_INFINITY;
 
 	public EmperorWeakPoint(EntityType<?> type, Level level) {
 		super(type, level);
@@ -38,6 +43,26 @@ public class EmperorWeakPoint extends Entity {
 		this.life = life;
 	}
 
+	/**
+	 * Rides on one of his hands or his faces (EmperorEntity.RIGHT_HAND, LEFT_HAND, FACE): every tick it moves to where the
+	 * model shows that bone, its box centred on it, never lower than `lowest`. So what glows and what can be hit are the
+	 * hand you see, even while it slides across the ice or he turns.
+	 */
+	public void follow(EmperorEntity owner, int bone, double lowest) {
+		this.bone = bone;
+		this.lowest = lowest;
+		place(owner);
+	}
+
+	private void place(EmperorEntity owner) {
+		if (bone < 0) {
+			return;
+		}
+		Vec3 at = owner.bone(bone);
+		double y = Math.max(at.y - getBbHeight() / 2, lowest);
+		setPos(at.x, y, at.z);
+	}
+
 	@Nullable
 	private EmperorEntity owner(ServerLevel level) {
 		return emperor != null && level.getEntity(emperor) instanceof EmperorEntity e && e.isAlive() ? e : null;
@@ -49,10 +74,12 @@ public class EmperorWeakPoint extends Entity {
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (owner(level) == null || --life <= 0) {
+		EmperorEntity owner = owner(level);
+		if (owner == null || --life <= 0) {
 			discard();
 			return;
 		}
+		place(owner);
 		if (tickCount % 4 == 0) {
 			// it glows: cold light round the hand or face
 			BossFx.send(level, ParticleTypes.END_ROD, getX(), getY() + getBbHeight() / 2, getZ(), 6, getBbWidth() / 3, getBbHeight() / 3,

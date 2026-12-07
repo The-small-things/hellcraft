@@ -251,6 +251,14 @@ public class CombatTest implements FabricClientGameTest {
 		if (!reeling) {
 			throw new AssertionError("a parried attacker should reel (weakness and slowness)");
 		}
+		boolean countered = world.getServer().computeOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayerByName("Player0");
+			return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8), e -> e.getType() == EntityTypes.HUSK)
+					.stream().anyMatch(e -> e.getHealth() < e.getMaxHealth());
+		});
+		if (!countered) {
+			throw new AssertionError("a parry should strike the attacker back (Guard.counter)");
+		}
 		// out of stamina, the next blow breaks the guard
 		context.waitTicks(20);
 		world.getServer().runOnServer(server -> Stamina.drain(server.getPlayerList().getPlayerByName("Player0"), Stamina.max() - 4));

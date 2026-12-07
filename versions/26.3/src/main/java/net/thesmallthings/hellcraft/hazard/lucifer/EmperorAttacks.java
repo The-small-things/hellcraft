@@ -250,7 +250,8 @@ final class EmperorAttacks {
 			if (!alive(emperor, e)) {
 				return;
 			}
-			for (Vec3 g : grounds) {
+			for (int k = 0; k < grounds.length; k++) {
+				Vec3 g = grounds[k];
 				level.playSound(null, g.x, g.y, g.z, HellSounds.EMPEROR_SLAM.value(), SoundSource.HOSTILE, 3.0f, 0.88f);
 				BossFx.send(level, ParticleTypes.EXPLOSION, g.x, g.y + 1, g.z, 6, 2.5, 0.5, 2.5, 0);
 				BossFx.send(level, ParticleTypes.SNOWFLAKE, g.x, g.y + 1, g.z, 150, 4, 1, 4, 0.2);
@@ -260,7 +261,7 @@ final class EmperorAttacks {
 						Feedback.syncMotion(v);
 					}
 				}
-				open(emperor, g.add(0, -1.0, 0), 1.0f, a.at("lift") - a.at("slam"));
+				open(emperor, g.add(0, -1.0, 0), 1.0f, a.at("lift") - a.at("slam"), k == 0 ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND);
 			}
 			for (ServerPlayer p : fight.fighters()) {
 				Wingbeat.shake(p, 0.7f);
@@ -318,7 +319,7 @@ final class EmperorAttacks {
 		fight.schedule(lift - 20, () -> {
 			if (alive(emperor, e)) {
 				Vec3 h = fight.onFloor(emperor.slamPoint(right).x, emperor.slamPoint(right).z);
-				open(emperor, h.add(0, -1.0, 0), 1.0f, 30);
+				open(emperor, h.add(0, -1.0, 0), 1.0f, 30, right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND);
 			}
 		});
 		return a.ticks;
@@ -375,7 +376,8 @@ final class EmperorAttacks {
 		// spent, the face hangs low a moment: a weak point
 		fight.schedule(end, () -> {
 			if (alive(emperor, e)) {
-				open(emperor, emperor.bitePoint().add(0, -3.5, 0), 1.5f, 30);
+				// the breath's face stays high in the model, so this one keeps its place low over the ice rather than riding the face
+				open(emperor, emperor.bitePoint().add(0, -3.5, 0), 1.5f, 30, -1);
 			}
 		});
 		for (ServerPlayer p : fight.fighters()) {
@@ -447,7 +449,7 @@ final class EmperorAttacks {
 				Wingbeat.shake(p, 0.5f);
 			}
 			int open = a.at("lift") - a.at("slam");
-			open(emperor, ground.add(0, -1.0, 0), 1.0f, open);
+			open(emperor, ground.add(0, -1.0, 0), 1.0f, open, right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND);
 			shockwave(emperor, e, ground);
 			for (ServerPlayer p : fight.fighters()) {
 				CircleHazards.hintNow(p, HINT_HAND, "His hand lies on the ice: hit it now, while it glows! That is the only way to hurt him.");
@@ -485,7 +487,7 @@ final class EmperorAttacks {
 				v.hurtServer(level, level.damageSources().mobAttack(emperor), BITE_DAMAGE * fight.damageMultiplier());
 			}
 			int open = a.at("rise") - a.at("bite");
-			face = open(emperor, head.add(0, -3.5, 0), 1.5f, open);
+			face = open(emperor, head.add(0, -3.5, 0), 1.5f, open, EmperorEntity.FACE);
 			faceOpenUntil = fight.tick() + open;
 		});
 		return a.ticks;
@@ -501,7 +503,7 @@ final class EmperorAttacks {
 			fight.tip("Parried! His hand lies stunned on the ice: hit it now, it takes twice the damage.");
 			fight.schedule(2, () -> {
 				Vec3 h = emperor.inFrame(EmperorEntity.SLAM_FORWARD * 0.85, EmperorEntity.SLAM_UP, (swatRight ? 1 : -1) * 2.0);
-				open(emperor, fight.onFloor(h.x, h.z).add(0, -1.0, 0), 2.0f, 60);
+				open(emperor, fight.onFloor(h.x, h.z).add(0, -1.0, 0), 2.0f, 60, swatRight ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND);
 			});
 			busyUntil += 40;
 			return;
@@ -516,7 +518,7 @@ final class EmperorAttacks {
 			}
 		});
 		busyUntil += 50;
-		fight.schedule(1, () -> emperor.play(EmperorAnim.HURT));
+		// no flinch: HURT would lift the face out of reach while the tip says to hit it; the bite holds it down until it rises
 	}
 
 	// ------------------------------------------------------------------ his wings
@@ -691,7 +693,7 @@ final class EmperorAttacks {
 			int open = a.at("lift") - a.at("clap");
 			for (int side = -1; side <= 1; side += 2) {
 				Vec3 h = emperor.inFrame(EmperorEntity.SLAM_FORWARD, EmperorEntity.SLAM_UP, side * 3.0);
-				open(emperor, fight.onFloor(h.x, h.z).add(0, -1.0, 0), 1.2f, open);
+				open(emperor, fight.onFloor(h.x, h.z).add(0, -1.0, 0), 1.2f, open, side > 0 ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND);
 			}
 		});
 		return a.ticks;
@@ -757,10 +759,10 @@ final class EmperorAttacks {
 			if (!emperor.isAlive()) {
 				return;
 			}
-			open(emperor, emperor.bitePoint().add(0, -4.0, 0), 2.5f, open);
+			open(emperor, emperor.bitePoint().add(0, -4.0, 0), 2.5f, open, EmperorEntity.FACE);
 			for (boolean right : new boolean[]{true, false}) {
 				Vec3 h = emperor.slamPoint(right);
-				open(emperor, fight.onFloor(h.x, h.z).add(0, -1.0, 0), 1.5f, open);
+				open(emperor, fight.onFloor(h.x, h.z).add(0, -1.0, 0), 1.5f, open, right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND);
 			}
 		});
 	}
@@ -782,9 +784,12 @@ final class EmperorAttacks {
 
 	// ------------------------------------------------------------------ his weak points
 
-	/** Lays him open at a point for so many fight ticks (a hand on the ice, a face down low). */
+	/**
+	 * Lays him open for so many fight ticks on one of his hands or his faces (EmperorEntity.RIGHT_HAND, LEFT_HAND, FACE):
+	 * the weak point starts at `at` and then rides on that bone wherever the model puts it, never sinking into the ice.
+	 */
 	@Nullable
-	private EmperorWeakPoint open(EmperorEntity emperor, Vec3 at, float multiplier, int fightTicks) {
+	private EmperorWeakPoint open(EmperorEntity emperor, Vec3 at, float multiplier, int fightTicks, int bone) {
 		EmperorWeakPoint point = HellEntities.EMPEROR_WEAK_POINT.create(level, EntitySpawnReason.EVENT);
 		if (point == null) {
 			return null;
@@ -793,6 +798,7 @@ final class EmperorAttacks {
 		point.addTag(LuciferManager.TAG);
 		// the weak point's own life is in real ticks
 		point.open(emperor, multiplier, fight.realTicks(fightTicks));
+		point.follow(emperor, bone, fight.onFloor(at.x, at.z).y - 1.0);
 		level.addFreshEntity(point);
 		fight.own(point.getUUID());
 		return point;

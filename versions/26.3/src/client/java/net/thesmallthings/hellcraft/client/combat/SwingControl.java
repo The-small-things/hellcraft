@@ -10,6 +10,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -18,6 +19,8 @@ import net.thesmallthings.hellcraft.combat.Combat;
 import net.thesmallthings.hellcraft.combat.Moveset;
 import net.thesmallthings.hellcraft.combat.Swing;
 import net.thesmallthings.hellcraft.combat.WeaponClass;
+import net.thesmallthings.hellcraft.entity.boss.BossPart;
+import net.thesmallthings.hellcraft.entity.boss.EmperorWeakPoint;
 import net.thesmallthings.hellcraft.net.CombatPayload;
 import net.thesmallthings.hellcraft.net.SwingPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
@@ -284,14 +287,19 @@ public final class SwingControl {
 		double reach = player.entityInteractionRange() + move.reach() + 0.5;
 		Vec3 eye = player.getEyePosition();
 		float yaw = player.getYRot();
-		for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(reach + 1), e -> e instanceof LivingEntity && e.isAlive())) {
-			if (!(entity instanceof Enemy) && !(entity instanceof Player) || entity instanceof OwnableEntity owned && owned.getOwner() == player) {
+		for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(reach + 4), e -> e.isAlive()
+				&& (e instanceof LivingEntity || e instanceof BossPart || e instanceof EmperorWeakPoint))) {
+			// a boss's far-reaching parts (Cerberus's heads) and the Emperor's open hands and faces count as the boss
+			boolean bossBit = entity instanceof BossPart || entity instanceof EmperorWeakPoint;
+			if (!bossBit && (!(entity instanceof Enemy) && !(entity instanceof Player) || entity instanceof OwnableEntity owned && owned.getOwner() == player)) {
 				continue;
 			}
-			Vec3 to = entity.getBoundingBox().getCenter().subtract(eye);
-			if (to.length() > reach + entity.getBbWidth()) {
+			AABB box = entity.getBoundingBox();
+			Vec3 nearest = new Vec3(Mth.clamp(eye.x, box.minX, box.maxX), Mth.clamp(eye.y, box.minY, box.maxY), Mth.clamp(eye.z, box.minZ, box.maxZ));
+			if (nearest.distanceTo(eye) > reach) {
 				continue;
 			}
+			Vec3 to = box.getCenter().subtract(eye);
 			float bearing = Mth.wrapDegrees((float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG) - yaw);
 			if (Math.abs(bearing) <= move.halfAngle()) {
 				return true;

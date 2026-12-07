@@ -13,6 +13,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.EmperorShape;
 
 /**
  * Lucifer's true form, the Emperor of the kingdom dolorous (hazard/lucifer/EmperorAttacks), modelled in
@@ -118,6 +119,18 @@ public class EmperorEntity extends AnimatedBoss {
 		double rx = -Math.cos(yaw);
 		double rz = -Math.sin(yaw);
 		return new Vec3(getX() + fx * forward + rx * right, getY() + up, getZ() + fz * forward + rz * right);
+	}
+
+	// ------------------------------------------------------------------ where his hands and faces are drawn
+
+	/** Parts of {@link EmperorShape} (tools/art/hitboxes.py): his hands and his faces, wherever the model puts them. */
+	public static final int RIGHT_HAND = 0;
+	public static final int LEFT_HAND = 1;
+	public static final int FACE = 2;
+
+	/** Where one of his hands (RIGHT_HAND, LEFT_HAND) or his faces (FACE) is now, the middle of it, as the model shows it. */
+	public Vec3 bone(int part) {
+		return position().add(partOffset(EmperorShape.SHAPE, part));
 	}
 
 	/** Where a slammed hand lies on the ice. */

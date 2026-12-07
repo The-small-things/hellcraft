@@ -400,12 +400,13 @@ public final class Swing {
 		return best;
 	}
 
-	/** Monsters and other players: what an arc strikes without being aimed at. Not the player's own animals. */
+	/** Monsters, other players and the Emperor's weak points: what an arc strikes without being aimed at. Not the player's own animals. */
 	static boolean fightsBack(Entity entity, Player player) {
 		if (entity instanceof OwnableEntity owned && owned.getOwner() == player) {
 			return false;
 		}
-		return entity instanceof Enemy || entity instanceof Player;
+		// the Emperor's open hands and faces are him: a swing that passes through one strikes it, aimed or not
+		return entity instanceof Enemy || entity instanceof Player || entity instanceof net.thesmallthings.hellcraft.entity.boss.EmperorWeakPoint;
 	}
 
 	private static Vec3 nearest(AABB box, Vec3 p) {

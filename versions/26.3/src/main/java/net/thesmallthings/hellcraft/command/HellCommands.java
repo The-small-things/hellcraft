@@ -203,6 +203,11 @@ public final class HellCommands {
 				.then(Commands.literal("combat")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
 								net.thesmallthings.hellcraft.combat.Combat.selfTest()))))
+				.then(Commands.literal("farm")
+						.executes(ctx -> reply(ctx.getSource(), String.format("A kill here would keep %.0f%% of its Blood Fragment chance.",
+								100 * net.thesmallthings.hellcraft.blood.FarmDecay.peek(ctx.getSource().getPlayerOrException()))))
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+								net.thesmallthings.hellcraft.blood.FarmDecay.selfTest()))))
 				.then(Commands.literal("charge")
 						.then(Commands.argument("players", EntityArgument.players()).executes(ctx -> {
 							for (ServerPlayer p : EntityArgument.getPlayers(ctx, "players")) {

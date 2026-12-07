@@ -212,6 +212,7 @@ public final class DeathHandler {
 		if (Prestige.has(Hearts.soul(killer), Prestige.Terrace.ENVY)) {
 			chance *= 1.1; // Kindness
 		}
+		chance *= FarmDecay.share(killer, level, entity, source); // farming thins the blood
 		if (level.getRandom().nextDouble() < chance) {
 			entity.spawnAtLocation(level, BloodItems.fragment(1));
 		}

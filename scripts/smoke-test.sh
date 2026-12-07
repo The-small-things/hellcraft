@@ -362,6 +362,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   combat=$(rcon "hellcraft combat test" || true)
   echo "$combat"
   echo "$combat" | grep -q "Combat self-test OK" || { echo "The combat self-test failed"; exit 1; }
+  # farming blood thins it: a casual hunt keeps most of its fragment chance, a mob farm almost none
+  farm=$(rcon "hellcraft farm test" || true)
+  echo "$farm"
+  echo "$farm" | grep -q "Farm decay test OK" || { echo "The blood farming decay is wrong"; exit 1; }
   # bosses' hit boxes beyond their main one (Cerberus's heads, Geryon's and Minos's tails): they follow the model and pass blows on
   hitbox=$(rcon "hellcraft hitbox test" || true)
   echo "$hitbox"

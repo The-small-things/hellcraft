@@ -916,6 +916,10 @@ public final class LuciferFight {
 					FallenSeraphEntity s = seraph();
 					EmperorEntity m = emperor();
 					if (s != null && source.getEntity() == s) {
+						if (entity instanceof ServerPlayer player) {
+							// a parry strikes back (once a tick: a weapon's parry has already countered)
+							net.thesmallthings.hellcraft.combat.Guard.counter(player, s, 0);
+						}
 						seraphAttacks.parried(s);
 					} else if (m != null && source.getEntity() == m) {
 						emperorAttacks.parried(m);

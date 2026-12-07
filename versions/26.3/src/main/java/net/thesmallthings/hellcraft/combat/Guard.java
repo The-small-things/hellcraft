@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -98,6 +99,7 @@ public final class Guard {
 		RAISED.remove(player.getUUID());
 		BEFORE.remove(player.getUUID());
 		RIPOSTE.remove(player.getUUID());
+		COUNTERED.remove(player.getUUID());
 	}
 
 	/** Whether this is a weapon one can guard with. */
@@ -195,6 +197,50 @@ public final class Guard {
 		Combat.feel(player, FeelPayload.Kind.PARRY, Math.min(2.0f, 1.0f + damage / 20.0f));
 		if (attacker instanceof LivingEntity living && attacker != player && !BossRules.fromBoss(attacker)) {
 			stagger(living, player, attacker instanceof Player ? config.parryStaggerTicks / 2 : config.parryStaggerTicks);
+		}
+		if (attacker instanceof LivingEntity living) {
+			counter(player, living, damage);
+		}
+	}
+
+	/** Set while a counter lands, so a counter parried in its turn doesn't strike back again (and again). */
+	private static boolean countering;
+	/** Who last countered, and on which tick: one counter a tick, however a parry is reached. */
+	private static final Map<UUID, Long> COUNTERED = new HashMap<>();
+
+	/**
+	 * A parry strikes back (a weapon's guard raised in time, or a boss's blow blocked on its white flash): parryCounterShare
+	 * of the player's own attack damage plus parryReflectShare of the blow turned, at most parryCounterMax (half against a
+	 * player), dealt as the player's attack, so it counts for spoils, style and a boss's posture. Only within reach: a
+	 * blow from afar isn't answered.
+	 */
+	public static void counter(ServerPlayer player, LivingEntity attacker, float blow) {
+		HellConfig config = HellConfig.get();
+		if (countering || attacker == player || !attacker.isAlive() || config.parryCounterMax <= 0
+				|| attacker.distanceTo(player) > player.entityInteractionRange() + attacker.getBbWidth() + 2.0) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		Long last = COUNTERED.put(player.getUUID(), now);
+		if (last != null && last == now) {
+			return;
+		}
+		double max = attacker instanceof Player ? config.parryCounterMax / 2 : config.parryCounterMax;
+		float amount = (float) Math.min(max, player.getAttributeValue(Attributes.ATTACK_DAMAGE) * config.parryCounterShare
+				+ Math.max(0, blow) * config.parryReflectShare);
+		if (amount <= 0) {
+			return;
+		}
+		countering = true;
+		try {
+			if (attacker.hurtServer(level, level.damageSources().playerAttack(player), amount)) {
+				level.sendParticles(ParticleTypes.SWEEP_ATTACK, attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.6, attacker.getZ(), 1, 0, 0, 0, 0);
+				level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.6, attacker.getZ(),
+						Math.max(1, Math.round(amount / 2)), 0.3, 0.3, 0.3, 0.1);
+			}
+		} finally {
+			countering = false;
 		}
 	}
 

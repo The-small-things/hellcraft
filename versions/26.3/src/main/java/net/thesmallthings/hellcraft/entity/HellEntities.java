@@ -180,7 +180,7 @@ public final class HellEntities {
 	/** Where the Emperor lays himself open: a hand on the ice, a face down low (EmperorAttacks). */
 	public static final EntityType<EmperorWeakPoint> EMPEROR_WEAK_POINT = register("emperor_weak_point",
 			EntityType.Builder.<EmperorWeakPoint>of(EmperorWeakPoint::new, MobCategory.MISC).sized(7.0f, 7.0f).fireImmune().noSummon()
-					.clientTrackingRange(16).updateInterval(5));
+					.clientTrackingRange(16).updateInterval(1));
 
 	/** The damned, each suffering its circle's punishment (Torments): they can't be hurt, and they scream. */
 	public static final EntityType<Damned> DAMNED = register("damned",

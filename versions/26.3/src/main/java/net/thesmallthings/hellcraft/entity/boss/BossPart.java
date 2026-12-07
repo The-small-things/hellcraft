@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import net.thesmallthings.hellcraft.entity.boss.gen.CerberusAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.CerberusShape;
+import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.EmperorShape;
 import net.thesmallthings.hellcraft.entity.boss.gen.GeryonAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.GeryonShape;
 import net.thesmallthings.hellcraft.entity.boss.gen.MinosAnim;
@@ -185,6 +187,19 @@ public class BossPart extends Entity {
 		}
 		if (problem == null) {
 			problem = MinosShape.SHAPE.check("Minos", MinosAnim.values());
+		}
+		if (problem == null) {
+			problem = EmperorShape.SHAPE.check("The Emperor", EmperorAnim.values());
+		}
+		if (problem == null) {
+			// the Emperor's weak points ride his hands: his right hand, slammed, lies ahead of him and to his right, low
+			int slam = EmperorShape.SHAPE.anim("SLAM_RIGHT");
+			Vec3 hand = EmperorShape.SHAPE.offset(net.thesmallthings.hellcraft.entity.boss.EmperorEntity.RIGHT_HAND, slam,
+					EmperorAnim.SLAM_RIGHT.at("slam"), 0, 0);
+			// facing south (yaw 0): ahead is +Z, his right is -X
+			if (hand.z < 8 || hand.x > -8 || hand.y > 4) {
+				problem = "the Emperor's slammed right hand is at " + hand + " from his feet";
+			}
 		}
 		if (problem != null) {
 			return "Boss hit box test FAILED: " + problem;

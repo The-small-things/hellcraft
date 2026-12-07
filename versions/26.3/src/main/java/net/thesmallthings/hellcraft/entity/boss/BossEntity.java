@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import org.jetbrains.annotations.Nullable;
 
@@ -169,6 +170,15 @@ public abstract class BossEntity extends Monster {
 	}
 
 	private void placePart(BossShape shape, int i) {
+		BossShape.Part part = shape.part(i);
+		parts[i].place(position().add(partOffset(shape, i)), part.width(), part.height());
+	}
+
+	/**
+	 * Where part `i` of a shape is now, offset from its feet: the bone as the model shows it in the animation playing (or
+	 * idle). For bosses whose shape isn't hit boxes of their own (the Emperor's hands and faces, EmperorWeakPoint).
+	 */
+	public Vec3 partOffset(BossShape shape, int i) {
 		int anim = poseAnim;
 		float age = tickCount - poseStart;
 		if (anim >= 0 && anim < shape.anims()) {
@@ -185,9 +195,8 @@ public abstract class BossEntity extends Monster {
 			anim = shape.anim("IDLE");
 			age = tickCount;
 		}
-		BossShape.Part part = shape.part(i);
 		float headTurn = Mth.wrapDegrees(getYHeadRot() - yBodyRot);
-		parts[i].place(position().add(shape.offset(i, anim, age, yBodyRot, headTurn)), part.width(), part.height());
+		return shape.offset(i, anim, age, yBodyRot, headTurn);
 	}
 
 	/** A client's part found its boss. */

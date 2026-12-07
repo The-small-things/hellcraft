@@ -360,17 +360,17 @@ public enum {self.java}Anim implements BossAnim {{
                 walk(g, np.eye(4))
         return out
 
-    def cube_points(self, group, m, children):
-        """The corners of a group's cubes at rest (with its children's cubes too if asked)."""
+    def cube_points(self, group, m, children, only=None):
+        """The corners of a group's cubes at rest (with its children's cubes too if asked; only the cubes named in `only` if given)."""
         points = []
         for child in group.get("children", []):
             if isinstance(child, dict):
                 if children:
                     cm = m @ render.affine(np.array(child.get("rotation", [0, 0, 0]), dtype=float), child["origin"])
-                    points += self.cube_points(child, cm, True)
+                    points += self.cube_points(child, cm, True, only)
                 continue
             e = self.elements.get(child)
-            if e is None:
+            if e is None or (only is not None and e.get("name") not in only):
                 continue
             em = m @ render.affine(e.get("rotation", [0, 0, 0]), e.get("origin", [0, 0, 0]))
             lo, hi = np.array(e["from"], dtype=float), np.array(e["to"], dtype=float)
@@ -387,7 +387,7 @@ public enum {self.java}Anim implements BossAnim {{
         for name, group, opts in spec["parts"]:
             assert group in rest, f"{self.src}: hit box {name} is on {group}, which isn't a group"
             m, _, g = rest[group]
-            points = np.array(self.cube_points(g, m, opts.get("children", False)))
+            points = np.array(self.cube_points(g, m, opts.get("children", False), opts.get("cubes")))
             assert len(points), f"{self.src}: hit box {name}: {group} has no cubes"
             lo, hi = points.min(0), points.max(0)
             centre = (lo + hi) / 2

@@ -360,6 +360,13 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   and tinted (`MinimapColours`: the quad's sprite and tint index found by reflection on `BakedQuad.materialInfo()`, the PNG read from
   the resource manager), relief from the north and west neighbours, and heads while the player list key is held (`MobHeads`: the
   model's `head` part at rest, its front faces placed and drawn from the renderer's texture; `hud_minimap_heads`, `hud_minimap_close`).
+- 3.7 tuning (2026-12-07): `blood/FarmDecay` (a hostile mob's fragment chance divided by the killer's recent kills, everywhere and per
+  24-block spot, ebbing over `farmMemoryMinutes`; `farmIndirectShare` for world kills; in memory; `/hellcraft farm [test]`, smoke test);
+  `Guard.counter` (a parry strikes back: `parryCounterShare` of attack damage + `parryReflectShare` of the blow, at most `parryCounterMax`,
+  half on players; once a tick, never re-entrant; also from the boss parry windows in `GuardianFight`/`LuciferFight`; CombatTest checks it);
+  the Emperor's weak points ride his bones (`tools/art/hitboxes.py` "emperor" bakes `EmperorShape`, no BossParts: `EmperorEntity.bone`,
+  `EmperorWeakPoint.follow`, `BossEntity.partOffset`; a part may name `cubes`), and `Swing.fightsBack`/`SwingControl.somethingToFight`
+  count weak points and BossParts; the Seraph Wings' rush throws a ring of wind and trails off the wingtips (`Relics.windBurst`/`windTrail`).
 - 3.1: the Journal as an open book (client `nav/JournalScreen`: contents on the left page in sections with a ribbon on the
   open page, the page on the right, Back/Next and arrow keys; every page has item pictures, `nav/JournalIcons`, by Guide title
   or Codex id: an icon in the contents and a plate of them under the title) and the Map of Hell on parchment (`MapPainter`

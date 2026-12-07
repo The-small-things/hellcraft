@@ -11,6 +11,7 @@ For each model:
     "parts": [(name, group, options), ...]: a box on the group's own cubes (with its children's when "children" is True),
              centred where they are and as big as they are at rest, unless "size" gives (width, height) in blocks. The box
              is upright and square (the game's boxes don't turn), as wide as the cubes' mean width across X and Z.
+             "cubes": only these cubes of the group (by name), for a part that is a few cubes of a bigger group (a hand on an arm).
              "gaze": how far the part turns with the boss's head (the renderer's gaze factor for that bone), about the
              origin of the group named "pivot".
 
@@ -51,6 +52,16 @@ HITBOXES = {
             ("tail_near", "tail_3", {"size": (1.4, 1.0)}),
             ("tail_mid", "tail_5", {"size": (1.4, 1.0)}),
             ("tail_far", "tail_7", {"size": (1.4, 1.0)}),
+        ],
+    },
+    # Lucifer's true form: not hit boxes of their own (he is hurt only through his weak points, EmperorWeakPoint), but where his
+    # hands and faces are in every animation, so a weak point sits on the hand or face the model shows (EmperorEntity.bone)
+    "emperor": {
+        "scale": 5.0,
+        "parts": [
+            ("right_hand", "right_arm", {"cubes": ["right_hand", "right_claws", "right_wrist"], "size": (7.0, 7.0)}),
+            ("left_hand", "left_arm", {"cubes": ["left_hand", "left_claws", "left_wrist"], "size": (7.0, 7.0)}),
+            ("face", "head", {"children": True, "size": (7.0, 7.0)}),
         ],
     },
 }
