@@ -537,6 +537,9 @@ public final class HellCommands {
 							BlockPos at = HallOfTheDamned.build(ctx.getSource().getServer());
 							return reply(ctx.getSource(), "The Hall of the Damned stands at " + at.toShortString());
 						})))
+				.then(Commands.literal("inscriptions")
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+								net.thesmallthings.hellcraft.util.Inscriptions.selfTest(ctx.getSource().getServer())))))
 				.then(Commands.literal("prestige")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), Prestige.selfTest())))
 						.then(Commands.argument("player", EntityArgument.player())

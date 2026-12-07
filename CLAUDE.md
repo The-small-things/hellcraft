@@ -368,6 +368,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   client `nav/ClientWaymarks` holds them and which is followed, `MapOfHellScreen` places them (right-click, a panel with
   widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft waymarks test`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
+- No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft inscriptions test` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
 - `world/`: worldgen glue and landmarks: Gate of Hell, Virgil's Rests (`Shrines`, sites in `ShrineSites`), the
   Spines, Purgatory, the Great Forge, Paradiso and Heaven, the Hall of the Damned, the white room, villages.
   `InfernoGeometry` is the one source of the map's shape (bands, roads, ramps, rivers, walls); `Navigation` (the

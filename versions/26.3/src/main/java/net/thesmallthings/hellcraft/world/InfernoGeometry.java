@@ -346,7 +346,7 @@ public final class InfernoGeometry {
 		return roughness(x, z)[2];
 	}
 
-	/** How far set-pieces keep from a lair's centre (its arena is 24 across, its braziers 14 out, its sign 17). */
+	/** How far set-pieces keep from a lair's centre (its arena is 24 across, its braziers 14 out, its words 17). */
 	public static final double LAIR_CLEARANCE = 30.0;
 
 	/** True within {@code within} blocks of a lair's centre: set-pieces keep out of the arenas. */
@@ -663,10 +663,24 @@ public final class InfernoGeometry {
 		return WallPart.NONE;
 	}
 
-	/** Column just outside gate {@code k}, where its inscription stands. */
+	/** Column just outside gate {@code k}, at the mouth of its way in (two soul lanterns stand either side of it). */
 	public static int[] gateSignSpot(int k) {
+		double[] p = outsideGate(k, 3.0);
+		return new int[]{(int) Math.floor(p[0]), (int) Math.floor(p[1])};
+	}
+
+	/**
+	 * The point on gate {@code k}'s centre line just in front of the wall's outer face, where Dante's inscription
+	 * is set into the stone over the opening (GateWallFeature): x, z, unrounded.
+	 */
+	public static double[] gateInscriptionSpot(int k) {
+		return outsideGate(k, 0.55);
+	}
+
+	/** The point on gate k's centre line whose effective radius is {@code out} blocks beyond the wall's outer face. */
+	private static double[] outsideGate(int k, double out) {
 		double a = gateAngle(k);
-		double target = GATE_WALL_RADIUS + GATE_WALL_HALF_THICKNESS + 3.0;
+		double target = GATE_WALL_RADIUS + GATE_WALL_HALF_THICKNESS + out;
 		double lo = GATE_WALL_RADIUS - 200, hi = GATE_WALL_RADIUS + 200;
 		for (int i = 0; i < 40; i++) {
 			double mid = (lo + hi) / 2;
@@ -676,7 +690,7 @@ public final class InfernoGeometry {
 				hi = mid;
 			}
 		}
-		return new int[]{(int) Math.floor(Math.cos(a) * lo), (int) Math.floor(Math.sin(a) * lo)};
+		return new double[]{Math.cos(a) * lo, Math.sin(a) * lo};
 	}
 
 	/** X coordinate (on the +X axis, z = 0) where the Gate of Hell's wall crosses: the spawn gate. */

@@ -25,7 +25,7 @@ import java.util.Map;
 /**
  * Named by the first (3.7): the first soul to reach each circle, to slay each guardian, to beat Lucifer, to reach Purgatory
  * and the Empyrean and to finish the Pilgrimage is named for it for good. The whole server hears it (and the Chronicle keeps
- * it), /firsts lists them, and the first to slay a guardian is carved on a sign at the lair they slew it in.
+ * it), /firsts lists them, and the first to slay a guardian is named in glowing words at the lair they slew it in.
  */
 public final class Firsts {
 	private Firsts() {

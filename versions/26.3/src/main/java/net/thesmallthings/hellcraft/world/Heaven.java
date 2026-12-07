@@ -19,8 +19,8 @@ import net.thesmallthings.hellcraft.blood.Relics;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import net.thesmallthings.hellcraft.entity.npc.Angel;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.util.Journey;
-import net.thesmallthings.hellcraft.util.Signs;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
 import net.thesmallthings.hellcraft.world.feature.ParadisoIslandFeature;
 
@@ -181,11 +181,10 @@ public final class Heaven {
 			}
 		}
 		level.setBlock(gate, Blocks.END_GATEWAY.defaultBlockState(), 3);
-		Signs.place(level, gate.offset(0, 0, -2), 8, List.of(
-				Component.literal("THE ASCENT").withStyle(ChatFormatting.BOLD),
-				Component.literal("to Paradiso, for"),
-				Component.literal("those who have"),
-				Component.literal("beaten Lucifer")));
+		Inscriptions.carve(level, gate.offset(0, 0, -2), List.of(
+				Component.literal("THE ASCENT").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+				Component.literal("Up to Paradiso, for those"),
+				Component.literal("who have beaten Lucifer")));
 		state.ascentBuilt = true;
 		state.setDirty();
 		HellcraftMod.LOGGER.info("The Ascent opens on the summit at {}", gate.toShortString());

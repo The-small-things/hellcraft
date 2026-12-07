@@ -20,7 +20,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.Pilgrimage;
 import net.thesmallthings.hellcraft.config.HellConfig;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,11 +103,10 @@ public final class PilgrimStone {
 		}
 		BlockPos lectern = new BlockPos((x0 + x1) / 2, y, z);
 		level.setBlock(lectern, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.NORTH), 3);
-		Signs.place(level, lectern.south(), 8, List.of(
+		Inscriptions.carve(level, lectern.south(), List.of(
 				Component.literal("THE PILGRIMAGE").withStyle(ChatFormatting.BOLD),
-				Component.literal("Right-click the"),
-				Component.literal("lectern: reach"),
-				Component.literal("Purgatory alive")));
+				Component.literal("Right-click the lectern to set out:"),
+				Component.literal("reach Purgatory without dying")));
 		state.pilgrimStone = new HellState.GlobalSpot(level.dimension(), lectern);
 		state.setDirty();
 		shown = "";
@@ -116,7 +115,7 @@ public final class PilgrimStone {
 		return lectern;
 	}
 
-	/** Rewrites the pillars' signs when the standings have changed. */
+	/** Rewrites the words by the pillars when the standings have changed. */
 	public static void refresh(MinecraftServer server) {
 		HellState state = HellState.get(server);
 		if (state.pilgrimStone == null) {
@@ -124,7 +123,7 @@ public final class PilgrimStone {
 		}
 		ServerLevel level = server.overworld();
 		BlockPos lectern = state.pilgrimStone.pos();
-		if (!level.isLoaded(lectern.offset(-3, 0, 0)) || !level.isLoaded(lectern.offset(3, 0, 0))) {
+		if (!level.isLoaded(lectern.offset(-3, 0, 0)) || !level.isLoaded(lectern.offset(3, 0, 0)) || !Inscriptions.watched(level, lectern)) {
 			return;
 		}
 		List<HellState.Pilgrim> fastest = Pilgrimage.fastest(state, 3);
@@ -134,8 +133,8 @@ public final class PilgrimStone {
 			return;
 		}
 		shown = signature;
-		Signs.place(level, lectern.offset(-3, 0, 0), 8, lines("FASTEST PILGRIMS", ChatFormatting.GOLD, fastest, true));
-		Signs.place(level, lectern.offset(3, 0, 0), 8, lines("DEEPEST FALLEN", ChatFormatting.DARK_RED, deepest, false));
+		Inscriptions.carve(level, lectern.offset(-3, 0, 0), lines("FASTEST PILGRIMS", ChatFormatting.GOLD, fastest, true));
+		Inscriptions.carve(level, lectern.offset(3, 0, 0), lines("DEEPEST FALLEN", ChatFormatting.DARK_RED, deepest, false));
 	}
 
 	private static List<Component> lines(String title, ChatFormatting colour, List<HellState.Pilgrim> top, boolean done) {
@@ -144,9 +143,8 @@ public final class PilgrimStone {
 		for (int rank = 0; rank < 3; rank++) {
 			if (rank < top.size()) {
 				HellState.Pilgrim p = top.get(rank);
-				String name = p.name().length() > 9 ? p.name().substring(0, 9) : p.name();
-				String score = done ? Pilgrimage.time(p.ticks()).replace(" ", "") : p.where().replace("the ", "");
-				lines.add(Component.literal((rank + 1) + " " + name + " " + score));
+				String score = done ? Pilgrimage.time(p.ticks()) : p.where();
+				lines.add(Component.literal((rank + 1) + ". " + p.name() + "  " + score));
 			} else {
 				lines.add(Component.literal(rank == 0 ? "- nobody yet -" : ""));
 			}

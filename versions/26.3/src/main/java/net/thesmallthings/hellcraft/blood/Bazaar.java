@@ -34,7 +34,7 @@ import net.minecraft.world.phys.HitResult;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.world.FraudSites;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
@@ -42,14 +42,13 @@ import net.thesmallthings.hellcraft.world.Zone;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * The Bazaar of Simony (3.7, Inferno XIX: the simonists sold holy things): Malebolge's third ditch is a market. A soul turns
- * a single chest there into a stall with /stall set count price (holding what it sells): a sign goes up over it, and others
+ * a single chest there into a stall with /stall set count price (holding what it sells): its price hangs over it in glowing words, and others
  * who open it are offered a lot (count of that item for price Blood Fragments) instead of its contents. The payment goes into
  * the chest, less a tithe (bazaarTithePercent, at least one fragment) that is destroyed: a sink built into trading. Only the
- * owner can open a stall or break it or its sign, and hoppers under one are broken. /bazaar lists every stall.
+ * owner can open a stall or break it, and hoppers under one are broken. /bazaar lists every stall.
  */
 public final class Bazaar {
 	private Bazaar() {
@@ -92,6 +91,7 @@ public final class Bazaar {
 			HellState hs = HellState.get(server.getServer());
 			hs.stalls.remove(stall);
 			hs.setDirty();
+			Inscriptions.erase(server, stall.at().pos().above());
 			if (player instanceof ServerPlayer sp) {
 				Dialogue.status(sp, Component.literal("Your stall is closed.").withStyle(ChatFormatting.GRAY));
 			}
@@ -224,7 +224,7 @@ public final class Bazaar {
 		BlockPos above = pos.above();
 		BlockState aboveState = level.getBlockState(above);
 		if (!aboveState.isAir() && !(aboveState.getBlock() instanceof SignBlock)) {
-			return "Clear the block over the chest: the stall's sign goes there.";
+			return "Clear the block over the chest: the stall's price hangs there.";
 		}
 		if (old != null) {
 			state.stalls.remove(old);
@@ -234,9 +234,10 @@ public final class Bazaar {
 				id, count, price);
 		state.stalls.add(stall);
 		state.setDirty();
-		int rotation = Math.floorMod(Math.round((player.getYRot() + 180) / 22.5f), 16);
-		Signs.place(level, above, rotation, List.of(Component.literal("STALL"), Component.literal(count + " " + hand.getHoverName().getString()),
-				Component.literal(price + " fragments"), Component.literal(player.getGameProfile().name())));
+		Inscriptions.carve(level, above, 0.2, 0.8f, List.of(
+				Component.literal(player.getGameProfile().name() + "'s stall").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+				Component.literal(count + " " + hand.getHoverName().getString() + " for " + price + " Blood Fragments"),
+				Component.literal("Right-click the chest to buy").withStyle(ChatFormatting.GRAY)));
 		HellcraftMod.LOGGER.info("Stall set by {} at {}: {} {} for {}", player.getGameProfile().name(), pos.toShortString(), count, id, price);
 		return "Your stall sells " + count + " " + hand.getHoverName().getString() + " for " + price + " Blood Fragments a lot (you get "
 				+ afterTithe(price) + ", the rest is the Bazaar's tithe). Fill the chest; payments land in it.";
@@ -253,8 +254,10 @@ public final class Bazaar {
 		state.setDirty();
 		BlockPos above = stall.at().pos().above();
 		if (player.level().getBlockState(above).getBlock() instanceof SignBlock) {
+			// (a stall set up before the inscriptions had a sign)
 			player.level().setBlock(above, Blocks.AIR.defaultBlockState(), 3);
 		}
+		Inscriptions.erase(player.level(), above);
 		return "Your stall is closed; the chest is an ordinary chest again.";
 	}
 

@@ -323,7 +323,7 @@ public class HellConfig {
 	public int prestigeResetHearts = 10;
 	/** The Blood Heart HUD: Hellcraft's own hearts in the health bar, rimmed in the colour of each player's rank. */
 	public boolean heartHud = true;
-	/** The Hall of the Damned: a monument of signs and heads beside the spawn, naming the Inferno's best and most damned. */
+	/** The Hall of the Damned: a monument of pillars, heads and glowing standings beside the spawn, naming the Inferno's best and most damned. */
 	public boolean hallMonument = true;
 	/** The secret ways down (SecretWays): walking into one carries you to the next circle. Off, they are only landmarks. */
 	public boolean secretWays = true;

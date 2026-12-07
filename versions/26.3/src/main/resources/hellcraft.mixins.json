@@ -8,6 +8,7 @@
 		"ItemFrameAccess",
 		"LivingEntityMixin",
 		"DisplayAccess",
+		"TextDisplayAccess",
 		"ServerPlayerTabMixin",
 		"MannequinAccess",
 		"PlayerMixin",
