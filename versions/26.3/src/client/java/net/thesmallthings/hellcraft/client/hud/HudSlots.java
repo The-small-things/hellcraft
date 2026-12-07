@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.client.PilgrimHud;
 import net.thesmallthings.hellcraft.client.StylePanel;
 import net.thesmallthings.hellcraft.client.combat.StaminaHud;
@@ -50,12 +51,12 @@ public final class HudSlots {
 		HudLayout.register(ContractHud.ID, () -> HudLayout.Anchor.TOP_LEFT, 65, ContractHud::measure);
 
 		// the layout is worked out first, before anything else of the HUD is drawn
-		HudElementRegistry.addFirst(HudLayout.ID, HudLayout.INSTANCE);
-		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, BloodAura.UNDER_ID, BloodAura.UNDER);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, BloodAura.OVER_ID, BloodAura.OVER);
-		HudElementRegistry.attachElementAfter(StaminaHud.ID, OathMeter.ID, new OathMeter());
-		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Minimap.ID, new Minimap());
-		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, ContractHud.ID, new ContractHud());
+		HudElementRegistry.addFirst(HudLayout.ID, FlashbackCompat.hud(HudLayout.INSTANCE));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, BloodAura.UNDER_ID, FlashbackCompat.hud(BloodAura.UNDER));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, BloodAura.OVER_ID, FlashbackCompat.hud(BloodAura.OVER));
+		HudElementRegistry.attachElementAfter(StaminaHud.ID, OathMeter.ID, FlashbackCompat.hud(new OathMeter()));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Minimap.ID, FlashbackCompat.hud(new Minimap()));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, ContractHud.ID, FlashbackCompat.hud(new ContractHud()));
 		Minimap.register();
 
 		ClientPlayNetworking.registerGlobalReceiver(BloodPayload.TYPE, (payload, context) -> BloodClient.receive(payload));

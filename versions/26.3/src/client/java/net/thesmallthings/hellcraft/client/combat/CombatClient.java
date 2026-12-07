@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.thesmallthings.hellcraft.blood.HellWeapons;
+import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.client.combat.anim.PlayerAnimator;
 import net.thesmallthings.hellcraft.client.combat.anim.Settings;
 import net.thesmallthings.hellcraft.combat.Combat;
@@ -66,7 +67,7 @@ public final class CombatClient {
 			HitFeel.tick(client);
 			StaminaHud.tick(client);
 		});
-		HudElementRegistry.attachElementAfter(VanillaHudElements.FOOD_BAR, StaminaHud.ID, new StaminaHud());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.FOOD_BAR, StaminaHud.ID, FlashbackCompat.hud(new StaminaHud()));
 		// each player's own choice: Hellcraft's animations for getting about and using items, or vanilla's
 		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
 				net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("hellcraft-client")

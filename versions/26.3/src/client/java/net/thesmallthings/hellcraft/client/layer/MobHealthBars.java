@@ -13,6 +13,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.client.combat.anim.Settings;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.monster.Mimic;
@@ -136,7 +137,7 @@ public final class MobHealthBars {
 	public static void render(LevelRenderContext context) {
 		Settings.HealthBars mode = Settings.healthBars();
 		Minecraft mc = Minecraft.getInstance();
-		if (BARS.isEmpty() || mode == Settings.HealthBars.OFF || mc.level == null) {
+		if (BARS.isEmpty() || mode == Settings.HealthBars.OFF || mc.level == null || FlashbackCompat.watching()) {
 			return;
 		}
 		Vec3 cam = context.levelState().cameraRenderState.pos;

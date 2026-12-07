@@ -35,7 +35,7 @@ public final class PilgrimHud implements HudElement {
 		ClientPlayNetworking.registerGlobalReceiver(PilgrimPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> on = false);
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(PilgrimHud::tick);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, ID, new PilgrimHud());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, ID, FlashbackCompat.hud(new PilgrimHud()));
 	}
 
 	public static void receive(PilgrimPayload payload) {

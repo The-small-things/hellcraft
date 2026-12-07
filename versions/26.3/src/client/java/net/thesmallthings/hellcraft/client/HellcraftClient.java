@@ -181,7 +181,7 @@ public class HellcraftClient implements ClientModInitializer {
 			WingbeatFx.tick(client);
 			net.thesmallthings.hellcraft.client.layer.MobHealthBars.tick(client);
 		});
-		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, CompassHud.ID, new CompassHud());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, CompassHud.ID, FlashbackCompat.hud(new CompassHud()));
 		// the secret ways found (Map of Hell, Journal) and the pilgrim's mark at the top left
 		net.thesmallthings.hellcraft.client.nav.SecretMarks.register();
 		net.thesmallthings.hellcraft.client.layer.Glow.register();
@@ -192,12 +192,12 @@ public class HellcraftClient implements ClientModInitializer {
 		net.thesmallthings.hellcraft.client.nav.MapTiles.register();
 		PilgrimHud.register();
 		// your style rank in a boss fight, on the right of the screen
-		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, StylePanel.ID, new StylePanel());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, StylePanel.ID, FlashbackCompat.hud(new StylePanel()));
 		// what the souls of Hell say, in a box above the hotbar instead of the chat
-		HudElementRegistry.attachElementAfter(VanillaHudElements.OVERLAY_MESSAGE, DialogueHud.ID, new DialogueHud());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.OVERLAY_MESSAGE, DialogueHud.ID, FlashbackCompat.hud(new DialogueHud()));
 		// Medusa's gaze greys the screen of whoever looks at her
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, GazeOverlay.ID, new GazeOverlay());
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, WingbeatFx.ID, WingbeatFx.INSTANCE);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, GazeOverlay.ID, FlashbackCompat.hud(new GazeOverlay()));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, WingbeatFx.ID, FlashbackCompat.hud(WingbeatFx.INSTANCE));
 		// where every piece of the HUD goes, so none is drawn over another (hud/HudSlots, hud/HudLayout); the blood aura on the
 		// hotbar, the Blood Oath meter and the minimap
 		net.thesmallthings.hellcraft.client.hud.HudSlots.register();

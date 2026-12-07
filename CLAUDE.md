@@ -420,7 +420,8 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   Flashback (the replay mod) plays recordings through its own ReplayServer inside the client, replaying every packet, ours too:
   `util/Replay` wraps every server tick, join, entity-load, chunk-load, level-load and start-up handler (`Replay.tick(...)` etc.) so
   Hellcraft's server side does nothing in a replay; register new ones through it. Client `FlashbackCompat.watching()`: recorded
-  cutscenes are ignored and `CameraMixin` leaves the camera alone (no shakes) during a replay.
+  cutscenes are ignored, `CameraMixin` leaves the camera alone (no shakes), and every Hellcraft HUD element (register them
+  wrapped in `FlashbackCompat.hud(...)`) and the mob health bars draw nothing during a replay.
 - `codex/Codex`: the boss entries (who, how to fight, a quote); opened on meeting a boss (`MapSync.unlockCodex`) and
   read in the Journal.
 - Phase 3 (Upper Hell): `blood/Fairness` (sanctuary, newcomer grace, Cain's Mark); `hazard/LayerRules` (Lust's wind,
