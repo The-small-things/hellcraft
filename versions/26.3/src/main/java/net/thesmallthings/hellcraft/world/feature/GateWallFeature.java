@@ -3,25 +3,17 @@ package net.thesmallthings.hellcraft.world.feature;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.StandingSignBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 
 import java.util.List;
@@ -92,14 +84,18 @@ public record GateWallFeature() implements Feature {
 			}
 		}
 		for (int k = 0; k < InfernoGeometry.GATE_COUNT; k++) {
-			int[] spot = InfernoGeometry.gateSignSpot(k);
-			if (spot[0] >> 4 == x0 >> 4 && spot[1] >> 4 == z0 >> 4) {
-				try {
-					placeInscription(level, spot[0], spot[1], InfernoGeometry.gateAngle(k));
-				} catch (RuntimeException e) {
-					// decoration must never break chunk generation
-					HellcraftMod.LOGGER.warn("Could not place the inscription at gate {}", k, e);
+			try {
+				int[] spot = InfernoGeometry.gateSignSpot(k);
+				if (spot[0] >> 4 == x0 >> 4 && spot[1] >> 4 == z0 >> 4) {
+					placeLanterns(level, spot[0], spot[1], InfernoGeometry.gateAngle(k));
 				}
+				double[] words = InfernoGeometry.gateInscriptionSpot(k);
+				if ((int) Math.floor(words[0]) >> 4 == x0 >> 4 && (int) Math.floor(words[1]) >> 4 == z0 >> 4) {
+					placeInscription(level, words[0], words[1], InfernoGeometry.gateAngle(k));
+				}
+			} catch (RuntimeException e) {
+				// decoration must never break chunk generation
+				HellcraftMod.LOGGER.warn("Could not place the inscription at gate {}", k, e);
 			}
 		}
 		return placed;
@@ -130,32 +126,8 @@ public record GateWallFeature() implements Feature {
 		}
 	}
 
-	/** "Abandon all hope, ye who enter here" on a sign facing those who approach from the Dark Wood. */
-	private static void placeInscription(WorldGenLevel level, int x, int z, double angle) {
-		int ground = groundAt(level, x, z);
-		BlockPos pos = new BlockPos(x, ground, z);
-		for (int y = 0; y < 3; y++) {
-			level.setBlock(pos.above(y), Blocks.AIR.defaultBlockState(), 2);
-		}
-		level.setBlock(pos.below(), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 2);
-		// a player walking inward faces the centre; the sign's front must face them
-		float inwardYaw = (float) Math.toDegrees(Math.atan2(Math.cos(angle), -Math.sin(angle)));
-		level.setBlock(pos, Blocks.DARK_OAK_SIGN.defaultBlockState()
-				.setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(inwardYaw + 180.0f)), 2);
-		if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
-			List<Component> lines = List.of(
-					Component.literal("LASCIATE OGNE").withStyle(ChatFormatting.BOLD),
-					Component.literal("SPERANZA").withStyle(ChatFormatting.BOLD),
-					Component.literal("Abandon all hope"),
-					Component.literal("ye who enter here"));
-			SignText text = new SignText(lines, lines, DyeColor.RED, true);
-			// SignBlockEntity.setText()/setWaxed() notify the world, which doesn't exist yet during worldgen:
-			// load the text as saved data instead
-			CompoundTag tag = new CompoundTag();
-			tag.put("front_text", SignText.CODEC.encodeStart(NbtOps.INSTANCE, text).getOrThrow());
-			tag.putBoolean("is_waxed", true);
-			sign.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
-		}
+	/** Two soul lanterns either side of the way up to gate k, just outside it. */
+	private static void placeLanterns(WorldGenLevel level, int x, int z, double angle) {
 		for (int side = -1; side <= 1; side += 2) {
 			double tx = -Math.sin(angle) * side * 2;
 			double tz = Math.cos(angle) * side * 2;
@@ -164,6 +136,20 @@ public record GateWallFeature() implements Feature {
 			level.setBlock(lamp, Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState(), 2);
 			level.setBlock(lamp.above(), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
 		}
+	}
+
+	/**
+	 * Dante's inscription over gate k (Inferno III), set into the wall's outer face above the opening in great glowing
+	 * letters, for everyone walking up from the Dark Wood to read: the Italian, and under it what it says.
+	 */
+	private static void placeInscription(WorldGenLevel level, double x, double z, double angle) {
+		int ground = groundAt(level, (int) Math.floor(x), (int) Math.floor(z));
+		// an entity's yaw 0 faces south (+z); turn the words' front outward, toward the Dark Wood
+		float outwardYaw = (float) Math.toDegrees(Math.atan2(-Math.cos(angle), Math.sin(angle)));
+		Inscriptions.fixed(level, x, ground + InfernoGeometry.GATE_OPENING_HEIGHT + 1.3, z, outwardYaw, 2.5f, List.of(
+				Component.literal("LASCIATE OGNE SPERANZA,").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+				Component.literal("VOI CH'INTRATE").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+				Component.literal("Abandon all hope, ye who enter here").withStyle(ChatFormatting.ITALIC)));
 	}
 
 	private static BlockState stone(RandomSource random) {

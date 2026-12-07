@@ -13,7 +13,7 @@ import net.thesmallthings.hellcraft.world.Purgatory;
  * The Mountain of Purgatory's rock and its beach (world/Purgatory), built chunk by chunk as the dimension's chunks are
  * made, so the game lights them as it goes: the beach running down into the sea, and the mountain's seven terraces
  * stepping up to the summit, each column solid from the sea floor, each terrace dressed for its sin ({@link #decorate}).
- * Purgatory.buildOnce adds the stairs, signs and garden.
+ * Purgatory.buildOnce adds the stairs, inscriptions and garden.
  */
 public record PurgatoryIslandFeature() implements Feature {
 	public static final PurgatoryIslandFeature INSTANCE = new PurgatoryIslandFeature();

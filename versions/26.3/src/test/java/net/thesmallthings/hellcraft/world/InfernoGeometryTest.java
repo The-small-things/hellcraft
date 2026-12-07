@@ -206,6 +206,11 @@ class InfernoGeometryTest {
 			int[] sign = InfernoGeometry.gateSignSpot(k);
 			assertEquals(Zone.DARK_WOOD, InfernoGeometry.zoneAt(sign[0], sign[1]));
 			assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(sign[0], sign[1]));
+			// the inscription hangs just off the outer face, over the opening: the wall right behind it, open ground under it
+			double[] words = InfernoGeometry.gateInscriptionSpot(k);
+			assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(words[0], words[1]), "inscription inside the wall at " + k);
+			assertEquals(InfernoGeometry.WallPart.GATE, InfernoGeometry.gateWallAt(words[0] - Math.cos(a) * 1.5, words[1] - Math.sin(a) * 1.5),
+					"no gate behind the inscription at " + k);
 		}
 		// the wall is unbroken between gates: walk the ring and count openings
 		int openings = 0;

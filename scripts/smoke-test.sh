@@ -255,16 +255,17 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$prest"
   echo "$prest" | grep -q "7 P's burned" || { echo "The Seven P's do not climb"; exit 1; }
   echo "$prest" | grep -q "the eighth refused" || { echo "An eighth P was burned"; exit 1; }
-  # the Hall of the Damned beside the spawn: five pillars, each signed with its top three
+  # the Hall of the Damned beside the spawn: five pillars, each with its top three in glowing words (written while
+  # someone is near: the smoke test has nobody, so it checks the words themselves with the inscriptions test)
   hall=$(rcon "hellcraft hall build" || true)
   echo "$hall"
   hpos=$(echo "$hall" | grep -oE -- '-?[0-9]+, -?[0-9]+, -?[0-9]+' | head -1 | tr -d ',')
   [ -n "$hpos" ] || { echo "The Hall of the Damned was not built"; exit 1; }
   read -r hx hy hz <<< "$hpos"
   rcon "forceload add $hx $hz" > /dev/null
-  sign=$(rcon "execute if block $hx $hy $hz minecraft:dark_oak_sign" || true)
-  echo "Hall sign: $sign"
-  echo "$sign" | grep -q "Test passed" || { echo "The Hall of the Damned has no signs"; exit 1; }
+  words=$(rcon "hellcraft inscriptions test" || true)
+  echo "$words"
+  echo "$words" | grep -q "Inscriptions OK" || { echo "Hellcraft's inscriptions (the words in place of signs) don't work"; exit 1; }
   board=$(rcon "hellcraft hall" || true)
   echo "$board"
   for heading in "MOST HEARTS" "TOP PRESTIGE" "LUCIFER SLAIN" "GUARDIANS SLAIN" "MOST DAMNED"; do
@@ -749,6 +750,7 @@ grep -i 'hellcraft\|inferno\|Gate of Hell\|Lucifer\|Reliquary\|Arena' "$LOG" || 
 fail=0
 grep -q "Lust's wind: 72 streams (this world's own)" "$LOG" || { echo "This world didn't get its own wind streams in Lust"; fail=1; }
 grep -q 'The Gate of Hell stands' "$LOG" || { echo "Landmarks were not built (is the overworld an Inferno world?)"; fail=1; }
+grep -q "Could not place the inscription" "$LOG" && { echo "Dante's inscription could not be set over a gate of Hell"; fail=1; }
 grep -qE 'Gate wall: [1-9][0-9]* blocks' "$LOG" || { echo "The Gate of Hell wall was not generated"; fail=1; }
 for phase in INTRO DUEL ENRAGE_TRANSITION ENRAGED TRUE_FORM_TRANSITION TRUE_FORM DEFEAT DONE; do
   grep -qE "Lucifer phase: ${phase}(\s|\r|$)" "$LOG" || { echo "Lucifer never reached phase $phase"; fail=1; }

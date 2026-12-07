@@ -13,14 +13,14 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import net.thesmallthings.hellcraft.entity.boss.AntaeusEntity;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 
 import java.util.List;
 
 /**
  * Antaeus's place at the foot of the Well (built once, with the landmarks): a cleft his arm has worn in the cliff, the
  * giant standing in the ice at its mouth with his hand resting at its far end on the rim, a stop on the rim (crying
- * obsidian, a sign) where he lifts you down, and one on the ice where he lifts you back up. A low wall keeps people
+ * obsidian, words over it) where he lifts you down, and one on the ice where he lifts you back up. A low wall keeps people
  * from walking into the cleft.
  */
 public final class AntaeusCleft {
@@ -104,21 +104,18 @@ public final class AntaeusCleft {
 		state.antaeus = new double[]{feet.x, feet.y, feet.z, yRot};
 		state.setDirty();
 
-		// the two stops, marked, each with a sign that says what to do
+		// the two stops, marked, each with words over it that say what to do
 		Vec3 up = giant.rimStop();
 		Vec3 down = giant.iceStop();
 		level.setBlock(BlockPos.containing(up.x, up.y - 1, up.z), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
 		level.setBlock(BlockPos.containing(down.x, down.y - 1, down.z), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
-		int facing = Math.floorMod(Math.round((yRot + 180.0f) / 22.5f), 16);
-		Signs.place(level, BlockPos.containing(up.x + fx * 1.5 - rx * 2, up.y, up.z + fz * 1.5 - rz * 2), facing, List.of(
+		Inscriptions.carve(level, BlockPos.containing(up.x + fx * 1.5 - rx * 2, up.y, up.z + fz * 1.5 - rz * 2), List.of(
 				Component.literal("ANTAEUS").withStyle(ChatFormatting.BOLD),
-				Component.literal("Wait on the"),
-				Component.literal("crying obsidian:"),
+				Component.literal("Wait on the crying obsidian:"),
 				Component.literal("he lifts you down")));
-		Signs.place(level, BlockPos.containing(down.x + rx * 1.5, down.y, down.z + rz * 1.5), facing, List.of(
+		Inscriptions.carve(level, BlockPos.containing(down.x + rx * 1.5, down.y, down.z + rz * 1.5), List.of(
 				Component.literal("ANTAEUS").withStyle(ChatFormatting.BOLD),
-				Component.literal("Wait on the"),
-				Component.literal("crying obsidian:"),
+				Component.literal("Wait on the crying obsidian:"),
 				Component.literal("he lifts you up")));
 		HellcraftMod.LOGGER.info("Antaeus stands in the ice at {} {} {}, his hand on the rim at {} {} {}", (int) feet.x, (int) feet.y, (int) feet.z,
 				(int) palm.x, (int) palm.y, (int) palm.z);

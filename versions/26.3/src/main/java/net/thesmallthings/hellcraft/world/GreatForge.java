@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -151,11 +151,10 @@ public final class GreatForge {
 		set(level, forge.getX() + 1, forge.getY(), forge.getZ(), Blocks.LAVA_CAULDRON.defaultBlockState());
 		set(level, forge.getX() - 2, forge.getY(), forge.getZ(), Blocks.BLAST_FURNACE.defaultBlockState());
 		set(level, forge.getX() + 2, forge.getY(), forge.getZ(), Blocks.SMITHING_TABLE.defaultBlockState());
-		Signs.place(level, forge.offset(0, 0, 2), 8, List.of(
+		Inscriptions.carve(level, forge.offset(0, 0, 2), List.of(
 				Component.literal("THE HELLFORGE").withStyle(ChatFormatting.BOLD),
-				Component.literal("Use blood gear on"),
-				Component.literal("the anvil: netherite"),
-				Component.literal("+ Blood Fragments")));
+				Component.literal("Use blood gear on the anvil with"),
+				Component.literal("netherite and Blood Fragments")));
 		state.forgeBuilt = true;
 		state.setDirty();
 		HellcraftMod.LOGGER.info("The Great Forge of Dis at {}", center().toShortString());

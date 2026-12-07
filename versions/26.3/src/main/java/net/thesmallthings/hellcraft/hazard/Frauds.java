@@ -27,7 +27,7 @@ import net.thesmallthings.hellcraft.entity.monster.Thief;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
 import net.thesmallthings.hellcraft.sound.HellSounds;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.FraudSites;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
@@ -44,7 +44,7 @@ import java.util.List;
  *     <li>Mimics wait where a third of Malebolge's caches should be (FraudSites): set down as chests when a soul comes
  *     near, until killed.</li>
  *     <li>A fake Virgil's Rest stands beside each bridge the roads don't take: it looks like any Rest (soul fires, an
- *     altar, a sign), but step into it and the trap springs: the fires turn red, the altar goes dead, its chest is a
+ *     altar, its glowing words), but step into it and the trap springs: the fires turn red, the altar goes dead, its chest is a
  *     mimic and thieves come for you. The tell: it isn't on your compass.</li>
  *     <li>Thieves prowl the ridges, snatch something from your pack and run (Thief).</li>
  *     <li>The Malebranche keep the ditches of pitch, hooks ready (Malebranche); the first time a soul comes down a road
@@ -264,8 +264,7 @@ public final class Frauds {
 		Shrines.buildAltar(level, x, y, z, List.of(
 				Component.literal("VIRGIL'S REST").withStyle(ChatFormatting.BOLD),
 				Component.literal("Malebolge"),
-				Component.literal("Right-click altar:"),
-				Component.literal("set respawn, free")));
+				Component.literal("Right-click the altar to set your respawn here (free)")));
 		for (int[] c : new int[][]{{-4, -4}, {-4, 4}, {4, -4}, {4, 4}}) {
 			set(level, x + c[0], y, z + c[1], Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
 		}
@@ -293,11 +292,10 @@ public final class Frauds {
 				set(level, x + dx, y - 1, z + dz, Blocks.BLACKSTONE.defaultBlockState());
 			}
 		}
-		Signs.place(level, new BlockPos(x, y, z - 2), 8, List.of(
+		Inscriptions.carve(level, new BlockPos(x, y, z - 2), List.of(
 				Component.literal("A LIE").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_RED),
-				Component.literal("Malebolge's Rests"),
-				Component.literal("are not on your"),
-				Component.literal("compass.")));
+				Component.literal("This Rest was a fake."),
+				Component.literal("Malebolge's real Rests are on your compass.")));
 		level.sendParticles(ParticleTypes.SOUL, x + 0.5, y + 1, z + 0.5, 40, 3, 1, 3, 0.05);
 		level.playSound(null, new BlockPos(x, y, z), HellSounds.RULES_ILLUSION.value(), SoundSource.HOSTILE, 2.0f, 0.88f);
 		AABB around = new AABB(new BlockPos(x, y, z)).inflate(12, 8, 12);

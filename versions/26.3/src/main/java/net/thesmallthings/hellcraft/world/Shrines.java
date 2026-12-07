@@ -30,7 +30,7 @@ import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -209,8 +209,7 @@ public final class Shrines {
 		buildAltar(level, x, y, z, List.of(
 				Component.literal("VIRGIL'S REST").withStyle(ChatFormatting.BOLD),
 				Component.literal(shortName(site.zone())),
-				Component.literal("Right-click altar:"),
-				Component.literal("set respawn, free")));
+				Component.literal("Right-click the altar to set your respawn here (free)")));
 		for (int[] c : new int[][]{{-4, -4}, {-4, 4}, {4, -4}, {4, 4}}) {
 			set(level, x + c[0], y, z + c[1], Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
 		}
@@ -234,8 +233,8 @@ public final class Shrines {
 		return y;
 	}
 
-	/** A Blood Altar: a respawn anchor on 3x3 crying obsidian, with soul lanterns and a sign facing north. */
-	public static void buildAltar(ServerLevel level, int x, int ground, int z, List<Component> sign) {
+	/** A Blood Altar: a respawn anchor on 3x3 crying obsidian, with soul lanterns and words over its north edge. */
+	public static void buildAltar(ServerLevel level, int x, int ground, int z, List<Component> words) {
 		for (int dx = -2; dx <= 2; dx++) {
 			for (int dz = -2; dz <= 2; dz++) {
 				for (int dy = 0; dy <= 4; dy++) {
@@ -250,7 +249,7 @@ public final class Shrines {
 			set(level, x + c[0], ground, z + c[1], Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState());
 			set(level, x + c[0], ground + 1, z + c[1], Blocks.SOUL_LANTERN.defaultBlockState());
 		}
-		Signs.place(level, new BlockPos(x, ground, z - 2), 8, sign);
+		Inscriptions.carve(level, new BlockPos(x, ground, z - 2), words);
 	}
 
 	private static void set(ServerLevel level, int x, int y, int z, BlockState state) {

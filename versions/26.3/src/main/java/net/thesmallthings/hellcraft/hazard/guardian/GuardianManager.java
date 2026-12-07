@@ -20,8 +20,8 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.util.Replay;
-import net.thesmallthings.hellcraft.util.Signs;
 import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.GreatForge;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
@@ -33,7 +33,7 @@ import java.util.List;
 
 /**
  * Wakes the circle guardians when someone walks into a lair, runs their fights, and builds the lairs
- * (a ring of soul-fire braziers and a sign) once per world.
+ * (a ring of soul-fire braziers and glowing words naming it) once per world.
  */
 public final class GuardianManager {
 	private GuardianManager() {
@@ -328,30 +328,28 @@ public final class GuardianManager {
 
 	// ------------------------------------------------------------------ the lairs
 
-	/** Named by the first: a sign beside lair k's own sign, carved with the names of the first to slay its guardian. */
+	/** Named by the first: words beside lair k's own, naming the first to slay its guardian. */
 	static void carveFirst(ServerLevel level, Guardian g, int k, List<String> names) {
 		if (g.offMap()) {
 			return;
 		}
 		BlockPos c = lair(level, g, k);
 		double out = Math.atan2(c.getZ(), c.getX());
-		// two blocks to the side of the lair's sign, which stands 17 out on the side facing out of Hell
+		// two blocks to the side of the lair's own words, which stand 17 out on the side facing out of Hell
 		int sx = c.getX() + (int) Math.round(Math.cos(out) * 17 - Math.sin(out) * 2);
 		int sz = c.getZ() + (int) Math.round(Math.sin(out) * 17 + Math.cos(out) * 2);
 		level.getChunk(sx >> 4, sz >> 4);
 		int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
-		int facing = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-Math.cos(out), Math.sin(out))) / 22.5), 16);
 		String first = names.getFirst();
 		String rest = names.size() > 1 ? (names.size() == 2 ? names.get(1) : "and " + (names.size() - 1) + " more") : "";
-		Signs.place(level, new BlockPos(sx, sy, sz), facing, List.of(
-				Component.literal("FIRST TO SLAY").withStyle(ChatFormatting.BOLD),
-				Component.literal(g.title),
-				Component.literal(first.length() > 15 ? first.substring(0, 15) : first),
-				Component.literal(rest.length() > 15 ? rest.substring(0, 15) : rest)));
+		Inscriptions.carve(level, new BlockPos(sx, sy, sz), List.of(
+				Component.literal("FIRST TO SLAY " + g.title.toUpperCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+				Component.literal(first),
+				Component.literal(rest)));
 		HellcraftMod.LOGGER.info("Carved the first to slay {} at {} {} {}", g.id(), sx, sy, sz);
 	}
 
-	/** A ring of soul-fire braziers round each lair, and a sign beside it, once per world. */
+	/** A ring of soul-fire braziers round each lair, and words beside it, once per world. */
 	private static void buildLairs(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		HellState state = HellState.get(server);
@@ -381,19 +379,16 @@ public final class GuardianManager {
 			level.setBlock(new BlockPos(x, y + 1, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
 			level.setBlock(new BlockPos(x, y + 2, z), Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true), 3);
 		}
-		// a sign just outside the ring, on the side facing out of Hell (the way most come from), facing out
+		// words just outside the ring, on the side facing out of Hell (the way most come from)
 		double out = Math.atan2(c.getZ(), c.getX());
 		int sx = c.getX() + (int) Math.round(Math.cos(out) * 17);
 		int sz = c.getZ() + (int) Math.round(Math.sin(out) * 17);
 		level.getChunk(sx >> 4, sz >> 4);
 		int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
-		int facing = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-Math.cos(out), Math.sin(out))) / 22.5), 16);
-		Signs.place(level, new BlockPos(sx, sy, sz), facing, List.of(
+		Inscriptions.carve(level, new BlockPos(sx, sy, sz), 1.9, 1.5f, List.of(
 				Component.literal(g.title.toUpperCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.BOLD),
-				// (the subtitle is too long for a sign: the Map of Hell and the Codex give it)
-				Component.literal("Lair " + (k + 1) + " of " + g.lairs()),
-				Component.literal("Step inside the"),
-				Component.literal("fire to wake it.")));
+				Component.literal(g.subtitle).withStyle(ChatFormatting.ITALIC),
+				Component.literal("Lair " + (k + 1) + " of " + g.lairs() + ". Step inside the ring of fire to wake it.")));
 		HellcraftMod.LOGGER.info("Lair {} of {} at {}", k + 1, g.id(), c.toShortString());
 	}
 }

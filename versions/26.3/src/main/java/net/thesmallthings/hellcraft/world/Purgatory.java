@@ -24,8 +24,8 @@ import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.util.Journey;
-import net.thesmallthings.hellcraft.util.Signs;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -139,7 +139,7 @@ public final class Purgatory {
 	private static MinecraftServer lookedOver;
 
 	/**
-	 * Builds the stairs, signs and garden on a new world, and on an old one puts back any that are missing: each flight
+	 * Builds the stairs, inscriptions and garden on a new world, and on an old one puts back any that are missing: each flight
 	 * of the Great Stair (and the side stairway beside it) whose first and last steps are both gone, and the garden if
 	 * its Gate of Return and the crying obsidian under it are gone. The island's rock comes with the dimension's chunks
 	 * (world/feature/PurgatoryIslandFeature), but these were only ever set once, by a flag, so a world that lost them
@@ -152,7 +152,7 @@ public final class Purgatory {
 			HellcraftMod.LOGGER.info("Raising the Mountain of Purgatory...");
 		}
 		// (the beach and the mountain themselves are generated with the dimension's chunks, lit as they are made:
-		// world/feature/PurgatoryIslandFeature; only the stairs, the signs and the garden are added here)
+		// world/feature/PurgatoryIslandFeature; only the stairs, the inscriptions and the garden are added here)
 		List<String> done = new ArrayList<>();
 		for (int k = 0; k <= TERRACES; k++) {
 			if (!fresh && flightStands(level, k)) {
@@ -166,11 +166,10 @@ public final class Purgatory {
 			// the straight way up: the Great Stair, one flight to each terrace and the last to the garden
 			greatStair(level, k);
 			if (k == 0) {
-				Signs.place(level, new BlockPos(STAIR_HALF + 2, SHORE_Y + 1, FIRST_TERRACE + TERRACE_RISE + 2), 0, List.of(
-						Component.literal("PURGATORY").withStyle(ChatFormatting.BOLD),
-						Component.literal("The Great Stair"),
-						Component.literal("climbs to the"),
-						Component.literal("garden on top")));
+				Inscriptions.carve(level, new BlockPos(STAIR_HALF + 2, SHORE_Y + 1, FIRST_TERRACE + TERRACE_RISE + 2), List.of(
+						Component.literal("PURGATORY").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+						Component.literal("The Great Stair climbs"),
+						Component.literal("to the garden on top")));
 			}
 			done.add("flight " + (k + 1));
 		}
@@ -347,7 +346,7 @@ public final class Purgatory {
 	/**
 	 * The flight of the Great Stair from level k (0 the shore) up to level k + 1: stone steps {@link #STAIR_HALF} * 2 + 1
 	 * wide, built on terrace k against the cliff and climbing north to its top, with a lantern either side of the foot and,
-	 * on the landing at the top, a sign naming the terrace (each runs on round the mountain to either side).
+	 * on the landing at the top, words naming the terrace (each runs on round the mountain to either side).
 	 */
 	private static void greatStair(ServerLevel level, int k) {
 		int base = SHORE_Y + TERRACE_RISE * k;
@@ -389,11 +388,10 @@ public final class Purgatory {
 			level.setBlock(pos.set(x, base + 2, cliff + TERRACE_RISE + 1), Blocks.LANTERN.defaultBlockState(), 2);
 		}
 		if (k < TERRACES) {
-			Signs.place(level, new BlockPos(STAIR_HALF + 2, base + TERRACE_RISE + 1, cliff - 1), 0, List.of(
-					Component.literal("TERRACE " + (k + 1)).withStyle(ChatFormatting.BOLD),
-					Component.literal(SINS[k]),
+			Inscriptions.carve(level, new BlockPos(STAIR_HALF + 2, base + TERRACE_RISE + 1, cliff - 1), List.of(
+					Component.literal("TERRACE " + (k + 1) + ": " + SINS[k]).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
 					Component.literal(SIN_LINES[k]),
-					Component.literal("Stair goes on up")));
+					Component.literal("The stair goes on up")));
 		}
 	}
 
@@ -442,16 +440,13 @@ public final class Purgatory {
 				level.setBlock(new BlockPos(x, y + 1, z), Blocks.AIR.defaultBlockState(), 2);
 			}
 		}
-		Signs.place(level, new BlockPos(-4, y + 1, -4), 8, List.of(
-				Component.literal("LETHE").withStyle(ChatFormatting.BOLD),
-				Component.literal("Step in to remove"),
-				Component.literal("all your effects"),
-				Component.literal("")));
-		Signs.place(level, new BlockPos(4, y + 1, -4), 8, List.of(
-				Component.literal("EUNOË").withStyle(ChatFormatting.BOLD),
-				Component.literal("Step in: +2 hearts"),
-				Component.literal("once for every"),
-				Component.literal("victory over Lucifer")));
+		Inscriptions.carve(level, new BlockPos(-4, y + 1, -4), List.of(
+				Component.literal("LETHE").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+				Component.literal("Step in to remove all your effects")));
+		Inscriptions.carve(level, new BlockPos(4, y + 1, -4), List.of(
+				Component.literal("EUNOË").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+				Component.literal("Step in: +2 hearts, once for"),
+				Component.literal("every victory over Lucifer")));
 		// the Gate of Return
 		for (int x = -1; x <= 1; x++) {
 			for (int z = -1; z <= 1; z++) {
@@ -460,11 +455,9 @@ public final class Purgatory {
 			}
 		}
 		level.setBlock(new BlockPos(0, y + 1, 0), Blocks.END_GATEWAY.defaultBlockState(), 3);
-		Signs.place(level, new BlockPos(0, y + 1, 3), 0, List.of(
-				Component.literal("GATE OF RETURN").withStyle(ChatFormatting.BOLD),
-				Component.literal("Step in to go"),
-				Component.literal("back to the"),
-				Component.literal("Gate of Hell")));
+		Inscriptions.carve(level, new BlockPos(0, y + 1, 3), List.of(
+				Component.literal("GATE OF RETURN").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+				Component.literal("Step in to go back to the Gate of Hell")));
 	}
 
 	private static void tree(ServerLevel level, int x, int y, int z) {

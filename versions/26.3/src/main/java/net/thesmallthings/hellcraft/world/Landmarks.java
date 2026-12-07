@@ -119,9 +119,8 @@ public final class Landmarks {
 		// on the edge facing the spawn: what the altar is for
 		Shrines.buildAltar(level, x, ground, z, List.of(
 				Component.literal("BLOOD ALTAR").withStyle(ChatFormatting.BOLD),
-				Component.literal("Right-click with"),
-				Component.literal("an empty hand to"),
-				Component.literal("revive ghosts")));
+				Component.literal("Right-click it with an empty hand"),
+				Component.literal("to revive ghosts and set your respawn")));
 	}
 
 	private static void spawnGiant(ServerLevel level, String name, int x, int y, int z) {

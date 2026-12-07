@@ -201,6 +201,10 @@ public class MapTest implements FabricClientGameTest {
 		double way = Math.PI / 6;
 		Shot[] shots = {
 				new Shot("map_gate_of_hell", gate + 45, 205, 6, 90, 22),
+				// Dante's inscription over the east gate, in glowing letters on the wall's face (no signs any more), and the
+				// words over the Gate's Blood Altar beside the spawn
+				new Shot("inscription_gate", gate + 24, InfernoGeometry.baseHeight(gate + 24, 0) + 6, 0, 90, -14),
+				new Shot("inscription_altar", gate + 15, InfernoGeometry.baseHeight(gate + 15, 0) + 2.5, 1, 10, -8),
 				new Shot("map_road_lust", s(2480), 150, 6, 90, 28),
 				// close over the road: where it steps up (a ragged band of stairs and slabs) and its flat paving (dents of water)
 				new Shot("road_step", roadStep() + 4, InfernoGeometry.baseHeight(roadStep(), 0) + 2.8, 2.5, 115, 34),

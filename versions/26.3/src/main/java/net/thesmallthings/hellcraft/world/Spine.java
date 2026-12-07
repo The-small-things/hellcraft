@@ -21,7 +21,7 @@ import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -128,7 +128,7 @@ public final class Spine {
 
 	/**
 	 * How far (blocks, sideways) the spine's middle has sagged off the straight line at u: two slow waves that
-	 * die away at both ends, so it still leaves the Well and meets the pit where the signs and the map say. Each
+	 * die away at both ends, so it still leaves the Well and meets the pit where its words and the map say. Each
 	 * spine sags its own way. Never more than a block's change per block along, so the walkway stays whole.
 	 */
 	public static int bend(Way way, int u) {
@@ -245,11 +245,10 @@ public final class Spine {
 		int sx = way.x(START + 3, 3);
 		int sz = way.z(START + 3, 3);
 		int signY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
-		Signs.place(level, new BlockPos(sx, signY, sz), way.outwardRotation(), List.of(
-				Component.literal("THE EMPEROR'S").withStyle(ChatFormatting.BOLD),
-				Component.literal("SPINE").withStyle(ChatFormatting.BOLD),
-				Component.literal("No demon walks"),
-				Component.literal("this road.")));
+		Inscriptions.carve(level, new BlockPos(sx, signY, sz), List.of(
+				Component.literal("THE EMPEROR'S SPINE").withStyle(ChatFormatting.BOLD),
+				Component.literal("A safe road down to Lucifer's pit:"),
+				Component.literal("no demon walks it")));
 		HellcraftMod.LOGGER.info("The Emperor's Spine runs from {} {} {} down to {} {} {}", way.x(START, 0), DECK_Y, way.z(START, 0),
 				way.x(END, 0), deckY(END), way.z(END, 0));
 	}

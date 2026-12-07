@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
-import net.thesmallthings.hellcraft.util.Signs;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -95,7 +95,7 @@ public final class HallOfTheDamned {
 			y = Math.max(y, ground(level, x0 + i * SPACING, z));
 		}
 		int x1 = x0 + SPACING * (BOARDS.size() - 1);
-		// a floor of blackstone, cleared above; the pillars stand on its back row, their signs on the front
+		// a floor of blackstone, cleared above; the pillars stand on its back row, their standings in glowing words in front
 		for (int x = x0 - 3; x <= x1 + 3; x++) {
 			for (int dz = -2; dz <= 2; dz++) {
 				for (int dy = -3; dy < 0; dy++) {
@@ -131,7 +131,7 @@ public final class HallOfTheDamned {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	}
 
-	/** Once a minute: rewrites the signs and heads when the standings have changed. */
+	/** Once a minute: rewrites the boards' words and heads when the standings have changed. */
 	public static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 1200 != 0 || !HellConfig.get().hallMonument) {
 			return;
@@ -146,7 +146,7 @@ public final class HallOfTheDamned {
 		}
 		ServerLevel level = server.overworld();
 		BlockPos base = state.hall.pos();
-		if (!level.isLoaded(base) || !level.isLoaded(base.offset(SPACING * (BOARDS.size() - 1), 0, 0))) {
+		if (!level.isLoaded(base) || !level.isLoaded(base.offset(SPACING * (BOARDS.size() - 1), 0, 0)) || !Inscriptions.watched(level, base)) {
 			return;
 		}
 		StringBuilder signature = new StringBuilder();
@@ -172,13 +172,12 @@ public final class HallOfTheDamned {
 			for (int rank = 0; rank < 3; rank++) {
 				if (rank < top.size()) {
 					HellState.Soul soul = top.get(rank);
-					String name = soul.name.length() > 10 ? soul.name.substring(0, 10) : soul.name;
-					lines.add(Component.literal((rank + 1) + " " + name + " " + board.score().applyAsInt(soul)));
+					lines.add(Component.literal((rank + 1) + ". " + soul.name + "  " + board.score().applyAsInt(soul)));
 				} else {
 					lines.add(Component.literal(rank == 0 ? "- nobody yet -" : ""));
 				}
 			}
-			Signs.place(level, pillar.offset(0, 0, 1), 0, lines);
+			Inscriptions.carve(level, pillar.offset(0, 0, 1), lines);
 			// the leader's head crowns the pillar (a skull while nobody leads)
 			String head = top.isEmpty() || !safeName(top.getFirst().name) ? "minecraft:skeleton_skull[rotation=0]"
 					: "minecraft:player_head[rotation=0]{profile:\"" + top.getFirst().name + "\"}";
