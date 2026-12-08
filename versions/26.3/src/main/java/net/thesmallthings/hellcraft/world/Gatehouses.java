@@ -183,8 +183,10 @@ public final class Gatehouses {
 		double pitch = 12.0;
 		double f = -1;
 		double walkDoorAngle = doorAngle;
+		int[] fl0 = floors.stream().mapToInt(Integer::intValue).toArray();
 		// first with the wall's door toward the gate, over the ground door; if the stair can't leave both clear, with
-		// the wall's door on the other side of the tower, where the stair passes half a turn later
+		// the wall's door on the other side of the tower, where the stair passes half a turn later. Each candidate is
+		// checked against the stair's actual blocks too, since a step rounded to the grid can still reach into a doorway.
 		for (int far = 0; far <= (walkDoor ? 1 : 0) && f < 0; far++) {
 			for (int i = 0; i <= 100 && f < 0; i++) {
 				double p = 11.0 + (i % 2 == 0 ? 1 : -1) * (i / 2) * 0.05;
@@ -195,9 +197,14 @@ public final class Gatehouses {
 				for (double g = window[0]; g <= window[1] && f < 0; g += 0.05) {
 					double atWalk = ((g + far * p / 2 - rise) % p + p) % p;
 					if (!walkDoor || (atWalk >= window[0] && atWalk <= window[1])) {
-						pitch = p;
-						f = g;
-						walkDoorAngle = doorAngle + far * Math.PI;
+						double wa = doorAngle + far * Math.PI;
+						Tower trial = new Tower(s.id(), s.style(), cx, cz, ground, walk, roof, fl0, p, doorAngle - g / p * 2 * Math.PI,
+								doorAngle, walkDoor, wa);
+						if (doorsClear(trial) == null) {
+							pitch = p;
+							f = g;
+							walkDoorAngle = wa;
+						}
 					}
 				}
 			}
@@ -640,7 +647,6 @@ public final class Gatehouses {
 	}
 
 	private static String check(Tower t) {
-		Map<Long, BlockState> spiral = spiral(t);
 		// steps by cell and height: walk from the lowest to the roof, moving to a side neighbour at most half a block up or down
 		Map<Long, Integer> surface = new HashMap<>();
 		for (int[] c : ring(t)) {
@@ -682,10 +688,15 @@ public final class Gatehouses {
 		if (!reached) {
 			return "the stair doesn't reach the roof";
 		}
-		for (Map.Entry<Long, BlockState> e : spiral.entrySet()) {
-			int x = BlockPos.getX(e.getKey());
-			int y = BlockPos.getY(e.getKey());
-			int z = BlockPos.getZ(e.getKey());
+		return doorsClear(t);
+	}
+
+	/** Null if no block of the tower's stair stands in either doorway, else what's wrong. */
+	private static String doorsClear(Tower t) {
+		for (long k : spiral(t).keySet()) {
+			int x = BlockPos.getX(k);
+			int y = BlockPos.getY(k);
+			int z = BlockPos.getZ(k);
 			boolean ground = inDoorway(t, x, z, t.doorAngle()) && y >= t.ground() && y < t.ground() + DOOR_HEIGHT;
 			boolean walk = t.walkDoor() && inDoorway(t, x, z, t.walkDoorAngle()) && y >= t.walk() - 4 && y < t.walk() + DOOR_HEIGHT;
 			if (ground || walk) {
