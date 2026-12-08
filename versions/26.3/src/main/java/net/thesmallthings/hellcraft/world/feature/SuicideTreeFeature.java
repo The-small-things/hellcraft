@@ -32,7 +32,8 @@ public record SuicideTreeFeature() implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)) {
+		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
+				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 6)) {
 			return false;
 		}
 		if (!level.getBlockState(origin.below()).isSolid() || !level.getFluidState(origin).isEmpty() || !level.getBlockState(origin).canBeReplaced()

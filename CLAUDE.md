@@ -376,6 +376,14 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft waymarks test`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
 - No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft inscriptions test` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
+- Open roads and the wind your way (3.7, 2026-12-07): `world/RoadClearance` clears everything over the roads' paving and trees
+  and growth `PADDING` 3 either side, on a chunk's first load after generation (noted in `CHUNK_LOAD`, cleared next tick, since
+  neighbours' features can reach in after the road is paved); `keep` spares the walls' bands, the Noble Castle and the Rests;
+  `/hellcraft road test|clear` (smoke test). Set pieces keep `InfernoGeometry.ROAD_PADDING` (+ their size) off the road with
+  `nearRoad`. Lust's wind: `WindStreams.VERSION` 2 (new worlds, `HellState.windVersion`) throws each stream's direction (in or
+  out, either way round; `Plan.reversed`); `HellState.windEdits` holds an operator's streams (`/hellcraft wind` in `net/WindSync`:
+  list, near, reverse, from, to, bend, height, add, remove, reroll, reset, test), sent in `WindPayload` with the seed and version;
+  the ground's levelled pads stay the seed's own (`Layout.groundPads`).
 - `world/`: worldgen glue and landmarks: Gate of Hell, Virgil's Rests (`Shrines`, sites in `ShrineSites`), the
   Spines, Purgatory, the Great Forge, Paradiso and Heaven, the Hall of the Damned, the white room, villages.
   `InfernoGeometry` is the one source of the map's shape (bands, roads, ramps, rivers, walls); `Navigation` (the
@@ -470,7 +478,7 @@ Decided first (2026-10-12):
 - **A client mod is now required.** The "vanilla client, no blocks, no items" rule is gone: real blocks, items,
   mobs, models, cutscenes and HUD. Bosses use Minecraft's own keyframe animation system (no GeckoLib).
 - Medium world: radius about 3,500; since the 3.0 playtest every distance across the map is drawn at that size and
-  multiplied by `InfernoGeometry.SCALE` (1.5: radius 5,250; 2.0 since 3.7 for a server of 50 to 100 players: radius 7,000, a new world;
+  multiplied by `InfernoGeometry.SCALE` (1.5: radius 5,250; 2.0 since 3.7 for a server of 50 to 100 players: radius 7,000, a new world; 2.5 (radius 8,750) since the owner asked for wider circles on 2026-12-07;
   `HellState.mapScale` remembers a world's scale and `net/WindSync` warns operators when it differs) with `InfernoGeometry.scaled(...)`.
   The smoke test reads SCALE from the source and writes places at the first size (`sc`). Lucifer's pit, arenas, cliffs,
   ramps and roads keep their size; tests and the smoke test use scaled coordinates too.

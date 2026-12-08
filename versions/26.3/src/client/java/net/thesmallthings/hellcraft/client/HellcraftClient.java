@@ -152,7 +152,8 @@ public class HellcraftClient implements ClientModInitializer {
 		// this world's wind streams in Lust (kept until the next world says otherwise: a single-player server may still be
 		// generating chunks with them as it shuts down)
 		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.WindPayload.TYPE,
-				(payload, context) -> net.thesmallthings.hellcraft.world.WindStreams.use(payload.seed()));
+				(payload, context) -> net.thesmallthings.hellcraft.world.WindStreams.use(payload.seed(), payload.version(),
+						payload.edited() ? net.thesmallthings.hellcraft.world.WindStreams.Plan.unflatten(payload.plans()) : null));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			DangerMarks.clear();
 			net.thesmallthings.hellcraft.client.layer.MobHealthBars.clear();

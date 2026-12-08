@@ -17,6 +17,12 @@ import java.util.Random;
  * generated with ({@link #LEGACY}: three between each pair of ways down). The server picks the layout when the
  * overworld loads ({@code HellState.windSeed}, before any of Lust is generated, since the pads level the ground) and
  * tells each client ({@code net/WindPayload}); both then compute the same streams from the geometry.
+ *
+ * <p>Since 3.7 (layout {@link #VERSION} 2, new worlds only) each stream's direction is its own throw: it may blow in from
+ * the rim toward the cliff or out from the cliff toward the rim, and either way round. Operators can change any stream
+ * (where it starts and lands, which way it blows, how far it swings and how high it flies), add or remove streams, or
+ * throw a whole new set ({@code /hellcraft wind}, net/WindSync). Those edits are kept in HellState and sent to every
+ * client with the layout; the ground's levelled pads stay where the world's own seed put them (they were generated so).
  */
 public final class WindStreams {
 	private WindStreams() {
@@ -30,6 +36,8 @@ public final class WindStreams {
 	public static final long LEGACY = 0L;
 	/** Streams in a world made since 3.4 (some may be dropped where no pad fits; in practice none are). */
 	public static final int COUNT = 72;
+	/** The layout a new world gets: 1 = every stream spirals in (3.4 to 3.7), 2 = each blows its own way (3.7). */
+	public static final int VERSION = 2;
 	/** Streams in a world made before. */
 	public static final int LEGACY_COUNT = 36;
 	/** Over how many blocks of its path a stream climbs from its pad to its cruise (an updraft), and comes down at the end. */
@@ -88,7 +96,86 @@ public final class WindStreams {
 	 * blocks over {@code waves} half-waves, turning at a pace eased by {@code ease} (1 = even), and cruising
 	 * {@code cruise} blocks over the ground.
 	 */
-	record Plan(double r0, double a0, double r1, double a1, double bend, int waves, double ease, double cruise) {
+	public record Plan(double r0, double a0, double r1, double a1, double bend, int waves, double ease, double cruise) {
+		/** How many numbers a plan is sent and saved as. */
+		public static final int SIZE = 8;
+
+		/** A plan from where it starts and lands (block x, z), with no bend, cruising 32 blocks up. */
+		public static Plan between(double x0, double z0, double x1, double z1) {
+			double a0 = Math.atan2(z0, x0);
+			return new Plan(Math.hypot(x0, z0), a0, Math.hypot(x1, z1), a0 + wrap(Math.atan2(z1, x1) - a0), 0, 1, 1, 32);
+		}
+
+		/** Nearly the same path, blown the other way. */
+		public Plan reversed() {
+			return new Plan(r1, a1, r0, a0, waves % 2 == 1 ? bend : -bend, waves, 1 / ease, cruise);
+		}
+
+		/** The same stream starting somewhere else (block x, z). */
+		public Plan from(double x, double z) {
+			double a = Math.atan2(z, x);
+			return new Plan(Math.hypot(x, z), a, r1, a + wrap(a1 - a), bend, waves, ease, cruise);
+		}
+
+		/** The same stream landing somewhere else (block x, z). */
+		public Plan to(double x, double z) {
+			return new Plan(r0, a0, Math.hypot(x, z), a0 + wrap(Math.atan2(z, x) - a0), bend, waves, ease, cruise);
+		}
+
+		public Plan withBend(double blocks, int halfWaves) {
+			return new Plan(r0, a0, r1, a1, blocks, Math.max(1, halfWaves), ease, cruise);
+		}
+
+		public Plan withCruise(double blocks) {
+			return new Plan(r0, a0, r1, a1, bend, waves, ease, blocks);
+		}
+
+		/** Where it starts and lands (block x, z). */
+		public double[] start() {
+			return new double[]{Math.cos(a0) * r0, Math.sin(a0) * r0};
+		}
+
+		public double[] end() {
+			return new double[]{Math.cos(a1) * r1, Math.sin(a1) * r1};
+		}
+
+		/** True if it blows inward (lands nearer the pit than it starts). */
+		public boolean inward() {
+			return r1 < r0;
+		}
+
+		/** True if it turns clockwise seen from above (south is +Z, so angles grow clockwise). */
+		public boolean clockwise() {
+			return a1 > a0;
+		}
+
+		private static double wrap(double a) {
+			while (a > Math.PI) {
+				a -= 2 * Math.PI;
+			}
+			while (a <= -Math.PI) {
+				a += 2 * Math.PI;
+			}
+			return a;
+		}
+
+		public static List<Double> flatten(List<Plan> plans) {
+			List<Double> out = new ArrayList<>(plans.size() * SIZE);
+			for (Plan p : plans) {
+				out.addAll(List.of(p.r0, p.a0, p.r1, p.a1, p.bend, (double) p.waves, p.ease, p.cruise));
+			}
+			return out;
+		}
+
+		public static List<Plan> unflatten(List<Double> numbers) {
+			List<Plan> out = new ArrayList<>();
+			for (int i = 0; i + SIZE <= numbers.size(); i += SIZE) {
+				out.add(new Plan(numbers.get(i), numbers.get(i + 1), numbers.get(i + 2), numbers.get(i + 3), numbers.get(i + 4),
+						(int) Math.round(numbers.get(i + 5)), numbers.get(i + 6), numbers.get(i + 7)));
+			}
+			return out;
+		}
+
 		double radius(double t) {
 			return r0 + (r1 - r0) * t + bend * Math.sin(Math.PI * t * waves);
 		}
@@ -101,16 +188,26 @@ public final class WindStreams {
 	/** One world's streams: the plans and pads at once (cheap), the streams' points the first time they're needed. */
 	private static final class Layout {
 		final long seed;
+		final int version;
+		/** True if an operator changed the streams (plans then differ from the seed's own). */
+		final boolean edited;
 		final List<Plan> plans;
+		/** The current streams' pads (where they start and land), for the client's dust and the commands. */
 		final double[][] pads;
+		/** The pads the world's seed put down: where the ground was levelled as Lust was generated. */
+		final double[][] groundPads;
 		final double minRadius;
 		final double maxRadius;
 		private volatile List<Stream> streams;
 
-		Layout(long seed) {
+		Layout(long seed, int version, @Nullable List<Plan> edits) {
 			this.seed = seed;
-			this.plans = seed == LEGACY ? legacyPlans() : plans(seed);
+			this.version = version;
+			this.edited = edits != null;
+			List<Plan> own = seed == LEGACY ? legacyPlans() : plans(seed, version);
+			this.plans = edits != null ? List.copyOf(edits) : own;
 			this.pads = padsOf(plans);
+			this.groundPads = edits != null ? padsOf(own) : pads;
 			double lo = Double.MAX_VALUE;
 			double hi = 0;
 			for (Plan p : plans) {
@@ -150,18 +247,58 @@ public final class WindStreams {
 			synchronized (WindStreams.class) {
 				l = layout;
 				if (l == null) {
-					l = layout = new Layout(LEGACY);
+					l = layout = new Layout(LEGACY, 1, null);
 				}
 			}
 		}
 		return l;
 	}
 
-	/** Switches to the streams of the world with this wind seed (the server on loading a world, a client on joining). */
+	/** Switches to the streams of the world with this wind seed, as layout version 1 made them (worlds made before 3.7). */
 	public static synchronized void use(long seed) {
-		if (layout().seed != seed) {
-			layout = new Layout(seed);
+		use(seed, 1, null);
+	}
+
+	/**
+	 * Switches to the streams of a world (the server on loading it or after an edit, a client on joining or being told of an
+	 * edit): its wind seed, its layout version, and an operator's streams in place of the seed's own (null if none).
+	 */
+	public static synchronized void use(long seed, int version, @Nullable List<Plan> edits) {
+		Layout l = layout();
+		if (l.seed != seed || l.version != version || l.edited != (edits != null) || edits != null && !edits.equals(l.plans)) {
+			layout = new Layout(seed, version, edits);
 		}
+	}
+
+	/** The layout version in use. */
+	public static int version() {
+		return layout().version;
+	}
+
+	/** True if an operator has changed this world's streams. */
+	public static boolean edited() {
+		return layout().edited;
+	}
+
+	/** The streams' plans in use, by index. */
+	public static List<Plan> plans() {
+		return layout().plans;
+	}
+
+	/** The streams a wind seed throws for a layout version (for an operator's "throw a new set"). */
+	public static List<Plan> thrown(long seed, int version) {
+		return seed == LEGACY ? legacyPlans() : plans(seed, version);
+	}
+
+	/** True if a stream stays inside Lust all the way (its bends don't carry it over the rim or the cliff). */
+	public static boolean staysInLust(Plan p) {
+		for (int i = 0; i <= 64; i++) {
+			double r = p.radius(i / 64.0);
+			if (r > lustOuter() - 4 || r < lustInner() + 6) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** The wind seed in use. */
@@ -238,7 +375,7 @@ public final class WindStreams {
 	 * roads, the lairs, the Rests, the secret ways and the other pads; a stream whose pads find no room in 40 throws is
 	 * left out.
 	 */
-	static List<Plan> plans(long seed) {
+	static List<Plan> plans(long seed, int version) {
 		List<Plan> out = new ArrayList<>();
 		List<double[]> taken = new ArrayList<>();
 		double step = InfernoGeometry.WAY_DOWN_STEP;
@@ -247,8 +384,11 @@ public final class WindStreams {
 			double way = InfernoGeometry.wayDownAngle(w);
 			for (int i = 0; i < PER_WAY; i++) {
 				Random rng = new Random(seed ^ (0x51ED2705L * (w * PER_WAY + i + 1)));
-				// half of each gap's streams land by its first way down, half by its second
-				boolean forward = i % 2 == 0;
+				// layout 1: half of each gap's streams land by its first way down, half by its second; layout 2: each its own throw,
+				// and each may blow out from the cliff instead of in toward it
+				Random way2 = new Random(seed ^ (0x2F0B3A49L * (w * PER_WAY + i + 7)));
+				boolean forward = version >= 2 ? way2.nextBoolean() : i % 2 == 0;
+				boolean outward = version >= 2 && way2.nextBoolean();
 				for (int attempt = 0; attempt < 40; attempt++) {
 					double r0 = lustOuter() - 20 - rng.nextDouble() * width * 0.6;
 					double a0 = way + step * (0.12 + 0.76 * rng.nextDouble());
@@ -265,7 +405,7 @@ public final class WindStreams {
 					}
 					taken.add(new double[]{Math.cos(a0) * r0, Math.sin(a0) * r0});
 					taken.add(new double[]{Math.cos(a1) * r1, Math.sin(a1) * r1});
-					out.add(p);
+					out.add(outward ? p.reversed() : p);
 					break;
 				}
 			}
@@ -387,7 +527,7 @@ public final class WindStreams {
 			return 0;
 		}
 		double best = 0;
-		for (double[] p : layout().pads) {
+		for (double[] p : layout().groundPads) {
 			double dx = x - p[0];
 			double dz = z - p[1];
 			if (Math.abs(dx) > PAD + PAD_FADE || Math.abs(dz) > PAD + PAD_FADE) {
