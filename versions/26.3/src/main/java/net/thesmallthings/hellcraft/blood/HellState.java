@@ -44,6 +44,8 @@ public class HellState extends SavedData {
 	/** An operator's streams (/hellcraft wind), WindStreams.Plan.flatten'ed; null while the world keeps its own. */
 	@Nullable
 	public java.util.List<Double> windEdits;
+	/** The road chunks world/RoadClearance has cleared (cx << 32 | cz), so each is cleared once, whenever it first loads in full. */
+	public final Set<Long> roadsCleared = new HashSet<>();
 	/**
 	 * The map's scale when this world was made (world/InfernoGeometry.SCALE): worlds saved before 3.7 were made at 1.5. If it
 	 * differs from today's, new chunks won't line up with the old ones (net/WindSync warns).
@@ -483,6 +485,11 @@ public class HellState extends SavedData {
 		tag.putLong("windSeed", windSeed);
 		tag.putDouble("mapScale", mapScale);
 		tag.putInt("windVersion", windVersion);
+		StringBuilder roads = new StringBuilder();
+		for (long k : roadsCleared) {
+			roads.append(roads.isEmpty() ? "" : ",").append((int) (k >> 32)).append(':').append((int) k);
+		}
+		tag.putString("roadsCleared", roads.toString());
 		if (windEdits != null) {
 			ListTag edits = new ListTag();
 			for (double v : windEdits) {
@@ -773,6 +780,16 @@ public class HellState extends SavedData {
 		state.windChosen = true;
 		state.mapScale = tag.getDoubleOr("mapScale", 1.5);
 		state.windVersion = tag.getIntOr("windVersion", 1);
+		for (String k : tag.getStringOr("roadsCleared", "").split(",")) {
+			int colon = k.indexOf(':');
+			if (colon > 0) {
+				try {
+					state.roadsCleared.add(((long) Integer.parseInt(k.substring(0, colon)) << 32) | (Integer.parseInt(k.substring(colon + 1)) & 0xFFFFFFFFL));
+				} catch (NumberFormatException ignored) {
+					// a damaged entry: that chunk is looked at again
+				}
+			}
+		}
 		if (tag.contains("windEdits")) {
 			ListTag edits = tag.getListOrEmpty("windEdits");
 			state.windEdits = new java.util.ArrayList<>();

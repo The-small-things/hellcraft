@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.feature.PilgrimRoadFeature;
 
@@ -34,11 +35,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * through its seven gates) and the Rests beside the roads are left alone. The set pieces themselves keep
  * {@link InfernoGeometry#ROAD_PADDING} blocks off the road as they're placed.
  *
- * <p>This runs on a chunk's first load after it's generated, not inside the road's own feature, because a tree or set piece
+ * <p>This runs the first time a chunk is loaded in full, not inside the road's own feature, because a tree or set piece
  * from the next chunk can be placed after this chunk's road was paved; by the time a chunk is loaded in full, every
  * neighbour that could reach into it has placed its features. The chunk is only noted while it loads (asking the level for
- * blocks then would wait on that very chunk) and cleared on the next tick. Only new ground is touched: player builds and
- * worlds made before are never cleared.
+ * blocks then would wait on that very chunk) and cleared on a following tick; HellState.roadsCleared remembers it, so it is
+ * never cleared again (player builds over the road stay) and one that unloads before its turn is cleared when it next loads.
+ * Worlds made before this (wind layout 1) are never cleared.
  */
 public final class RoadClearance {
 	private RoadClearance() {
@@ -47,7 +49,7 @@ public final class RoadClearance {
 	/** How far either side of the paving trees and growth are cleared off the ground. */
 	public static final int PADDING = 3;
 	/** Chunks cleared per tick at most (a few blocks each; the rest wait for the next tick). */
-	private static final int PER_TICK = 4;
+	private static final int PER_TICK = 16;
 	/** Rests keep this much room round their altar (they stand ShrineSites.ROAD_OFFSET beside the road). */
 	private static final double REST_ROOM = 9;
 
@@ -55,8 +57,14 @@ public final class RoadClearance {
 
 	public static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register(Replay.chunk((level, chunk, generated) -> {
-			if (generated && level.dimension() == Level.OVERWORLD && HellWorldgen.isInferno(level) && touchesRoad(chunk.getPos())) {
-				PENDING.add(key(chunk.getPos().x(), chunk.getPos().z()));
+			if (level.dimension() != Level.OVERWORLD || !HellWorldgen.isInferno(level) || !touchesRoad(chunk.getPos())) {
+				return;
+			}
+			HellState state = HellState.get(level.getServer());
+			long key = key(chunk.getPos().x(), chunk.getPos().z());
+			// only in worlds made since the roads were cleared (their wind is layout 2 too): older worlds may have builds there
+			if (state.windVersion >= 2 && !state.roadsCleared.contains(key)) {
+				PENDING.add(key);
 			}
 		}));
 		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
@@ -89,12 +97,16 @@ public final class RoadClearance {
 				break;
 			}
 		}
+		HellState state = HellState.get(level.getServer());
 		for (long packed : ready) {
 			PENDING.remove(packed);
 			int cx = (int) (packed >> 32);
 			int cz = (int) packed;
+			// a chunk gone again before its turn is noted the next time it loads in full
 			if (level.hasChunk(cx, cz)) {
 				clear(level, cx, cz);
+				state.roadsCleared.add(packed);
+				state.setDirty();
 			}
 		}
 	}
