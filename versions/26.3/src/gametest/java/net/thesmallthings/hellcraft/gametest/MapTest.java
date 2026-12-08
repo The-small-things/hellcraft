@@ -940,8 +940,32 @@ public class MapTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:zombie %d %d %d {Tags:[\"ruin_inside\"]}", ruin.getX() + 4, ruin.getY(), ruin.getZ()));
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:zombie %d %d %d {Tags:[\"ruin_outside\"]}", ruin.getX() + 18, ruin.getY() + 2, ruin.getZ()));
 		context.waitTicks(10);
-		// (carried in on the Rest's side: the ground the other way may climb towards the circle's cliff)
-		server.runCommand(String.format(Locale.ROOT, "tp @e[tag=ruin_outside] %d %d %d", ruin.getX() - 5, ruin.getY(), ruin.getZ()));
+		// (carried in on whichever side the ground is flattest, standing on it: the ground may climb towards the circle's cliff,
+		// and a zombie set inside a hillside can't be thrown out)
+		int[] carry = server.computeOnServer(sv -> {
+			var level = sv.overworld();
+			int[] best = null;
+			int bestScore = Integer.MAX_VALUE;
+			for (int[] d : new int[][]{{-1, 0}, {0, -1}, {0, 1}, {1, 0}}) {
+				int score = 0;
+				int y = 0;
+				for (int k = 5; k <= 11; k++) {
+					int x = ruin.getX() + d[0] * k;
+					int z = ruin.getZ() + d[1] * k;
+					int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+					score += Math.abs(h - ruin.getY());
+					if (k == 5) {
+						y = h;
+					}
+				}
+				if (score < bestScore) {
+					bestScore = score;
+					best = new int[]{ruin.getX() + d[0] * 5, y, ruin.getZ() + d[1] * 5};
+				}
+			}
+			return best;
+		});
+		server.runCommand(String.format(Locale.ROOT, "tp @e[tag=ruin_outside] %d %d %d", carry[0], carry[1], carry[2]));
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %.1f %d %.1f 0 25", ruin.getX() + 0.5, ruin.getY() + 4, ruin.getZ() - 13.5));
 		context.waitTicks(30);
 		connection.waitForChunksRender();

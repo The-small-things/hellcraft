@@ -123,8 +123,13 @@ public final class Spine {
 
 	/** The walkway's height at distance u: level over the lake, then one step down every 4 blocks. */
 	public static int deckY(int u) {
-		return u >= STAIRS_FROM ? DECK_Y : DECK_Y - (STAIRS_FROM - u + 3) / 4;
+		// the stair comes down STAIR_DROP blocks in all, however long the map's scale makes it (it went a block down every 4
+		// blocks when Hell was drawn twice its first size; at a wider scale that ran out of the bottom of the world)
+		return u >= STAIRS_FROM ? DECK_Y : DECK_Y - (STAIRS_FROM - u + 3) * STAIR_DROP / (STAIRS_FROM - END + 3);
 	}
+
+	/** How far the stair comes down from the deck to the pit's rim (the drop it had at radius 7,000). */
+	private static final int STAIR_DROP = 44;
 
 	/**
 	 * How far (blocks, sideways) the spine's middle has sagged off the straight line at u: two slow waves that
