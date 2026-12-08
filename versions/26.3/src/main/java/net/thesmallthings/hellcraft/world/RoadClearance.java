@@ -128,7 +128,8 @@ public final class RoadClearance {
 				if (!road && !InfernoGeometry.nearRoad(x + 0.5, z + 0.5, PADDING) || keep(x + 0.5, z + 0.5)) {
 					continue;
 				}
-				int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+				// (the world surface heightmap: cobwebs and the like hang above the motion-blocking one)
+				int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 				int ground = road ? PilgrimRoadFeature.surface(level, x, z) : -1;
 				if (road && ground == Integer.MIN_VALUE) {
 					continue;
@@ -161,6 +162,7 @@ public final class RoadClearance {
 		int columns = 0;
 		int covered = 0;
 		String first = null;
+		java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int from = (int) InfernoGeometry.roadInnerRadius();
 		int to = (int) InfernoGeometry.roadOuterRadius();
@@ -182,6 +184,7 @@ public final class RoadClearance {
 					BlockState s = level.getBlockState(pos.set(x, y, z));
 					if (!s.isAir() && s.getFluidState().isEmpty()) {
 						covered++;
+						kinds.merge(s.getBlock().getName().getString(), 1, Integer::sum);
 						if (first == null) {
 							first = x + " " + y + " " + z + " (" + s.getBlock().getName().getString() + ")";
 						}
@@ -190,7 +193,7 @@ public final class RoadClearance {
 				}
 			}
 		}
-		return "Road test: " + columns + " columns of road checked, covered=" + covered + (first == null ? "" : ", first at " + first);
+		return "Road test: " + columns + " columns of road checked, covered=" + covered + (first == null ? "" : ", first at " + first + ", by " + kinds);
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
