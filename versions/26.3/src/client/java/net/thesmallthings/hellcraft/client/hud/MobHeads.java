@@ -31,17 +31,25 @@ import java.util.function.Function;
  * sits, nearer faces over farther ones (so a player's hat layer covers the face and a pig's snout sits on it). Each model's
  * faces are worked out once; which texture a creature wears (its variant, a player's skin) is asked of its renderer, again
  * every two seconds. A creature whose model has no head gets no head (the minimap keeps its dot).
+ * <p>
+ * Texel perfect, like the ground under them: each face is measured in its texture's texels and snapped to whole texels (a
+ * grown layer such as the hat lies exactly over the face it covers), and the head is drawn on the screen's own pixel grid with
+ * every texel the same whole number of screen pixels.
  */
 final class MobHeads {
 	private MobHeads() {
 	}
 
-	/** One face of the head: where it sits (model units, the icon's top left at 0, 0) and its texture's corners (0 to 1). */
+	/** One face of the head as measured: where it sits (model units) and its texture's corners (0 to 1). */
 	private record Face(float x0, float y0, float x1, float y1, float u0, float u1, float v0, float v1, float z) {
 	}
 
-	/** A head's faces, nearest last, and its size in model units. */
-	private record Head(List<Face> faces, float w, float h) {
+	/** One face snapped to whole texels (the head's top left at 0, 0) and its texture's corners. */
+	private record Texels(int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1) {
+	}
+
+	/** A head's faces, nearest last, and its size in texels. */
+	private record Head(List<Texels> faces, int w, int h) {
 	}
 
 	private record Seen(Identifier texture, Head head, int at) {
@@ -52,6 +60,8 @@ final class MobHeads {
 	private static final Map<Object, Head> HEADS = new IdentityHashMap<>();
 	private static final Map<Integer, Seen> SEEN = new HashMap<>();
 	private static boolean broken;
+	/** For the client test: each kind of creature's head size in texels, as last drawn ("8x8"). */
+	static final Map<String, String> SIZES = new HashMap<>();
 
 	static void clear() {
 		HEADS.clear();
@@ -68,10 +78,12 @@ final class MobHeads {
 	}
 
 	/**
-	 * Draws {@code e}'s head centred on (cx, cy), at most {@code size} GUI pixels across, on a dark backing; false if it has
-	 * none (the caller draws a dot instead).
+	 * Draws {@code e}'s head centred on (cx, cy) in GUI pixels, at most {@code size} GUI pixels across, on a dark backing; false
+	 * if it has none (the caller draws a dot instead). {@code guiScale} is the screen pixels per GUI pixel: the head is drawn on
+	 * the screen's pixel grid, each texel a whole number of screen pixels.
 	 */
-	static boolean draw(GuiGraphicsExtractor g, LivingEntity e, int cx, int cy, int size, float partial, int now, int backing) {
+	static boolean draw(GuiGraphicsExtractor g, LivingEntity e, float cx, float cy, int size, int guiScale, float partial, int now,
+			int backing) {
 		Seen seen = SEEN.get(e.getId());
 		if (seen == null || now - seen.at > 40) {
 			Seen fresh = look(e, partial, now);
@@ -85,22 +97,26 @@ final class MobHeads {
 			SEEN.put(e.getId(), seen);
 		}
 		Head head = seen.head;
-		float scale = size / Math.max(head.w, head.h);
-		int w = Math.max(1, Math.round(head.w * scale));
-		int h = Math.max(1, Math.round(head.h * scale));
-		int left = cx - w / 2;
-		int top = cy - h / 2;
-		g.fill(left - 1, top - 1, left + w + 1, top + h + 1, backing);
-		for (Face f : head.faces) {
-			int x0 = left + Math.round(f.x0 * scale);
-			int y0 = top + Math.round(f.y0 * scale);
-			int x1 = left + Math.round(f.x1 * scale);
-			int y1 = top + Math.round(f.y1 * scale);
-			if (x1 > x0 && y1 > y0) {
-				g.blit(seen.texture, x0, y0, x1, y1, f.u0, f.u1, f.v0, f.v1);
-			}
+		SIZES.put(net.minecraft.world.entity.EntityType.getKey(e.getType()).getPath(), head.w + "x" + head.h);
+		int k = texelSize(head, size, guiScale);
+		int w = head.w * k;
+		int h = head.h * k;
+		int left = Math.round(cx * guiScale) - w / 2;
+		int top = Math.round(cy * guiScale) - h / 2;
+		int rim = Math.max(1, guiScale / 2);
+		g.pose().pushMatrix();
+		g.pose().scale(1f / guiScale, 1f / guiScale);
+		g.fill(left - rim, top - rim, left + w + rim, top + h + rim, backing);
+		for (Texels f : head.faces) {
+			g.blit(seen.texture, left + f.x0 * k, top + f.y0 * k, left + f.x1 * k, top + f.y1 * k, f.u0, f.u1, f.v0, f.v1);
 		}
+		g.pose().popMatrix();
 		return true;
+	}
+
+	/** Screen pixels per texel: the most whole pixels that keep the head within {@code size} GUI pixels, at least one. */
+	private static int texelSize(Head head, int size, int guiScale) {
+		return Math.max(1, size * guiScale / Math.max(1, Math.max(head.w, head.h)));
 	}
 
 	@SuppressWarnings({"rawtypes", "unchecked"})
@@ -208,22 +224,68 @@ final class MobHeads {
 		if (faces.isEmpty()) {
 			return null;
 		}
-		float minX = Float.MAX_VALUE;
-		float minY = Float.MAX_VALUE;
-		float maxX = -Float.MAX_VALUE;
-		float maxY = -Float.MAX_VALUE;
+		return snap(faces);
+	}
+
+	/**
+	 * Measures the faces in texels and snaps them to whole texels. The texture's size in model units is the smallest any face
+	 * implies (a grown cube, like a hat layer, stretches its texels; an ordinary one doesn't), so a face's texel count is its
+	 * share of the texture times that. Each face keeps its centre and takes its texel count as its size, on the texel grid.
+	 */
+	@Nullable
+	private static Head snap(List<Face> faces) {
+		float texW = Float.MAX_VALUE;
+		float texH = Float.MAX_VALUE;
 		for (Face f : faces) {
-			minX = Math.min(minX, f.x0);
-			minY = Math.min(minY, f.y0);
-			maxX = Math.max(maxX, f.x1);
-			maxY = Math.max(maxY, f.y1);
+			float du = Math.abs(f.u1 - f.u0);
+			float dv = Math.abs(f.v1 - f.v0);
+			if (du > 1e-6f) {
+				texW = Math.min(texW, (f.x1 - f.x0) / du);
+			}
+			if (dv > 1e-6f) {
+				texH = Math.min(texH, (f.y1 - f.y0) / dv);
+			}
 		}
-		List<Face> placed = new ArrayList<>(faces.size());
+		if (texW == Float.MAX_VALUE || texH == Float.MAX_VALUE) {
+			return null;
+		}
+		// the model's units may be blocks (a sixteenth of a block to a model pixel): no head is under 3 model pixels or over
+		// 3 blocks across
+		float wide = 0;
 		for (Face f : faces) {
-			placed.add(new Face(f.x0 - minX, f.y0 - minY, f.x1 - minX, f.y1 - minY, f.u0, f.u1, f.v0, f.v1, f.z));
+			wide = Math.max(wide, f.x1 - f.x0);
 		}
+		float unit = wide < 3 ? 16 : 1;
+		texW *= unit;
+		texH *= unit;
+		List<Face> sorted = new ArrayList<>(faces);
 		// farthest first, so nearer faces (a hat, a snout, eyes) land on top
-		placed.sort(Comparator.comparingDouble(Face::z).reversed());
+		sorted.sort(Comparator.comparingDouble(Face::z).reversed());
+		int minX = Integer.MAX_VALUE;
+		int minY = Integer.MAX_VALUE;
+		int maxX = Integer.MIN_VALUE;
+		int maxY = Integer.MIN_VALUE;
+		List<int[]> rects = new ArrayList<>(sorted.size());
+		for (Face f : sorted) {
+			int tw = Math.max(1, Math.round(Math.abs(f.u1 - f.u0) * texW));
+			int th = Math.max(1, Math.round(Math.abs(f.v1 - f.v0) * texH));
+			// in texels: model units are texels for an ordinary cube
+			float cx = (f.x0 + f.x1) / 2 * unit;
+			float cy = (f.y0 + f.y1) / 2 * unit;
+			int x0 = Math.round(cx - tw / 2f);
+			int y0 = Math.round(cy - th / 2f);
+			rects.add(new int[] {x0, y0, x0 + tw, y0 + th});
+			minX = Math.min(minX, x0);
+			minY = Math.min(minY, y0);
+			maxX = Math.max(maxX, x0 + tw);
+			maxY = Math.max(maxY, y0 + th);
+		}
+		List<Texels> placed = new ArrayList<>(sorted.size());
+		for (int i = 0; i < sorted.size(); i++) {
+			Face f = sorted.get(i);
+			int[] r = rects.get(i);
+			placed.add(new Texels(r[0] - minX, r[1] - minY, r[2] - minX, r[3] - minY, f.u0, f.u1, f.v0, f.v1));
+		}
 		return new Head(List.copyOf(placed), maxX - minX, maxY - minY);
 	}
 }

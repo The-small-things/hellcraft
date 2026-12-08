@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/harrowing",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "text": "A Ghost's Mercy"
+    },
+    "description": {
+      "text": "Give one of your own hearts to raise a ghost (/mercy)"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

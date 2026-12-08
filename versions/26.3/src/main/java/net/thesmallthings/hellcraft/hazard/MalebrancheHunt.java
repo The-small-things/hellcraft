@@ -303,6 +303,7 @@ public final class MalebrancheHunt {
 		int reward = HellConfig.get().malebrancheRewardHearts;
 		if (won && q != null) {
 			BloodItems.give(q, BloodItems.heart(reward));
+			net.thesmallthings.hellcraft.util.Journey.award(q, "journey/malebranche");
 		}
 		News.announce(server, Component.literal("☠ The Malebranche hunt is over: " + h.name + " " + how
 				+ (won ? ", and wins " + reward + " Blood Hearts." : ".")).withStyle(won ? ChatFormatting.GOLD : ChatFormatting.DARK_RED));

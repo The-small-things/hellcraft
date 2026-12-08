@@ -185,6 +185,11 @@ public final class Minimap implements HudElement {
 		return headsDrawn;
 	}
 
+	/** For the client test: the size in texels of the head last drawn for a kind of creature ("8x8"), or null. */
+	public static String headSize(String kind) {
+		return MobHeads.SIZES.get(kind);
+	}
+
 	/** Zooms one step in (-1) or out (+1). */
 	public static void zoom(int step) {
 		Settings.MapPrefs p = prefs();
@@ -550,6 +555,7 @@ public final class Minimap implements HudElement {
 		double reach = half * bpp * (circle ? 1 : 1.42);
 		int drawn = 0;
 		boolean heads = heads(mc);
+		int gs = guiScale();
 		headsDrawn = 0;
 		net.minecraft.world.phys.AABB around = self.getBoundingBox().inflate(reach, 96, reach);
 		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, around)) {
@@ -583,22 +589,28 @@ public final class Minimap implements HudElement {
 			}
 			float dy = (float) Math.abs(at.y - pos.y);
 			float a = dy < 8 ? 1f : Math.max(0.35f, 1f - (dy - 8) / 24f);
-			int x = Math.round(cx + sx);
-			int y = Math.round(cy + sy);
-			if (heads && MobHeads.draw(g, e, x, y, boss ? 12 : 8, partial, ticks,
+			if (heads && MobHeads.draw(g, e, cx + sx, cy + sy, boss ? 12 : 8, gs, partial, ticks,
 					boss ? ARGB.color(a, 0xB01010) : player ? ARGB.color(a, 0xE8E8E8) : ARGB.color(a * 0.8f, 0x000000))) {
 				headsDrawn++;
-			} else if (boss) {
-				float beat = 0.7f + 0.3f * Mth.sin((ticks + partial) * 0.4f);
-				g.fill(x - 3, y - 3, x + 3, y + 3, ARGB.color(a, 0x100000));
-				g.fill(x - 2, y - 2, x + 2, y + 2, ARGB.color(a * beat, 0xFF2020));
-			} else if (player) {
-				g.fill(x - 2, y - 2, x + 2, y + 2, ARGB.color(a, 0x000000));
-				g.fill(x - 1, y - 1, x + 1, y + 1, ARGB.color(a, 0xFFFFFF));
 			} else {
-				int colour = monster ? 0xE83A30 : 0xE8D860;
-				g.fill(x - 1, y - 1, x + 2, y + 2, ARGB.color(a * 0.7f, 0x000000));
-				g.fill(x - 1, y - 1, x + 1, y + 1, ARGB.color(a, colour));
+				// dots on the screen's own pixel grid, like the ground, so they glide with it instead of jumping a GUI pixel
+				int x = Math.round((cx + sx) * gs);
+				int y = Math.round((cy + sy) * gs);
+				g.pose().pushMatrix();
+				g.pose().scale(1f / gs, 1f / gs);
+				if (boss) {
+					float beat = 0.7f + 0.3f * Mth.sin((ticks + partial) * 0.4f);
+					g.fill(x - 3 * gs, y - 3 * gs, x + 3 * gs, y + 3 * gs, ARGB.color(a, 0x100000));
+					g.fill(x - 2 * gs, y - 2 * gs, x + 2 * gs, y + 2 * gs, ARGB.color(a * beat, 0xFF2020));
+				} else if (player) {
+					g.fill(x - 2 * gs, y - 2 * gs, x + 2 * gs, y + 2 * gs, ARGB.color(a, 0x000000));
+					g.fill(x - gs, y - gs, x + gs, y + gs, ARGB.color(a, 0xFFFFFF));
+				} else {
+					int colour = monster ? 0xE83A30 : 0xE8D860;
+					g.fill(x - gs, y - gs, x + 2 * gs, y + 2 * gs, ARGB.color(a * 0.7f, 0x000000));
+					g.fill(x - gs, y - gs, x + gs, y + gs, ARGB.color(a, colour));
+				}
+				g.pose().popMatrix();
 			}
 			if (++drawn >= 200) {
 				break;

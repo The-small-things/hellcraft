@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/fraud",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:trident"
+    },
+    "title": {
+      "text": "Outrun the Malebranche"
+    },
+    "description": {
+      "text": "Survive Malacoda's hunt and win its Blood Hearts"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

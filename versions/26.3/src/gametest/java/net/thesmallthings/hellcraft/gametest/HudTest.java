@@ -162,6 +162,11 @@ public class HudTest implements FabricClientGameTest {
 		if (heads < 3) {
 			throw new AssertionError("the minimap drew " + heads + " heads for four creatures");
 		}
+		// texel perfect: a zombie's head is 8 by 8 texels, its grown hat layer snapped over the face, not 9 by 9
+		String zombie = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.Minimap.headSize("zombie"));
+		if (!"8x8".equals(zombie)) {
+			throw new AssertionError("the minimap's zombie head is " + zombie + " texels, not 8x8");
+		}
 		context.takeScreenshot("hud_minimap_heads");
 		context.runOnClient(client -> net.thesmallthings.hellcraft.client.hud.Minimap.forceHeads = false);
 		world.getServer().runCommand("kill @e[tag=hud_test]");

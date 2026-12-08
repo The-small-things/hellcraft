@@ -361,6 +361,9 @@ public final class StyleMeter {
 		Grade now = Grade.of(style);
 		if (now.ordinal() > peak.ordinal()) {
 			peak = now;
+			if (now == Grade.top()) {
+				net.thesmallthings.hellcraft.util.Journey.award(player, "journey/hellish");
+			}
 		}
 		show("+ " + tag);
 	}

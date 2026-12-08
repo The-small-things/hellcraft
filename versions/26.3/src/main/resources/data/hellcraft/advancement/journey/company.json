@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "text": "Sworn Company"
+    },
+    "description": {
+      "text": "Found or join a company (/company)"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

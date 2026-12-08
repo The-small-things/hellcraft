@@ -1,0 +1,34 @@
+{
+  "parent": "hellcraft:journey/violence",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hellcraft:ariadnes_thread"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:ariadnes_thread"
+    },
+    "title": {
+      "text": "Ariadne's Thread"
+    },
+    "description": {
+      "text": "Take Ariadne's thread from the heart of a Labyrinth"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}

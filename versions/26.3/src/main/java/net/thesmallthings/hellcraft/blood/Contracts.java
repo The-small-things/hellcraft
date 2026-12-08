@@ -252,6 +252,7 @@ public final class Contracts {
 			return;
 		}
 		BloodItems.give(killer, BloodItems.heart(paid));
+		net.thesmallthings.hellcraft.util.Journey.award(killer, "journey/contract");
 		News.announce(server, Component.literal(killer.getGameProfile().name() + " claimed the contract on " + dead.getGameProfile().name()
 				+ " (" + paid + " Blood Hearts).").withStyle(ChatFormatting.GOLD));
 		send(server, dead);

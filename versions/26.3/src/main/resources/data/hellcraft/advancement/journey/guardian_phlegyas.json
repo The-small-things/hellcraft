@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/wrath",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:dark_oak_boat"
+    },
+    "title": {
+      "text": "Now Art Thou Caught"
+    },
+    "description": {
+      "text": "Defeat Phlegyas, the ferryman of the Styx, a guardian boss"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

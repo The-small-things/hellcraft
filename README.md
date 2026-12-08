@@ -248,10 +248,13 @@ New players start with 5 bread and 2 **Vigil Candles** (26.3), and chat points t
 
 **Dante's Journey** (26.3) is Hellcraft's own advancement tab. It follows the poem:
 - the Dark Wood, then each of the nine circles to Judecca;
-- the five guardians, then Lucifer;
-- the climb out to Purgatory, and the Seven P's;
-- the Forge of Dis and Vulcan in the Nether;
-- Paradiso's nine spheres, the Seraph, and Beatrice's Rose in the Empyrean.
+- the eight guardians of Hell (Minos, Cerberus, Plutus, Phlegyas, the Furies, Farinata, the Minotaur, Geryon), then Lucifer, and a guardian Unbound after him;
+- the climb out to Purgatory, the Keys of Peter on its seventh terrace, and the Seven P's;
+- the Forge of Dis in the Nether: a Cyclops, infernal gear from the Hellforge, and Vulcan;
+- Paradiso's nine spheres, the Seraph, and Beatrice's Rose in the Empyrean;
+- along the way: a circle's champion, Ariadne's thread, the secret ways, the Pilgrimage, the HELLISH style rank;
+- blood and the crowd: your first Blood Heart, a hell weapon, a full set of blood armour, a claimed contract, a won duel, a
+  company and its own Rest, surviving the Malebranche hunt, a heart given in mercy, and reviving a ghost.
 
 - **Hearts.** You start with 10 hearts and can hold up to 20.
   - Killing a player steals one of their hearts.

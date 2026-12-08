@@ -388,6 +388,9 @@ public class CyclopsEntity extends AnimatedBoss {
 	@Override
 	public void die(DamageSource source) {
 		super.die(source);
+		if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer killer) {
+			net.thesmallthings.hellcraft.util.Journey.award(killer, "journey/cyclops");
+		}
 		bar.removeAllPlayers();
 	}
 

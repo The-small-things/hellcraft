@@ -1404,5 +1404,57 @@ def title_logo():
 
 title_logo()
 
+
+def mod_icon():
+    """The mod lists' icon (fabric.mod.json "icon"; Mod Menu and launchers show it): the Inferno seen from above its rim,
+    nine terraces stepping down from grey Limbo through the red circles to the ice of Cocytus and Lucifer's glowing pit,
+    embers rising. Drawn at 32x32 and scaled 4x, so it stays crisp at the small sizes mod lists draw it."""
+    N, S = 32, 4
+    px = [[(0, 0, 0, 0)] * N for _ in range(N)]
+    # terrace tops (lit, shaded), outer to inner
+    tops = [((118, 108, 96), (84, 76, 70)), ((128, 84, 66), (92, 58, 48)), ((116, 70, 46), (82, 48, 34)),
+            ((136, 58, 38), (96, 40, 28)), ((150, 46, 28), (104, 30, 20)), ((126, 34, 26), (88, 22, 20)),
+            ((168, 42, 22), (118, 28, 16)), ((110, 26, 24), (74, 16, 18)), ((150, 170, 186), (104, 120, 140))]
+    cliff = [(54, 38, 36), (60, 30, 26), (52, 26, 22), (64, 24, 18), (56, 18, 16), (46, 14, 14), (60, 16, 12), (40, 10, 12)]
+
+    def inside(x, y, cx, cy, rx, ry):
+        return ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1
+
+    # each circle's rim an ellipse, smaller and lower than the one above; the near rims hide the near walls
+    levels = [(16, 15.5 + 0.95 * k, 15.2 - 1.45 * k, (15.2 - 1.45 * k) * 0.72) for k in range(9)]
+    for y in range(N):
+        for x in range(N):
+            col = None
+            for k, (lx, ly, rx, ry) in enumerate(levels):
+                if not inside(x, y, lx, ly, rx, ry):
+                    break
+                if k == 8 or not inside(x, y, lx, ly + 0.3, rx - 1.3, ry - 0.75):  # on circle k's terrace
+                    t = (y + 0.5 - ly) / ry
+                    light, shade = tops[k]
+                    col = shade if t > 0.35 else light
+                    if t < -0.55 and k < 8:
+                        col = tuple(min(255, int(v * 1.15)) for v in light)
+                    if k == 8:
+                        d = math.hypot(x + 0.5 - lx, (y + 0.5 - ly) / 0.6)
+                        col = (255, 196, 80) if d < 1.6 else (226, 92, 34) if d < 2.6 else col
+                    break
+                col = cliff[k]  # in circle k's hole: its far wall, until the next terrace begins
+            if col is not None:
+                px[y][x] = col + (255,)
+    solid = [[px[y][x][3] > 0 for x in range(N)] for y in range(N)]
+    for y in range(N):
+        for x in range(N):
+            if not solid[y][x] and any(0 <= x + a < N and 0 <= y + b < N and solid[y + b][x + a]
+                                       for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[y][x] = (20, 4, 4, 255)
+    for x, y, col in ((9, 3, (255, 200, 90)), (13, 1, (244, 120, 40)), (19, 2, (255, 214, 110)), (23, 4, (244, 120, 40)),
+                      (16, 0, (210, 70, 30)), (5, 7, (210, 70, 30)), (27, 6, (255, 200, 90))):
+        if px[y][x][3] == 0:
+            px[y][x] = col + (255,)
+    png(os.path.join(OUT, "..", "icon.png"), [[px[y // S][x // S] for x in range(N * S)] for y in range(N * S)])
+
+
+mod_icon()
+
 if __name__ == "__main__":
     print("Wrote textures to", os.path.normpath(OUT))

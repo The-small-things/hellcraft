@@ -1,0 +1,41 @@
+{
+  "parent": "hellcraft:journey/forge",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hellcraft:infernal_bloodletter",
+              "hellcraft:infernal_reaper_of_minos",
+              "hellcraft:infernal_tithe_axe",
+              "hellcraft:infernal_blood_pickaxe",
+              "hellcraft:infernal_blood_helmet",
+              "hellcraft:infernal_blood_chestplate",
+              "hellcraft:infernal_blood_leggings",
+              "hellcraft:infernal_blood_boots"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:infernal_bloodletter"
+    },
+    "title": {
+      "text": "Tempered in Dis"
+    },
+    "description": {
+      "text": "Temper blood gear into its infernal form at the Hellforge"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}
