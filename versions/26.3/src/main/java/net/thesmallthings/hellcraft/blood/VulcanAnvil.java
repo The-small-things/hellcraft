@@ -440,7 +440,7 @@ public final class VulcanAnvil {
 	}
 
 	private static ItemStack pane() {
-		ItemStack pane = new ItemStack(Items.BLACK_STAINED_GLASS_PANE);
+		ItemStack pane = new ItemStack(net.minecraft.world.level.block.Blocks.GLASS_PANE);
 		pane.set(DataComponents.ITEM_NAME, Component.literal(" "));
 		return pane;
 	}

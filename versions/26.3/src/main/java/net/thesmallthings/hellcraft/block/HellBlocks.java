@@ -115,7 +115,7 @@ public final class HellBlocks {
 					.sound(SoundType.ANVIL)
 					.noOcclusion()
 					.lightLevel(state -> 11)
-					.pushReaction(PushReaction.BLOCK)
+					.pushReaction(PushReaction.IMMOVEABLE)
 					.noLootTable());
 
 	/** Loads the class (the blocks register as it does). */
