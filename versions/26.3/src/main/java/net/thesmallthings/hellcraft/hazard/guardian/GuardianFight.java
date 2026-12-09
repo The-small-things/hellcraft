@@ -87,7 +87,7 @@ public abstract class GuardianFight {
 	protected final Guardian kind;
 	/** The lair's centre, on the ground. */
 	protected final BlockPos lair;
-	/** Which of the guardian's lairs this is (Guardian.lairColumn(k); 0 for Vulcan and the Seraph). */
+	/** Which of the guardian's lairs this is (Guardian.lairColumn(k); for Vulcan ForgeGeometry.vulcanForge(k), 0 the Great Forge; 0 for the Seraph). */
 	protected final int lairIndex;
 	private final boolean debug;
 	private final ServerBossEvent bar;

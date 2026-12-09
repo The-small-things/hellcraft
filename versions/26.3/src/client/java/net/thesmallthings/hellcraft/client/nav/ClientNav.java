@@ -135,6 +135,38 @@ public final class ClientNav {
 		places = List.of();
 	}
 
+	/**
+	 * Which realm this player is in, for the maps: null in the overworld (the Map of Hell's own ground), else a short name
+	 * for the minimap's tag and a longer one for the Map of Hell's banner.
+	 */
+	public record Realm(String tag, String title, boolean nether) {
+	}
+
+	@org.jetbrains.annotations.Nullable
+	public static Realm realm(Minecraft mc) {
+		if (mc.level == null) {
+			return null;
+		}
+		var dim = mc.level.dimension();
+		if (dim == Level.OVERWORLD) {
+			return null;
+		}
+		if (dim == Level.NETHER) {
+			return inferno ? new Realm("Nether", "the Nether: the Forge of Dis", true) : new Realm("Nether", "the Nether", true);
+		}
+		if (dim == Level.END) {
+			return new Realm("The End", "the End", false);
+		}
+		if (dim == net.thesmallthings.hellcraft.world.Purgatory.LEVEL) {
+			return new Realm("Purgatory", "Purgatory", false);
+		}
+		if (dim == net.thesmallthings.hellcraft.world.Paradiso.LEVEL) {
+			return new Realm("Paradiso", "Paradiso", false);
+		}
+		String path = dim.identifier().getPath().replace('_', ' ');
+		return new Realm(path, path, false);
+	}
+
 	/** True in the overworld of an Inferno world: the compass, cards and map apply. */
 	public static boolean inHell(Minecraft mc) {
 		return inferno && mc.level != null && mc.player != null && mc.level.dimension() == Level.OVERWORLD;

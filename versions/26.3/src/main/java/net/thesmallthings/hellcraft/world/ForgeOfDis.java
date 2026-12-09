@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.thesmallthings.hellcraft.block.HellBlocks;
+import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.world.feature.FoundryPillarFeature;
 
 import java.util.ArrayList;
@@ -21,8 +22,8 @@ public final class ForgeOfDis {
 
 	/** What each region is, in one plain tip, the first time you enter it (hint bits 45 to 50). */
 	private static final String[] TIPS = {
-			"The Great Forge: Vulcan's smithy on its mesa. The Hellforge inside upgrades blood gear (a netherite ingot and Blood "
-					+ "Fragments). Vulcan wakes when you go in.",
+			"The Great Forge: Vulcan's smithy on its mesa. The Hellforge inside upgrades hell weapons, and Vulcan's Anvil forges, "
+					+ "trims and mends blood armour. Vulcan wakes when you go in (he has more forges out in the Nether).",
 			"The Slag Sea: molten slag round the Great Forge. Cross on its crust (the causeways run straight to the Forge's stairs) "
 					+ "and keep moving: it cracks under you.",
 			"The Foundry Halls: tall halls cut by rivers of lava. The pillars have chain-lifts up to their arms: stand on the plate by the "
@@ -148,8 +149,23 @@ public final class ForgeOfDis {
 			stairs = nether.getBlockState(new BlockPos(edge + t, GreatForge.FLOOR_Y - 1 - t, 0)).is(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS)
 					? "down the mesa" : "missing";
 		}
+		// Vulcan's forges (3.7): their places by the geometry alone, and Vulcan's Anvil in each one built so far
+		wrong.addAll(VulcanForges.check());
+		int forges = 0;
+		for (int k = 0; k < ForgeGeometry.vulcanLairs(); k++) {
+			if (!VulcanForges.built(server, k)) {
+				continue;
+			}
+			forges++;
+			BlockPos anvil = GreatForge.anvil(VulcanForges.centre(k));
+			nether.getChunk(anvil.getX() >> 4, anvil.getZ() >> 4);
+			if (!nether.getBlockState(anvil).is(HellBlocks.VULCAN_ANVIL) && (k > 0 || HellState.get(server).vulcanForges.contains("great:anvil"))) {
+				wrong.add("no Vulcan's Anvil in forge " + k);
+			}
+		}
 		boolean ok = wrong.isEmpty() && open == 0 && crust >= 1 && !stairs.equals("missing");
 		return (ok ? "Forge test OK: " : "Forge test FAILED: ") + (wrong.isEmpty() ? "six regions in place" : String.join("; ", wrong))
-				+ ", causeway: crust on " + crust + ", ground on " + ground + ", open slag on " + open + " of 6 spots, stairs " + stairs;
+				+ ", causeway: crust on " + crust + ", ground on " + ground + ", open slag on " + open + " of 6 spots, stairs " + stairs
+				+ ", Vulcan's forges built: " + forges + " of " + ForgeGeometry.vulcanLairs();
 	}
 }

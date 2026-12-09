@@ -23,10 +23,12 @@ import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.util.Inscriptions;
 import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.Fen;
+import net.thesmallthings.hellcraft.world.ForgeGeometry;
 import net.thesmallthings.hellcraft.world.GreatForge;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.Paradiso;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
+import net.thesmallthings.hellcraft.world.VulcanForges;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -150,14 +152,20 @@ public final class GuardianManager {
 				}
 			}
 		}
-		// Vulcan, at the Great Forge of Dis
+		// Vulcan, at the Great Forge of Dis and in his forges out in the Nether (VulcanForges), each lair on its own
 		ServerLevel nether = GreatForge.nether(server);
-		if (nether != null && GreatForge.built(server) && !awake(Guardian.VULCAN) && !resting(nether, Guardian.VULCAN, 0)) {
-			BlockPos c = GreatForge.center();
-			for (ServerPlayer p : nether.players()) {
-				if (!p.isSpectator() && !p.isCreative() && p.distanceToSqr(c.getX() + 0.5, c.getY(), c.getZ() + 0.5) < TRIGGER * TRIGGER) {
-					start(nether, Guardian.VULCAN, 0, false);
-					break;
+		if (nether != null && !nether.players().isEmpty()) {
+			forges:
+			for (int k = 0; k < ForgeGeometry.vulcanLairs(); k++) {
+				if (!VulcanForges.built(server, k) || awake(Guardian.VULCAN, k) || resting(nether, Guardian.VULCAN, k)) {
+					continue;
+				}
+				BlockPos c = VulcanForges.centre(k);
+				for (ServerPlayer p : nether.players()) {
+					if (!p.isSpectator() && !p.isCreative() && p.distanceToSqr(c.getX() + 0.5, c.getY(), c.getZ() + 0.5) < TRIGGER * TRIGGER) {
+						start(nether, Guardian.VULCAN, k, false);
+						continue forges;
+					}
 				}
 			}
 		}
@@ -177,7 +185,7 @@ public final class GuardianManager {
 	/** Lair k's centre, on the ground (Vulcan's is the Great Forge, the Seraph's the Primum Mobile's island). */
 	public static BlockPos lair(ServerLevel level, Guardian g, int k) {
 		if (g.inNether()) {
-			return GreatForge.center();
+			return VulcanForges.centre(k);
 		}
 		if (g.inParadiso()) {
 			double[] c = ParadisoGeometry.centre(ParadisoGeometry.Sphere.PRIMUM_MOBILE);
@@ -213,16 +221,16 @@ public final class GuardianManager {
 
 	/** Wakes a guardian in lair k, Unbound if asked (as if a soul who has beaten Lucifer had walked in). */
 	public static String summon(MinecraftServer server, Guardian g, int k, boolean unbound) {
-		int lair = g.offMap() ? 0 : Math.max(0, Math.min(g.lairs() - 1, k));
+		int lair = g.inNether() ? Math.max(0, Math.min(ForgeGeometry.vulcanLairs() - 1, k)) : g.offMap() ? 0 : Math.max(0, Math.min(g.lairs() - 1, k));
 		if (awake(g, lair)) {
-			return g.title + " is already awake" + (g.offMap() ? "." : " in lair " + (lair + 1) + ".");
+			return g.title + " is already awake" + (g.inParadiso() || g.inNether() && lair == 0 ? "." : " in lair " + (lair + 1) + ".");
 		}
 		ServerLevel level = g.inNether() ? GreatForge.nether(server) : g.inParadiso() ? Paradiso.level(server) : server.overworld();
 		if (g.inNether()) {
 			if (level == null) {
 				return "This server has no Nether.";
 			}
-			GreatForge.build(server);
+			VulcanForges.build(server, lair);
 		} else if (g.inParadiso()) {
 			if (level == null) {
 				return "This world has no Paradiso.";

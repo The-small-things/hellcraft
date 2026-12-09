@@ -274,11 +274,21 @@ public class MapOfHellScreen extends Screen {
 		if (here) {
 			you(g, sx(player.getX()), sy(player.getZ()), player.getYRot());
 		}
+		ClientNav.Realm realm = ClientNav.realm(minecraft);
+		if (realm != null && realm.nether() && ClientNav.inferno()) {
+			// in the Nether, a ring where you would come out in Hell above (a Nether block is eight of the overworld's)
+			int ax = sx(player.getX() * 8);
+			int ay = sy(player.getZ() * 8);
+			int pulse = (int) (1 + Math.sin(System.currentTimeMillis() / 200.0) * 1.5);
+			g.outline(ax - 5 - pulse, ay - 5 - pulse, 11 + 2 * pulse, 11 + 2 * pulse, REALM_INK);
+			g.fill(ax - 1, ay - 1, ax + 2, ay + 2, REALM_INK);
+		}
 		circleLabels(g);
 		rose(g, left + mapW - 24, top + 30);
 		scaleBar(g, left + 8, top + mapH - 12);
 		g.disableScissor();
 		title(g);
+		realmBanner(g, realm);
 
 		legend(g);
 
@@ -310,6 +320,28 @@ public class MapOfHellScreen extends Screen {
 			g.fill(c[0] + 2, c[1] + 2, c[0] + 4, c[1] + 4, GOLD);
 		}
 		g.fill(left - 1, top - 1, left + mapW + 1, top + mapH + 1, 0xFF140C08);
+	}
+
+	private static final int REALM_INK = 0xFFFF8A30;
+
+	/**
+	 * Out of the overworld, a dark band across the top of the map that says which realm you are in, since the map shows
+	 * Hell (the overworld) only: in the Nether, the ring on the map is the ground above you.
+	 */
+	private void realmBanner(GuiGraphicsExtractor g, @org.jetbrains.annotations.Nullable ClientNav.Realm realm) {
+		if (realm == null) {
+			return;
+		}
+		String first = "You are in " + realm.title() + ".";
+		String second = realm.nether() && ClientNav.inferno() ? "The orange ring shows the ground above you in Hell (a Nether block is 8 here)."
+				: "This map shows Hell. You are not on it now.";
+		int w = Math.min(mapW - 16, Math.max(font.width(first), font.width(second)) + 16);
+		int x = left + mapW / 2 - w / 2;
+		int y = top + 6;
+		g.fill(x, y, x + w, y + 24, 0xC0140808);
+		g.outline(x, y, w, 24, REALM_INK);
+		g.centeredText(font, font.plainSubstrByWidth(first, w - 8), left + mapW / 2, y + 3, REALM_INK);
+		g.centeredText(font, font.plainSubstrByWidth(second, w - 8), left + mapW / 2, y + 13, 0xFFE0D0C0);
 	}
 
 	/** The title, on a parchment label over the frame's top edge. */

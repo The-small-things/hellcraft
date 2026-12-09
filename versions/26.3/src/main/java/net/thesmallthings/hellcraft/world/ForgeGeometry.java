@@ -61,6 +61,65 @@ public final class ForgeGeometry {
 	/** How wide the blend between two outer regions is, in radians of (wandering) angle. */
 	private static final double QUARTER_BLEND = 0.14;
 
+	// ------------------------------------------------------------------ Vulcan's forges
+
+	/**
+	 * Vulcan's forges out in the Nether (3.7), besides the Great Forge: two in each region, one about two fifths of the way
+	 * to the border and one about three quarters of the way, each a domed hall like the Great Forge with Vulcan's Anvil in
+	 * it (world/VulcanForges builds them as someone comes near). Lair 0 is the Great Forge; lairs 1 to OUTER_FORGES these.
+	 */
+	public static final int OUTER_FORGES = 8;
+
+	/** How many lairs Vulcan has: the Great Forge and the forges out in the Nether. */
+	public static int vulcanLairs() {
+		return 1 + OUTER_FORGES;
+	}
+
+	/** Vulcan's lair k's centre column: {x, z} (lair 0 is the Great Forge at 0, 0). */
+	public static int[] vulcanForge(int k) {
+		if (k <= 0) {
+			return new int[]{0, 0};
+		}
+		int i = k - 1;
+		int quarter = i % 4;
+		boolean far = i >= 4;
+		double a = quarter * Math.PI / 2 + Math.toRadians(far ? -24 : 22);
+		double r = BORDER * (far ? 0.74 : 0.40);
+		return new int[]{(int) Math.round(Math.cos(a) * r), (int) Math.round(Math.sin(a) * r)};
+	}
+
+	/**
+	 * The floor of Vulcan's lair k: the Great Forge's mesa top, or the ground the hall stands on, kept above the lava sea
+	 * and well under the roof (in the Chainlands, an abyss, the hall stands on a pillar of rock at the islands' height).
+	 */
+	public static int vulcanForgeFloor(int k) {
+		if (k <= 0) {
+			return MESA_TOP;
+		}
+		int[] c = vulcanForge(k);
+		if (regionAt(c[0], c[1]) == Region.CHAINLANDS) {
+			return 72;
+		}
+		double[] col = column(c[0], c[1]);
+		int floor = (int) Math.round(col[0]);
+		return Math.max(LAVA + 8, Math.min(floor, (int) Math.floor(col[1]) - 26));
+	}
+
+	/** The lair of Vulcan nearest a point in the Nether. */
+	public static int nearestVulcanForge(double x, double z) {
+		int best = 0;
+		double bestD = Double.MAX_VALUE;
+		for (int k = 0; k < vulcanLairs(); k++) {
+			int[] c = vulcanForge(k);
+			double d = (c[0] - x) * (c[0] - x) + (c[1] - z) * (c[1] - z);
+			if (d < bestD) {
+				bestD = d;
+				best = k;
+			}
+		}
+		return best;
+	}
+
 	// ------------------------------------------------------------------ where
 
 	/** The region a column belongs to (the one with the most weight). */

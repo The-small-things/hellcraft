@@ -428,7 +428,8 @@ def recipes():
             "result": {"id": "hellcraft:" + wid}})
 
 
-# which vanilla item tags each piece of gear joins (so enchanting tables, anvils and trims treat it as its kind)
+# which vanilla item tags each piece of gear joins (so enchanting tables and anvils treat it as its kind). Since 3.7 blood
+# armour is not in trimmable_armor: it is trimmed only at Vulcan's Anvil (blood/VulcanAnvil), never on a smithing table.
 ARMOUR_IDS = {a[0] for a in ARMOUR}
 GEAR_TAGS = {
     "bloodletter": ["swords"],
@@ -436,10 +437,10 @@ GEAR_TAGS = {
                         "enchantable/melee_weapon"],
     "tithe_axe": ["axes"],
     "blood_pickaxe": ["pickaxes"],
-    "blood_helmet": ["head_armor", "trimmable_armor"],
-    "blood_chestplate": ["chest_armor", "trimmable_armor"],
-    "blood_leggings": ["leg_armor", "trimmable_armor"],
-    "blood_boots": ["foot_armor", "trimmable_armor"],
+    "blood_helmet": ["head_armor"],
+    "blood_chestplate": ["chest_armor"],
+    "blood_leggings": ["leg_armor"],
+    "blood_boots": ["foot_armor"],
 }
 MC_DATA = os.path.join(DATA, "..", "minecraft")
 
@@ -489,7 +490,7 @@ ITEM_NAMES = {
 }
 BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood", "blood_ore": "Blood Ore",
                "deepslate_blood_ore": "Deepslate Blood Ore", "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent",
-               "snare": "Malebolge's Snare", "judgement_bell": "Bell of Judgement"}
+               "snare": "Malebolge's Snare", "judgement_bell": "Bell of Judgement", "vulcan_anvil": "Vulcan's Anvil"}
 ENTITY_NAMES = {
     "test_rig": "Test Rig", "minos": "Minos", "cerberus": "Cerberus", "plutus": "Plutus", "rolling_coin": "Plutus's Coin",
     "phlegyas": "Phlegyas", "ferry": "Phlegyas's Ferry", "hoarder": "Hoarder", "shade": "Shade", "lovers": "The Lovers",
@@ -647,6 +648,40 @@ def use_blocks():
     ]})
     write(os.path.join(ASSETS, "blockstates", "judgement_bell.json"), {"variants": {"": {"model": "hellcraft:block/judgement_bell"}}})
     write(os.path.join(ASSETS, "items", "judgement_bell.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/judgement_bell"}})
+    # Vulcan's Anvil (3.7, only in Vulcan's forges; no item): a black iron anvil on a blackstone foot, glowing magma seams
+    anvil_tex = {"particle": "minecraft:block/anvil", "iron": "minecraft:block/anvil", "face": "minecraft:block/anvil_top",
+                 "foot": "minecraft:block/polished_blackstone", "glow": "minecraft:block/magma"}
+    write(os.path.join(ASSETS, "models", "block", "vulcan_anvil.json"), {"textures": anvil_tex, "elements": [
+        element([2, 0, 2], [14, 3, 14], six("#foot")),
+        element([3, 3, 3], [13, 4, 13], six("#glow"), shade=False),
+        element([5, 4, 4], [11, 9, 12], six("#iron")),
+        element([5.5, 6, 3.9], [10.5, 7, 12.1], {"north": "#glow", "south": "#glow"}, shade=False),
+        element([1, 9, 3], [15, 15, 13], six("#iron", "#face")),
+        element([15, 11, 5], [16, 14, 11], six("#iron")),
+        element([0, 10, 5], [1, 14, 11], six("#iron")),
+        element([1, 15, 4], [15, 15.5, 12], six("#glow", "#glow"), shade=False),
+    ]})
+    write(os.path.join(ASSETS, "blockstates", "vulcan_anvil.json"), {"variants": {"": {"model": "hellcraft:block/vulcan_anvil"}}})
+
+
+# the trim materials (VulcanAnvil.MATERIALS): a trimmed piece of blood armour shows its trim on its icon, like vanilla armour
+TRIM_MATERIALS = ["quartz", "iron", "netherite", "redstone", "copper", "gold", "emerald", "diamond", "lapis", "amethyst", "resin"]
+
+
+def trimmed_armour():
+    """Blood armour's item definitions (both forms) pick a model with vanilla's trim overlay by the trim's material."""
+    for aid, _title, _base, _slot, _pattern in ARMOUR:
+        kind = aid.split("_", 1)[1]  # helmet, chestplate, leggings, boots
+        for gid in (aid, "infernal_" + aid):
+            cases = []
+            for mat in TRIM_MATERIALS:
+                model = "%s_%s_trim" % (gid, mat)
+                write(os.path.join(ASSETS, "models", "item", model + ".json"), {"parent": "minecraft:item/generated", "textures": {
+                    "layer0": "hellcraft:item/" + gid, "layer1": "minecraft:trims/items/%s_trim_%s" % (kind, mat)}})
+                cases.append({"when": "minecraft:" + mat, "model": {"type": "minecraft:model", "model": "hellcraft:item/" + model}})
+            write(os.path.join(ASSETS, "items", gid + ".json"), {"model": {
+                "type": "minecraft:select", "property": "minecraft:trim_material", "cases": cases,
+                "fallback": {"type": "minecraft:model", "model": "hellcraft:item/" + gid}}})
 
 
 def main():
@@ -659,6 +694,7 @@ def main():
     for name, parent in FLAT_ITEMS.items():
         item_definition(name)
         write(os.path.join(ASSETS, "models", "item", name + ".json"), {"parent": parent, "textures": {"layer0": "hellcraft:item/" + name}})
+    trimmed_armour()
     for name, build in [("lucifer_morning_star", morning_star), ("lucifer_emperor", emperor)] + list(GUARDIANS.items()):
         item_definition(name)
         write(os.path.join(ASSETS, "models", "item", name + ".json"), build())

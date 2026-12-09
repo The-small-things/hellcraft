@@ -25,7 +25,7 @@ public enum Guardian {
 	/** In a clearing of the Wood of Suicides, in Violence. */
 	MINOTAUR("The Minotaur", "Infamy of Crete", ChatFormatting.RED, 400, 5.5f, MinotaurFight::new),
 	GERYON("Geryon", "Image of Fraud", ChatFormatting.DARK_AQUA, 250, 5.0f, GeryonFight::new),
-	/** Not on the road: at the Great Forge of Dis, in the Nether (GreatForge). */
+	/** Not on the road: in the Nether, at the Great Forge of Dis (GreatForge) and his eight forges out in it (VulcanForges). */
 	VULCAN("Vulcan", "Smith of the Gods", ChatFormatting.GOLD, 600, 6.5f, VulcanFight::new),
 	/** Not in Hell: on the crystal floor of the Primum Mobile, Paradiso's ninth sphere; the last trial (SeraphFight). */
 	SERAPH("The Seraph", "Burning One of the Primum Mobile", ChatFormatting.YELLOW, 700, 6.5f, SeraphFight::new);
@@ -61,7 +61,7 @@ public enum Guardian {
 		return this == PHLEGYAS;
 	}
 
-	/** True for the guardian of the Nether (Vulcan), whose lair is the Great Forge. */
+	/** True for the guardian of the Nether (Vulcan), whose lairs are the Great Forge and his forges out in the Nether. */
 	public boolean inNether() {
 		return this == VULCAN;
 	}

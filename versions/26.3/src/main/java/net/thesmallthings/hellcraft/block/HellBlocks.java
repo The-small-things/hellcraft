@@ -104,6 +104,20 @@ public final class HellBlocks {
 					.noOcclusion()
 					.pushReaction(PushReaction.POPPED));
 
+	/**
+	 * Vulcan's Anvil (3.7, VulcanAnvilBlock, blood/VulcanAnvil): found only in Vulcan's forges in the Nether (world/VulcanForges,
+	 * the Great Forge), where blood armour is forged infernal, trimmed and mended. It can't be broken or carried away.
+	 */
+	public static final Block VULCAN_ANVIL = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("vulcan_anvil")), VulcanAnvilBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.METAL)
+					.strength(-1.0f, 3600000.0f)
+					.sound(SoundType.ANVIL)
+					.noOcclusion()
+					.lightLevel(state -> 11)
+					.pushReaction(PushReaction.BLOCK)
+					.noLootTable());
+
 	/** Loads the class (the blocks register as it does). */
 	public static void register() {
 	}

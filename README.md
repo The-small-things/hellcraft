@@ -401,7 +401,7 @@ Excavate's 3×3 only takes blocks the pickaxe can mine and that are no harder th
 
 ### Blood armour (26.3)
 
-Four pieces of armour of their own (3.0: real items), forged at a crafting table: each is the diamond piece plus 4 Blood Fragments. They're in everyone's recipe book. At a Hellforge they become **infernal**: netherite's protection, fire-proof. Blood armour is crimson plate with bone trim; infernal armour is blackened steel and brass with molten cracks, so the two look different worn and in the inventory.
+Four pieces of armour of their own (3.0: real items), forged at a crafting table: each is the diamond piece plus 4 Blood Fragments. They're in everyone's recipe book. At **Vulcan's Anvil** (3.7: found only in Vulcan's forges in the Nether) they become **infernal**: netherite's protection, fire-proof (a netherite ingot and some Blood Fragments). The anvil also **trims** them with any armour trim template and material you carry (the trim shows worn and on the icon) and mends them; a smithing table won't take blood armour. Blood armour is crimson plate with bone trim; infernal armour is blackened steel and brass with molten cracks, so the two look different worn and in the inventory.
 
 They protect like diamond and work as a set:
 - **2 or more pieces:** your melee hits heal you 5% of the damage they deal.
@@ -678,6 +678,8 @@ The angel at Purgatory's gate keeps two keys, one of gold and one of silver, and
 - **Forge-born:** smiths of Dis (wither skeletons in iron) step out of the fire.
 - **At half health** he drives his hammer into the floor, and from then on the floor's seams (red lines through the middle) burst between his blows.
 
+**Vulcan's forges (3.7).** Vulcan keeps eight more halls out in the Nether, two in each region (one about two fifths of the way to the edge, one about three quarters), each the same domed hall as the Great Forge, built the first time someone comes near (in the Chainlands it stands on a pillar of rock over the abyss). He wakes in whichever forge you walk into, each on its own: beaten in one, he sleeps only there. Every forge, the Great Forge too, holds **Vulcan's Anvil**, a black anvil with glowing seams that can't be broken: right-click it to forge blood armour infernal, trim it or mend it (it works on the blood armour you carry or wear). The forges can't be broken or built on. `/hellcraft forge vulcan <1-8>` builds one and takes you there.
+
 He drops the usual guardian spoils and returns after 30 minutes. `/hellcraft forge` takes an op there.
 
 **The Hellforge** is any anvil standing on magma in the Nether. Right-click it (not sneaking) with a hell weapon or a piece of blood armour, carrying a netherite ingot and 8 Blood Fragments (`hellforgeCostFragments`), and it is forged anew as **infernal** gear:
@@ -945,11 +947,12 @@ When you lose your last heart you are not banned. *There is no more room in hell
 | `/hellcraft giveweapon <player> <weapon>` | op | Give a hell weapon (26.3) |
 | `/hellcraft giveitem <player> vigil\|anchor\|halo\|seraph_wings\|beatrices_rose` | op | Give a Vigil Candle, Soul Anchor or relic (26.3) |
 | `/hellcraft givearmour <player>` | op | Give a set of blood armour (26.3) |
-| `/hellcraft arena <boss> [lair] [players]` | op | Go to the edge of a boss's arena, facing in, to test it (walk in to wake it): any guardian (its nearest lair, or lair 1 to 4; 0 for the nearest when you name players), `vulcan` (the Great Forge), `seraph` (the Primum Mobile; lets them climb that far into Paradiso) or `lucifer` (the rim of his pit). With no players it's you |
+| `/hellcraft arena <boss> [lair] [players]` | op | Go to the edge of a boss's arena, facing in, to test it (walk in to wake it): any guardian (its nearest lair, or lair 1 to 4; 0 for the nearest when you name players), `vulcan` (his nearest forge, or 1 for the Great Forge and 2 to 9 for those out in the Nether), `seraph` (the Primum Mobile; lets them climb that far into Paradiso) or `lucifer` (the rim of his pit). With no players it's you |
 | `/hellcraft loadout [players] [kit]` | op | A kit for testing, armour put on. The journey kits give about what you'd have by then, to test bosses fairly without the grind: `upper` (upper Hell: iron gear, 2 golden apples), `lower` (lower Hell: part diamond, the Bloodletter, a few pearls), `lucifer` (Cocytus, Lucifer and the Forge: enchanted diamond, the hell weapons, a totem), `paradiso` (the Seraph: enchanted blood armour). A journey kit also sets your hearts to about what you'd have by then (10, 12, 15 and 18), since bosses hit harder the more hearts you have. `full` (the default) and `blood` are everything at once: maxed netherite or blood armour, every weapon, 16 ender pearls, 16 enchanted golden apples, totems. With no player it's yours (single player: turn on cheats) |
 | `/hellcraft guardian <name> summon\|slay\|stop\|status\|attack <a>` | op | Test a circle guardian or Vulcan (26.3; summon wakes it in its lair nearest you) |
 | `/hellcraft cyclops summon\|attack <smash\|boulder\|quake>` | op | Test a Cyclops where you stand (3.0) |
-| `/hellcraft forge test` | op | Check the Forge of Dis's layout (3.0) |
+| `/hellcraft forge test` | op | Check the Forge of Dis's layout (3.0) and Vulcan's forges (3.7) |
+| `/hellcraft forge vulcan <1-8>` | op | Build one of Vulcan's forges out in the Nether and go to its south door (3.7) |
 | `/hellcraft lifts test` | op | Check that every guardian's lift lands in the next circle, on dry ground |
 | `/hellcraft waymarks test` | op | Check that waymarks can be placed, renamed, shared and removed, and that nobody else can change yours (3.1) |
 | `/hellcraft danger test` | op | Check that red and purple boss blows can't be blocked by shields (3.0) |

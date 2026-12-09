@@ -47,7 +47,7 @@ public final class HudSlots {
 		HudLayout.register(WingsMeter.ID, () -> HudLayout.Anchor.ABOVE_FOOD, 12, WingsMeter::measure);
 		HudLayout.register(DialogueHud.ID, () -> HudLayout.Anchor.BOTTOM_CENTER, 20, DialogueHud::measure);
 		HudLayout.register(Minimap.ID, Minimap::anchor, 30, Minimap::measure);
-		HudLayout.register(StylePanel.ID, () -> HudLayout.Anchor.TOP_RIGHT, 40, StylePanel::measure);
+		HudLayout.register(StylePanel.ID, () -> HudLayout.Anchor.TOP_RIGHT, 40, StylePanel::measure, StylePanel::measureCompact);
 		HudLayout.register(CompassHud.ID, () -> HudLayout.Anchor.TOP_CENTER, 50, CompassHud::measure);
 		HudLayout.register(PilgrimHud.ID, () -> HudLayout.Anchor.TOP_LEFT, 60, PilgrimHud::measure);
 		HudLayout.register(ContractHud.ID, () -> HudLayout.Anchor.TOP_LEFT, 65, ContractHud::measure);

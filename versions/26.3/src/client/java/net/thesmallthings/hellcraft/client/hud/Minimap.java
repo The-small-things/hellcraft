@@ -301,6 +301,13 @@ public final class Minimap implements HudElement {
 		if (MinimapScan.cave()) {
 			g.text(font, "Caves", x0 + 3, y0 + size - 10, 0xFFB0A090, true);
 		}
+		// which realm this is, out of the overworld: a tag in the realm's colour at the top left
+		ClientNav.Realm realm = ClientNav.realm(mc);
+		if (realm != null) {
+			int tw = font.width(realm.tag());
+			g.fill(x0 + 1, y0 + 1, x0 + tw + 5, y0 + 11, ARGB.black(150));
+			g.text(font, realm.tag(), x0 + 3, y0 + 2, rim, true);
+		}
 		if (p.coordinates) {
 			String coords = String.format(Locale.ROOT, "%d, %d, %d", Mth.floor(pos.x), Mth.floor(pos.y), Mth.floor(pos.z));
 			int tw = font.width(coords);

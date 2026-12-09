@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.block.HellBlocks;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.util.Inscriptions;
 import org.jetbrains.annotations.Nullable;
@@ -22,8 +23,10 @@ import java.util.List;
 
 /**
  * The Great Forge of Dis: Vulcan's smithy, a domed blackstone hall carved into the Nether at its centre
- * (0, 70, 0). The Hellforge stands in it (an anvil on magma: infernal blood gear, see Hellforge), and Vulcan
- * wakes when someone enters (GuardianManager). Built the first time a player comes near.
+ * (0, 70, 0). The Hellforge stands in it (an anvil on magma: infernal hell weapons, see Hellforge) and Vulcan's Anvil
+ * (blood armour: forged infernal, trimmed, mended; blood/VulcanAnvil), and Vulcan wakes when someone enters
+ * (GuardianManager). Built the first time a player comes near. Vulcan's other forges out in the Nether are the same
+ * hall ({@link #hall}), built by VulcanForges.
  */
 public final class GreatForge {
 	private GreatForge() {
@@ -55,11 +58,21 @@ public final class GreatForge {
 	}
 
 	public static void tick(MinecraftServer server) {
-		if (++ticks % 40 != 0 || built(server)) {
+		if (++ticks % 40 != 0) {
 			return;
 		}
 		ServerLevel level = nether(server);
 		if (level == null) {
+			return;
+		}
+		if (built(server)) {
+			// a Great Forge built before 3.7 gets Vulcan's Anvil the next time its middle is loaded
+			HellState state = HellState.get(server);
+			if (!state.vulcanForges.contains(ANVIL_KEY) && level.hasChunk(0, 0)) {
+				vulcanAnvil(level, center(), true);
+				state.vulcanForges.add(ANVIL_KEY);
+				state.setDirty();
+			}
 			return;
 		}
 		for (ServerPlayer p : level.players()) {
@@ -69,6 +82,8 @@ public final class GreatForge {
 			}
 		}
 	}
+
+	private static final String ANVIL_KEY = "great:anvil";
 
 	/** Carves and furnishes the hall (once per world). */
 	public static void build(MinecraftServer server) {
@@ -82,61 +97,7 @@ public final class GreatForge {
 				level.getChunk(cx, cz);
 			}
 		}
-		BlockState bricks = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-		BlockState air = Blocks.AIR.defaultBlockState();
-		for (int x = -RADIUS - 1; x <= RADIUS + 1; x++) {
-			for (int z = -RADIUS - 1; z <= RADIUS + 1; z++) {
-				double r = Math.sqrt(x * x + z * z);
-				if (r > RADIUS + 1.5) {
-					continue;
-				}
-				// the dome: highest in the middle
-				int roof = FLOOR_Y + (int) Math.round(HEIGHT - (r * r) / (RADIUS * 2.2));
-				boolean wall = r > RADIUS - 0.5;
-				for (int d = 1; d <= 4; d++) {
-					set(level, x, FLOOR_Y - d, z, d == 1 ? floorBlock(x, z) : Blocks.BLACKSTONE.defaultBlockState());
-				}
-				for (int y = FLOOR_Y; y <= roof + 1; y++) {
-					if (wall || y == roof + 1) {
-						set(level, x, y, z, (x * 7 + y * 3 + z * 5) % 11 == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState() : bricks);
-					} else {
-						set(level, x, y, z, air);
-					}
-				}
-			}
-		}
-		// eight basalt pillars, with chains from the vault
-		for (int i = 0; i < 8; i++) {
-			double a = i * Math.PI / 4;
-			int px = (int) Math.round(Math.cos(a) * 14);
-			int pz = (int) Math.round(Math.sin(a) * 14);
-			int roof = FLOOR_Y + (int) Math.round(HEIGHT - (14.0 * 14.0) / (RADIUS * 2.2));
-			for (int y = FLOOR_Y; y <= roof; y++) {
-				set(level, px, y, pz, Blocks.POLISHED_BASALT.defaultBlockState());
-			}
-			set(level, px, FLOOR_Y + 3, pz, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-			double b = a + Math.PI / 8;
-			int chx = (int) Math.round(Math.cos(b) * 9);
-			int chz = (int) Math.round(Math.sin(b) * 9);
-			int top = FLOOR_Y + (int) Math.round(HEIGHT - (9.0 * 9.0) / (RADIUS * 2.2));
-			for (int y = top; y > top - 7; y--) {
-				set(level, chx, y, chz, Blocks.IRON_CHAIN.defaultBlockState());
-			}
-			set(level, chx, top - 7, chz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-		}
-		// four doors, and tunnels out into the Nether
-		for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-			for (int step = RADIUS - 2; step <= RADIUS + 14; step++) {
-				for (int w = -1; w <= 1; w++) {
-					int x = d[0] * step + d[1] * w;
-					int z = d[1] * step + d[0] * w;
-					set(level, x, FLOOR_Y - 1, z, bricks);
-					for (int y = FLOOR_Y; y <= FLOOR_Y + 3; y++) {
-						set(level, x, y, z, air);
-					}
-				}
-			}
-		}
+		hall(level, center(), false);
 		// and on, down the mesa's sides to the Slag Sea's causeways (in a world with the Forge of Dis)
 		if (HellWorldgen.isInferno(server.overworld())) {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -153,11 +114,120 @@ public final class GreatForge {
 		set(level, forge.getX() + 2, forge.getY(), forge.getZ(), Blocks.SMITHING_TABLE.defaultBlockState());
 		Inscriptions.carve(level, forge.offset(0, 0, 2), List.of(
 				Component.literal("THE HELLFORGE").withStyle(ChatFormatting.BOLD),
-				Component.literal("Use blood gear on the anvil with"),
+				Component.literal("Use a hell weapon on the anvil with"),
 				Component.literal("netherite and Blood Fragments")));
+		vulcanAnvil(level, center(), true);
+		state.vulcanForges.add(ANVIL_KEY);
 		state.forgeBuilt = true;
 		state.setDirty();
 		HellcraftMod.LOGGER.info("The Great Forge of Dis at {}", center().toShortString());
+	}
+
+	/** Where Vulcan's Anvil stands in a hall centred on {@code c}: across the hall from the Hellforge. */
+	public static BlockPos anvil(BlockPos c) {
+		return c.offset(0, 0, 12);
+	}
+
+	/**
+	 * Vulcan's Anvil (block/VulcanAnvilBlock), found only in Vulcan's forges: where blood armour is forged infernal, trimmed
+	 * and mended. It stands on a plinth of magma with braziers either side, and words over it say what it does.
+	 */
+	static void vulcanAnvil(ServerLevel level, BlockPos c, boolean great) {
+		BlockPos at = anvil(c);
+		set(level, at.getX(), at.getY() - 1, at.getZ(), Blocks.MAGMA_BLOCK.defaultBlockState());
+		level.setBlock(at, HellBlocks.VULCAN_ANVIL.defaultBlockState(), 3);
+		for (int side : new int[]{-2, 2}) {
+			set(level, at.getX() + side, at.getY(), at.getZ(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+			set(level, at.getX() + side, at.getY() + 1, at.getZ(), Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+		}
+		Inscriptions.carve(level, at.offset(0, 0, -2), List.of(
+				Component.literal("VULCAN'S ANVIL").withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD),
+				Component.literal("Right-click it to forge blood armour infernal,"),
+				Component.literal(great ? "trim it, or mend it" : "trim it, or mend it (found only in Vulcan's forges)")));
+	}
+
+	/**
+	 * Carves and furnishes one of Vulcan's halls, centred on {@code c} (its floor): a dome of blackstone bricks over a floor
+	 * seamed with magma, eight basalt pillars, chains and lanterns from the vault, and four doors with tunnels out. With
+	 * {@code foundation}, the rock under the floor is filled in down to the lava sea (a hall out in the Nether may stand
+	 * over a lava river or the Chainlands' abyss), under the tunnels too.
+	 */
+	static void hall(ServerLevel level, BlockPos c, boolean foundation) {
+		int ox = c.getX();
+		int oz = c.getZ();
+		int floorY = c.getY();
+		BlockState bricks = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+		BlockState air = Blocks.AIR.defaultBlockState();
+		for (int x = -RADIUS - 1; x <= RADIUS + 1; x++) {
+			for (int z = -RADIUS - 1; z <= RADIUS + 1; z++) {
+				double r = Math.sqrt(x * x + z * z);
+				if (r > RADIUS + 1.5) {
+					continue;
+				}
+				// the dome: highest in the middle
+				int roof = floorY + (int) Math.round(HEIGHT - (r * r) / (RADIUS * 2.2));
+				boolean wall = r > RADIUS - 0.5;
+				for (int d = 1; d <= 4; d++) {
+					set(level, ox + x, floorY - d, oz + z, d == 1 ? floorBlock(x, z) : Blocks.BLACKSTONE.defaultBlockState());
+				}
+				if (foundation) {
+					fill(level, ox + x, floorY - 5, oz + z);
+				}
+				for (int y = floorY; y <= roof + 1; y++) {
+					if (wall || y == roof + 1) {
+						set(level, ox + x, y, oz + z, (x * 7 + y * 3 + z * 5) % 11 == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState() : bricks);
+					} else {
+						set(level, ox + x, y, oz + z, air);
+					}
+				}
+			}
+		}
+		// eight basalt pillars, with chains from the vault
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4;
+			int px = (int) Math.round(Math.cos(a) * 14);
+			int pz = (int) Math.round(Math.sin(a) * 14);
+			int roof = floorY + (int) Math.round(HEIGHT - (14.0 * 14.0) / (RADIUS * 2.2));
+			for (int y = floorY; y <= roof; y++) {
+				set(level, ox + px, y, oz + pz, Blocks.POLISHED_BASALT.defaultBlockState());
+			}
+			set(level, ox + px, floorY + 3, oz + pz, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+			double b = a + Math.PI / 8;
+			int chx = (int) Math.round(Math.cos(b) * 9);
+			int chz = (int) Math.round(Math.sin(b) * 9);
+			int top = floorY + (int) Math.round(HEIGHT - (9.0 * 9.0) / (RADIUS * 2.2));
+			for (int y = top; y > top - 7; y--) {
+				set(level, ox + chx, y, oz + chz, Blocks.IRON_CHAIN.defaultBlockState());
+			}
+			set(level, ox + chx, top - 7, oz + chz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+		}
+		// four doors, and tunnels out into the Nether
+		for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+			for (int step = RADIUS - 2; step <= RADIUS + 14; step++) {
+				for (int w = -1; w <= 1; w++) {
+					int x = ox + d[0] * step + d[1] * w;
+					int z = oz + d[1] * step + d[0] * w;
+					set(level, x, floorY - 1, z, bricks);
+					if (foundation) {
+						fill(level, x, floorY - 2, z);
+					}
+					for (int y = floorY; y <= floorY + 3; y++) {
+						set(level, x, y, z, air);
+					}
+				}
+			}
+		}
+	}
+
+	/** Fills air and lava with blackstone from {@code top} down to the bottom of the lava sea. */
+	private static void fill(ServerLevel level, int x, int top, int z) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = top; y >= ForgeGeometry.LAVA - 8; y--) {
+			BlockState at = level.getBlockState(pos.set(x, y, z));
+			if (at.isAir() || !at.getFluidState().isEmpty()) {
+				level.setBlock(pos, Blocks.BLACKSTONE.defaultBlockState(), 2);
+			}
+		}
 	}
 
 	/**

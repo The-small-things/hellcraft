@@ -30,8 +30,9 @@ import java.util.Map;
 
 /**
  * The Hellforge: any anvil standing on magma in the Nether (one waits in the Great Forge of Dis). Right-click
- * it with a hell weapon or a piece of blood armour, carrying a netherite ingot and some Blood Fragments, and it
- * is forged anew as infernal gear: netherite, fire-proof, and (weapons) a good deal stronger. Infernal gear, or any piece
+ * it with a hell weapon, carrying a netherite ingot and some Blood Fragments, and it is forged anew as infernal gear:
+ * netherite, fire-proof and a good deal stronger. Blood armour is forged at Vulcan's Anvil since 3.7 (VulcanAnvil), but a
+ * piece made before 3.0 (vanilla diamond armour marked as blood armour) still goes on the Hellforge. Infernal gear, or any piece
  * right-clicked while sneaking, is mended instead (3.7): hellforgeMendFragments Blood Fragments make it whole.
  */
 public final class Hellforge {
@@ -83,7 +84,13 @@ public final class Hellforge {
 		if (base == null) {
 			return;
 		}
-		boolean real = realWeapon != null || realPiece != null;
+		if (realPiece != null) {
+			// 3.7: blood armour is worked at Vulcan's Anvil, in Vulcan's forges (it also trims it)
+			Dialogue.notice(player, Component.literal("Blood armour is forged infernal at Vulcan's Anvil, which stands in the Great Forge and in every "
+					+ "forge of Vulcan in the Nether. It trims it too.").withStyle(ChatFormatting.GOLD));
+			return;
+		}
+		boolean real = realWeapon != null;
 		int fragments = HellConfig.get().hellforgeCostFragments;
 		int ingots = player.getInventory().countItem(Items.NETHERITE_INGOT);
 		if (ingots < 1 || BloodItems.countFragments(player) < fragments) {

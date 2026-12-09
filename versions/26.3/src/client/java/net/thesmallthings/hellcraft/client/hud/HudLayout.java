@@ -101,7 +101,7 @@ public final class HudLayout implements HudElement {
 		Size measure(Minecraft mc, int width, int height);
 	}
 
-	private record Slot(Identifier id, Supplier<Anchor> anchor, int order, Measure measure) {
+	private record Slot(Identifier id, Supplier<Anchor> anchor, int order, Measure measure, @Nullable Measure fallback) {
 	}
 
 	private static final List<Slot> SLOTS = new ArrayList<>();
@@ -120,8 +120,16 @@ public final class HudLayout implements HudElement {
 	 * in this order across the whole screen, so a low number keeps its spot when space runs short.
 	 */
 	public static void register(Identifier id, Supplier<Anchor> anchor, int order, Measure measure) {
+		register(id, anchor, order, measure, null);
+	}
+
+	/**
+	 * As {@link #register(Identifier, Supplier, int, Measure)}, with a smaller size to try when the element's full size finds
+	 * no room (the style panel without its feed in a crowded fight): the element sees which it got from its box's size.
+	 */
+	public static void register(Identifier id, Supplier<Anchor> anchor, int order, Measure measure, @Nullable Measure fallback) {
 		SLOTS.removeIf(s -> s.id.equals(id));
-		SLOTS.add(new Slot(id, anchor, order, measure));
+		SLOTS.add(new Slot(id, anchor, order, measure, fallback));
 		SLOTS.sort(Comparator.comparingInt(Slot::order));
 	}
 
@@ -194,6 +202,17 @@ public final class HudLayout implements HudElement {
 			}
 			Anchor anchor = slot.anchor.get();
 			Box box = place(anchor, size, width, height, cursor, taken);
+			if (box == null && slot.fallback != null) {
+				Size small;
+				try {
+					small = slot.fallback.measure(mc, width, height);
+				} catch (RuntimeException e) {
+					small = null;
+				}
+				if (small != null && small.w() > 0 && small.h() > 0) {
+					box = place(anchor, small, width, height, cursor, taken);
+				}
+			}
 			if (box == null) {
 				continue;
 			}
@@ -241,23 +260,33 @@ public final class HudLayout implements HudElement {
 		int y = anchor.down() ? cursor.getOrDefault(anchor, MARGIN) : cursor.getOrDefault(anchor, height - MARGIN) - h;
 		Box start = new Box(x, y, w, h);
 		// first along the anchor's own direction
-		Box along = slide(start, anchor, false, width, height, taken);
+		List<Box> passed = new ArrayList<>();
+		Box along = slide(start, anchor, false, width, height, taken, passed);
 		if (along != null) {
 			return along;
 		}
-		// then in from its edge, at its first height
+		// then in from its edge, at its first height, and failing that at each height it passed on the way along (under the
+		// status effects, say, when the scoreboard sidebar is in the way further down)
 		if (!anchor.centred()) {
-			return slide(start, anchor, true, width, height, taken);
+			for (Box from : passed) {
+				Box in = slide(from, anchor, true, width, height, taken, null);
+				if (in != null) {
+					return in;
+				}
+			}
 		}
 		return null;
 	}
 
 	/** Moves a box past whatever it covers, down/up ({@code sideways} false) or in from its edge (true), until it is clear. */
 	@Nullable
-	private static Box slide(Box box, Anchor anchor, boolean sideways, int width, int height, List<Box> taken) {
+	private static Box slide(Box box, Anchor anchor, boolean sideways, int width, int height, List<Box> taken, @Nullable List<Box> passed) {
 		for (int tries = 0; tries < 24; tries++) {
 			if (!box.onScreen(width, height)) {
 				return null;
+			}
+			if (passed != null) {
+				passed.add(box);
 			}
 			Box hit = null;
 			for (Box t : taken) {

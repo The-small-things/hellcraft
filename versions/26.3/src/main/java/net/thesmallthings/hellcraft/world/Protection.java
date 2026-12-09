@@ -84,6 +84,19 @@ public final class Protection {
 	/** The landmark this block belongs to ("A Virgil's Rest", "The Gate of Hell"...), or null. */
 	@Nullable
 	public static String landmark(ServerLevel level, BlockPos pos) {
+		if (level.dimension() == Level.NETHER && HellWorldgen.isInferno(level.getServer().overworld())) {
+			// the Great Forge and Vulcan's forges out in the Nether (3.7), once built: their halls and tunnels
+			for (int k = 0; k < ForgeGeometry.vulcanLairs(); k++) {
+				BlockPos c = VulcanForges.centre(k);
+				double dx = c.getX() + 0.5 - (pos.getX() + 0.5);
+				double dz = c.getZ() + 0.5 - (pos.getZ() + 0.5);
+				if (dx * dx + dz * dz < 23.0 * 23.0 && pos.getY() >= c.getY() - 5 && pos.getY() <= c.getY() + 22
+						&& VulcanForges.built(level.getServer(), k)) {
+					return k == 0 ? "The Great Forge of Dis" : "Vulcan's forge";
+				}
+			}
+			return null;
+		}
 		if (level.dimension() != Level.OVERWORLD || !HellWorldgen.isInferno(level)) {
 			return null;
 		}

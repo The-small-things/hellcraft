@@ -83,7 +83,7 @@ public final class StyleMeter {
 	private String feed = "";
 	private int feedTicks;
 	/** The fighter, and whether their game draws the style panel (else the boss bar shows it). */
-	private final ServerPlayer player;
+	private ServerPlayer player;
 	private final boolean panel;
 	private int sentGrade = -1;
 	private float sentProgress = -1;
@@ -232,6 +232,8 @@ public final class StyleMeter {
 		if (finished) {
 			return;
 		}
+		// the fighter as they are now (a soul who died and came back is a new player object)
+		this.player = player;
 		ticks++;
 		if (!panel && !bar.getPlayers().contains(player)) {
 			bar.addPlayer(player);
@@ -260,6 +262,11 @@ public final class StyleMeter {
 		}
 		if (ticks % 5 == 0) {
 			updateBar();
+		}
+		if (ticks % 20 == 0) {
+			// once a second the whole panel again, so a game that lost it (a change of realm, a dropped packet) gets it back
+			sentGrade = -1;
+			send("");
 		}
 	}
 

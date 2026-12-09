@@ -128,6 +128,17 @@ public final class StylePanel implements HudElement {
 		return new HudLayout.Size(WIDTH, height());
 	}
 
+	/** The plate's height without the perks and the feed: the rank and the meter only. */
+	private static final int COMPACT = 68;
+
+	/**
+	 * The plate without its perks and feed, for when the whole plate finds no room (status effects, the scoreboard sidebar,
+	 * the minimap and boss bars all at once, as in a fight in the Nether with Fire Resistance on): the rank still shows.
+	 */
+	public static HudLayout.Size measureCompact(Minecraft mc, int width, int height) {
+		return measure(mc, width, height) == null ? null : new HudLayout.Size(WIDTH, COMPACT);
+	}
+
 	/** The rank's colour now (HELLISH flickers between blood and fire). */
 	private static int colour(int g, float t) {
 		if (g == Grade.HELLISH.ordinal()) {
@@ -156,7 +167,8 @@ public final class StylePanel implements HudElement {
 		float alpha = Mth.lerp(partial, lastSlide, slide) / SLIDE;
 		int x = box.x() + Math.round((1 - alpha) * (WIDTH + 12));
 		int y = box.y();
-		int h = height();
+		boolean compact = box.h() < height();
+		int h = compact ? COMPACT : height();
 
 		// the plate: dark, its left edge leaning in, a band of the rank's colour down that edge, glowing from below from S up
 		for (int row = 0; row < h; row++) {
@@ -263,6 +275,9 @@ public final class StylePanel implements HudElement {
 			g.fill(edge - 1, by - 1, edge + 1, by + 6, ARGB.color(alpha * (0.6f + 0.4f * Mth.sin(t * 0.5f)), 0xFFFFFF));
 		}
 
+		if (compact) {
+			return;
+		}
 		// what the rank gives while you hold it (S and up), small enough to fit the plate
 		int fy = by + 10;
 		if (!perks.isEmpty()) {

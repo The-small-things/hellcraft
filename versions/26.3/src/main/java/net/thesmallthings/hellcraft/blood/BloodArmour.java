@@ -80,11 +80,15 @@ public final class BloodArmour {
 	static ItemLore lore(boolean infernal) {
 		List<Component> lore = new ArrayList<>();
 		if (infernal) {
-			lore.add(Component.literal("Infernal (upgraded at a Hellforge): now netherite.").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false)));
+			lore.add(Component.literal("Infernal (forged at Vulcan's Anvil): now netherite.").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false)));
 		}
 		for (String line : LORE) {
 			lore.add(Component.literal(line).withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false)));
 		}
+		// 3.7: where it is worked (VulcanAnvil): a smithing table won't take it
+		lore.add(Component.literal(infernal ? "Trim or mend it at Vulcan's Anvil, in Vulcan's forges in the Nether."
+				: "Forge it infernal or trim it at Vulcan's Anvil, in Vulcan's forges in the Nether.")
+				.withStyle(s -> s.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
 		return new ItemLore(lore);
 	}
 

@@ -233,9 +233,16 @@ public final class Guide {
 		pages.add(page("THE FORGE OF DIS",
 				"The Nether's Great Forge is at 0, 70, 0, on a mesa in the Slag Sea. The compass points to it. Vulcan, a boss, waits there.",
 				"",
+				"Vulcan has eight more forges out in the Nether, two in each region: domed halls that appear as you come near. "
+						+ "He wakes in whichever one you walk into, and each sleeps on its own once he's beaten there.",
+				"",
 				"Cross the slag on its crust and keep moving: it cracks and melts if you stand still.",
 				"",
-				"Hellforge: any anvil on a magma block in the Nether. It upgrades blood gear for a netherite ingot + " + c.hellforgeCostFragments + " Blood Fragments."));
+				"Vulcan's Anvil: in every one of his forges. Right-click it to forge blood armour infernal (a netherite ingot + "
+						+ c.hellforgeCostFragments + " Blood Fragments), trim it (a trim template and a material) or mend it. "
+						+ "A smithing table won't take blood armour.",
+				"",
+				"Hellforge: any anvil on a magma block in the Nether. It upgrades hell weapons for a netherite ingot + " + c.hellforgeCostFragments + " Blood Fragments."));
 		pages.add(page("LUCIFER",
 				"The final boss, in the pit at the centre (0, 0). Step onto its floor and the fight starts in 30 s; then the pit seals until it ends.",
 				"",

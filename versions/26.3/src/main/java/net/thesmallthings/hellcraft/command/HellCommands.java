@@ -154,9 +154,9 @@ public final class HellCommands {
 						.then(Commands.argument("name", StringArgumentType.word())
 								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(Guardian.values()).map(Guardian::id), builder))
 								.then(Commands.literal("summon").executes(ctx -> guardian(ctx, g -> GuardianManager.summon(ctx.getSource().getServer(), g,
-												g.nearestLair(ctx.getSource().getPosition().x, ctx.getSource().getPosition().z))))
+												lairFor(ctx.getSource(), g))))
 										.then(Commands.literal("unbound").executes(ctx -> guardian(ctx, g -> GuardianManager.summon(ctx.getSource().getServer(), g,
-												g.nearestLair(ctx.getSource().getPosition().x, ctx.getSource().getPosition().z), true)))))
+												lairFor(ctx.getSource(), g), true)))))
 								.then(Commands.literal("slay").executes(ctx -> guardian(ctx, GuardianManager::slay)))
 								.then(Commands.literal("stop").executes(ctx -> guardian(ctx, GuardianManager::stop)))
 								.then(Commands.literal("status").executes(ctx -> guardian(ctx, GuardianManager::status)))
@@ -235,7 +235,7 @@ public final class HellCommands {
 						.then(Commands.argument("boss", StringArgumentType.word())
 								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Arenas.ids(), builder))
 								.executes(ctx -> arena(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()), StringArgumentType.getString(ctx, "boss"), 0))
-								.then(Commands.argument("lair", IntegerArgumentType.integer(0, InfernoGeometry.LAIRS_EACH))
+								.then(Commands.argument("lair", IntegerArgumentType.integer(0, Math.max(InfernoGeometry.LAIRS_EACH, net.thesmallthings.hellcraft.world.ForgeGeometry.vulcanLairs())))
 										.executes(ctx -> arena(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()),
 												StringArgumentType.getString(ctx, "boss"), IntegerArgumentType.getInteger(ctx, "lair")))
 										.then(Commands.argument("players", EntityArgument.players())
@@ -429,7 +429,24 @@ public final class HellCommands {
 							ctx.getSource().sendSuccess(() -> Component.literal("The Great Forge of Dis stands at "
 									+ GreatForge.center().toShortString() + " in the Nether."), true);
 							return 1;
-						})))
+						}))
+						// Vulcan's forges out in the Nether (3.7): build lair n and go to its south door
+						.then(Commands.literal("vulcan")
+								.then(Commands.argument("lair", IntegerArgumentType.integer(1, net.thesmallthings.hellcraft.world.ForgeGeometry.OUTER_FORGES))
+										.executes(ctx -> {
+											int k = IntegerArgumentType.getInteger(ctx, "lair");
+											ServerLevel nether = GreatForge.nether(ctx.getSource().getServer());
+											if (nether == null) {
+												ctx.getSource().sendFailure(Component.literal("This server has no Nether."));
+												return 0;
+											}
+											net.thesmallthings.hellcraft.world.VulcanForges.build(ctx.getSource().getServer(), k);
+											BlockPos c = net.thesmallthings.hellcraft.world.VulcanForges.centre(k);
+											if (ctx.getSource().getEntity() instanceof ServerPlayer p) {
+												p.teleportTo(nether, c.getX() + 0.5, c.getY(), c.getZ() + 17.5, java.util.Set.of(), 180.0f, 0.0f, true);
+											}
+											return reply(ctx.getSource(), "Vulcan's forge " + k + " stands at " + c.toShortString() + " in the Nether.");
+										}))))
 				.then(Commands.literal("inspect")
 						.then(Commands.argument("player", EntityArgument.player())
 								.executes(ctx -> {
@@ -791,6 +808,18 @@ public final class HellCommands {
 		BloodItems.give(p, BloodItems.bane(count));
 		ctx.getSource().sendSuccess(() -> Component.literal("Gave " + count + " Lucifer's Bane to " + p.getGameProfile().name()), true);
 		return count;
+	}
+
+	/**
+	 * The lair a summon wakes a guardian in: the nearest to whoever asked. Vulcan's lairs are in the Nether, so from
+	 * anywhere else (the console, the overworld) he wakes in the Great Forge.
+	 */
+	private static int lairFor(CommandSourceStack source, Guardian g) {
+		if (g.inNether()) {
+			return source.getLevel().dimension() == net.minecraft.world.level.Level.NETHER
+					? net.thesmallthings.hellcraft.world.ForgeGeometry.nearestVulcanForge(source.getPosition().x, source.getPosition().z) : 0;
+		}
+		return g.nearestLair(source.getPosition().x, source.getPosition().z);
 	}
 
 	private static int reply(CommandSourceStack source, String message) {

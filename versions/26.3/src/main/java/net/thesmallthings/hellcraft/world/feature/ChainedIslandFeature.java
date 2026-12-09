@@ -6,21 +6,25 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.ForgeGeometry;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The Chainlands' chains and bridges (Phase 6). Each island (ForgeGeometry.island) hangs from the roof on four great
- * chains, and a sagging bridge of blackstone slabs with chain railings runs from each island to its neighbours east
+ * chains, and a sagging bridge of blackstone slabs with railings of wall posts runs from each island to its neighbours east
  * and south (or, at the region's edge, to the land there). Each chunk builds the parts of them that fall inside it,
  * all worked out from the geometry, so they join up across chunks.
  */
@@ -145,7 +149,12 @@ public record ChainedIslandFeature() implements Feature {
 		return placed;
 	}
 
-	/** The bridge's deck, two blocks wide, in half-block steps, with chain railings and a lantern at the middle. */
+	/**
+	 * The bridge's deck, two blocks wide, in half-block steps, with a railing of blackstone wall posts on a curb each side
+	 * and a lantern at the middle. The railing is worked out for the whole bridge before any of it is placed, so each post
+	 * joins the posts beside it at the same height, across chunks too (a chain laid on its side only lines up along X or
+	 * Z, so on a slanting or stepping bridge it broke into loose pieces).
+	 */
 	private static boolean bridge(WorldGenLevel level, Bridge b, int x0, int z0) {
 		double len = b.length();
 		double ux = (b.x1() - b.x0()) / len;
@@ -156,10 +165,35 @@ public record ChainedIslandFeature() implements Feature {
 		int sz = alongX ? 1 : 0;
 		BlockState full = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
 		BlockState slab = Blocks.POLISHED_BLACKSTONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-		BlockState rail = Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		boolean placed = false;
 		int steps = (int) Math.ceil(len * 2);
+		// the whole bridge first: its deck's columns, and its railing posts (not over the deck)
+		Set<Long> deck = new HashSet<>();
+		Set<Long> rails = new LinkedHashSet<>();
+		for (int k = 0; k <= steps; k++) {
+			double t = k / (double) steps;
+			int x = (int) Math.floor(b.x0() + (b.x1() - b.x0()) * t);
+			int z = (int) Math.floor(b.z0() + (b.z1() - b.z0()) * t);
+			deck.add(column(x, z));
+			deck.add(column(x + sx, z + sz));
+		}
+		for (int k = 0; k <= steps; k++) {
+			double t = k / (double) steps;
+			int x = (int) Math.floor(b.x0() + (b.x1() - b.x0()) * t);
+			int z = (int) Math.floor(b.z0() + (b.z1() - b.z0()) * t);
+			double surface = Math.round(b.surface(t) * 2) / 2.0;
+			int base = (int) Math.floor(surface);
+			boolean half = surface - base > 0.25;
+			int ry = half ? base + 1 : base;
+			for (int w : new int[]{-1, 2}) {
+				int px = x + sx * w;
+				int pz = z + sz * w;
+				if (!deck.contains(column(px, pz))) {
+					rails.add(BlockPos.asLong(px, ry, pz));
+				}
+			}
+		}
 		for (int k = 0; k <= steps; k++) {
 			double t = k / (double) steps;
 			int x = (int) Math.floor(b.x0() + (b.x1() - b.x0()) * t);
@@ -168,18 +202,10 @@ public record ChainedIslandFeature() implements Feature {
 			double surface = Math.round(b.surface(t) * 2) / 2.0;
 			int base = (int) Math.floor(surface);
 			boolean half = surface - base > 0.25;
-			for (int w = -1; w <= 2; w++) {
+			for (int w = 0; w <= 1; w++) {
 				int px = x + sx * w;
 				int pz = z + sz * w;
 				if (!inChunk(px, pz, x0, z0)) {
-					continue;
-				}
-				if (w == -1 || w == 2) {
-					// railings on both sides, a block above the deck
-					int ry = half ? base + 1 : base;
-					if (level.getBlockState(pos.set(px, ry, pz)).isAir()) {
-						level.setBlock(pos, rail, 2);
-					}
 					continue;
 				}
 				if (half) {
@@ -202,6 +228,34 @@ public record ChainedIslandFeature() implements Feature {
 				level.setBlock(pos.set(x, base - 3, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 2);
 			}
 		}
+		// the railing: a wall post on a curb block, joined low to the posts beside it at the same height
+		BlockState post = Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState();
+		for (long r : rails) {
+			int px = BlockPos.getX(r);
+			int py = BlockPos.getY(r);
+			int pz = BlockPos.getZ(r);
+			if (!inChunk(px, pz, x0, z0) || !level.getBlockState(pos.set(px, py, pz)).isAir()) {
+				continue;
+			}
+			boolean n = rails.contains(BlockPos.asLong(px, py, pz - 1));
+			boolean s = rails.contains(BlockPos.asLong(px, py, pz + 1));
+			boolean e = rails.contains(BlockPos.asLong(px + 1, py, pz));
+			boolean wst = rails.contains(BlockPos.asLong(px - 1, py, pz));
+			// a straight run needs no post in the middle, like a wall the game joins up itself
+			boolean straight = n && s && !e && !wst || e && wst && !n && !s;
+			level.setBlock(pos.set(px, py, pz), post.setValue(WallBlock.UP, !straight)
+					.setValue(WallBlock.NORTH, n ? WallSide.LOW : WallSide.NONE)
+					.setValue(WallBlock.SOUTH, s ? WallSide.LOW : WallSide.NONE)
+					.setValue(WallBlock.EAST, e ? WallSide.LOW : WallSide.NONE)
+					.setValue(WallBlock.WEST, wst ? WallSide.LOW : WallSide.NONE), 2);
+			if (level.getBlockState(pos.set(px, py - 1, pz)).isAir()) {
+				level.setBlock(pos, full, 2);
+			}
+		}
 		return placed;
+	}
+
+	private static long column(int x, int z) {
+		return BlockPos.asLong(x, 0, z);
 	}
 }
