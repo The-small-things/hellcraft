@@ -367,6 +367,14 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   the Emperor's weak points ride his bones (`tools/art/hitboxes.py` "emperor" bakes `EmperorShape`, no BossParts: `EmperorEntity.bone`,
   `EmperorWeakPoint.follow`, `BossEntity.partOffset`; a part may name `cubes`), and `Swing.fightsBack`/`SwingControl.somethingToFight`
   count weak points and BossParts; the Seraph Wings' rush throws a ring of wind and trails off the wingtips (`Relics.windBurst`/`windTrail`).
+- 3.7 attacks (2026-12-09): a light blow lands on the tick its press reaches the server (`Moveset.lead` skips the wind-up, `window()` the
+  combo window; `MovePayload.start` plays the rest), heavies x1.25; the Minotaur ignores cobwebs (`makeStuckInBlock`). Every boss pulses
+  red or purple while it winds up a red or purple blow (`BossEntity.Warning.RED`, client `BossTint`; `Danger.watch` finds the soonest mark,
+  `GuardianFight.telegraph`, `EmperorAttacks.strike`). `tools/art/attack_anims.py` (idempotent, run then gen_bosses) adds animations to
+  existing .bbmodels: Phlegyas `hands`, Plutus `coins`, Vulcan `seams`, the Emperor's `icefall` and his combined ones (`combined`: some
+  bones from one animation, the rest from another, shifted; events merged, names never clash). The Emperor's two-at-once blows
+  (`CLAP_WINGS`, `SLAM_WINGS`, `SLAM_WEEP`, `BITE_SLAM`: `twoAtOnce` runs both blows, each timed by its own events through `use`), and
+  `tell`/`drawIn` stream particles from the bone about to strike (`EmperorEntity.bone`, wings too: `RIGHT_WING`, `LEFT_WING`).
 - 3.1: the Journal as an open book (client `nav/JournalScreen`: contents on the left page in sections with a ribbon on the
   open page, the page on the right, Back/Next and arrow keys; every page has item pictures, `nav/JournalIcons`, by Guide title
   or Codex id: an icon in the contents and a plate of them under the title) and the Map of Hell on parchment (`MapPainter`
