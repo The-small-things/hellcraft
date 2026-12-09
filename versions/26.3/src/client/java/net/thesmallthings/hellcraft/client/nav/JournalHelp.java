@@ -172,7 +172,7 @@ public final class JournalHelp {
 				List.of(button("Mark", "ghost mark"), button("Haunt my killer", "ghost haunt"), button("Beacon", "ghost beacon"))));
 
 		String souls = "OTHER SOULS";
-		t.add(new Topic(souls, "Companies", new ItemStack(Items.WHITE_BANNER), List.of(
+		t.add(new Topic(souls, "Companies", new ItemStack(Items.SHIELD), List.of(
 				"A company is a band of souls: its tag goes before its members' names in the tab list, they can't hurt each other, "
 						+ "and they can talk among themselves.",
 				"Found one with a name and a tag of 2 to 4 letters, or join one whose leader has invited you (the invitation lasts a few minutes)."),
@@ -202,7 +202,7 @@ public final class JournalHelp {
 				List.of(button("Our Rests", "company rest"),
 						form("Found here", "company rest found {name}", true, field("name", "the Rest's name", Kind.TEXT, 1f)),
 						form("Remove", "company rest remove {name}", true, field("name", "which Rest", Kind.TEXT, 1f)))));
-		t.add(new Topic(souls, "Guelphs and Ghibellines", new ItemStack(Items.RED_BANNER), List.of(
+		t.add(new Topic(souls, "Guelphs and Ghibellines", new ItemStack(Items.IRON_SWORD), List.of(
 				"Every soul may take a side, and change it only now and then. Killing souls of the other side and slaying guardians win your "
 						+ "side influence in that circle; the side with the most holds the circle.",
 				"Holding a circle changes no fighting rules, it brings perks: travel to its Rests without the altar's wait, no tithe at the "

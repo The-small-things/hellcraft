@@ -915,7 +915,12 @@ public class JournalScreen extends Screen {
 				box.setMaxLength(f.kind() == JournalHelp.Kind.TEXT ? 200 : f.kind() == JournalHelp.Kind.NUMBER ? 7 : 40);
 				box.setHint(Component.literal(f.hint() + (f.kind() == JournalHelp.Kind.PLAYER ? " (Tab)" : "")).withColor(DIM));
 				if (f.kind() == JournalHelp.Kind.NUMBER) {
-					box.setFilter(v -> v.matches("\\d*"));
+					// numbers only: anything else typed is taken straight back out
+					box.setResponder(v -> {
+						if (!v.matches("\\d*")) {
+							box.setValue(v.replaceAll("\\D", ""));
+						}
+					});
 				}
 				mine.put(f.key(), addRenderableWidget(box));
 				boxFields.put(box, f);
