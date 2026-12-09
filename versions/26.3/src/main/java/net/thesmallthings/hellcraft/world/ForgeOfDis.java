@@ -149,23 +149,27 @@ public final class ForgeOfDis {
 			stairs = nether.getBlockState(new BlockPos(edge + t, GreatForge.FLOOR_Y - 1 - t, 0)).is(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS)
 					? "down the mesa" : "missing";
 		}
-		// Vulcan's forges (3.7): their places by the geometry alone, and Vulcan's Anvil in each one built so far
+		// Vulcan's forges (3.7): their places by the geometry alone, Vulcan's Anvil in the Great Forge, and the forge out in the
+		// Nether nearest the middle (the smoke test generates it first with /hellcraft forge vulcan)
 		wrong.addAll(VulcanForges.check());
-		int forges = 0;
-		for (int k = 0; k < ForgeGeometry.vulcanLairs(); k++) {
-			if (!VulcanForges.built(server, k)) {
-				continue;
-			}
-			forges++;
-			BlockPos anvil = GreatForge.anvil(VulcanForges.centre(k));
-			nether.getChunk(anvil.getX() >> 4, anvil.getZ() >> 4);
-			if (!nether.getBlockState(anvil).is(HellBlocks.VULCAN_ANVIL) && (k > 0 || HellState.get(server).vulcanForges.contains("great:anvil"))) {
-				wrong.add("no Vulcan's Anvil in forge " + k);
+		if (GreatForge.built(server) && HellState.get(server).vulcanForges.contains("great:anvil")
+				&& !nether.getBlockState(GreatForge.anvil(GreatForge.center())).is(HellBlocks.VULCAN_ANVIL)) {
+			wrong.add("no Vulcan's Anvil in the Great Forge");
+		}
+		int nearest = ForgeGeometry.nearestOuterForge(0, 0);
+		BlockPos nc = VulcanForges.centre(nether, nearest);
+		String forge = "none numbered";
+		if (nc != null) {
+			BlockPos anvil = GreatForge.anvil(nc);
+			forge = !nether.hasChunk(anvil.getX() >> 4, anvil.getZ() >> 4) ? "not loaded"
+					: VulcanForges.stands(nether, nearest) ? "stands at " + nc.toShortString() : "missing";
+			if (forge.equals("missing")) {
+				wrong.add("no Vulcan's Anvil in the forge at " + nc.toShortString());
 			}
 		}
 		boolean ok = wrong.isEmpty() && open == 0 && crust >= 1 && !stairs.equals("missing");
 		return (ok ? "Forge test OK: " : "Forge test FAILED: ") + (wrong.isEmpty() ? "six regions in place" : String.join("; ", wrong))
 				+ ", causeway: crust on " + crust + ", ground on " + ground + ", open slag on " + open + " of 6 spots, stairs " + stairs
-				+ ", Vulcan's forges built: " + forges + " of " + ForgeGeometry.vulcanLairs();
+				+ ", Vulcan's forge nearest the middle: " + forge;
 	}
 }

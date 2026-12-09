@@ -103,7 +103,8 @@
       "minecraft:spring_lava",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "hellcraft:chained_island"
+      "hellcraft:chained_island",
+      "hellcraft:vulcan_forge"
     ]
   ],
   "has_precipitation": false,

@@ -64,57 +64,110 @@ public final class ForgeGeometry {
 	// ------------------------------------------------------------------ Vulcan's forges
 
 	/**
-	 * Vulcan's forges out in the Nether (3.7), besides the Great Forge: two in each region, one about two fifths of the way
-	 * to the border and one about three quarters of the way, each a domed hall like the Great Forge with Vulcan's Anvil in
-	 * it (world/VulcanForges builds them as someone comes near). Lair 0 is the Great Forge; lairs 1 to OUTER_FORGES these.
+	 * Vulcan's forges out in the Nether (3.7): a structure that generates throughout the Nether however far it goes, like a
+	 * fortress (feature/VulcanForgeFeature, chunk by chunk). The Nether is cut into cells {@link #FORGE_CELL} blocks square
+	 * and each cell holds one forge at a place drawn from the cell (none near the Great Forge): a domed hall like the Great
+	 * Forge's with Vulcan's Anvil in it, and one of Vulcan's lairs. Lair 0 is the Great Forge; any other lair number names
+	 * a cell ({@link #vulcanLair}, {@link #vulcanForge}).
 	 */
-	public static final int OUTER_FORGES = 8;
+	public static final int FORGE_CELL = 448;
+	/** No forge stands this near the Great Forge (its mesa, the Slag Sea and a margin). */
+	public static final double FORGE_KEEP_OUT = 220.0;
+	/** Cells are numbered within this many either way of the middle (about 7 million blocks): none beyond. */
+	private static final int CELL_LIMIT = (1 << 14) - 1;
+	/** The floor of a forge in a Nether that isn't the Forge of Dis (a world made before Hellcraft): the halls carve in at this height. */
+	public static final int PLAIN_FORGE_FLOOR = 64;
 
-	/** How many lairs Vulcan has: the Great Forge and the forges out in the Nether. */
-	public static int vulcanLairs() {
-		return 1 + OUTER_FORGES;
+	/** The forge of cell (i, j): {x, z}, or null where the cell has none (near the Great Forge, or past the numbered cells). */
+	public static int[] vulcanForgeAt(int i, int j) {
+		if (Math.abs(i) > CELL_LIMIT || Math.abs(j) > CELL_LIMIT) {
+			return null;
+		}
+		// kept to the middle three fifths of the cell, so two forges are always 180 blocks or more apart
+		int x = (int) Math.floor((i + 0.2 + 0.6 * InfernoGeometry.hash01(i, j, 90)) * FORGE_CELL);
+		int z = (int) Math.floor((j + 0.2 + 0.6 * InfernoGeometry.hash01(i, j, 91)) * FORGE_CELL);
+		if (Math.hypot(x, z) < FORGE_KEEP_OUT) {
+			return null;
+		}
+		return new int[]{x, z};
 	}
 
-	/** Vulcan's lair k's centre column: {x, z} (lair 0 is the Great Forge at 0, 0). */
+	private static int zig(int v) {
+		return v >= 0 ? 2 * v : -2 * v - 1;
+	}
+
+	private static int unzig(int v) {
+		return (v & 1) == 0 ? v >> 1 : -((v + 1) >> 1);
+	}
+
+	/** The lair number of cell (i, j)'s forge: 1 and up (0 is the Great Forge). */
+	public static int vulcanLair(int i, int j) {
+		return 1 + (zig(i) << 15 | zig(j));
+	}
+
+	/** The cell {i, j} of lair k (k of 1 and up). */
+	public static int[] vulcanCell(int k) {
+		int n = k - 1;
+		return new int[]{unzig(n >>> 15), unzig(n & 0x7FFF)};
+	}
+
+	/** Vulcan's lair k's centre column: {x, z} (lair 0 is the Great Forge at 0, 0), or null if there is no such forge. */
 	public static int[] vulcanForge(int k) {
-		if (k <= 0) {
+		if (k == 0) {
 			return new int[]{0, 0};
 		}
-		int i = k - 1;
-		int quarter = i % 4;
-		boolean far = i >= 4;
-		double a = quarter * Math.PI / 2 + Math.toRadians(far ? -24 : 22);
-		double r = BORDER * (far ? 0.74 : 0.40);
-		return new int[]{(int) Math.round(Math.cos(a) * r), (int) Math.round(Math.sin(a) * r)};
+		if (k < 0) {
+			return null;
+		}
+		int[] cell = vulcanCell(k);
+		return vulcanForgeAt(cell[0], cell[1]);
 	}
 
 	/**
-	 * The floor of Vulcan's lair k: the Great Forge's mesa top, or the ground the hall stands on, kept above the lava sea
-	 * and well under the roof (in the Chainlands, an abyss, the hall stands on a pillar of rock at the islands' height).
+	 * The floor of the forge at (x, z) in the Forge of Dis: the ground the hall stands on, kept above the lava sea and well
+	 * under the roof (in the Chainlands, an abyss, the hall stands on a pillar of rock at the islands' height).
 	 */
-	public static int vulcanForgeFloor(int k) {
-		if (k <= 0) {
-			return MESA_TOP;
-		}
-		int[] c = vulcanForge(k);
-		if (regionAt(c[0], c[1]) == Region.CHAINLANDS) {
+	public static int vulcanForgeFloor(int x, int z) {
+		if (regionAt(x, z) == Region.CHAINLANDS) {
 			return 72;
 		}
-		double[] col = column(c[0], c[1]);
+		double[] col = column(x, z);
 		int floor = (int) Math.round(col[0]);
 		return Math.max(LAVA + 8, Math.min(floor, (int) Math.floor(col[1]) - 26));
 	}
 
-	/** The lair of Vulcan nearest a point in the Nether. */
+	/** The lair of Vulcan nearest a point in the Nether: the Great Forge (0) or a forge out in it. */
 	public static int nearestVulcanForge(double x, double z) {
 		int best = 0;
-		double bestD = Double.MAX_VALUE;
-		for (int k = 0; k < vulcanLairs(); k++) {
+		double bestD = x * x + z * z;
+		int k = nearestOuterForge(x, z);
+		if (k > 0) {
 			int[] c = vulcanForge(k);
 			double d = (c[0] - x) * (c[0] - x) + (c[1] - z) * (c[1] - z);
 			if (d < bestD) {
-				bestD = d;
 				best = k;
+			}
+		}
+		return best;
+	}
+
+	/** The forge out in the Nether (not the Great Forge) nearest a point: its lair number, or 0 if none is numbered near. */
+	public static int nearestOuterForge(double x, double z) {
+		int ci = (int) Math.floor(x / FORGE_CELL);
+		int cj = (int) Math.floor(z / FORGE_CELL);
+		int best = 0;
+		double bestD = Double.MAX_VALUE;
+		for (int i = ci - 2; i <= ci + 2; i++) {
+			for (int j = cj - 2; j <= cj + 2; j++) {
+				int[] c = vulcanForgeAt(i, j);
+				if (c == null) {
+					continue;
+				}
+				double d = (c[0] - x) * (c[0] - x) + (c[1] - z) * (c[1] - z);
+				if (d < bestD) {
+					bestD = d;
+					best = vulcanLair(i, j);
+				}
 			}
 		}
 		return best;

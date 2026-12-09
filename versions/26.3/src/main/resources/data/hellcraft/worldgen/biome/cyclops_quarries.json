@@ -106,7 +106,8 @@
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "hellcraft:slag_heap_rare",
-      "hellcraft:cyclops_camp"
+      "hellcraft:cyclops_camp",
+      "hellcraft:vulcan_forge"
     ]
   ],
   "has_precipitation": false,

@@ -131,7 +131,8 @@
     [
       "minecraft:spring_lava",
       "hellcraft:forge_ruin_rare",
-      "hellcraft:slag_heap"
+      "hellcraft:slag_heap",
+      "hellcraft:vulcan_forge"
     ]
   ],
   "has_precipitation": false,

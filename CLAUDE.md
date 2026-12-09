@@ -392,11 +392,16 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   out, either way round; `Plan.reversed`); `HellState.windEdits` holds an operator's streams (`/hellcraft wind` in `net/WindSync`:
   list, near, reverse, from, to, bend, height, add, remove, reroll, reset, test), sent in `WindPayload` with the seed and version;
   the ground's levelled pads stay the seed's own (`Layout.groundPads`).
-- Vulcan's forges and Vulcan's Anvil (3.7, 2026-12-09): `ForgeGeometry.vulcanForge(k)`/`vulcanForgeFloor(k)` (lair 0 the Great Forge, 1 to
-  `OUTER_FORGES` 8 out in the Nether, two per region; `nearestVulcanForge`), `world/VulcanForges` (built on approach, `HellState.vulcanForges`
-  "forge:k"; `check()` in the forge test; `/hellcraft forge vulcan <k>`), `GreatForge.hall` (the one hall builder, `foundation` fills down to the
-  lava) and `GreatForge.vulcanAnvil`; `GuardianManager` wakes Vulcan per lair like the guardians of Hell (`summon`, `Arenas` and the commands'
-  `lairFor`: from outside the Nether, lair 0); the forges are landmarks (`Protection`). Vulcan's Anvil: `block/VulcanAnvilBlock`
+- Vulcan's forges and Vulcan's Anvil (3.7, 2026-12-09): a structure throughout the Nether, however far it goes (the owner's wish): one forge per
+  `ForgeGeometry.FORGE_CELL` (448) cell, `vulcanForgeAt(i, j)` (none within `FORGE_KEEP_OUT` of the Great Forge), lair numbers `vulcanLair(i, j)`
+  / `vulcanCell(k)` (0 the Great Forge), `nearestVulcanForge`/`nearestOuterForge`, `vulcanForgeFloor(x, z)` (a plain Nether: `PLAIN_FORGE_FLOOR`).
+  `feature/VulcanForgeFeature` (`hellcraft:vulcan_forge`, in every Forge of Dis region and every reshaped vanilla Nether biome, gen_realms
+  `VULCAN_FORGE`) builds each chunk's part through `GreatForge.Mason` (`hall`, `vulcanAnvil`; `anvilWords` and `VulcanForges.words` are fixed
+  inscriptions, put up by the anvil's chunk). `world/VulcanForges`: `centre(nether, k)`, `stands` (its unbreakable anvil is there), `ensure` (for
+  commands: loads the chunks, builds it if the ground predates it; logs `Vulcan's forge k at ... (generated)`), `tick` builds forges on ground explored
+  before them; `check()` in the forge test; `/hellcraft forge vulcan` (the nearest). `GuardianManager` wakes Vulcan per lair like the guardians of
+  Hell (`summon`, `Arenas` and the commands' `lairFor`: from outside the Nether, lair 0); the forges are landmarks (`Protection`).
+  `HellState.vulcanForges` only remembers the Great Forge's anvil (`great:anvil`). Vulcan's Anvil: `block/VulcanAnvilBlock`
   (`HellBlocks.VULCAN_ANVIL`, unbreakable, no item; model in gen_models `use_blocks`) and `blood/VulcanAnvil` (a 9x3 chest menu of buttons on the
   blood armour carried or worn: infernal, trim with a vanilla template and material (`ArmorTrim`, materials hard-coded), untrim, mend). Blood armour
   left `trimmable_armor` (gen_models `GEAR_TAGS`) and its item definitions select a trim overlay (`trimmed_armour`); the Hellforge refuses real

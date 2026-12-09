@@ -310,15 +310,15 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     rcon "execute in minecraft:the_nether run forceload add $nx $nz" > /dev/null
   done
   sleep 15
-  for f in forge_ruin slag_heap chain_pillar; do
+  for f in forge_ruin slag_heap chain_pillar vulcan_forge; do
     out=$(rcon "execute in minecraft:the_nether run place feature hellcraft:$f 0 80 0" || true)
     echo "Nether $f: $out"
     echo "$out" | grep -qiE "unknown|can't find|invalid" && { echo "Nether feature hellcraft:$f is missing"; exit 1; }
   done
-  # 3.7: one of Vulcan's forges out in the Nether, built on request (the forge test then checks Vulcan's Anvil in it)
-  vf=$(rcon "hellcraft forge vulcan 1")
+  # 3.7: the forge of Vulcan nearest the middle, a structure generated with the Nether (the forge test then checks Vulcan's Anvil in it)
+  vf=$(rcon "hellcraft forge vulcan")
   echo "$vf"
-  echo "$vf" | grep -q "Vulcan's forge 1 stands at" || { echo "Vulcan's forge 1 could not be built"; exit 1; }
+  echo "$vf" | grep -q "Vulcan's forge stands at" || { echo "No forge of Vulcan near the middle of the Nether"; exit 1; }
   # the Forge of Dis's own map (Phase 6): each region where ForgeGeometry puts it, crust on the Slag Sea's causeways
   forge=$(rcon "hellcraft forge test")
   echo "$forge"
@@ -792,7 +792,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   grep -q "Hellcraft config updated from version 0 to 6" "$LOG" || { echo "Config migration was not logged"; fail=1; }
   [ "$(grep -c "Virgil's Rest (limbo_" "$LOG")" -ge 3 ] || { echo "The Virgil's Rests were not logged"; fail=1; }
   grep -q "The Great Forge of Dis at" "$LOG" || { echo "The Great Forge of Dis was not built"; fail=1; }
-  grep -q "Vulcan's forge 1 of 8 at" "$LOG" || { echo "Vulcan's forge out in the Nether was not built"; fail=1; }
+  grep -qE "Vulcan's forge [0-9]+ at .*\(generated\)" "$LOG" || { grep "Vulcan's forge" "$LOG"; echo "Vulcan's forge out in the Nether was not generated with its ground"; fail=1; }
   grep -q "Guardian slain: vulcan" "$LOG" || { echo "Vulcan was never slain"; fail=1; }
   grep -q "Guardian slain: seraph" "$LOG" || { echo "The Seraph was never beaten"; fail=1; }
   grep -q "The Ascent opens on the summit" "$LOG" || { echo "The Ascent was not built"; fail=1; }

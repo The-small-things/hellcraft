@@ -125,7 +125,8 @@
       "minecraft:red_mushroom_normal",
       "hellcraft:forge_ruin_rare",
       "hellcraft:slag_heap",
-      "hellcraft:chain_pillar"
+      "hellcraft:chain_pillar",
+      "hellcraft:vulcan_forge"
     ]
   ],
   "has_precipitation": false,

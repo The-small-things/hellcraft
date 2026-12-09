@@ -233,7 +233,8 @@ public final class Guide {
 		pages.add(page("THE FORGE OF DIS",
 				"The Nether's Great Forge is at 0, 70, 0, on a mesa in the Slag Sea. The compass points to it. Vulcan, a boss, waits there.",
 				"",
-				"Vulcan has eight more forges out in the Nether, two in each region: domed halls that appear as you come near. "
+				"Vulcan has more forges all through the Nether, however far you go (about one every 450 blocks, like fortresses): "
+						+ "domed halls with four tunnels in. "
 						+ "He wakes in whichever one you walk into, and each sleeps on its own once he's beaten there.",
 				"",
 				"Cross the slag on its crust and keep moving: it cracks and melts if you stand still.",

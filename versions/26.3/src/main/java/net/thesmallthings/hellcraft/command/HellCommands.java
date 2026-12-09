@@ -235,7 +235,7 @@ public final class HellCommands {
 						.then(Commands.argument("boss", StringArgumentType.word())
 								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Arenas.ids(), builder))
 								.executes(ctx -> arena(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()), StringArgumentType.getString(ctx, "boss"), 0))
-								.then(Commands.argument("lair", IntegerArgumentType.integer(0, Math.max(InfernoGeometry.LAIRS_EACH, net.thesmallthings.hellcraft.world.ForgeGeometry.vulcanLairs())))
+								.then(Commands.argument("lair", IntegerArgumentType.integer(0, InfernoGeometry.LAIRS_EACH))
 										.executes(ctx -> arena(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()),
 												StringArgumentType.getString(ctx, "boss"), IntegerArgumentType.getInteger(ctx, "lair")))
 										.then(Commands.argument("players", EntityArgument.players())
@@ -430,23 +430,27 @@ public final class HellCommands {
 									+ GreatForge.center().toShortString() + " in the Nether."), true);
 							return 1;
 						}))
-						// Vulcan's forges out in the Nether (3.7): build lair n and go to its south door
-						.then(Commands.literal("vulcan")
-								.then(Commands.argument("lair", IntegerArgumentType.integer(1, net.thesmallthings.hellcraft.world.ForgeGeometry.OUTER_FORGES))
-										.executes(ctx -> {
-											int k = IntegerArgumentType.getInteger(ctx, "lair");
-											ServerLevel nether = GreatForge.nether(ctx.getSource().getServer());
-											if (nether == null) {
-												ctx.getSource().sendFailure(Component.literal("This server has no Nether."));
-												return 0;
-											}
-											net.thesmallthings.hellcraft.world.VulcanForges.build(ctx.getSource().getServer(), k);
-											BlockPos c = net.thesmallthings.hellcraft.world.VulcanForges.centre(k);
-											if (ctx.getSource().getEntity() instanceof ServerPlayer p) {
-												p.teleportTo(nether, c.getX() + 0.5, c.getY(), c.getZ() + 17.5, java.util.Set.of(), 180.0f, 0.0f, true);
-											}
-											return reply(ctx.getSource(), "Vulcan's forge " + k + " stands at " + c.toShortString() + " in the Nether.");
-										}))))
+						// Vulcan's forges out in the Nether (3.7): the forge nearest you (from the overworld, under where you stand;
+						// from the console, the middle), generated or built if missing, and you sent to its south door
+						.then(Commands.literal("vulcan").executes(ctx -> {
+							CommandSourceStack source = ctx.getSource();
+							ServerLevel nether = GreatForge.nether(source.getServer());
+							if (nether == null) {
+								source.sendFailure(Component.literal("This server has no Nether."));
+								return 0;
+							}
+							double scale = source.getLevel() == nether ? 1.0 : 8.0;
+							int k = net.thesmallthings.hellcraft.world.ForgeGeometry.nearestOuterForge(source.getPosition().x / scale, source.getPosition().z / scale);
+							BlockPos c = k > 0 ? net.thesmallthings.hellcraft.world.VulcanForges.ensure(source.getServer(), k) : null;
+							if (c == null) {
+								source.sendFailure(Component.literal("There is no forge of Vulcan near there."));
+								return 0;
+							}
+							if (source.getEntity() instanceof ServerPlayer p) {
+								p.teleportTo(nether, c.getX() + 0.5, c.getY(), c.getZ() + 17.5, java.util.Set.of(), 180.0f, 0.0f, true);
+							}
+							return reply(source, "Vulcan's forge stands at " + c.toShortString() + " in the Nether (lair " + k + ").");
+						})))
 				.then(Commands.literal("inspect")
 						.then(Commands.argument("player", EntityArgument.player())
 								.executes(ctx -> {

@@ -116,7 +116,8 @@
       "minecraft:weeping_vines",
       "minecraft:crimson_fungi",
       "minecraft:crimson_forest_vegetation",
-      "hellcraft:forge_ruin_rare"
+      "hellcraft:forge_ruin_rare",
+      "hellcraft:vulcan_forge"
     ]
   ],
   "has_precipitation": false,

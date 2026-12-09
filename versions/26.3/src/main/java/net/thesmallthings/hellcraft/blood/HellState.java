@@ -80,7 +80,7 @@ public class HellState extends SavedData {
 	public final Set<String> labyrinths = new HashSet<>();
 	/** The gates whose gatehouse towers have been built (world/Gatehouses). */
 	public final Set<String> gatehouses = new HashSet<>();
-	/** Vulcan's forges in the Nether built so far (world/VulcanForges: "forge:k"), and "great:anvil" once Vulcan's Anvil stands in the Great Forge. */
+	/** "great:anvil" once Vulcan's Anvil stands in the Great Forge (his other forges are a structure generated with the Nether: world/VulcanForges). */
 	public final Set<String> vulcanForges = new HashSet<>();
 	/** The bays of the walls decided (built, or left out) (world/WallRooms). */
 	public final Set<String> wallRooms = new HashSet<>();

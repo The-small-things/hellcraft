@@ -130,7 +130,7 @@ public final class Codex {
 			List.of("The lame god of the forge, who made the thunderbolts Jove hurled at the giants. Dante hears the giant Capaneus "
 							+ "dare Jove to weary all his smiths at the black forge of Mongibello: here, under Hell, that forge is the Great Forge of Dis.",
 					"He made the gods' weapons, and he guards the secret of the Hellforge: beat him and its fire is yours to use.",
-					"He keeps more forges than one: a hall in every region of the Nether, near the middle and out toward the edge, each "
+					"He keeps more forges than one: domed halls all through the Nether, however far it runs, each "
 							+ "with his anvil in it. He wakes in whichever you walk into."),
 			List.of("White flash, white ground: his hammer comes down in front of him. Block it as it lands and he goes down on one knee.",
 					"Red circle, then a purple ring: he leaps and lands on the circle; the shockwave rolls out across the floor. Get out of the "

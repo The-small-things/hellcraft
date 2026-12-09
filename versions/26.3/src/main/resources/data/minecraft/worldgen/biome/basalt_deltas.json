@@ -115,7 +115,8 @@
     [
       "hellcraft:forge_ruin_common",
       "hellcraft:slag_heap",
-      "hellcraft:chain_pillar"
+      "hellcraft:chain_pillar",
+      "hellcraft:vulcan_forge"
     ]
   ],
   "has_precipitation": false,

@@ -678,7 +678,7 @@ The angel at Purgatory's gate keeps two keys, one of gold and one of silver, and
 - **Forge-born:** smiths of Dis (wither skeletons in iron) step out of the fire.
 - **At half health** he drives his hammer into the floor, and from then on the floor's seams (red lines through the middle) burst between his blows.
 
-**Vulcan's forges (3.7).** Vulcan keeps eight more halls out in the Nether, two in each region (one about two fifths of the way to the edge, one about three quarters), each the same domed hall as the Great Forge, built the first time someone comes near (in the Chainlands it stands on a pillar of rock over the abyss). He wakes in whichever forge you walk into, each on its own: beaten in one, he sleeps only there. Every forge, the Great Forge too, holds **Vulcan's Anvil**, a black anvil with glowing seams that can't be broken: right-click it to forge blood armour infernal, trim it or mend it (it works on the blood armour you carry or wear). The forges can't be broken or built on. `/hellcraft forge vulcan <1-8>` builds one and takes you there.
+**Vulcan's forges (3.7).** Vulcan's forges are a structure found throughout the Nether, however far you go, like fortresses: about one in every 450 by 450 blocks (none near the Great Forge), each the same domed hall as the Great Forge, with four tunnels out (in the Chainlands it stands on a pillar of rock over the abyss). They generate with new ground, in the Forge of Dis and in a plain Nether alike; where the ground was explored before, a forge is built the first time someone comes near. He wakes in whichever forge you walk into, each on its own: beaten in one, he sleeps only there. Every forge, the Great Forge too, holds **Vulcan's Anvil**, a black anvil with glowing seams that can't be broken: right-click it to forge blood armour infernal, trim it or mend it (it works on the blood armour you carry or wear). The forges can't be broken or built on. `/hellcraft forge vulcan` takes you to the nearest one.
 
 He drops the usual guardian spoils and returns after 30 minutes. `/hellcraft forge` takes an op there.
 
@@ -952,7 +952,7 @@ When you lose your last heart you are not banned. *There is no more room in hell
 | `/hellcraft guardian <name> summon\|slay\|stop\|status\|attack <a>` | op | Test a circle guardian or Vulcan (26.3; summon wakes it in its lair nearest you) |
 | `/hellcraft cyclops summon\|attack <smash\|boulder\|quake>` | op | Test a Cyclops where you stand (3.0) |
 | `/hellcraft forge test` | op | Check the Forge of Dis's layout (3.0) and Vulcan's forges (3.7) |
-| `/hellcraft forge vulcan <1-8>` | op | Build one of Vulcan's forges out in the Nether and go to its south door (3.7) |
+| `/hellcraft forge vulcan` | op | Go to the south door of the nearest of Vulcan's forges out in the Nether, generating or building it if needed (3.7) |
 | `/hellcraft lifts test` | op | Check that every guardian's lift lands in the next circle, on dry ground |
 | `/hellcraft waymarks test` | op | Check that waymarks can be placed, renamed, shared and removed, and that nobody else can change yours (3.1) |
 | `/hellcraft danger test` | op | Check that red and purple boss blows can't be blocked by shields (3.0) |

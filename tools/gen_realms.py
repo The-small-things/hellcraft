@@ -86,17 +86,20 @@ LAVA_SEA = 32
 
 # Vulcan's smithy (Inferno XIV): the Nether is the workshop of Hell. Blackstone and slag instead of netherrack
 # on the floors of the wastes and the deltas, heaps of slag, chains hanging from the vaults, ruined forges.
-FORGE_FEATURES = ["hellcraft:forge_ruin_common", "hellcraft:forge_ruin_rare", "hellcraft:slag_heap", "hellcraft:chain_pillar"]
+FORGE_FEATURES = ["hellcraft:forge_ruin_common", "hellcraft:forge_ruin_rare", "hellcraft:slag_heap", "hellcraft:chain_pillar",
+                  "hellcraft:vulcan_forge"]
+# Vulcan's forges (3.7, VulcanForgeFeature): a structure throughout the Nether, however far it goes, in every Nether biome
+VULCAN_FORGE = "hellcraft:vulcan_forge"
 
 NETHER_BIOMES = {
     # vanilla id: (new name, features added, fog colour, extra monsters, ambient particle)
-    "nether_wastes": ("The Ash Wastes of Dis", ["hellcraft:forge_ruin_rare", "hellcraft:slag_heap", "hellcraft:chain_pillar"],
+    "nether_wastes": ("The Ash Wastes of Dis", ["hellcraft:forge_ruin_rare", "hellcraft:slag_heap", "hellcraft:chain_pillar", VULCAN_FORGE],
                       "#3b2723", [("minecraft:wither_skeleton", 25, 1, 2)], ("minecraft:white_ash", 0.02)),
-    "basalt_deltas": ("Vulcan's Foundry", ["hellcraft:forge_ruin_common", "hellcraft:slag_heap", "hellcraft:chain_pillar"],
+    "basalt_deltas": ("Vulcan's Foundry", ["hellcraft:forge_ruin_common", "hellcraft:slag_heap", "hellcraft:chain_pillar", VULCAN_FORGE],
                       "#5a2a12", [("minecraft:blaze", 30, 1, 2)], None),
-    "crimson_forest": ("The Bleeding Wood", ["hellcraft:forge_ruin_rare"], "#4a0808", [], ("minecraft:falling_lava", 0.004)),
-    "warped_forest": ("The Cold Forge", ["hellcraft:forge_ruin_rare", "hellcraft:chain_pillar"], "#12302c", [], None),
-    "soul_sand_valley": ("The Valley of Slag", ["hellcraft:forge_ruin_rare", "hellcraft:slag_heap"], "#2a3a3a",
+    "crimson_forest": ("The Bleeding Wood", ["hellcraft:forge_ruin_rare", VULCAN_FORGE], "#4a0808", [], ("minecraft:falling_lava", 0.004)),
+    "warped_forest": ("The Cold Forge", ["hellcraft:forge_ruin_rare", "hellcraft:chain_pillar", VULCAN_FORGE], "#12302c", [], None),
+    "soul_sand_valley": ("The Valley of Slag", ["hellcraft:forge_ruin_rare", "hellcraft:slag_heap", VULCAN_FORGE], "#2a3a3a",
                          [("minecraft:wither_skeleton", 15, 1, 2)], None),
 }
 
@@ -105,6 +108,8 @@ NETHER_PLACED = {
     "forge_ruin_rare": placed("hellcraft:forge_ruin", rarity(18), IN_SQUARE, height(LAVA_SEA + 4, 110), BIOME),
     "slag_heap": placed("hellcraft:slag_heap", count(2), IN_SQUARE, height(LAVA_SEA + 2, 110), BIOME),
     "chain_pillar": placed("hellcraft:chain_pillar", count(3), IN_SQUARE, height(50, 115), BIOME),
+    # once per chunk: each chunk builds its part of any forge from ForgeGeometry.vulcanForgeAt
+    "vulcan_forge": placed(VULCAN_FORGE, IN_SQUARE, BIOME),
 }
 
 
@@ -159,7 +164,7 @@ def nether():
 
     for name, pf in NETHER_PLACED.items():
         write(os.path.join(HC, "worldgen", "placed_feature", name + ".json"), pf)
-    for name in ("forge_ruin", "slag_heap", "chain_pillar"):
+    for name in ("forge_ruin", "slag_heap", "chain_pillar", "vulcan_forge"):
         write(os.path.join(HC, "worldgen", "feature", name + ".json"), {"type": "hellcraft:" + name})
     return {"biome.minecraft." + b: v[0] for b, v in NETHER_BIOMES.items()}
 
@@ -184,23 +189,23 @@ FORGE_REGIONS = {
     "foundry_halls": ("nether_wastes", "The Foundry Halls", "#3a2420", ("minecraft:lava", 0.0006),
                       [("minecraft:blaze", 40, 1, 2), ("minecraft:wither_skeleton", 30, 1, 2), ("minecraft:magma_cube", 30, 1, 3),
                        ("minecraft:zombified_piglin", 50, 2, 4)], [("minecraft:strider", 30, 1, 2)], True,
-                      ["hellcraft:forge_ruin_common", "hellcraft:foundry_pillar"], []),
+                      ["hellcraft:forge_ruin_common", "hellcraft:foundry_pillar", VULCAN_FORGE], []),
     "chainlands": ("nether_wastes", "The Chainlands", "#262c38", ("minecraft:ash", 0.02),
                    [("minecraft:ghast", 50, 1, 1), ("minecraft:blaze", 20, 1, 2)], [("minecraft:strider", 40, 1, 2)], False,
-                   ["hellcraft:chained_island"], []),
+                   ["hellcraft:chained_island", VULCAN_FORGE], []),
     "ash_wastes": ("nether_wastes", "The Ash Wastes", "#5a5550", ("minecraft:white_ash", 0.12),
                    [("minecraft:skeleton", 30, 1, 3), ("minecraft:wither_skeleton", 20, 1, 2), ("minecraft:ghast", 30, 1, 1),
                     ("minecraft:piglin", 40, 2, 4), ("minecraft:zombified_piglin", 40, 2, 4), ("minecraft:enderman", 5, 1, 2)], [], True,
-                   ["hellcraft:forge_ruin_rare", "hellcraft:slag_heap_rare"], []),
+                   ["hellcraft:forge_ruin_rare", "hellcraft:slag_heap_rare", VULCAN_FORGE], []),
     "cyclops_quarries": ("nether_wastes", "The Cyclops Quarries", "#5a2a18", ("minecraft:white_ash", 0.02),
                          [("minecraft:wither_skeleton", 30, 1, 2), ("minecraft:zombified_piglin", 40, 2, 4), ("minecraft:magma_cube", 20, 1, 2)],
-                         [], True, ["hellcraft:cyclops_camp", "hellcraft:slag_heap_rare"], []),
+                         [], True, ["hellcraft:cyclops_camp", "hellcraft:slag_heap_rare", VULCAN_FORGE], []),
 }
 # one global order for the forge features of step 9
 FORGE_ORDER = ["hellcraft:forge_ruin_common", "hellcraft:forge_ruin_rare", "hellcraft:slag_heap", "hellcraft:chain_pillar",
                "hellcraft:slag_heap_rare",
-               "hellcraft:slag_crust", "hellcraft:foundry_pillar", "hellcraft:chained_island", "hellcraft:cyclops_camp"]
-FORGE_FEATURE_TYPES = ["slag_crust", "foundry_pillar", "chained_island", "cyclops_camp"]
+               "hellcraft:slag_crust", "hellcraft:foundry_pillar", "hellcraft:chained_island", "hellcraft:cyclops_camp", VULCAN_FORGE]
+FORGE_FEATURE_TYPES = ["slag_crust", "foundry_pillar", "chained_island", "cyclops_camp", "vulcan_forge"]
 FORGE_PLACED = {
     # once per chunk: each feature finds its own spots in the chunk from ForgeGeometry
     name: placed("hellcraft:" + name, IN_SQUARE, BIOME) for name in FORGE_FEATURE_TYPES

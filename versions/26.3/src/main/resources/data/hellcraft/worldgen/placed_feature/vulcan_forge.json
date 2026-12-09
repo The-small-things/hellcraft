@@ -1,0 +1,11 @@
+{
+  "feature": "hellcraft:vulcan_forge",
+  "placement": [
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * /hellcraft arena &lt;boss&gt; [lair] [players]: takes players to the edge of a boss's arena, just outside it, facing in,
  * so a test starts when they step in (op only). The guardians of Hell go to the nearest of their four lairs (or the one
- * named, 1 to 4); Vulcan to the nearest of his forges (or the one named: 1 the Great Forge, 2 to 9 those out in the Nether), the Seraph to the Primum Mobile (letting them that far into Paradiso), and
+ * named, 1 to 4); Vulcan to the nearest of his forges (or the one named: 1 the Great Forge, 2 the nearest out in the Nether), the Seraph to the Primum Mobile (letting them that far into Paradiso), and
  * Lucifer to the rim of his pit.
  */
 public final class Arenas {
@@ -65,14 +65,18 @@ public final class Arenas {
 			if (nether == null) {
 				return "This server has no Nether.";
 			}
-			// lair 1 is the Great Forge, 2 and up his forges out in the Nether (VulcanForges); 0 the nearest
-			int k = lair >= 1 && lair <= ForgeGeometry.vulcanLairs() ? lair - 1
-					: player.level() == nether ? ForgeGeometry.nearestVulcanForge(player.getX(), player.getZ()) : 0;
-			VulcanForges.build(server, k);
-			BlockPos c = VulcanForges.centre(k);
+			// lair 1 is the Great Forge, 2 (or more) the forge out in the Nether nearest them (VulcanForges), 0 whichever is nearest;
+			// from outside the Nether, measured from under where they stand
+			boolean there = player.level() == nether;
+			double nx = there ? player.getX() : player.getX() / 8.0;
+			double nz = there ? player.getZ() : player.getZ() / 8.0;
+			int k = lair == 1 ? 0 : lair >= 2 ? ForgeGeometry.nearestOuterForge(nx, nz) : there ? ForgeGeometry.nearestVulcanForge(nx, nz) : 0;
+			BlockPos c = VulcanForges.ensure(server, k);
+			if (c == null) {
+				return "There is no forge of Vulcan near there.";
+			}
 			player.teleportTo(nether, c.getX() + 0.5, c.getY(), c.getZ() + 0.5 + EDGE, Set.of(), 180.0f, 0.0f, true);
-			return "Sent " + name(player) + " to " + (k == 0 ? "the Great Forge" : "Vulcan's forge " + k + " of " + ForgeGeometry.OUTER_FORGES)
-					+ " (walk to its middle to wake Vulcan).";
+			return "Sent " + name(player) + " to " + VulcanForges.describe(nether, k) + " (walk to its middle to wake Vulcan).";
 		}
 		if (g.inParadiso()) {
 			ServerLevel paradiso = Paradiso.level(server);
