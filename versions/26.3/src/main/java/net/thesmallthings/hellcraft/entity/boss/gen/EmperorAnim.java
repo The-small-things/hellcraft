@@ -30,7 +30,14 @@ public enum EmperorAnim implements BossAnim {
 	WEEP(80, false, Map.of("weep", 30)),
 	REVEAL(120, false, Map.of("open", 50, "roar", 80)),
 	HURT(8, false, Map.of()),
-	DEATH(120, false, Map.of("freeze", 60));
+	DEATH(120, false, Map.of("freeze", 60)),
+	ICEFALL(44, false, Map.of("shake", 10)),
+	CLAP_WINGS(75, false, Map.of("rise", 6, "clap", 26, "beat", 47, "lift", 56)),
+	SLAM_WINGS_RIGHT(86, false, Map.of("slam", 24, "beat", 48, "lift", 72)),
+	SLAM_WINGS_LEFT(86, false, Map.of("slam", 24, "beat", 48, "lift", 72)),
+	SLAM_BOTH_WEEP(86, false, Map.of("slam", 27, "weep", 30, "lift", 72)),
+	BITE_SLAM_RIGHT(98, false, Map.of("flash", 15, "bite", 23, "slam", 36, "rise", 64, "lift", 84)),
+	BITE_SLAM_LEFT(98, false, Map.of("flash", 15, "bite", 23, "slam", 36, "rise", 64, "lift", 84));
 
 	public final int ticks;
 	public final boolean looping;

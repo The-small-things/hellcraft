@@ -21,7 +21,8 @@ public enum PhlegyasAnim implements BossAnim {
 	PHASE(60, false, Map.of("roar", 16, "slam", 48)),
 	INTRO(120, false, Map.of("rise", 16, "roar", 86)),
 	HURT(7, false, Map.of()),
-	DEATH(72, false, Map.of("sink", 36));
+	DEATH(72, false, Map.of("sink", 36)),
+	HANDS(52, false, Map.of("plant", 20, "rise", 30));
 
 	public final int ticks;
 	public final boolean looping;

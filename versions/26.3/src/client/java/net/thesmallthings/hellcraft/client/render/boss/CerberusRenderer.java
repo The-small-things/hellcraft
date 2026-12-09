@@ -67,6 +67,9 @@ public class CerberusRenderer extends MobRenderer<CerberusEntity, CerberusRender
 
 	@Override
 	protected int getModelTint(CerberusRenderState state) {
+		if (state.warning == BossEntity.Warning.RED) {
+			return BossTint.red(state.ageInTicks);
+		}
 		if (state.warning != BossEntity.Warning.PURPLE) {
 			return -1;
 		}

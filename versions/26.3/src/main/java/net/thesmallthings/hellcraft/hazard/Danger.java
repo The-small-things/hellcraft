@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.net.DangerPayload;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The danger language (P6): the same colours mean the same thing on every boss.
@@ -149,8 +150,36 @@ public final class Danger {
 		}
 	}
 
+	/** The first red or purple blow the marks sent inside {@link #watch} warned of: its colour, and how long until it lands. */
+	public record Watched(Colour colour, int warnTicks) {
+	}
+
+	@Nullable
+	private static Watched[] watching;
+
+	/**
+	 * Runs `action` and returns the soonest red or purple blow its marks warned of (null if none): a boss shows that colour on
+	 * its body while it winds up (GuardianFight.telegraph). warnTicks are as asked, before {@link #stretched}.
+	 */
+	@Nullable
+	public static Watched watch(Runnable action) {
+		Watched[] before = watching;
+		Watched[] box = new Watched[1];
+		watching = box;
+		try {
+			action.run();
+		} finally {
+			watching = before;
+		}
+		return box[0];
+	}
+
 	private static int send(ServerLevel level, Colour colour, Shape shape, Vec3 at, double size, double width, double angle, int warnTicks,
 							Entity follow, int followTicks) {
+		if (watching != null && colour != Colour.WHITE && shape != Shape.CLEAR && warnTicks > 0
+				&& (watching[0] == null || warnTicks < watching[0].warnTicks())) {
+			watching[0] = new Watched(colour, warnTicks);
+		}
 		warnTicks = (int) Math.round(warnTicks * stretch);
 		followTicks = (int) Math.round(followTicks * stretch);
 		int id = nextId++;

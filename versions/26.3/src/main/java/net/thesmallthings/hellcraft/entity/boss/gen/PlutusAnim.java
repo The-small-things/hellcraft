@@ -21,7 +21,8 @@ public enum PlutusAnim implements BossAnim {
 	PHASE(64, false, Map.of("roar", 28, "mint", 44)),
 	INTRO(120, false, Map.of("rise", 16, "roar", 68)),
 	HURT(7, false, Map.of()),
-	DEATH(72, false, Map.of("fall", 36));
+	DEATH(72, false, Map.of("fall", 36)),
+	COINS(52, false, Map.of("roll", 30));
 
 	public final int ticks;
 	public final boolean looping;

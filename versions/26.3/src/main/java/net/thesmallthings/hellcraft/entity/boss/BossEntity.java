@@ -41,7 +41,9 @@ public abstract class BossEntity extends Monster {
 		/** A white flash: block with your shield now. A block in time staggers the boss. */
 		WHITE,
 		/** Purple: this can't be blocked. Jump or dodge. */
-		PURPLE
+		PURPLE,
+		/** Red: a red blow is winding up (get out of the red on the ground). The model pulses red until it lands. */
+		RED
 	}
 
 	private int sequence;

@@ -190,7 +190,25 @@ final class FuriesFight extends GuardianFight {
 	/** The next Fury in turn (they take it in turns to come down). */
 	private FuryEntity next(Mob body) {
 		List<FuryEntity> all = furies(body);
-		return all.get(cycle % all.size());
+		FuryEntity fury = all.get(cycle % all.size());
+		lastFury = fury;
+		return fury;
+	}
+
+	/** The Fury whose blow is winding up (the one that glows its colour), or null when they all strike. */
+	@Nullable
+	private FuryEntity lastFury;
+
+	@Override
+	protected void telegraph(Mob body, @Nullable Danger.Watched blow) {
+		if (lastFury != null && lastFury.isAlive()) {
+			super.telegraph(lastFury, blow);
+			lastFury = null;
+			return;
+		}
+		for (FuryEntity f : furies(body)) {
+			super.telegraph(f, blow);
+		}
 	}
 
 	// ------------------------------------------------------------------ the attacks
@@ -280,6 +298,7 @@ final class FuriesFight extends GuardianFight {
 
 	/** Tears of Blood: red circles under every soul (and a few more). Move. */
 	private int tear(Mob body) {
+		lastFury = null;
 		int tear = FuryAnim.TEAR.at("tear");
 		for (FuryEntity f : furies(body)) {
 			f.play(FuryAnim.TEAR);

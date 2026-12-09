@@ -99,6 +99,9 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 	/** A purple pulse: this one can't be blocked. */
 	@Override
 	protected int getModelTint(AnimatedBossRenderState state) {
+		if (state.warning == BossEntity.Warning.RED) {
+			return BossTint.red(state.ageInTicks);
+		}
 		if (state.warning != BossEntity.Warning.PURPLE) {
 			return -1;
 		}

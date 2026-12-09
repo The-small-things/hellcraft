@@ -22,7 +22,8 @@ public enum VulcanAnim implements BossAnim {
 	PHASE(64, false, Map.of("plunge", 24, "roar", 46)),
 	INTRO(100, false, Map.of("clang", 12, "clang2", 28, "clang3", 44, "roar", 72)),
 	HURT(8, false, Map.of()),
-	DEATH(68, false, Map.of("fall", 40));
+	DEATH(68, false, Map.of("fall", 40)),
+	SEAMS(48, false, Map.of("strike", 23));
 
 	public final int ticks;
 	public final boolean looping;

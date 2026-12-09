@@ -69,6 +69,9 @@ public class MinosRenderer extends MobRenderer<MinosEntity, MinosRenderState, Mi
 	/** A purple pulse: this one can't be blocked. */
 	@Override
 	protected int getModelTint(MinosRenderState state) {
+		if (state.warning == BossEntity.Warning.RED) {
+			return BossTint.red(state.ageInTicks);
+		}
 		if (state.warning != BossEntity.Warning.PURPLE) {
 			return -1;
 		}

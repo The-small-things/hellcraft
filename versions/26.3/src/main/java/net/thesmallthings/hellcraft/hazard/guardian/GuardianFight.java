@@ -369,7 +369,9 @@ public abstract class GuardianFight {
 		List<LivingEntity> targets = targets();
 		if (--cooldown <= 0 && !targets.isEmpty()) {
 			windUp(body);
-			int next = nextAttack(body, targets);
+			int[] chosen = new int[1];
+			telegraph(body, Danger.watch(() -> chosen[0] = nextAttack(body, targets)));
+			int next = chosen[0];
 			cooldown = Math.max(20, unbound ? (int) (next * 0.8) : next);
 		}
 	}
@@ -382,12 +384,30 @@ public abstract class GuardianFight {
 		}
 		windUp(body);
 		int[] result = new int[1];
-		Danger.stretched(1.0 / pace(), () -> result[0] = perform(attack, body, targets.get(0)));
+		Danger.stretched(1.0 / pace(), () -> telegraph(body, Danger.watch(() -> result[0] = perform(attack, body, targets.get(0)))));
 		int next = result[0];
 		if (next > 0) {
 			cooldown = next;
 		}
 		return next >= 0;
+	}
+
+	/**
+	 * The danger language on the body (P6): while a red blow winds up the boss's model pulses red, while a purple one does it
+	 * pulses purple, until the first of them lands, so every blow reads from the boss itself as well as from the ground. An
+	 * attack that sets its own warning (a white flash, a purple spin) keeps it.
+	 */
+	protected void telegraph(Mob body, @Nullable Danger.Watched blow) {
+		if (blow == null || !(body instanceof BossEntity boss) || boss.warning() != BossEntity.Warning.NONE) {
+			return;
+		}
+		BossEntity.Warning tint = blow.colour() == Danger.Colour.PURPLE ? BossEntity.Warning.PURPLE : BossEntity.Warning.RED;
+		boss.warn(tint);
+		schedule(blow.warnTicks(), () -> {
+			if (boss.isAlive() && boss.warning() == tint) {
+				boss.warn(BossEntity.Warning.NONE);
+			}
+		});
 	}
 
 	/** Each fighter when the guardian falls, after their spoils: for what a guardian gives besides (the Seraph's Halo). */

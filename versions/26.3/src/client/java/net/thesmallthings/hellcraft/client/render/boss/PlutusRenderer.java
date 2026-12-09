@@ -68,6 +68,9 @@ public class PlutusRenderer extends MobRenderer<PlutusEntity, PlutusRenderState,
 
 	@Override
 	protected int getModelTint(PlutusRenderState state) {
+		if (state.warning == BossEntity.Warning.RED) {
+			return BossTint.red(state.ageInTicks);
+		}
 		if (state.warning != BossEntity.Warning.PURPLE) {
 			return -1;
 		}

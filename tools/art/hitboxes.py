@@ -55,13 +55,17 @@ HITBOXES = {
         ],
     },
     # Lucifer's true form: not hit boxes of their own (he is hurt only through his weak points, EmperorWeakPoint), but where his
-    # hands and faces are in every animation, so a weak point sits on the hand or face the model shows (EmperorEntity.bone)
+    # hands, faces and wings are in every animation, so a weak point sits on the hand or face the model shows and the tells of
+    # his blows rise from the part that strikes (EmperorEntity.bone)
     "emperor": {
         "scale": 5.0,
         "parts": [
             ("right_hand", "right_arm", {"cubes": ["right_hand", "right_claws", "right_wrist"], "size": (7.0, 7.0)}),
             ("left_hand", "left_arm", {"cubes": ["left_hand", "left_claws", "left_wrist"], "size": (7.0, 7.0)}),
             ("face", "head", {"children": True, "size": (7.0, 7.0)}),
+            # the middle of each side's three wings: where the tells of his wingbeat and icefall gather (EmperorAttacks)
+            ("right_wing", "right_wing1", {"size": (8.0, 8.0)}),
+            ("left_wing", "left_wing1", {"size": (8.0, 8.0)}),
         ],
     },
 }
