@@ -9,9 +9,10 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 /**
  * A player starts a combat move, for everyone who can see them (the one who made it has already begun: the client plays
  * its own rolls and swings at once): the player's entity id, the move (a PlayerMovesAnim ordinal), the way it goes
- * (flat in the world; a roll's direction) and how fast it plays (1 = as made).
+ * (flat in the world; a roll's direction), how fast it plays (1 = as made) and how far into it it begins (ticks of its
+ * own clock: a light swing leaves out its wind-up).
  */
-public record MovePayload(int entity, int move, float x, float z, float speed) implements CustomPacketPayload {
+public record MovePayload(int entity, int move, float x, float z, float speed, float start) implements CustomPacketPayload {
 	public static final Type<MovePayload> TYPE = new Type<>(HellcraftMod.id("move"));
 	public static final StreamCodec<ByteBuf, MovePayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, MovePayload::entity,
@@ -19,6 +20,7 @@ public record MovePayload(int entity, int move, float x, float z, float speed) i
 			ByteBufCodecs.FLOAT, MovePayload::x,
 			ByteBufCodecs.FLOAT, MovePayload::z,
 			ByteBufCodecs.FLOAT, MovePayload::speed,
+			ByteBufCodecs.FLOAT, MovePayload::start,
 			MovePayload::new);
 
 	@Override

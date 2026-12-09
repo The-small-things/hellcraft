@@ -137,7 +137,12 @@ public final class Combat {
 
 	/** Shows a move on a player's body to everyone watching, and to the player too unless they began it themselves. */
 	public static void show(ServerPlayer player, PlayerMovesAnim move, float x, float z, float speed, boolean toSelf) {
-		MovePayload payload = new MovePayload(player.getId(), move.ordinal(), x, z, speed);
+		show(player, move, x, z, speed, toSelf, 0);
+	}
+
+	/** The same, begun `start` ticks into the move (a light swing leaves out its wind-up). */
+	public static void show(ServerPlayer player, PlayerMovesAnim move, float x, float z, float speed, boolean toSelf, float start) {
+		MovePayload payload = new MovePayload(player.getId(), move.ordinal(), x, z, speed, start);
 		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
 			if (watcher != player && ServerPlayNetworking.canSend(watcher, MovePayload.TYPE)) {
 				ServerPlayNetworking.send(watcher, payload);

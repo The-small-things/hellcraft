@@ -123,7 +123,8 @@ public final class CombatClient {
 		}
 		PlayerMovesAnim move = moves[payload.move()];
 		float heading = payload.x() == 0 && payload.z() == 0 ? Float.NaN : (float) (Mth.atan2(-payload.x(), payload.z()) * Mth.RAD_TO_DEG);
-		PlayerAnimator.of(entity).play(move, payload.speed(), heading, move == PlayerMovesAnim.PARRY ? 1.0f : 2.0f, move == PlayerMovesAnim.ROLL ? 3.0f : 4.0f);
+		PlayerAnimator.of(entity).play(move, payload.speed(), heading, move == PlayerMovesAnim.PARRY ? 1.0f : payload.start() > 0 ? 1.5f : 2.0f,
+				move == PlayerMovesAnim.ROLL ? 3.0f : 4.0f, Math.max(0, payload.start()));
 		if (move == PlayerMovesAnim.ROLL && entity != client.player) {
 			net.thesmallthings.hellcraft.combat.RollShape.start((Player) entity);
 		}

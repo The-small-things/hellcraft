@@ -21,7 +21,6 @@ import net.thesmallthings.hellcraft.combat.Swing;
 import net.thesmallthings.hellcraft.combat.WeaponClass;
 import net.thesmallthings.hellcraft.entity.boss.BossPart;
 import net.thesmallthings.hellcraft.entity.boss.EmperorWeakPoint;
-import net.thesmallthings.hellcraft.net.CombatPayload;
 import net.thesmallthings.hellcraft.net.SwingPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import org.jetbrains.annotations.Nullable;
@@ -31,12 +30,11 @@ import org.jetbrains.annotations.Nullable;
  * has moves in hand, the attack key no longer pokes at whatever is under the crosshair: it swings.
  *
  * <ul>
- *     <li><b>A click</b> starts the next light move of the chain the moment the key comes up (the wind-up plays here and
- *     now; the server is told and lands the blow when the animation does).</li>
+ *     <li><b>A click</b> starts the next light move of the chain at once, its wind-up left out (Moveset.Move.lead): the blow
+ *     lands on the very next tick, here and on the server.</li>
  *     <li><b>Clicking again</b> during a move queues the next, which begins the moment this one frees it: a combo.</li>
- *     <li><b>Holding</b> the key {@link Swing#CHARGE_AT} ticks is the heavy move (if there is stamina for it), begun
- *     straight away and a little way into its wind-up to make up the wait: no light move starts first. With no stamina,
- *     holding just keeps the chain going.</li>
+ *     <li><b>Holding</b> the key {@link Swing#CHARGE_AT} ticks turns the light move's recovery into the heavy move (if there
+ *     is stamina for it), which keeps its whole wind-up and hits harder. With no stamina, holding just keeps the chain going.</li>
  *     <li>Looking at a block with nothing to fight in front of you, the key mines as it always did.</li>
  * </ul>
  */
@@ -52,24 +50,22 @@ public final class SwingControl {
 	/** Ticks into the move, on the move's own clock (a faster weapon's pass sooner). */
 	private static float time;
 	private static float pace = 1;
-	/**
-	 * A press not yet turned into a move: it is a light one once the key comes up, the heavy once it has been down
-	 * {@link Swing#CHARGE_AT} ticks. Mid-move it waits for the move to free the next.
-	 */
+	/** A click made mid-move, before the move freed the next: it swings the moment it does. */
 	private static boolean pressed;
-	/** Ticks the key has stayed down since the press. */
+	/** Ticks the key has stayed down since that queued click. */
 	private static int pressHeld;
-	/** The key came up since the press. */
+	/** The key came up since the queued click. */
 	private static boolean pressUp;
-	/** Ticks the press has waited with nothing playing (made up by starting a heavy that far in). */
-	private static int idleWait;
+	/** The key has stayed down since the press that began the light move now playing: held long enough, it becomes the heavy. */
+	private static boolean charging;
+	private static int chargeHeld;
 	/** After a heavy move the key must come up before holding it does anything again. */
 	private static boolean spent;
 	@Nullable
 	private static Moveset.Move last;
 	private static int sinceLast = 1000;
 
-	/** A move is playing or a press is being decided: the attack key isn't vanilla's for now (no mining what's behind the target). */
+	/** A move is playing or a press is queued: the attack key isn't vanilla's for now (no mining what's behind the target). */
 	public static boolean busy() {
 		return current != null || pressed;
 	}
@@ -103,6 +99,7 @@ public final class SwingControl {
 		current = null;
 		last = null;
 		pressed = false;
+		charging = false;
 		sinceLast = 1000;
 		spent = false;
 		fresh = 0;
@@ -112,9 +109,10 @@ public final class SwingControl {
 	/** A roll or a raised guard takes over. */
 	public static void cancel() {
 		pressed = false;
+		charging = false;
 		if (current != null) {
 			// past its blow, the server keeps the move until its combo window (cut in the wind-up, it lets it go at once)
-			fresh = time >= current.hitTick() ? Math.max(0, Mth.ceil((current.nextTick() - 2 - time) / pace)) : 0;
+			fresh = time >= current.hitTick() ? Math.max(0, Mth.ceil((current.window() - 2 - time) / pace)) : 0;
 			freshQueued = false;
 			last = null;
 			current = null;
@@ -145,63 +143,70 @@ public final class SwingControl {
 				freshQueued = true;
 				return true;
 			}
+			Moveset.Move next = last != null && sinceLast <= Swing.CHAIN_GRACE ? moves.after(last) : moves.light.get(0);
+			light(mc, moves, next, 2.0f, 0, !mc.options.keyAttack.isDown());
+			return true;
 		}
-		// a light move or the heavy: that depends on how long the key stays down (mid-move, a click queues the next)
+		if (!current.heavy() && time >= current.window()) {
+			// the move has freed the next: it begins now
+			light(mc, moves, moves.after(current), 3.0f, 0, !mc.options.keyAttack.isDown());
+			return true;
+		}
+		// mid-move: it waits for the move to free the next
 		pressed = true;
 		pressHeld = 0;
 		pressUp = !mc.options.keyAttack.isDown();
-		idleWait = 0;
-		if (current == null) {
-			resolve(mc, moves);
-		}
 		return true;
 	}
 
-	/**
-	 * Turns the press into a move if it can be told yet: the next light move once the key is up, the heavy once it has been
-	 * held long enough (with no stamina for a heavy, a light move at once). Returns true if a move began.
-	 */
-	private static boolean resolve(Minecraft mc, Moveset moves) {
-		LocalPlayer player = mc.player;
-		Moveset.Move next = current != null ? moves.after(current) : last != null && sinceLast <= Swing.CHAIN_GRACE ? moves.after(last) : moves.light.get(0);
-		float blend = current != null ? 3.0f : 2.0f;
-		CombatPayload rules = Combat.rules(true);
-		boolean canHeavy = player.hasInfiniteMaterials() || StaminaHud.stamina() >= rules.heavyCost();
-		if (pressUp || !canHeavy) {
-			// a tap: the next light move. With no stamina for a heavy there's nothing to wait for: the chain goes on (and goes
-			// on while the key stays down)
-			pressed = false;
-			begin(mc, moves, next, blend, 0);
-			return true;
-		}
-		if (pressHeld < Swing.CHARGE_AT) {
-			return false;
-		}
-		if (current != null && current.heavy()) {
-			// one heavy after another: the second once the first is over
-			return false;
-		}
-		if (!player.hasInfiniteMaterials()) {
-			StaminaHud.predict(rules.heavyCost());
-		}
+	/** The next light move, its blow on the very next tick; the key still down may yet turn it into the heavy. */
+	private static void light(Minecraft mc, Moveset moves, Moveset.Move move, float blendIn, int held, boolean up) {
 		pressed = false;
-		spent = true;
-		begin(mc, moves, moves.heavy, 3.0f, Math.min(idleWait, Swing.HEAVY_SKIP));
-		return true;
+		begin(mc, moves, move, blendIn);
+		charging = !up;
+		chargeHeld = held;
 	}
 
-	private static void begin(Minecraft mc, Moveset moves, Moveset.Move move, float blendIn, int skip) {
+	private static void heavy(Minecraft mc, Moveset moves) {
+		if (!mc.player.hasInfiniteMaterials()) {
+			StaminaHud.predict(Combat.rules(true).heavyCost());
+		}
+		spent = true;
+		begin(mc, moves, moves.heavy, 3.0f);
+	}
+
+	private static boolean canHeavy(LocalPlayer player) {
+		return player.hasInfiniteMaterials() || StaminaHud.stamina() >= Combat.rules(true).heavyCost();
+	}
+
+	private static void begin(Minecraft mc, Moveset moves, Moveset.Move move, float blendIn) {
 		LocalPlayer player = mc.player;
 		set = moves;
 		current = move;
 		weapon = player.getMainHandItem();
-		time = skip;
 		pace = moves.pace(player);
-		PlayerAnimator.of(player).play(move.anim(), pace, Float.NaN, blendIn, 4.0f, skip);
-		ClientPlayNetworking.send(new SwingPayload(move.anim().ordinal(), skip));
+		float lead = move.lead(pace);
+		time = lead;
+		PlayerAnimator.of(player).play(move.anim(), pace, Float.NaN, lead > 0 ? Math.min(blendIn, 1.5f) : blendIn, 4.0f, lead);
+		ClientPlayNetworking.send(new SwingPayload(move.anim().ordinal(), 0));
 		player.resetAttackStrengthTicker();
 		if (mc.gameMode != null) {
 			mc.gameMode.stopDestroyBlock();
+		}
+		if (time >= move.swingTick()) {
+			// the wind-up was left out: the swish and the step into the blow come with the click
+			swish(player, move);
+		}
+	}
+
+	/** The weapon starts forward: the swish, and the step into the blow. */
+	private static void swish(LocalPlayer player, Moveset.Move move) {
+		player.playSound(move.heavy() ? HellSounds.COMBAT_SWING_HEAVY.value() : HellSounds.COMBAT_SWING_LIGHT.value(), move.heavy() ? 0.8f : 0.55f,
+				0.95f + player.getRandom().nextFloat() * 0.1f);
+		if (move.lunge() > 0 && player.onGround() && !player.isShiftKeyDown()) {
+			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+			Vec3 v = player.getDeltaMovement();
+			player.setDeltaMovement(v.x - Mth.sin(yaw) * move.lunge(), v.y, v.z + Mth.cos(yaw) * move.lunge());
 		}
 	}
 
@@ -218,6 +223,13 @@ public final class SwingControl {
 				pressUp = true;
 			}
 		}
+		if (charging) {
+			if (down) {
+				chargeHeld++;
+			} else {
+				charging = false;
+			}
+		}
 		if (current == null) {
 			if (sinceLast < 1000) {
 				sinceLast++;
@@ -232,8 +244,15 @@ public final class SwingControl {
 					pressed = false;
 					return;
 				}
-				idleWait++;
-				resolve(mc, moves);
+				Moveset.Move next = last != null && sinceLast <= Swing.CHAIN_GRACE ? moves.after(last) : moves.light.get(0);
+				light(mc, moves, next, 2.0f, pressHeld, pressUp);
+			} else if (charging && chargeHeld >= Swing.CHARGE_AT) {
+				// a quick weapon's light move ended before the key had been held long enough: the heavy follows it now
+				charging = false;
+				Moveset moves = player == null ? null : Moveset.of(player.getMainHandItem());
+				if (moves != null && player.isAlive() && !player.isUsingItem() && !RollControl.busy() && !spent && canHeavy(player)) {
+					heavy(mc, moves);
+				}
 			}
 			return;
 		}
@@ -243,30 +262,30 @@ public final class SwingControl {
 		}
 		float before = time;
 		time += pace;
-		// the weapon starts forward: the swish, and the step into the blow
 		if (before < current.swingTick() && time >= current.swingTick()) {
-			player.playSound(current.heavy() ? HellSounds.COMBAT_SWING_HEAVY.value() : HellSounds.COMBAT_SWING_LIGHT.value(), current.heavy() ? 0.8f : 0.55f,
-					0.95f + player.getRandom().nextFloat() * 0.1f);
-			if (current.lunge() > 0 && player.onGround() && !player.isShiftKeyDown()) {
-				float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-				Vec3 v = player.getDeltaMovement();
-				player.setDeltaMovement(v.x - Mth.sin(yaw) * current.lunge(), v.y, v.z + Mth.cos(yaw) * current.lunge());
-			}
+			swish(player, current);
 		}
 		// the blow lands: feel it now, as the animation shows it, not a round trip later when the server says so
 		if (before < current.hitTick() && time >= current.hitTick() && (aimedAtSomething(mc) || somethingToFight(player, current))) {
 			HitFeel.predict(current.heavy());
 		}
-		if (time >= current.nextTick()) {
+		// held: the light move begun on the press gives way to the heavy (which winds up in full)
+		if (charging && !current.heavy() && chargeHeld >= Swing.CHARGE_AT) {
+			charging = false;
+			if (!spent && canHeavy(player)) {
+				heavy(mc, set);
+				return;
+			}
+		}
+		if (time >= current.window()) {
 			if (pressed) {
-				// a click queued mid-move: the next light move, or the heavy if the key is still held
-				if (resolve(mc, set)) {
-					return;
-				}
-				idleWait++;
-			} else if (down && !spent && !current.heavy()) {
+				// a click queued mid-move: the next light move (held, it may yet become the heavy)
+				light(mc, set, set.after(current), 3.0f, pressHeld, pressUp);
+				return;
+			}
+			if (down && !spent && !charging && !current.heavy()) {
 				// the key held with no stamina for a heavy: the chain goes on
-				begin(mc, set, set.after(current), 3.0f, 0);
+				light(mc, set, set.after(current), 3.0f, 0, true);
 				return;
 			}
 		}

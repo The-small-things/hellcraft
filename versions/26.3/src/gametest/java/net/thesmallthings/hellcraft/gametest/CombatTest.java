@@ -303,22 +303,28 @@ public class CombatTest implements FabricClientGameTest {
 		world.getServer().runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 0 0");
 		world.getServer().runCommand("execute at Player0 run summon minecraft:husk ~ ~ ~2.4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],CustomName:\"cut\"}");
 		context.waitTicks(40);
+		// a light cut has no wind-up any more (its blow lands on the next tick): cut the heavy short instead, in its wind-up
+		context.getInput().holdKey(options -> options.keyAttack);
+		boolean heavyBegan = false;
+		for (int t = 1; t <= 12 && !heavyBegan; t++) {
+			context.waitTicks(1);
+			heavyBegan = playing(context) == PlayerMovesAnim.SWORD_HEAVY;
+		}
+		context.getInput().releaseKey(options -> options.keyAttack);
+		if (!heavyBegan) {
+			throw new AssertionError("the held key should have begun the heavy blow, not " + playing(context));
+		}
 		float before = world.getServer().computeOnServer(server -> {
 			for (var e : server.overworld().getEntities(EntityTypes.HUSK, h -> true)) {
 				return ((LivingEntity) e).getHealth();
 			}
 			return -1f;
 		});
-		context.getInput().pressKey(options -> options.keyAttack);
-		context.waitTicks(1);
-		if (playing(context) != PlayerMovesAnim.SWORD_1) {
-			throw new AssertionError("the cut didn't start: " + playing(context));
-		}
 		context.getInput().holdKey(options -> options.keyUse);
 		context.waitTicks(3);
 		boolean guarding = world.getServer().computeOnServer(server -> Guard.guarding(server.getPlayerList().getPlayerByName("Player0")));
 		context.takeScreenshot("combat_guard_cuts_swing");
-		context.waitTicks(8);
+		context.waitTicks(14);
 		float after = world.getServer().computeOnServer(server -> {
 			for (var e : server.overworld().getEntities(EntityTypes.HUSK, h -> true)) {
 				return ((LivingEntity) e).getHealth();
@@ -333,8 +339,8 @@ public class CombatTest implements FabricClientGameTest {
 		if (after < before) {
 			throw new AssertionError("a swing cut short in its wind-up should never land: the husk went from " + before + " to " + after);
 		}
-		if (still == PlayerMovesAnim.SWORD_1) {
-			throw new AssertionError("the cut's animation should give way to the guard, but it is still playing");
+		if (still == PlayerMovesAnim.SWORD_HEAVY) {
+			throw new AssertionError("the heavy blow's animation should give way to the guard, but it is still playing");
 		}
 		world.getServer().runCommand("kill @e[type=minecraft:husk]");
 		context.waitTicks(40);
@@ -425,11 +431,15 @@ public class CombatTest implements FabricClientGameTest {
 		world.getServer().runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 0 0");
 		context.waitTicks(15);
 		java.util.Map<String, Float> before = husks(world);
-		// one click: the first cut
+		// one click: the first cut, whose blow lands at once (no wind-up)
 		context.getInput().pressKey(options -> options.keyAttack);
 		context.waitTicks(2);
 		if (playing(context) != PlayerMovesAnim.SWORD_1) {
 			throw new AssertionError("a click with a sword should begin its first cut, not " + playing(context));
+		}
+		java.util.Map<String, Float> quick = husks(world);
+		if (quick.get("front") >= before.get("front")) {
+			throw new AssertionError("a light cut should land on the next tick after the click: two ticks on, " + before + " then " + quick);
 		}
 		context.waitTicks(3);
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));

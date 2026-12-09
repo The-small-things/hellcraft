@@ -47,7 +47,8 @@ import java.util.UUID;
 /**
  * Swings, on the server (combat/Moveset says how each weapon swings; the client plays its own at once and tells us:
  * net/SwingPayload). A swing is accepted if the held weapon has that move and it may follow the last one, shown to
- * everyone watching, and its blow lands when the animation says: everything in the move's arc in front of the player is
+ * everyone watching, and its blow lands when the animation says (a light move's on the tick it arrives: the client skips
+ * its wind-up, Moveset.Move.lead; a heavy's after its wind-up): everything in the move's arc in front of the player is
  * struck, nearest first, each with vanilla's own attack (so enchantments, critical hits, the hell weapons' passives,
  * style and the fairness rules all apply) at the move's share of the weapon's damage.
  *
@@ -60,11 +61,11 @@ public final class Swing {
 	}
 
 	/**
-	 * Ticks the attack key must stay down for a press to be the heavy move (client/combat/SwingControl waits that long, with
-	 * nothing playing, before choosing; let go sooner and it is the next light move).
+	 * Ticks the attack key must stay down for a press to become the heavy move. The press has already struck its light blow
+	 * on the next tick (client/combat/SwingControl); held this long, the light move's recovery gives way to the heavy.
 	 */
-	public static final int CHARGE_AT = 3;
-	/** At most this many ticks of a heavy's wind-up are left out when it begins (the ticks spent waiting to see it was held). */
+	public static final int CHARGE_AT = 6;
+	/** At most this many ticks of a heavy's wind-up may be left out when it begins (none now: kept for the payload's sake). */
 	public static final int HEAVY_SKIP = 2;
 	/**
 	 * At most this many ticks of the network's one-way delay are made up: the blow lands when the swinger's own animation
@@ -174,18 +175,33 @@ public final class Swing {
 		if (move.heavy() && !Stamina.spend(player, HellConfig.get().heavyCost)) {
 			return;
 		}
+		if (s.move != null && !s.landed && now >= s.hitAt - 1 && player.isAlive() && ItemStack.isSameItem(player.getMainHandItem(), s.weapon)) {
+			// the move it replaces (a light blow turned into the heavy by the held key) was due: it lands first
+			s.landed = true;
+			land(player, s);
+		}
 		s.move = move;
 		s.weapon = weapon;
 		s.pace = set.pace(player);
+		s.landed = false;
+		if (!move.heavy()) {
+			// a light move: the client left out its wind-up and showed the blow on the next tick; it lands now (at the end of
+			// this tick), and the move's clock runs as if it had begun its wind-up that long ago
+			float lead = move.lead(s.pace);
+			s.start = now - catchUp(player) - Math.round(lead / s.pace);
+			s.hitAt = now;
+			s.end = Math.max(now + 1, s.start + Mth.ceil(move.ticks() / s.pace));
+			Combat.show(player, move.anim(), 0, 0, s.pace, false, lead);
+			return;
+		}
 		// the client began this move half a round trip ago (and maybe a little way in): count from then, so the blow lands
 		// when the swinger sees it land, not a ping later
-		float head = move.heavy() ? Mth.clamp(skip, 0, HEAVY_SKIP) : 0;
+		float head = Mth.clamp(skip, 0, HEAVY_SKIP);
 		int behind = catchUp(player);
 		s.start = now - behind - Math.round(head / s.pace);
 		s.hitAt = Math.max(now, s.start + Math.max(1, Math.round(move.hitTick() / s.pace)));
 		s.end = Math.max(now + 1, s.start + Mth.ceil(move.ticks() / s.pace));
-		s.landed = false;
-		Combat.show(player, move.anim(), 0, 0, s.pace, false);
+		Combat.show(player, move.anim(), 0, 0, s.pace, false, head);
 	}
 
 	/** How many ticks behind the player's client the server hears of a swing: half the measured round trip, capped. */
@@ -199,13 +215,13 @@ public final class Swing {
 			return move.heavy() || move.index() == 0;
 		}
 		if (now < s.end) {
-			// mid-move: the held key turns a light move not yet landed into the heavy; otherwise only the next in the chain,
-			// and only once this one frees it
+			// mid-move: the held key turns a light move into the heavy at any point (its blow struck on the first tick);
+			// otherwise only the next in the chain, and only once this one frees it
 			float into = (now - s.start) * s.pace;
 			if (move.heavy()) {
-				return !s.move.heavy() && (!s.landed || into + 2 >= s.move.nextTick());
+				return !s.move.heavy();
 			}
-			return into + 2 >= s.move.nextTick() && (move == set.after(s.move) || move.index() == 0);
+			return into + 2 >= s.move.window() && (move == set.after(s.move) || move.index() == 0);
 		}
 		if (move.heavy() || move.index() == 0) {
 			return true;
