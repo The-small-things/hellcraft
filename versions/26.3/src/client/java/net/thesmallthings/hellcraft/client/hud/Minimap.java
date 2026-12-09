@@ -163,7 +163,8 @@ public final class Minimap implements HudElement {
 			}
 			wasDead = dead;
 		}
-		if (showing(mc) && !mc.isPaused()) {
+		// (it keeps looking over the ground during cutscenes too, so the map is ready when they end)
+		if (prefs().on && player != null && mc.level != null && !mc.isPaused()) {
 			MinimapScan.tick(mc.level, player, reach(), caves(mc));
 		}
 		if (ticks % 100 == 0) {

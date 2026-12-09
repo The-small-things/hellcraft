@@ -168,7 +168,10 @@ public final class Relics {
 			if (player.isFallFlying() && player.isShiftKeyDown() && of(player.getItemBySlot(EquipmentSlot.CHEST)) == Relic.SERAPH_WINGS) {
 				long now = player.level().getGameTime();
 				if (now >= WIND_READY.getOrDefault(player.getUUID(), 0L)) {
-					WIND_READY.put(player.getUUID(), now + 200L);
+					WIND_READY.put(player.getUUID(), now + WIND_COOLDOWN_TICKS);
+					// the game's own item cooldown, which it sends to the client: the wings in the inventory show the wait
+					// going down, and the HUD's wind line (client hud/WingsMeter) fills back up from it
+					player.getCooldowns().addCooldown(player.getItemBySlot(EquipmentSlot.CHEST), (int) WIND_COOLDOWN_TICKS);
 					Vec3 look = player.getLookAngle();
 					player.push(look.x * 1.6, look.y * 1.6 + 0.2, look.z * 1.6);
 					Feedback.syncMotion(player);
@@ -187,6 +190,9 @@ public final class Relics {
 			}
 		}
 	}
+
+	/** How long the Wings rest between two rushes of wind. */
+	public static final long WIND_COOLDOWN_TICKS = 200L;
 
 	/** How long the wingtips stream wind after a rush. */
 	private static final long WIND_TRAIL_TICKS = 30L;

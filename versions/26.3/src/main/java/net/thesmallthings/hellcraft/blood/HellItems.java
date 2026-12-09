@@ -283,6 +283,8 @@ public final class HellItems {
 					for (Relics.Relic relic : Relics.Relic.values()) {
 						output.accept(new ItemStack(relic(relic)));
 					}
+					// the creatures' spawn eggs (registered after the entities, so read when the tab is filled)
+					net.thesmallthings.hellcraft.entity.SpawnEggs.EGGS.values().forEach(egg -> output.accept(new ItemStack(egg)));
 				})
 				.build());
 	}

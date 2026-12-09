@@ -766,6 +766,7 @@ fail=0
 grep -q "Lust's wind: 72 streams (this world's own" "$LOG" || { echo "This world didn't get its own wind streams in Lust"; fail=1; }
 grep -q 'The Gate of Hell stands' "$LOG" || { echo "Landmarks were not built (is the overworld an Inferno world?)"; fail=1; }
 grep -q "Could not place the inscription" "$LOG" && { echo "Dante's inscription could not be set over a gate of Hell"; fail=1; }
+grep -q "Spawn eggs: 11 creatures" "$LOG" || { echo "Hellcraft's spawn eggs were not registered"; fail=1; }
 grep -qE 'Gate wall: [1-9][0-9]* blocks' "$LOG" || { echo "The Gate of Hell wall was not generated"; fail=1; }
 for phase in INTRO DUEL ENRAGE_TRANSITION ENRAGED TRUE_FORM_TRANSITION TRUE_FORM DEFEAT DONE; do
   grep -qE "Lucifer phase: ${phase}(\s|\r|$)" "$LOG" || { echo "Lucifer never reached phase $phase"; fail=1; }

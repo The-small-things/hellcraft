@@ -39,6 +39,15 @@ FLAT_ITEMS = {
     "blood_boots": "minecraft:item/generated",
 }
 
+# Hellcraft's creatures that can be brought out by hand (entity/SpawnEggs.java; textures from gen_textures.py SPAWN_EGGS)
+SPAWN_EGGS = {
+    "hoarder": "Hoarder", "lovers": "Lovers", "glutton": "Glutton", "wrathful": "Wrathful", "harpy": "Harpy",
+    "centaur": "Centaur", "heretic": "Heretic", "mimic": "Mimic", "thief": "Thief", "malebranche": "Malebranche",
+    "cyclops": "Cyclops",
+}
+for _egg in SPAWN_EGGS:
+    FLAT_ITEMS[_egg + "_spawn_egg"] = "minecraft:item/generated"
+
 
 def write(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -499,6 +508,7 @@ def names():
     with open(lang) as f:
         current = json.load(f)
     current.update({"item.hellcraft." + k: v for k, v in ITEM_NAMES.items()})
+    current.update({"item.hellcraft." + k + "_spawn_egg": v + " Spawn Egg" for k, v in SPAWN_EGGS.items()})
     current.update({"block.hellcraft." + k: v for k, v in BLOCK_NAMES.items()})
     current.update({"entity.hellcraft." + k: v for k, v in ENTITY_NAMES.items()})
     write(lang, current)

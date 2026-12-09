@@ -1117,6 +1117,24 @@ public class MapTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.takeScreenshot("journal_search");
 		context.setScreen(() -> JournalScreen.searching(""));
+		// Virgil's Help, the Journal's second tab: the companies' page with its buttons and boxes; a button sends its command
+		// and the server's answer comes up at the foot of the page
+		context.setScreen(() -> JournalScreen.help(net.thesmallthings.hellcraft.client.nav.JournalHelp.indexOf("Companies")));
+		context.waitTicks(5);
+		context.takeScreenshot("journal_help_companies");
+		int before = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.nav.JournalHelp.answers().size());
+		boolean pressed = context.computeOnClient(client -> ((JournalScreen) client.gui.screen()).pressHelp("All companies"));
+		if (!pressed) {
+			throw new AssertionError("Virgil's Help has no \"All companies\" button: "
+					+ context.computeOnClient(client -> ((JournalScreen) client.gui.screen()).helpButtons()));
+		}
+		context.waitFor(client -> net.thesmallthings.hellcraft.client.nav.JournalHelp.answers().size() >= before + 2, 100);
+		context.waitTicks(3);
+		context.takeScreenshot("journal_help_answer");
+		context.setScreen(() -> JournalScreen.help(net.thesmallthings.hellcraft.client.nav.JournalHelp.indexOf("Keys and Settings")));
+		context.waitTicks(5);
+		context.takeScreenshot("journal_help_settings");
+		context.setScreen(() -> JournalScreen.at(0));
 		context.setScreen(() -> null);
 		// the 3.7 blocks with uses, set out in front of the player: a lit brazier, a snare, the bell and a vent
 		server.runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 180 30");

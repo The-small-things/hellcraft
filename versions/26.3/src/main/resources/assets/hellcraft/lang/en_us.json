@@ -406,5 +406,16 @@
   "block.hellcraft.brimstone_vent": "Brimstone Vent",
   "block.hellcraft.snare": "Malebolge's Snare",
   "block.hellcraft.judgement_bell": "Bell of Judgement",
-  "item.hellcraft.thorns": "Thorns of the Wood"
+  "item.hellcraft.thorns": "Thorns of the Wood",
+  "item.hellcraft.hoarder_spawn_egg": "Hoarder Spawn Egg",
+  "item.hellcraft.lovers_spawn_egg": "Lovers Spawn Egg",
+  "item.hellcraft.glutton_spawn_egg": "Glutton Spawn Egg",
+  "item.hellcraft.wrathful_spawn_egg": "Wrathful Spawn Egg",
+  "item.hellcraft.harpy_spawn_egg": "Harpy Spawn Egg",
+  "item.hellcraft.centaur_spawn_egg": "Centaur Spawn Egg",
+  "item.hellcraft.heretic_spawn_egg": "Heretic Spawn Egg",
+  "item.hellcraft.mimic_spawn_egg": "Mimic Spawn Egg",
+  "item.hellcraft.thief_spawn_egg": "Thief Spawn Egg",
+  "item.hellcraft.malebranche_spawn_egg": "Malebranche Spawn Egg",
+  "item.hellcraft.cyclops_spawn_egg": "Cyclops Spawn Egg"
 }

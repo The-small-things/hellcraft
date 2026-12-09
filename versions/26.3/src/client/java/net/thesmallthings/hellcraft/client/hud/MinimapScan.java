@@ -1,5 +1,6 @@
 package net.thesmallthings.hellcraft.client.hud;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -10,12 +11,29 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
+import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.nav.MapTiles;
+import org.jetbrains.annotations.Nullable;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 /**
  * What the minimap shows of the ground: every loaded chunk near the player looked over a few at a time (nearest first, the
@@ -23,7 +41,15 @@ import java.util.Map;
  * colour, lit by its slope against the column to the north and darkened by water's depth, as a map draws it; in the cave
  * view it is the floor under the player's height (the first block with a colour below a gap, darker the deeper it lies), a
  * wall where rock stands at the player's height, and black where there is no floor near. The cave view is kept for one band of
- * heights and looked over again as the player climbs or drops. Everything is thrown away on a change of dimension.
+ * heights and looked over again as the player climbs or drops.
+ * <p>
+ * Preloading, so the map is already drawn wherever the player looks or goes: past the minimap's own reach, every chunk the
+ * game has loaded (out to the render distance) is looked over too, after the near ones, as time allows (a tick spends at most
+ * {@link #TIME_BUDGET} on it, and always does the first {@link #BUDGET}), so zooming out, turning, riding or a short teleport
+ * finds the ground there already. What is seen is kept per dimension while connected (back from the Nether, the overworld is
+ * still drawn), and the surface is saved per world and dimension under {@code <game dir>/hellcraft/minimap/<world>/} (the Map
+ * of Hell's world key), so on joining again the minimap starts with everything seen before; those chunks are looked over
+ * again once the game loads them, in case the ground changed.
  */
 public final class MinimapScan {
 	private MinimapScan() {
@@ -45,12 +71,39 @@ public final class MinimapScan {
 	private record Scanned(int cx, int cz, int[] colours, int[] half, int[] quarter, int at, boolean cave, int band) {
 	}
 
-	private static final Map<Long, Scanned> CHUNKS = new HashMap<>();
+	private static Map<Long, Scanned> CHUNKS = new HashMap<>();
+	/** What was seen in the other dimensions this session, by dimension. */
+	private static final Map<String, Map<Long, Scanned>> OTHER_DIMENSIONS = new HashMap<>();
 	private static ClientLevel level;
+	/** The dimension {@link #CHUNKS} belongs to, and this world's folder for the saved minimap (null until a level is seen). */
+	@Nullable
+	private static String dimension;
+	@Nullable
+	private static Path folder;
 	private static int clock;
 	private static boolean cave;
 	private static int band;
 	private static int changes;
+
+	/** Past the first {@link #BUDGET} chunks, a tick looks over more only while it has spent less than this (nanoseconds). */
+	private static final long TIME_BUDGET = 2_000_000L;
+	/** And never more than this many in one tick. */
+	private static final int MOST_PER_TICK = 48;
+	/** How many chunks are kept (and saved) per dimension: the furthest are forgotten past this. */
+	private static final int KEEP = 6144;
+	/** How often (ticks) the surface seen is saved, besides on leaving a dimension or the world. */
+	private static final int SAVE_EVERY = 6000;
+	private static final int FILE_VERSION = 1;
+	/** Saved chunks read on the file thread, waiting to be added: their dimension, and the chunks. */
+	private record Loaded(String dimension, List<Scanned> chunks) {
+	}
+
+	private static final ConcurrentLinkedQueue<Loaded> LOADED = new ConcurrentLinkedQueue<>();
+	private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
+		Thread t = new Thread(r, "Hellcraft minimap files");
+		t.setDaemon(true);
+		return t;
+	});
 
 	/** The colour of column (x, z) as last seen (ARGB), or {@link #UNKNOWN}. */
 	public static int colour(int x, int z) {
@@ -93,10 +146,127 @@ public final class MinimapScan {
 		return changes;
 	}
 
+	/** On leaving the world: saves what was seen, then forgets it all. */
 	public static void clear() {
-		CHUNKS.clear();
+		save(dimension, CHUNKS);
+		OTHER_DIMENSIONS.forEach(MinimapScan::save);
+		OTHER_DIMENSIONS.clear();
+		CHUNKS = new HashMap<>();
+		LOADED.clear();
 		level = null;
+		dimension = null;
+		folder = null;
 		changes++;
+	}
+
+	/** How many chunks are known now (for the client test). */
+	public static int known() {
+		return CHUNKS.size();
+	}
+
+	/** On arriving in a level: puts away the last dimension's chunks, and takes up this one's (kept, or saved on disk). */
+	private static void arrive(ClientLevel now) {
+		if (dimension != null) {
+			save(dimension, CHUNKS);
+			OTHER_DIMENSIONS.put(dimension, CHUNKS);
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (folder == null) {
+			try {
+				folder = mc.gameDirectory.toPath().resolve("hellcraft").resolve("minimap").resolve(MapTiles.worldKey(mc));
+			} catch (RuntimeException e) {
+				folder = null;
+			}
+		}
+		level = now;
+		dimension = now.dimension().identifier().toString();
+		Map<Long, Scanned> kept = OTHER_DIMENSIONS.remove(dimension);
+		CHUNKS = kept != null ? kept : new HashMap<>();
+		if (kept == null && folder != null) {
+			Path file = file(folder, dimension);
+			String dim = dimension;
+			IO.execute(() -> {
+				List<Scanned> chunks = read(file);
+				if (!chunks.isEmpty()) {
+					LOADED.add(new Loaded(dim, chunks));
+				}
+			});
+		}
+		changes++;
+	}
+
+	private static Path file(Path folder, String dimension) {
+		return folder.resolve(dimension.replaceAll("[^A-Za-z0-9._-]", "_") + ".bin");
+	}
+
+	/** Saves a dimension's surface chunks on the file thread (cave views are left out: they hold one band of heights). */
+	private static void save(@Nullable String dim, Map<Long, Scanned> chunks) {
+		Path dir = folder;
+		if (dim == null || dir == null || chunks.isEmpty()) {
+			return;
+		}
+		// the arrays are never changed once made, so the file thread can read them as they are
+		List<Scanned> surface = new ArrayList<>();
+		for (Scanned s : chunks.values()) {
+			if (!s.cave) {
+				surface.add(s);
+			}
+		}
+		if (surface.isEmpty()) {
+			return;
+		}
+		Path to = file(dir, dim);
+		IO.execute(() -> write(dir, to, surface));
+	}
+
+	private static void write(Path dir, Path to, List<Scanned> chunks) {
+		try {
+			Files.createDirectories(dir);
+			Path tmp = to.resolveSibling(to.getFileName() + ".tmp");
+			try (OutputStream raw = Files.newOutputStream(tmp);
+					DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(raw)))) {
+				out.writeInt(FILE_VERSION);
+				out.writeInt(chunks.size());
+				for (Scanned s : chunks) {
+					out.writeInt(s.cx);
+					out.writeInt(s.cz);
+					for (int c : s.colours) {
+						out.writeInt(c);
+					}
+				}
+			}
+			Files.move(tmp, to, StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException e) {
+			HellcraftMod.LOGGER.warn("Couldn't save the minimap: " + e);
+		}
+	}
+
+	private static List<Scanned> read(Path file) {
+		List<Scanned> chunks = new ArrayList<>();
+		if (!Files.isRegularFile(file)) {
+			return chunks;
+		}
+		try (InputStream raw = Files.newInputStream(file);
+				DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(raw)))) {
+			if (in.readInt() != FILE_VERSION) {
+				return chunks;
+			}
+			int n = Math.min(in.readInt(), KEEP * 2);
+			for (int i = 0; i < n; i++) {
+				int cx = in.readInt();
+				int cz = in.readInt();
+				int[] colours = new int[256];
+				for (int j = 0; j < 256; j++) {
+					colours[j] = in.readInt();
+				}
+				int[] half = shrink(colours, 16);
+				// seen long ago: shown at once, looked over again when the game loads the chunk
+				chunks.add(new Scanned(cx, cz, colours, half, shrink(half, 8), Integer.MIN_VALUE / 2, false, 0));
+			}
+		} catch (IOException e) {
+			HellcraftMod.LOGGER.warn("Couldn't read the saved minimap " + file.getFileName() + ": " + e);
+		}
+		return chunks;
 	}
 
 	/** Is the minimap in its cave view now? */
@@ -109,11 +279,20 @@ public final class MinimapScan {
 	 * {@code caveView}: draw the floor under the player rather than the surface.
 	 */
 	public static void tick(ClientLevel now, LocalPlayer player, int radius, boolean caveView) {
+		long started = System.nanoTime();
 		clock++;
 		MinimapColours.tick();
 		if (now != level) {
-			CHUNKS.clear();
-			level = now;
+			arrive(now);
+		}
+		for (Loaded loaded; (loaded = LOADED.poll()) != null; ) {
+			if (!loaded.dimension.equals(dimension)) {
+				continue;
+			}
+			for (Scanned s : loaded.chunks) {
+				// what has been looked over since joining wins over the file
+				CHUNKS.putIfAbsent(ChunkPos.pack(s.cx, s.cz), s);
+			}
 			changes++;
 		}
 		int newBand = Math.floorDiv(player.getBlockY(), BAND);
@@ -125,23 +304,36 @@ public final class MinimapScan {
 		int pcx = player.getBlockX() >> 4;
 		int pcz = player.getBlockZ() >> 4;
 		int reach = Math.max(1, (radius >> 4) + 1);
-		// what wants looking at, the most urgent first: never seen, then the wrong view, then stale, nearest first within each
+		// preloading: every chunk the game may have loaded, out to the render distance
+		int preload = Math.max(reach, Minecraft.getInstance().options.renderDistance().get() + 1);
+		// what wants looking at, the most urgent first: within the minimap's reach never seen, then the wrong view, then stale;
+		// then past it never seen, then a stale surface; nearest first within each
 		List<long[]> wanted = new ArrayList<>();
-		for (int dz = -reach; dz <= reach; dz++) {
-			for (int dx = -reach; dx <= reach; dx++) {
+		for (int dz = -preload; dz <= preload; dz++) {
+			for (int dx = -preload; dx <= preload; dx++) {
 				int d = dx * dx + dz * dz;
-				if (d > (reach + 1) * (reach + 1)) {
+				boolean near = d <= (reach + 1) * (reach + 1);
+				if (!near && d > preload * preload) {
 					continue;
 				}
 				long key = ChunkPos.pack(pcx + dx, pcz + dz);
 				Scanned s = CHUNKS.get(key);
 				int urgency;
-				if (s == null) {
-					urgency = 0;
-				} else if (s.cave != cave || cave && s.band != band) {
-					urgency = 1;
-				} else if (clock - s.at > (d <= 2 ? NEAR_AGE : FAR_AGE)) {
-					urgency = 2;
+				if (near) {
+					if (s == null) {
+						urgency = 0;
+					} else if (s.cave != cave || cave && s.band != band) {
+						urgency = 1;
+					} else if (clock - s.at > (d <= 2 ? NEAR_AGE : FAR_AGE)) {
+						urgency = 2;
+					} else {
+						continue;
+					}
+				} else if (s == null) {
+					urgency = 3;
+				} else if (!cave && !s.cave && clock - s.at > FAR_AGE * 3) {
+					// (in the cave view the far chunks are left as they are: its band moves with every climb)
+					urgency = 4;
 				} else {
 					continue;
 				}
@@ -151,7 +343,7 @@ public final class MinimapScan {
 		wanted.sort((a, b) -> Long.compare(a[0], b[0]));
 		int done = 0;
 		for (long[] w : wanted) {
-			if (done >= BUDGET) {
+			if (done >= MOST_PER_TICK || done >= BUDGET && System.nanoTime() - started > TIME_BUDGET) {
 				break;
 			}
 			LevelChunk chunk = now.getChunkSource().getChunk((int) w[1], (int) w[2], false);
@@ -161,16 +353,23 @@ public final class MinimapScan {
 			scan(now, chunk, player.getBlockY());
 			done++;
 		}
-		// forget what is far behind
-		if (clock % 100 == 0) {
-			int keep = reach + 8;
-			for (Iterator<Scanned> it = CHUNKS.values().iterator(); it.hasNext(); ) {
-				Scanned s = it.next();
-				if (Math.abs(s.cx - pcx) > keep || Math.abs(s.cz - pcz) > keep) {
-					it.remove();
-				}
+		// forget the furthest once there are too many, and save now and then
+		if (clock % 100 == 0 && CHUNKS.size() > KEEP) {
+			List<Scanned> all = new ArrayList<>(CHUNKS.values());
+			all.sort((a, b) -> Long.compare(far(a, pcx, pcz), far(b, pcx, pcz)));
+			for (int i = KEEP * 3 / 4; i < all.size(); i++) {
+				CHUNKS.remove(ChunkPos.pack(all.get(i).cx, all.get(i).cz));
 			}
 		}
+		if (clock % SAVE_EVERY == 0) {
+			save(dimension, CHUNKS);
+		}
+	}
+
+	private static long far(Scanned s, int pcx, int pcz) {
+		long dx = s.cx - pcx;
+		long dz = s.cz - pcz;
+		return dx * dx + dz * dz;
 	}
 
 	/** Should the minimap be in its cave view, for the AUTO setting? Under a roof (the Forge of Dis), or with no sky above. */

@@ -33,6 +33,9 @@ import java.util.Locale;
  * JournalPayload), a red ribbon marking the open page; the right page is that page, in ink, with a scrollbar and arrows to
  * turn to the next. Every page has an icon in the contents and its pictures, large, under its title (JournalIcons). Left and
  * right turn the pages, up and down (or the wheel) scroll, J closes it.
+ * <p>
+ * Two bookmarks stand up from the top of the cover: the Journal itself, and Virgil's Help ({@link JournalHelp}): every
+ * command by what it is for, with buttons and boxes on each page to run them, and the server's answers at the foot of the page.
  */
 public class JournalScreen extends Screen {
 	// ink on parchment
@@ -52,6 +55,30 @@ public class JournalScreen extends Screen {
 
 	/** The open page: 0 is "Where you are", then the Codex entries, then the Guide's pages. Kept between openings. */
 	private static int selected;
+
+	/** The bookmarks: the Journal's pages, or Virgil's Help. Kept between openings. */
+	public enum Tab {
+		JOURNAL("Journal"), HELP("Virgil's Help");
+
+		final String label;
+
+		Tab(String label) {
+			this.label = label;
+		}
+	}
+
+	private static Tab tab = Tab.JOURNAL;
+	/** The open page of Virgil's Help (a topic). Kept between openings. */
+	private static int topic;
+	private static final int TAB_H = 14;
+
+	/** Virgil's Help: the open topic's buttons and boxes, the button pressed once of one that asks to be sure, and where the text starts. */
+	private final java.util.Map<JournalHelp.Action, net.minecraft.client.gui.components.Button> buttons = new java.util.LinkedHashMap<>();
+	private final java.util.Map<JournalHelp.Action, java.util.Map<String, EditBox>> boxes = new java.util.LinkedHashMap<>();
+	private final java.util.Map<EditBox, JournalHelp.Field> boxFields = new java.util.HashMap<>();
+	private JournalHelp.Action armed;
+	private long armedAt;
+	private int panelBottom;
 
 	private int bookX;
 	private int bookY;
@@ -77,23 +104,72 @@ public class JournalScreen extends Screen {
 
 	/** Opens the Journal with a search typed in (for the client tests). */
 	public static JournalScreen searching(String text) {
+		tab = Tab.JOURNAL;
 		query = text;
 		return new JournalScreen();
 	}
 
 	/** Opens the Journal at a page (for the client tests). */
 	public static JournalScreen at(int page) {
+		tab = Tab.JOURNAL;
 		selected = page;
 		return new JournalScreen();
+	}
+
+	/** Opens Virgil's Help at a topic (for the client tests). */
+	public static JournalScreen help(int page) {
+		tab = Tab.HELP;
+		topic = page;
+		return new JournalScreen();
+	}
+
+	/** For the client tests: the open topic's buttons' labels, in order. */
+	public List<String> helpButtons() {
+		List<String> out = new ArrayList<>();
+		buttons.values().forEach(b -> out.add(b.getMessage().getString()));
+		return out;
+	}
+
+	/** For the client tests: presses the open topic's button with this label (as a click would); whether there was one. */
+	public boolean pressHelp(String label) {
+		for (JournalHelp.Action action : buttons.keySet()) {
+			if (action.text().equals(label)) {
+				press(action);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Turns to the Pilgrim's Guide (its first page), from Virgil's Help. */
+	static void openGuide() {
+		tab = Tab.JOURNAL;
+		selected = Math.min(1 + ClientNav.codex().size(), Math.max(0, ClientNav.codex().size() + ClientNav.pages().size()));
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(new JournalScreen());
+	}
+
+	/** The minimap's settings, coming back to the Journal when they close. */
+	static void openMinimapSettings() {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		mc.gui.setScreen(new net.thesmallthings.hellcraft.client.hud.MinimapScreen(mc.gui.screen()));
 	}
 
 	@Override
 	protected void init() {
 		bookW = Math.min(width - 12, 760);
-		bookH = Math.min(height - 12, 460);
+		// room above the cover for the bookmarks
+		bookH = Math.min(height - 12 - TAB_H, 460);
 		bookX = (width - bookW) / 2;
-		bookY = (height - bookH) / 2;
+		bookY = (height - bookH + TAB_H) / 2;
 		selected = Mth.clamp(selected, 0, pageCount() - 1);
+		buttons.clear();
+		boxes.clear();
+		boxFields.clear();
+		search = null;
+		if (tab == Tab.HELP) {
+			initHelp();
+			return;
+		}
 		search = new EditBox(font, leftPageX() + 14, pageTop() + 27, spine() - 26 - (leftPageX() + 14), 14, Component.literal("Search"));
 		search.setMaxLength(40);
 		search.setValue(query);
@@ -265,6 +341,11 @@ public class JournalScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
 		book(g);
+		tabs(g, mouseX, mouseY);
+		if (tab == Tab.HELP) {
+			renderHelp(g, mouseX, mouseY, a);
+			return;
+		}
 		// the search box goes on the page
 		super.extractRenderState(g, mouseX, mouseY, a);
 
@@ -273,35 +354,7 @@ public class JournalScreen extends Screen {
 		int lw = spine() - 8 - lx;
 		centred(g, Component.literal("The Pilgrim's Journal").withStyle(ChatFormatting.BOLD), lx + lw / 2, pageTop() + 8, TITLE);
 		rule(g, lx + 14, spine() - 22, pageTop() + 20);
-		List<Row> rows = index();
-		int visible = listRows();
-		listScroll = Mth.clamp(listScroll, 0, Math.max(0, rows.size() - visible));
-		for (int i = 0; i < visible && listScroll + i < rows.size(); i++) {
-			Row row = rows.get(listScroll + i);
-			int y = listTop() + i * ROW;
-			if (row.heading) {
-				Component heading = Component.literal(row.text).withStyle(ChatFormatting.BOLD);
-				g.text(font, heading, lx + 10, y + 6, HEADING, false);
-				g.fill(lx + 10, y + 15, lx + 10 + font.width(heading), y + 16, 0x606E0E08);
-				continue;
-			}
-			boolean open = row.page == selected;
-			boolean hover = mouseX >= lx + 6 && mouseX < spine() - 12 && mouseY >= y && mouseY < y + ROW;
-			if (open) {
-				// the ribbon: out from the book's edge to the open page's name
-				g.fill(bookX + 2, y, lx + 14, y + ROW, RIBBON);
-				g.fill(bookX + 2, y + 3, bookX + 5, y + ROW - 3, LEATHER_DARK);
-				g.fill(lx + 14, y, spine() - 12, y + ROW, 0x30A82418);
-			} else if (hover) {
-				g.fill(lx + 14, y, spine() - 12, y + ROW, 0x228A5A30);
-			}
-			if (!row.icon.isEmpty()) {
-				g.item(row.icon, lx + 17, y + 1);
-			}
-			String text = font.plainSubstrByWidth(row.text, spine() - 30 - (lx + 38));
-			g.text(font, text, lx + 38, y + 5, open ? TITLE : TEXT, false);
-		}
-		scrollbar(g, spine() - 12, listTop(), visible * ROW, listScroll, visible, rows.size());
+		drawList(g, index(), selected, mouseX, mouseY);
 		centred(g, Component.literal(search != null && search.isFocused() ? "Enter opens the first match   Esc closes" : "← → turn the page   J closes"), lx + lw / 2, pageBottom() - 12, DIM);
 
 		// the right page: the open page
@@ -666,6 +719,19 @@ public class JournalScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		Tab clicked = tabAt(event.x(), event.y());
+		if (clicked != null) {
+			if (clicked != tab) {
+				tab = clicked;
+				textScroll = 0;
+				listScroll = 0;
+				rebuildWidgets();
+			}
+			return true;
+		}
+		if (tab == Tab.HELP) {
+			return helpClicked(event, doubleClick);
+		}
 		if (overPrev(event.x(), event.y())) {
 			turn(selected - 1);
 			return true;
@@ -689,6 +755,10 @@ public class JournalScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (tab == Tab.HELP && mouseX < spine()) {
+			listScroll -= (int) Math.signum(scrollY);
+			return true;
+		}
 		if (mouseX < spine()) {
 			listScroll -= (int) Math.signum(scrollY);
 		} else {
@@ -699,6 +769,9 @@ public class JournalScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		if (tab == Tab.HELP) {
+			return helpKey(event);
+		}
 		if (search != null && search.isFocused()) {
 			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
 				for (Row row : index()) {
@@ -733,6 +806,338 @@ public class JournalScreen extends Screen {
 		}
 		if (event.key() == InputConstants.KEY_PAGEUP || event.key() == InputConstants.KEY_PAGEDOWN) {
 			textScroll += (event.key() == InputConstants.KEY_PAGEUP ? -1 : 1) * Math.max(1, textRows() - 2);
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	// ------------------------------------------------------------------ the bookmarks
+
+	/** A bookmark's box: x, y, width (they stand on the cover's top edge, over the left page). */
+	private int[] tabBox(Tab t) {
+		int x = leftPageX() + 8;
+		for (Tab o : Tab.values()) {
+			int w = font.width(o.label) + 16;
+			if (o == t) {
+				return new int[]{x, bookY - TAB_H, w};
+			}
+			x += w + 4;
+		}
+		return new int[]{x, bookY - TAB_H, 0};
+	}
+
+	private Tab tabAt(double mx, double my) {
+		for (Tab t : Tab.values()) {
+			int[] b = tabBox(t);
+			if (mx >= b[0] && mx < b[0] + b[2] && my >= b[1] && my < b[1] + TAB_H + 2) {
+				return t;
+			}
+		}
+		return null;
+	}
+
+	/** The bookmarks: leather tabs, the open one parchment-coloured and joined to the page. */
+	private void tabs(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		for (Tab t : Tab.values()) {
+			int[] b = tabBox(t);
+			boolean open = t == tab;
+			boolean hover = !open && tabAt(mouseX, mouseY) == t;
+			int y0 = b[1] + (open ? 0 : 2);
+			g.fill(b[0] - 1, y0 - 1, b[0] + b[2] + 1, bookY + 2, LEATHER_DARK);
+			g.fill(b[0], y0, b[0] + b[2], bookY + 2, open ? RIBBON : hover ? 0xFF7A2418 : LEATHER);
+			g.fill(b[0] + 2, y0 + 2, b[0] + b[2] - 2, y0 + 3, open ? 0x60FFFFFF : 0x30FFFFFF);
+			g.text(font, t.label, b[0] + 8, y0 + 4, open ? 0xFFF4E4C0 : 0xFFD8B890, false);
+		}
+	}
+
+	// ------------------------------------------------------------------ Virgil's Help
+
+	private List<Row> helpRows() {
+		List<Row> rows = new ArrayList<>();
+		String section = null;
+		List<JournalHelp.Topic> topics = JournalHelp.topics();
+		for (int i = 0; i < topics.size(); i++) {
+			JournalHelp.Topic t = topics.get(i);
+			if (!t.section().equals(section)) {
+				section = t.section();
+				rows.add(new Row(section, -1, true, ItemStack.EMPTY));
+			}
+			rows.add(new Row(t.title(), i, false, t.icon()));
+		}
+		return rows;
+	}
+
+	private JournalHelp.Topic currentTopic() {
+		List<JournalHelp.Topic> topics = JournalHelp.topics();
+		topic = Mth.clamp(topic, 0, topics.size() - 1);
+		return topics.get(topic);
+	}
+
+	/** The open topic's buttons (in a flow) and its rows of boxes, each row's button at its right. */
+	private void initHelp() {
+		JournalHelp.refresh();
+		armed = null;
+		JournalHelp.Topic t = currentTopic();
+		int x0 = textX();
+		int x1 = textX() + textWidth();
+		int y = pageTop() + 30;
+		int x = x0;
+		boolean flow = false;
+		for (JournalHelp.Action action : t.actions()) {
+			if (!action.fields().isEmpty()) {
+				continue;
+			}
+			int w = Math.min(textWidth(), font.width(action.text()) + 14);
+			if (x + w > x1 && x > x0) {
+				x = x0;
+				y += 19;
+			}
+			net.minecraft.client.gui.components.Button b = net.minecraft.client.gui.components.Button.builder(Component.literal(action.text()),
+					btn -> press(action)).bounds(x, y, w, 16).build();
+			buttons.put(action, addRenderableWidget(b));
+			x += w + 3;
+			flow = true;
+		}
+		if (flow) {
+			y += 20;
+		}
+		for (JournalHelp.Action action : t.actions()) {
+			if (action.fields().isEmpty()) {
+				continue;
+			}
+			int bw = Math.max(52, font.width(action.text()) + 14);
+			int room = x1 - x0 - bw - 3 * action.fields().size();
+			int bx = x0;
+			java.util.Map<String, EditBox> mine = new java.util.LinkedHashMap<>();
+			for (JournalHelp.Field f : action.fields()) {
+				int w = Math.max(24, Math.round(room * f.share()));
+				EditBox box = new EditBox(font, bx, y + 1, w, 14, Component.literal(f.hint()));
+				box.setMaxLength(f.kind() == JournalHelp.Kind.TEXT ? 200 : f.kind() == JournalHelp.Kind.NUMBER ? 7 : 40);
+				box.setHint(Component.literal(f.hint() + (f.kind() == JournalHelp.Kind.PLAYER ? " (Tab)" : "")).withColor(DIM));
+				if (f.kind() == JournalHelp.Kind.NUMBER) {
+					box.setFilter(v -> v.matches("\\d*"));
+				}
+				mine.put(f.key(), addRenderableWidget(box));
+				boxFields.put(box, f);
+				bx += w + 3;
+			}
+			boxes.put(action, mine);
+			net.minecraft.client.gui.components.Button b = net.minecraft.client.gui.components.Button.builder(Component.literal(action.text()),
+					btn -> press(action)).bounds(x1 - bw, y, bw, 16).build();
+			buttons.put(action, addRenderableWidget(b));
+			y += 20;
+		}
+		panelBottom = y;
+	}
+
+	/** A button pressed: once more if it asks to be sure, then the command goes (or the setting changes). */
+	private void press(JournalHelp.Action action) {
+		long now = net.minecraft.util.Util.getMillis();
+		if (action.confirm() && (armed != action || now - armedAt > 3000)) {
+			armed = action;
+			armedAt = now;
+			net.minecraft.client.gui.components.Button b = buttons.get(action);
+			if (b != null) {
+				b.setMessage(Component.literal("Sure?").withColor(0xFFFF6050));
+			}
+			return;
+		}
+		armed = null;
+		java.util.Map<String, String> values = new java.util.HashMap<>();
+		boxes.getOrDefault(action, java.util.Map.of()).forEach((k, box) -> values.put(k, box.getValue()));
+		if (JournalHelp.run(minecraft, action, values)) {
+			boxes.getOrDefault(action, java.util.Map.of()).values().forEach(box -> box.setValue(""));
+		}
+	}
+
+	private void renderHelp(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		long now = net.minecraft.util.Util.getMillis();
+		if (armed != null && now - armedAt > 3000) {
+			armed = null;
+		}
+		// labels can change (the settings show their state); an armed button keeps asking
+		buttons.forEach((action, b) -> {
+			if (action != armed) {
+				b.setMessage(Component.literal(action.text()));
+			}
+		});
+		super.extractRenderState(g, mouseX, mouseY, a);
+
+		// the left page: the topics
+		int lx = leftPageX();
+		int lw = spine() - 8 - lx;
+		centred(g, Component.literal("Virgil's Help").withStyle(ChatFormatting.BOLD), lx + lw / 2, pageTop() + 8, TITLE);
+		rule(g, lx + 14, spine() - 22, pageTop() + 20);
+		centred(g, Component.literal("Every command, and buttons to use them"), lx + lw / 2, pageTop() + 30, DIM);
+		List<Row> rows = helpRows();
+		drawList(g, rows, topic, mouseX, mouseY);
+		centred(g, Component.literal("← → change the topic   J closes"), lx + lw / 2, pageBottom() - 12, DIM);
+
+		// the right page: the topic
+		JournalHelp.Topic t = currentTopic();
+		int rx = spine() + 8;
+		int rw = rightPageEnd() - rx;
+		centred(g, Component.literal(font.plainSubstrByWidth(t.title(), rw - 30)).withStyle(ChatFormatting.BOLD), rx + rw / 2, pageTop() + 8, TITLE);
+		rule(g, rx + 22, rightPageEnd() - 14, pageTop() + 20);
+
+		// the server's answers at the foot of the page (the chat is under the book)
+		List<Line> answers = new ArrayList<>();
+		List<Component> heard = JournalHelp.answers();
+		for (Component c : heard) {
+			for (FormattedCharSequence part : font.split(FormattedText.of(c.getString()), textWidth())) {
+				answers.add(new Line(part, TEXT));
+			}
+		}
+		int shown = Math.min(answers.size(), 4);
+		int footer = pageBottom() - 22;
+		int answersTop = shown == 0 ? footer : footer - 12 - shown * LINE;
+		if (shown > 0) {
+			g.fill(textX() - 4, answersTop - 2, textX() + textWidth() + 4, footer, 0x30A88A58);
+			g.text(font, Component.literal("THE ANSWER").withStyle(ChatFormatting.BOLD), textX(), answersTop + 1, HEADING, false);
+			for (int i = 0; i < shown; i++) {
+				Line line = answers.get(answers.size() - shown + i);
+				g.text(font, line.text, textX(), answersTop + 12 + i * LINE, line.colour, false);
+			}
+		}
+
+		// what it is, and its commands, scrolling between the buttons and the answers
+		List<Line> lines = helpLines(t);
+		int top = panelBottom + 4;
+		int rowsFit = Math.max(1, (answersTop - 4 - top) / LINE);
+		textScroll = Mth.clamp(textScroll, 0, Math.max(0, lines.size() - rowsFit));
+		for (int i = 0; i < rowsFit && textScroll + i < lines.size(); i++) {
+			Line line = lines.get(textScroll + i);
+			g.text(font, line.text, textX(), top + 1 + i * LINE, line.colour, false);
+		}
+		scrollbar(g, rightPageEnd() - 8, top, rowsFit * LINE, textScroll, rowsFit, lines.size());
+		centred(g, Component.literal("topic " + (topic + 1) + " of " + JournalHelp.topics().size()), rx + rw / 2, pageBottom() - 12, DIM);
+	}
+
+	private List<Line> helpLines(JournalHelp.Topic t) {
+		List<Line> out = new ArrayList<>();
+		for (String p : t.about()) {
+			wrap(out, p, TEXT);
+		}
+		out.add(new Line(FormattedCharSequence.EMPTY, TEXT));
+		wrap(out, t.commands().stream().anyMatch(c -> c[0].startsWith("/")) ? "COMMANDS" : "KEYS", HEADING);
+		for (String[] c : t.commands()) {
+			String syntax = c[0].startsWith("@") ? c[0].substring(1) : c[0];
+			Component line = Component.literal(syntax).withColor(HEADING).append(Component.literal(": " + c[1]).withColor(TEXT));
+			for (FormattedCharSequence part : font.split(line, textWidth())) {
+				out.add(new Line(part, TEXT));
+			}
+		}
+		return out;
+	}
+
+	/** The table of contents' rows (the Journal's or the Help's), the open one marked with the ribbon. */
+	private void drawList(GuiGraphicsExtractor g, List<Row> rows, int current, int mouseX, int mouseY) {
+		int lx = leftPageX();
+		int visible = listRows();
+		listScroll = Mth.clamp(listScroll, 0, Math.max(0, rows.size() - visible));
+		for (int i = 0; i < visible && listScroll + i < rows.size(); i++) {
+			Row row = rows.get(listScroll + i);
+			int y = listTop() + i * ROW;
+			if (row.heading) {
+				Component heading = Component.literal(row.text).withStyle(ChatFormatting.BOLD);
+				g.text(font, heading, lx + 10, y + 6, HEADING, false);
+				g.fill(lx + 10, y + 15, lx + 10 + font.width(heading), y + 16, 0x606E0E08);
+				continue;
+			}
+			boolean open = row.page == current;
+			boolean hover = mouseX >= lx + 6 && mouseX < spine() - 12 && mouseY >= y && mouseY < y + ROW;
+			if (open) {
+				g.fill(bookX + 2, y, lx + 14, y + ROW, RIBBON);
+				g.fill(bookX + 2, y + 3, bookX + 5, y + ROW - 3, LEATHER_DARK);
+				g.fill(lx + 14, y, spine() - 12, y + ROW, 0x30A82418);
+			} else if (hover) {
+				g.fill(lx + 14, y, spine() - 12, y + ROW, 0x228A5A30);
+			}
+			if (!row.icon.isEmpty()) {
+				g.item(row.icon, lx + 17, y + 1);
+			}
+			String text = font.plainSubstrByWidth(row.text, spine() - 30 - (lx + 38));
+			g.text(font, text, lx + 38, y + 5, open ? TITLE : TEXT, false);
+		}
+		scrollbar(g, spine() - 12, listTop(), visible * ROW, listScroll, visible, rows.size());
+	}
+
+	private void turnTopic(int to) {
+		int t = Mth.clamp(to, 0, JournalHelp.topics().size() - 1);
+		if (t != topic) {
+			topic = t;
+			textScroll = 0;
+			armed = null;
+			rebuildWidgets();
+		}
+	}
+
+	private boolean helpClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (super.mouseClicked(event, doubleClick)) {
+			return true;
+		}
+		if (event.x() >= leftPageX() && event.x() < spine() - 12 && event.y() >= listTop()) {
+			int row = (int) ((event.y() - listTop()) / ROW);
+			List<Row> rows = helpRows();
+			int index = listScroll + row;
+			if (row < listRows() && index < rows.size() && !rows.get(index).heading) {
+				turnTopic(rows.get(index).page);
+				return true;
+			}
+		}
+		// a click on the page takes the cursor out of a box
+		setFocused(null);
+		return false;
+	}
+
+	private boolean helpKey(KeyEvent event) {
+		if (getFocused() instanceof EditBox box) {
+			JournalHelp.Field field = boxFields.get(box);
+			if (event.key() == InputConstants.KEY_TAB && field != null && field.kind() == JournalHelp.Kind.PLAYER) {
+				// Tab runs through the souls online, starting from what is typed
+				List<String> names = JournalHelp.online(minecraft);
+				if (!names.isEmpty()) {
+					String typed = box.getValue();
+					int at = names.indexOf(typed);
+					String next = null;
+					if (at >= 0) {
+						next = names.get((at + 1) % names.size());
+					} else {
+						for (String n : names) {
+							if (n.toLowerCase(Locale.ROOT).startsWith(typed.toLowerCase(Locale.ROOT))) {
+								next = n;
+								break;
+							}
+						}
+					}
+					box.setValue(next != null ? next : names.getFirst());
+				}
+				return true;
+			}
+			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
+				boxes.forEach((action, mine) -> {
+					if (mine.containsValue(box)) {
+						press(action);
+					}
+				});
+				return true;
+			}
+			if (event.key() != InputConstants.KEY_ESCAPE) {
+				return box.keyPressed(event) || super.keyPressed(event);
+			}
+			setFocused(null);
+			return true;
+		}
+		if (NavKeys.JOURNAL.matches(event)) {
+			onClose();
+			return true;
+		}
+		if (event.isLeft() || event.isRight()) {
+			turnTopic(topic + (event.isLeft() ? -1 : 1));
+			return true;
+		}
+		if (event.isUp() || event.isDown()) {
+			textScroll += event.isUp() ? -1 : 1;
 			return true;
 		}
 		return super.keyPressed(event);

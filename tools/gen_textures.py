@@ -1456,5 +1456,88 @@ def mod_icon():
 
 mod_icon()
 
+
+# ------------------------------------------------------------------------------------ spawn eggs
+# One egg per Hellcraft creature that can be brought out by hand (entity/SpawnEggs.java, gen_models.py SPAWN_EGGS): the vanilla
+# egg's outline, its shell in the creature's colour lit from the upper left, and spots in its second colour, scattered the
+# same way every run (seeded by name).
+
+SPAWN_EGGS = {
+    # name: (shell, spots, outline)
+    "hoarder": ("d4a020", "6a4a10", "3a2808"),
+    "lovers": ("e0a0d0", "8a2a6a", "4a1038"),
+    "glutton": ("6a7a30", "3a2a10", "222a10"),
+    "wrathful": ("8a1a10", "2a0a08", "2a0606"),
+    "harpy": ("7a6a5a", "c8b898", "2e2620"),
+    "centaur": ("8a5a30", "3a2410", "2a1808"),
+    "heretic": ("c05a18", "ffd060", "4a1a06"),
+    "mimic": ("8a6a3a", "3a2a1a", "2a1e10"),
+    "thief": ("2a3a2a", "6aa040", "101810"),
+    "malebranche": ("2a1010", "c02020", "0e0404"),
+    "cyclops": ("6a6a6a", "e09030", "262626"),
+}
+
+EGG = [
+    "................",
+    "......####......",
+    ".....######.....",
+    "....########....",
+    "....########....",
+    "...##########...",
+    "...##########...",
+    "...##########...",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "...##########...",
+    "...##########...",
+    "....########....",
+    "......####......",
+]
+
+
+def spawn_egg(name, shell, spots, outline):
+    import random
+    rng = random.Random("egg:" + name)
+    base, spot, edge = hexc(shell), hexc(spots), hexc(outline)
+    inside = [[EGG[y][x] == "#" for x in range(16)] for y in range(16)]
+    border = [[inside[y][x] and any(not (0 <= x + a < 16 and 0 <= y + b < 16) or not inside[y + b][x + a]
+                                    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) for x in range(16)] for y in range(16)]
+    # spots: a few blobs of one to three pixels, kept off the outline
+    spotted = set()
+    for _ in range(7):
+        for _ in range(20):
+            x, y = rng.randrange(3, 13), rng.randrange(2, 15)
+            if inside[y][x] and not border[y][x] and (x, y) not in spotted:
+                break
+        spotted.add((x, y))
+        for a, b in ((1, 0), (0, 1)):
+            if rng.random() < 0.55 and inside[y + b][x + a] and not border[y + b][x + a]:
+                spotted.add((x + a, y + b))
+    px = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            if not inside[y][x]:
+                row.append((0, 0, 0, 0))
+            elif border[y][x]:
+                row.append(edge)
+            else:
+                # lit from the upper left: lighter there, darker toward the lower right
+                light = 1.18 - 0.045 * (x - 3) - 0.03 * (y - 2)
+                c = spot if (x, y) in spotted else base
+                row.append(tuple(max(0, min(255, int(v * light))) for v in c[:3]) + (255,))
+        px.append(row)
+    # the shine
+    for x, y in ((5, 3), (4, 4), (4, 5)):
+        px[y][x] = tuple(min(255, int(v * 0.5 + 128)) for v in px[y][x][:3]) + (255,)
+    png(os.path.join(OUT, "item", name + "_spawn_egg.png"), px)
+
+
+for _egg, (_shell, _spots, _outline) in SPAWN_EGGS.items():
+    spawn_egg(_egg, _shell, _spots, _outline)
+
+
 if __name__ == "__main__":
     print("Wrote textures to", os.path.normpath(OUT))

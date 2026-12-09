@@ -1,14 +1,15 @@
 package net.thesmallthings.hellcraft.world.feature;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -91,8 +92,9 @@ public record GateWallFeature() implements Feature {
 				}
 				double[] words = InfernoGeometry.gateInscriptionSpot(k);
 				if ((int) Math.floor(words[0]) >> 4 == x0 >> 4 && (int) Math.floor(words[1]) >> 4 == z0 >> 4) {
-					placeInscription(level, words[0], words[1], InfernoGeometry.gateAngle(k));
+					placeInscription(level, words);
 				}
+				placeSkulls(level, words, x0, z0);
 			} catch (RuntimeException e) {
 				// decoration must never break chunk generation
 				HellcraftMod.LOGGER.warn("Could not place the inscription at gate {}", k, e);
@@ -138,18 +140,77 @@ public record GateWallFeature() implements Feature {
 		}
 	}
 
+	/** The words' colours: old blood for the opening lines, fresh for the warning, ash for what it means. */
+	private static final int OLD_BLOOD = 0x8A2416;
+	private static final int FRESH_BLOOD = 0xD0180E;
+	private static final int ASH = 0xA89C92;
+
 	/**
-	 * Dante's inscription over gate k (Inferno III), set into the wall's outer face above the opening in great glowing
-	 * letters, for everyone walking up from the Dark Wood to read: the Italian, and under it what it says.
+	 * Dante's inscription over a gate (Inferno III), set flat on the wall's outer face above the opening in glowing
+	 * letters, for everyone walking up from the Dark Wood: the poem's opening lines small and dark at the top, the warning
+	 * large in fresh red, and under it, just over the lintel, what it says. Everything stays within four blocks of the
+	 * centre line, between the gatehouse towers (`Gatehouses`, which stand out from the face from five blocks either
+	 * side), so no line runs into their stone. Heights: the lintel's top is {@code GATE_OPENING_HEIGHT + 1} over the
+	 * ground, the wall's top {@code GATE_WALL_HEIGHT}; a text display's position is the bottom middle of its text.
 	 */
-	private static void placeInscription(WorldGenLevel level, double x, double z, double angle) {
+	private static void placeInscription(WorldGenLevel level, double[] spot) {
+		double x = spot[0];
+		double z = spot[1];
+		float yaw = (float) spot[2];
 		int ground = groundAt(level, (int) Math.floor(x), (int) Math.floor(z));
-		// an entity's yaw 0 faces south (+z); turn the words' front outward, toward the Dark Wood
-		float outwardYaw = (float) Math.toDegrees(Math.atan2(-Math.cos(angle), Math.sin(angle)));
-		Inscriptions.fixed(level, x, ground + InfernoGeometry.GATE_OPENING_HEIGHT + 1.3, z, outwardYaw, 2.5f, List.of(
-				Component.literal("LASCIATE OGNE SPERANZA,").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
-				Component.literal("VOI CH'INTRATE").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
-				Component.literal("Abandon all hope, ye who enter here").withStyle(ChatFormatting.ITALIC)));
+		double lintelTop = ground + InfernoGeometry.GATE_OPENING_HEIGHT + 1;
+		// about 7 pixels a bold capital, 6 a small letter, 10 a line; a pixel is 1/40 of a block at scale 1
+		Inscriptions.fixed(level, x, lintelTop + 0.2, z, yaw, 1.4f, List.of(
+				Component.literal("Abandon all hope,").withStyle(s -> s.withColor(ASH).withItalic(true)),
+				Component.literal("ye who enter here.").withStyle(s -> s.withColor(ASH).withItalic(true))));
+		Inscriptions.fixed(level, x, lintelTop + 1.2, z, yaw, 2.9f, List.of(
+				Component.literal("LASCIATE OGNE").withStyle(s -> s.withColor(FRESH_BLOOD).withBold(true)),
+				Component.literal("SPERANZA,").withStyle(s -> s.withColor(FRESH_BLOOD).withBold(true)),
+				Component.literal("VOI CH'INTRATE").withStyle(s -> s.withColor(FRESH_BLOOD).withBold(true))));
+		Inscriptions.fixed(level, x, lintelTop + 3.75, z, yaw, 1.15f, List.of(
+				Component.literal("PER ME SI VA NE LA CITTÀ DOLENTE,").withStyle(s -> s.withColor(OLD_BLOOD)),
+				Component.literal("PER ME SI VA NE L'ETTERNO DOLORE,").withStyle(s -> s.withColor(OLD_BLOOD)),
+				Component.literal("PER ME SI VA TRA LA PERDUTA GENTE.").withStyle(s -> s.withColor(OLD_BLOOD))));
+	}
+
+	/**
+	 * A row of wither skulls hung on the lintel's outer face, staring down at whoever walks in under the words: each in
+	 * the open column just in front of the stone, the stone worked out from the geometry (the same corner rule the wall is
+	 * built by), so it holds whichever of the two chunks is made first. Only the skulls in this chunk are set.
+	 */
+	private static void placeSkulls(WorldGenLevel level, double[] spot, int x0, int z0) {
+		double yaw = Math.toRadians(spot[2]);
+		double nx = -Math.sin(yaw);
+		double nz = Math.cos(yaw);
+		Direction out = Direction.getApproximateNearest(nx, 0, nz);
+		int ground = Integer.MIN_VALUE;
+		for (double t = -3.0; t <= 3.01; t += 2.0) {
+			int bx = (int) Math.floor(spot[0] - nz * t);
+			int bz = (int) Math.floor(spot[1] + nx * t);
+			// step in until the next column in is stone, out while this one is
+			for (int tries = 0; tries < 3; tries++) {
+				if (InfernoGeometry.gateWallAt(bx, bz) != InfernoGeometry.WallPart.NONE) {
+					bx += out.getStepX();
+					bz += out.getStepZ();
+				} else if (InfernoGeometry.gateWallAt(bx - out.getStepX(), bz - out.getStepZ()) == InfernoGeometry.WallPart.NONE) {
+					bx -= out.getStepX();
+					bz -= out.getStepZ();
+				} else {
+					break;
+				}
+			}
+			if (bx >> 4 != x0 >> 4 || bz >> 4 != z0 >> 4 || InfernoGeometry.gateWallAt(bx, bz) != InfernoGeometry.WallPart.NONE
+					|| InfernoGeometry.gateWallAt(bx - out.getStepX(), bz - out.getStepZ()) == InfernoGeometry.WallPart.NONE) {
+				continue;
+			}
+			if (ground == Integer.MIN_VALUE) {
+				ground = groundAt(level, (int) Math.floor(spot[0]), (int) Math.floor(spot[1]));
+			}
+			BlockPos at = new BlockPos(bx, ground + InfernoGeometry.GATE_OPENING_HEIGHT, bz);
+			if (level.getBlockState(at).isAir()) {
+				level.setBlock(at, Blocks.WITHER_SKELETON_WALL_SKULL.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out), 2);
+			}
+		}
 	}
 
 	private static BlockState stone(RandomSource random) {

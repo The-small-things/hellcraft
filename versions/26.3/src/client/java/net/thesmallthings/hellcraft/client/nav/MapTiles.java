@@ -183,7 +183,7 @@ public final class MapTiles {
 	// ------------------------------------------------------------------ the world's folder
 
 	/** Which world this is, as a folder name: the server's address, or the single-player save's folder. */
-	private static String worldKey(Minecraft mc) {
+	public static String worldKey(Minecraft mc) {
 		String name;
 		if (mc.getSingleplayerServer() != null) {
 			name = "local_" + mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();

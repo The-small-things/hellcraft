@@ -207,10 +207,20 @@ class InfernoGeometryTest {
 			assertEquals(Zone.DARK_WOOD, InfernoGeometry.zoneAt(sign[0], sign[1]));
 			assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(sign[0], sign[1]));
 			// the inscription hangs just off the outer face, over the opening: the wall right behind it, open ground under it
+			// (the wall is built from each block's corner, so test the block the words hang in, and the face along the
+			// words' own facing, which turns with the wall's wobble, across their whole width)
 			double[] words = InfernoGeometry.gateInscriptionSpot(k);
-			assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(words[0], words[1]), "inscription inside the wall at " + k);
-			assertEquals(InfernoGeometry.WallPart.GATE, InfernoGeometry.gateWallAt(words[0] - Math.cos(a) * 1.5, words[1] - Math.sin(a) * 1.5),
-					"no gate behind the inscription at " + k);
+			double nx = -Math.sin(Math.toRadians(words[2]));
+			double nz = Math.cos(Math.toRadians(words[2]));
+			assertTrue(nx * Math.cos(a) + nz * Math.sin(a) > 0.95, "inscription not facing out of gate " + k);
+			for (double t = -4.0; t <= 4.0; t += 0.25) {
+				double wx = words[0] - nz * t;
+				double wz = words[1] + nx * t;
+				assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(Math.floor(wx), Math.floor(wz)),
+						"inscription inside the wall at " + k + " (" + t + " along)");
+				assertEquals(InfernoGeometry.WallPart.GATE, InfernoGeometry.gateWallAt(Math.floor(wx - nx * 2.4), Math.floor(wz - nz * 2.4)),
+						"no gate right behind the inscription at " + k + " (" + t + " along)");
+			}
 		}
 		// the wall is unbroken between gates: walk the ring and count openings
 		int openings = 0;

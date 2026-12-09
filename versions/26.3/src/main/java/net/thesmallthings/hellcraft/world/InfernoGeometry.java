@@ -682,12 +682,39 @@ public final class InfernoGeometry {
 	}
 
 	/**
-	 * The point on gate {@code k}'s centre line just in front of the wall's outer face, where Dante's inscription
-	 * is set into the stone over the opening (GateWallFeature): x, z, unrounded.
+	 * Where Dante's inscription hangs over gate {@code k}'s opening (GateWallFeature): x, z (unrounded) and the yaw its
+	 * front faces (an entity's: 0 faces south, 90 west), set just clear of the wall's outer face.
+	 *
+	 * The face is not square to the gate's centre line: the ring wobbles ({@link #effectiveRadius}), tilting it by up to
+	 * a dozen degrees, so the words turn with the face (its normal, the wobble's gradient) instead of the line, or one
+	 * end of them sinks into the stone. And the wall is built a column at a time from each block's north-west corner
+	 * (GateWallFeature), so the stone stands half a block east and south of the geometry and reaches up to a block
+	 * further out where the face runs at an angle to the grid: the words move with it and keep clear of that.
 	 */
 	public static double[] gateInscriptionSpot(int k) {
-		return outsideGate(k, 0.55);
+		double[] face = outsideGate(k, 0.0);
+		double e = 0.25;
+		double nx = effectiveRadius(face[0] + e, face[1]) - effectiveRadius(face[0] - e, face[1]);
+		double nz = effectiveRadius(face[0], face[1] + e) - effectiveRadius(face[0], face[1] - e);
+		double len = Math.sqrt(nx * nx + nz * nz);
+		if (len < 1e-9) {
+			double a = gateAngle(k);
+			nx = Math.cos(a);
+			nz = Math.sin(a);
+		} else {
+			nx /= len;
+			nz /= len;
+		}
+		double out = 0.5 * (Math.abs(nx) + Math.abs(nz)) + INSCRIPTION_CLEARANCE;
+		double x = face[0] + 0.5 + nx * out;
+		double z = face[1] + 0.5 + nz * out;
+		// an entity's look at yaw y is (-sin y, cos y): face along the normal
+		double yaw = Math.toDegrees(Math.atan2(-nx, nz));
+		return new double[]{x, z, yaw};
 	}
+
+	/** How far in front of the furthest-out stone of the Gate's face its inscription hangs. */
+	public static final double INSCRIPTION_CLEARANCE = 0.45;
 
 	/** The point on gate k's centre line whose effective radius is {@code out} blocks beyond the wall's outer face. */
 	private static double[] outsideGate(int k, double out) {

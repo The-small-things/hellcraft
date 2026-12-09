@@ -202,6 +202,8 @@ public class HellcraftClient implements ClientModInitializer {
 		// where every piece of the HUD goes, so none is drawn over another (hud/HudSlots, hud/HudLayout); the blood aura on the
 		// hotbar, the Blood Oath meter and the minimap
 		net.thesmallthings.hellcraft.client.hud.HudSlots.register();
+		// the Journal's Help tab hears what the server answers its buttons
+		net.thesmallthings.hellcraft.client.nav.JournalHelp.register();
 
 		// the danger language's marks on the ground
 		LevelRenderEvents.COLLECT_SUBMITS.register(DangerMarks::render);

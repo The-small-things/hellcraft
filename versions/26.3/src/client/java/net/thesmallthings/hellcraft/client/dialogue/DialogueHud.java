@@ -125,6 +125,8 @@ public final class DialogueHud implements HudElement {
 	private static int statusEnd;
 
 	public static void receive(DialoguePayload payload) {
+		// a command run from the Journal's Help tab shows its answer on the page too
+		net.thesmallthings.hellcraft.client.nav.JournalHelp.heard(payload.line());
 		Kind kind = Kind.of(payload.kind());
 		if (kind == Kind.STATUS) {
 			status(payload.colour(), payload.line());

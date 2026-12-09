@@ -55,7 +55,27 @@ public class HudTest implements FabricClientGameTest {
 			doubleUse(context, world);
 			healthBars(context, world);
 			newHud(context, world);
+			spawnEggs(context, world);
 		}
+	}
+
+	/** The creatures' spawn eggs (entity/SpawnEggs), all eleven in the inventory (inventory_spawn_eggs). */
+	private static void spawnEggs(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.setScreen(() -> null);
+		world.getServer().runCommand("clear Player0");
+		int eggs = world.getServer().computeOnServer(server -> {
+			var player = server.getPlayerList().getPlayerByName("Player0");
+			net.thesmallthings.hellcraft.entity.SpawnEggs.EGGS.values().forEach(egg -> player.getInventory().add(new net.minecraft.world.item.ItemStack(egg)));
+			return net.thesmallthings.hellcraft.entity.SpawnEggs.EGGS.size();
+		});
+		if (eggs != 11) {
+			throw new AssertionError("expected 11 spawn eggs, found " + eggs);
+		}
+		context.waitTicks(10);
+		context.setScreen(() -> new InventoryScreen(context.computeOnClient(client -> client.player)));
+		context.waitTicks(5);
+		context.takeScreenshot("inventory_spawn_eggs");
+		context.setScreen(() -> null);
 	}
 
 	/**
@@ -96,6 +116,26 @@ public class HudTest implements FabricClientGameTest {
 				net.thesmallthings.hellcraft.client.hud.OathMeter.ID)) == null) {
 			throw new AssertionError("the oath meter has no place on the HUD");
 		}
+		// the Seraph Wings resting after a rush of wind: their line over the oath's, filling back up
+		world.getServer().runCommand("item replace entity Player0 armor.chest with hellcraft:seraph_wings");
+		world.getServer().runOnServer(server -> {
+			var player = server.getPlayerList().getPlayerByName("Player0");
+			player.getCooldowns().addCooldown(player.getItemBySlot(EquipmentSlot.CHEST), (int) Relics.WIND_COOLDOWN_TICKS);
+		});
+		context.waitTicks(40);
+		context.takeScreenshot("hud_wings_meter");
+		if (context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.HudLayout.target(
+				net.thesmallthings.hellcraft.client.hud.WingsMeter.ID)) == null) {
+			throw new AssertionError("the Seraph Wings' wind line has no place on the HUD while they rest");
+		}
+		float resting = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.WingsMeter.resting(0f));
+		if (resting <= 0.5f || resting >= 0.95f) {
+			throw new AssertionError("the Seraph Wings' line should be about four fifths empty two seconds into their rest, not " + resting);
+		}
+		if (!context.computeOnClient(net.thesmallthings.hellcraft.client.hud.HudSlots::clear)) {
+			throw new AssertionError("the HUD's pieces overlap with the wings' line showing");
+		}
+		world.getServer().runCommand("item replace entity Player0 armor.chest with air");
 
 		// the style panel at S, SSS and HELLISH
 		String[] ranks = {"s", "sss", "hellish"};
@@ -128,6 +168,17 @@ public class HudTest implements FabricClientGameTest {
 			throw new AssertionError("the minimap drew nothing");
 		}
 		context.takeScreenshot("hud_minimap_circle");
+		// preloading: past the minimap's own reach, every loaded chunk out to the render distance is looked over too
+		String preloaded = "";
+		for (int tries = 0; tries < 10 && !preloaded.equals("ok"); tries++) {
+			if (tries > 0) {
+				context.waitTicks(20);
+			}
+			preloaded = preloadCheck(context);
+		}
+		if (!preloaded.equals("ok")) {
+			throw new AssertionError("the minimap hasn't preloaded the loaded chunks: " + preloaded);
+		}
 		context.runOnClient(client -> {
 			Settings.MapPrefs p = Settings.minimap();
 			p.shape = Settings.Shape.SQUARE;
@@ -297,6 +348,26 @@ public class HudTest implements FabricClientGameTest {
 		context.runOnClient(client -> Settings.setHealthBars(Settings.HealthBars.ABOVE));
 		world.getServer().runCommand("kill @e[type=husk]");
 		world.getServer().runCommand("kill @e[type=pig]");
+	}
+
+	/** "ok" when the minimap knows at least nine in ten of the chunks loaded within the render distance. */
+	private static String preloadCheck(ClientGameTestContext context) {
+		return context.computeOnClient(client -> {
+			int loaded = 0;
+			int rd = client.options.renderDistance().get();
+			int pcx = client.player.getBlockX() >> 4;
+			int pcz = client.player.getBlockZ() >> 4;
+			for (int dz = -rd; dz <= rd; dz++) {
+				for (int dx = -rd; dx <= rd; dx++) {
+					var chunk = client.level.getChunkSource().getChunk(pcx + dx, pcz + dz, false);
+					if (dx * dx + dz * dz <= rd * rd && chunk != null && !chunk.isEmpty()) {
+						loaded++;
+					}
+				}
+			}
+			int known = net.thesmallthings.hellcraft.client.hud.MinimapScan.known();
+			return known * 10 >= loaded * 9 ? "ok" : known + " of " + loaded + " loaded chunks";
+		});
 	}
 
 	/** The Blood Hearts and Blood Fragments Player0 carries. */

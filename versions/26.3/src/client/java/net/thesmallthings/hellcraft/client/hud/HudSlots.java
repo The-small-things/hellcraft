@@ -25,6 +25,7 @@ import net.thesmallthings.hellcraft.net.BloodPayload;
  * <ol>
  *     <li>10: the stamina bar, over the food bar;</li>
  *     <li>11: the Blood Oath meter, resting on the stamina bar;</li>
+ *     <li>12: the Seraph Wings' wind line, over those (while gliding in them, or while they rest after a rush);</li>
  *     <li>20: the message box, bottom middle, over everything at the bottom;</li>
  *     <li>30: the minimap, in its corner (top left unless moved);</li>
  *     <li>40: the style panel, top right under the status effects;</li>
@@ -43,6 +44,7 @@ public final class HudSlots {
 	public static void register() {
 		HudLayout.register(StaminaHud.ID, () -> HudLayout.Anchor.ABOVE_FOOD, 10, StaminaHud::measure);
 		HudLayout.register(OathMeter.ID, () -> HudLayout.Anchor.ABOVE_FOOD, 11, OathMeter::measure);
+		HudLayout.register(WingsMeter.ID, () -> HudLayout.Anchor.ABOVE_FOOD, 12, WingsMeter::measure);
 		HudLayout.register(DialogueHud.ID, () -> HudLayout.Anchor.BOTTOM_CENTER, 20, DialogueHud::measure);
 		HudLayout.register(Minimap.ID, Minimap::anchor, 30, Minimap::measure);
 		HudLayout.register(StylePanel.ID, () -> HudLayout.Anchor.TOP_RIGHT, 40, StylePanel::measure);
@@ -55,6 +57,7 @@ public final class HudSlots {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, BloodAura.UNDER_ID, FlashbackCompat.hud(BloodAura.UNDER));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, BloodAura.OVER_ID, FlashbackCompat.hud(BloodAura.OVER));
 		HudElementRegistry.attachElementAfter(StaminaHud.ID, OathMeter.ID, FlashbackCompat.hud(new OathMeter()));
+		HudElementRegistry.attachElementAfter(OathMeter.ID, WingsMeter.ID, FlashbackCompat.hud(new WingsMeter()));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Minimap.ID, FlashbackCompat.hud(new Minimap()));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, ContractHud.ID, FlashbackCompat.hud(new ContractHud()));
 		Minimap.register();
@@ -65,12 +68,14 @@ public final class HudSlots {
 			BloodClient.reset();
 			ContractHud.reset();
 			OathMeter.reset();
+			WingsMeter.reset();
 			Minimap.reset();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			BloodClient.tick(client);
 			BloodAura.tick(client);
 			OathMeter.tick(client);
+			WingsMeter.tick(client);
 			Minimap.tick(client);
 			if (openSettings && client.gui.screen() == null) {
 				openSettings = false;
