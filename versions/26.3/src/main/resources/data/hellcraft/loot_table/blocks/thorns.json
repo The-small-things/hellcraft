@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hellcraft:thorns"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hellcraft:blocks/thorns"
+}

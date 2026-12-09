@@ -284,7 +284,7 @@ public final class Codex {
 	public static final Entry HARPY = new Entry("harpy", "THE HARPIES", "the Wood of the Suicides",
 			List.of("Women's heads on great birds' bodies, the harpies roost in the dead trees of the suicides and feed on their leaves.",
 					"They come when the trees scream."),
-			List.of("Push through the branches or break them, and the trees scream: sneak through the Wood and they stay asleep.",
+			List.of("Break a branch, a thorn or a bush and a tree screams at once. Run off the road, or push through the branches without sneaking, and the trees scream soon after: sneak through the Wood and they stay asleep.",
 					"They wheel overhead, then stoop: their talons leave you slowed. Hit them as they come in."),
 			"Broad wings have they, and human necks and faces, feet with claws, and their great belly feathered; they make lament upon the strange trees.",
 			"Inferno XIII");

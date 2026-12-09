@@ -10,12 +10,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.block.HellBlocks;
 import net.thesmallthings.hellcraft.blood.BloodAltar;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.entity.monster.Harpy;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.world.Circle;
@@ -39,8 +42,9 @@ import java.util.UUID;
  *     <li><b>Heresy: the tombs blast fire in turn.</b> Every open tomb (Tombs) warns with a red circle, then blasts a
  *     column of fire for a moment; they go in diagonal waves, so watch the rhythm and cross between blasts.</li>
  *     <li><b>Violence, the Wood of the Suicides: sneak.</b> The wood is a thicket of gnarled trees and black thorns
- *     (SuicideTreeFeature, ThornsBlock). Pushing through the branches or thorns without sneaking, or breaking them,
- *     makes noise; too much and the trees scream, and the harpies come. The thorns also tear whoever doesn't sneak.</li>
+ *     (SuicideTreeFeature, ThornsBlock). Running off the road, or walking through the branches and thorns without sneaking, makes
+ *     noise; too much and the trees scream, and the harpies come. Breaking a branch, a thorn or a bush makes a tree scream
+ *     at once. The thorns also tear whoever doesn't sneak.</li>
  *     <li><b>Violence, the Burning Sands: fire falls in waves.</b> The sky reddens and a countdown warns, then fire
  *     rains on the open sand for a few seconds. Get under one of the rock arches (or into water) until it passes.</li>
  * </ul>
@@ -62,10 +66,18 @@ public final class LowerRules {
 	public static final int SANDS_WARN_AT = 280;
 	public static final int SANDS_FIRE_AT = 360;
 
-	/** The Wood's noise: a warning at WOOD_WARN, the scream at WOOD_SCREAM; quiet for WOOD_CALM ticks after. */
+	/**
+	 * The Wood's noise (counted every half second): a warning at WOOD_WARN, the scream at WOOD_SCREAM; walking and running
+	 * add no noise for WOOD_CALM ticks after (breaking a branch screams regardless).
+	 */
 	public static final int WOOD_WARN = 4;
 	public static final int WOOD_SCREAM = 8;
-	private static final int WOOD_CALM = 600;
+	private static final int WOOD_CALM = 400;
+	/** How far round a player brushing past branches counts (blocks). */
+	private static final int BRUSH = 2;
+	/** A scream calls no more harpies while this many are within HARPY_RANGE of the player already. */
+	private static final int HARPIES_NEAR = 6;
+	private static final double HARPY_RANGE = 48;
 	private static final Map<UUID, Integer> NOISE = new HashMap<>();
 	private static final Map<UUID, Vec3> LAST_POS = new HashMap<>();
 	private static final Map<UUID, Long> CALM_UNTIL = new HashMap<>();
@@ -175,20 +187,34 @@ public final class LowerRules {
 		}
 		double moved = last == null ? 0 : Math.hypot(p.getX() - last.x, p.getZ() - last.z);
 		int noise = NOISE.getOrDefault(id, 0);
-		if (moved > 0.8 && !p.isShiftKeyDown() && amongBranches(level, p)) {
-			noise += p.isSprinting() ? 2 : 1;
-		} else if (noise > 0 && (p.isShiftKeyDown() || moved < 0.2)) {
+		boolean sneaking = p.isShiftKeyDown();
+		boolean branches = moved > 0.8 && !sneaking && amongBranches(level, p);
+		// running off the Pilgrim Road is loud, more so through the branches; walking only where you brush past them
+		boolean running = moved > 0.8 && !sneaking && p.isSprinting() && !InfernoGeometry.onRoad(p.getX(), p.getZ());
+		if (branches || running) {
+			noise += running && branches ? 2 : 1;
+		} else if (noise > 0 && (sneaking || moved < 0.2)) {
 			noise--;
 		}
 		noise(p, level, noise, now);
 	}
 
-	/** Breaking a branch in the Wood is loud (CircleHazards hears it). */
+	/** What counts as a branch of the Wood: its trees (logs, leaves, roots), its thorns and any bush. */
+	public static boolean branch(BlockState state) {
+		return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(HellBlocks.THORNS) || state.is(Blocks.DEAD_BUSH)
+				|| state.is(Blocks.MANGROVE_ROOTS);
+	}
+
+	/**
+	 * Breaking a branch in the Wood (CircleHazards hears it): the tree cries out at once ("Why dost thou rend me?") and the
+	 * harpies come, however recently they last came; HARPIES_NEAR keeps their number in check.
+	 */
 	public static void branchBroken(ServerPlayer p) {
 		if (exempt(p)) {
 			return;
 		}
-		noise(p, p.level(), NOISE.getOrDefault(p.getUUID(), 0) + 4, p.level().getGameTime());
+		CircleHazards.hintOnce(p, HINT_WOOD, "Sneak through the Wood of the Suicides and leave the branches be, or the trees scream and the harpies come.");
+		scream(p, p.level(), p.level().getGameTime(), true);
 	}
 
 	private static void noise(ServerPlayer p, ServerLevel level, int noise, long now) {
@@ -200,7 +226,7 @@ public final class LowerRules {
 		int before = NOISE.getOrDefault(id, 0);
 		NOISE.put(id, noise);
 		if (noise >= WOOD_SCREAM) {
-			scream(p, level, now);
+			scream(p, level, now, false);
 		} else if (noise >= WOOD_WARN && before < WOOD_WARN) {
 			level.playSound(null, p.blockPosition(), HellSounds.RULES_THORNS.value(), SoundSource.BLOCKS, 1.0f, 0.9f);
 			Dialogue.status(p, Component.literal("Branches crack and the trees groan... sneak, or they'll scream!").withStyle(ChatFormatting.GOLD));
@@ -208,19 +234,18 @@ public final class LowerRules {
 		}
 	}
 
-	/** Dead branches or thorns close by: brushing past them is what makes the noise. */
+	/** Branches or thorns close by (two blocks round, up to head height): brushing past them is what makes the noise. */
 	private static boolean amongBranches(ServerLevel level, ServerPlayer p) {
 		BlockPos feet = p.blockPosition();
-		for (BlockPos b : BlockPos.betweenClosed(feet.offset(-1, 0, -1), feet.offset(1, 2, 1))) {
-			BlockState state = level.getBlockState(b);
-			if (state.is(BlockTags.LOGS) || state.is(HellBlocks.THORNS)) {
+		for (BlockPos b : BlockPos.betweenClosed(feet.offset(-BRUSH, 0, -BRUSH), feet.offset(BRUSH, 2, BRUSH))) {
+			if (branch(level.getBlockState(b))) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	private static void scream(ServerPlayer p, ServerLevel level, long now) {
+	private static void scream(ServerPlayer p, ServerLevel level, long now, boolean broken) {
 		NOISE.remove(p.getUUID());
 		CALM_UNTIL.put(p.getUUID(), now + WOOD_CALM);
 		level.playSound(null, p.blockPosition(), HellSounds.RULES_TREE_SCREAM.value(), SoundSource.HOSTILE, 2.0f, 0.88f);
@@ -230,8 +255,14 @@ public final class LowerRules {
 				level.sendParticles(BloodAltar.BLOOD, b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);
 			}
 		}
-		Dialogue.status(p, Component.literal("The trees scream! The harpies are coming.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
-		LowerMonsters.harpies(level, p, 2 + level.getRandom().nextInt(2));
+		int near = level.getEntitiesOfClass(Harpy.class, p.getBoundingBox().inflate(HARPY_RANGE)).size();
+		int come = Math.min(2 + level.getRandom().nextInt(2), HARPIES_NEAR - near);
+		String cry = broken ? "\"Why dost thou rend me?\" The tree screams" : "The trees scream";
+		Dialogue.status(p, Component.literal(cry + (come > 0 ? ": the harpies are coming!" : ": the harpies are already on you!"))
+				.withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+		if (come > 0) {
+			LowerMonsters.harpies(level, p, come);
+		}
 	}
 
 	// ------------------------------------------------------------------ Violence: the Burning Sands
@@ -332,7 +363,11 @@ public final class LowerRules {
 				}
 			}
 		}
+		// the thorns are their own item (they drop themselves), and breaking a thorn, a bush or a tree counts as a branch
+		boolean carried = HellBlocks.THORNS.asItem() != Items.AIR;
+		boolean branches = branch(HellBlocks.THORNS.defaultBlockState()) && branch(Blocks.DEAD_BUSH.defaultBlockState())
+				&& branch(Blocks.DARK_OAK_LOG.defaultBlockState()) && !branch(Blocks.STONE.defaultBlockState());
 		return "Wood test: " + logs + " logs and " + thorns + " thorns by the east road, thicket=" + (logs >= 40 && thorns >= 4)
-				+ ", road clear=" + roadClear;
+				+ ", road clear=" + roadClear + ", thorns carried=" + carried + ", branches=" + branches;
 	}
 }

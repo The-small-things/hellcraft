@@ -20,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.thesmallthings.hellcraft.block.HellBlocks;
 import net.thesmallthings.hellcraft.blood.BloodAltar;
 import net.thesmallthings.hellcraft.blood.Ghosts;
 import net.thesmallthings.hellcraft.blood.HellState;
@@ -83,11 +82,10 @@ public final class CircleHazards {
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer sp
-					&& (state.is(BlockTags.LOGS) || state.is(HellBlocks.THORNS)) && HellWorldgen.isInferno(serverLevel)
+					&& LowerRules.branch(state) && HellWorldgen.isInferno(serverLevel)
 					&& InfernoGeometry.zoneAt(pos.getX(), pos.getZ()) == Zone.WOOD_OF_SUICIDES && !warded(sp)) {
-				// "Why dost thou rend me?" -- the trees of the suicides bleed when broken, and the noise carries (LowerRules)
+				// "Why dost thou rend me?" -- the trees of the suicides bleed when broken and scream (LowerRules)
 				serverLevel.sendParticles(BloodAltar.BLOOD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 25, 0.4, 0.4, 0.4, 0.0);
-				Dialogue.status(sp, Component.literal("\"Why dost thou rend me?\"").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
 				LowerRules.branchBroken(sp);
 			}
 		});

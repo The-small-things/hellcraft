@@ -476,7 +476,7 @@ ITEM_NAMES = {
     "halo": "Halo", "seraph_wings": "Seraph Wings", "beatrices_rose": "Beatrice's Rose",
     "blood_ore": "Blood Ore", "deepslate_blood_ore": "Deepslate Blood Ore",
     "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent", "snare": "Malebolge's Snare",
-    "judgement_bell": "Bell of Judgement",
+    "judgement_bell": "Bell of Judgement", "thorns": "Thorns of the Wood",
 }
 BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood", "blood_ore": "Blood Ore",
                "deepslate_blood_ore": "Deepslate Blood Ore", "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent",
@@ -544,6 +544,9 @@ def blocks():
               {"parent": "minecraft:block/cross", "textures": {"cross": "hellcraft:block/thorns_%d" % k}})
     write(os.path.join(ASSETS, "blockstates", "thorns.json"), {"variants": {
         "": [{"model": "hellcraft:block/thorns_%d" % k, "y": rot} for k in range(2) for rot in (0, 90, 180, 270)]}})
+    # carried as an item since 3.7 (they drop themselves): the first tangle, flat like a sapling
+    write(os.path.join(ASSETS, "models", "item", "thorns.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "hellcraft:block/thorns_0"}})
+    write(os.path.join(ASSETS, "items", "thorns.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:item/thorns"}})
     # Blood Ore (3.7): plain cubes, carried as items that show the block
     for ore in ("blood_ore", "deepslate_blood_ore"):
         write(os.path.join(ASSETS, "models", "block", ore + ".json"),

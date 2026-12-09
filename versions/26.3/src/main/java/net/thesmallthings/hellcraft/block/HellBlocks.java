@@ -29,7 +29,10 @@ public final class HellBlocks {
 					.pushReaction(PushReaction.IMMOVEABLE)
 					.noLootTable());
 
-	/** The Wood of the Suicides' black thorns: slow anything inside, tear a player who doesn't sneak (ThornsBlock). */
+	/**
+	 * The Wood of the Suicides' black thorns: slow anything inside, tear a player who doesn't sneak (ThornsBlock). They drop
+	 * themselves (HellItems.THORNS, loot table from tools/gen_loot.py); breaking one in the Wood makes a tree scream.
+	 */
 	public static final Block THORNS = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("thorns")), ThornsBlock::new,
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.COLOR_BLACK)
@@ -38,8 +41,7 @@ public final class HellBlocks {
 					.sound(SoundType.SWEET_BERRY_BUSH)
 					.offsetType(BlockBehaviour.OffsetType.XZ)
 					.ignitedByLava()
-					.pushReaction(PushReaction.POPPED)
-					.noLootTable());
+					.pushReaction(PushReaction.POPPED));
 
 	/**
 	 * Blood Ore (3.7): veins of crystallised blood in the rock, about as rare as diamonds (richest under the river of

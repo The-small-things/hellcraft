@@ -261,6 +261,7 @@ public final class HellItems {
 					output.accept(new ItemStack(VIGIL_BRAZIER));
 					output.accept(new ItemStack(BRIMSTONE_VENT));
 					output.accept(new ItemStack(SNARE));
+					output.accept(new ItemStack(THORNS));
 					output.accept(new ItemStack(JUDGEMENT_BELL));
 					output.accept(BloodItems.bane(1));
 					output.accept(BloodItems.vigil(1));
@@ -307,6 +308,12 @@ public final class HellItems {
 			line("Ring it (right-click): everything invisible", ChatFormatting.GRAY),
 			line("within 32 blocks glows for 10 s.", ChatFormatting.GRAY),
 			line("Rings once every 30 s.", ChatFormatting.GOLD))));
+
+	/** The Wood of the Suicides' thorns, carried (they drop themselves): plant them as a trap. */
+	public static final Item THORNS = blockItem("thorns", HellBlocks.THORNS, new Item.Properties().component(DataComponents.LORE, lore(
+			line("From the Wood of the Suicides. Slows anything", ChatFormatting.GRAY),
+			line("inside, and tears a player who walks through", ChatFormatting.GRAY),
+			line("without sneaking. Plant it on firm ground.", ChatFormatting.GOLD))));
 
 	private static Item blockItem(String name, Block block) {
 		return blockItem(name, block, new Item.Properties());

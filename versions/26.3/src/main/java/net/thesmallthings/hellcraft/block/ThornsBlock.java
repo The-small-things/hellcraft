@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -24,7 +25,8 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 /**
  * The Wood of the Suicides' undergrowth (Inferno XIII: "no fruit, but thorns with poison"): a tangle of black thorns
  * that holds back anything pushing through it. A player who walks or runs through it is torn (a heart every half
- * second); one who sneaks through only slows. The noise of pushing through counts toward the trees' scream (LowerRules).
+ * second); one who sneaks through only slows. The noise of pushing through counts toward the trees' scream, and breaking
+ * one in the Wood makes a tree scream at once (LowerRules). It drops itself (HellItems.THORNS), to plant as a trap.
  */
 public class ThornsBlock extends VegetationBlock {
 	public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, HellcraftMod.id("thorns"));
@@ -34,10 +36,10 @@ public class ThornsBlock extends VegetationBlock {
 		super(properties);
 	}
 
-	/** Thorns grow on any firm ground (the Wood's soil is soul soil, coarse dirt and stone). */
+	/** Thorns grow on any firm ground (the Wood's soil is soul soil, coarse dirt and stone), not in the canopy. */
 	@Override
 	protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-		return state.isFaceSturdy(level, pos, Direction.UP);
+		return state.isFaceSturdy(level, pos, Direction.UP) && !state.is(BlockTags.LEAVES);
 	}
 
 	@Override
