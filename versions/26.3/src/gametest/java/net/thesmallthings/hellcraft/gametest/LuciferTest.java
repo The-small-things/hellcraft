@@ -193,6 +193,15 @@ public class LuciferTest implements FabricClientGameTest {
 		context.waitTicks((int) ((EmperorAnim.CLAP.at("clap") - 6) * SLOW));
 		context.takeScreenshot("lucifer_clap");
 		context.waitTicks(160);
+		// two blows at once (combined animations): the clap with a wingbeat, and a bite with a slam beside it
+		use(server, "clap_wings");
+		context.waitTicks((int) ((EmperorAnim.CLAP_WINGS.at("beat") - 8) * SLOW));
+		context.takeScreenshot("lucifer_clap_wings");
+		context.waitTicks(160);
+		use(server, "bite_slam");
+		context.waitTicks((int) ((EmperorAnim.BITE_SLAM_RIGHT.at("slam") - 6) * SLOW));
+		context.takeScreenshot("lucifer_bite_slam");
+		context.waitTicks(180);
 		String broke = server.computeOnServer(s -> LuciferManager.breakPosture());
 		if (!broke.contains("breaks")) {
 			throw new AssertionError("couldn't break the Emperor's posture: " + broke);

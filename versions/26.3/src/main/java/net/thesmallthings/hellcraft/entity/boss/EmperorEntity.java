@@ -123,12 +123,14 @@ public class EmperorEntity extends AnimatedBoss {
 
 	// ------------------------------------------------------------------ where his hands and faces are drawn
 
-	/** Parts of {@link EmperorShape} (tools/art/hitboxes.py): his hands and his faces, wherever the model puts them. */
+	/** Parts of {@link EmperorShape} (tools/art/hitboxes.py): his hands, his faces and his wings, wherever the model puts them. */
 	public static final int RIGHT_HAND = 0;
 	public static final int LEFT_HAND = 1;
 	public static final int FACE = 2;
+	public static final int RIGHT_WING = 3;
+	public static final int LEFT_WING = 4;
 
-	/** Where one of his hands (RIGHT_HAND, LEFT_HAND) or his faces (FACE) is now, the middle of it, as the model shows it. */
+	/** Where one of his hands (RIGHT_HAND, LEFT_HAND), his faces (FACE) or wings (RIGHT_WING, LEFT_WING) is now, the middle of it, as the model shows it. */
 	public Vec3 bone(int part) {
 		return position().add(partOffset(EmperorShape.SHAPE, part));
 	}

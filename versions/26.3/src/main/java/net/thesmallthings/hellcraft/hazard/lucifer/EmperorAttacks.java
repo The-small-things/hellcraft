@@ -1,5 +1,7 @@
 package net.thesmallthings.hellcraft.hazard.lucifer;
 
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,7 +51,14 @@ import java.util.List;
  *     <li><b>Clap</b> (red): both hands raised wide and brought together on the ice in front of him, thunder. Roll out
  *     and both lie open.</li>
  *     <li>Every single slam sends a <b>shockwave</b> (a thin purple ring) running out over the ice: jump it or roll.</li>
+ *     <li><b>Two at once</b>: he strikes with two parts of himself together, each with its own tell: the clap with a
+ *     wingbeat, a slam with a wingbeat (the hand lies open while the wings wind up: hit it or hide), both hands while he weeps,
+ *     a bite (white) with a slam beside it (red). Rarer before half health, common after.</li>
+ *     <li><b>Icefall</b>: stand back from him too long and he shakes his wings: icicles fall on the red circles.</li>
  * </ul>
+ * Every blow reads from his body as well as from the ice: the part that will strike streams its colour while it winds up (red
+ * dust and frost off a rising hand, white sparks at a face about to bite, purple light on wings about to beat, frost drawn into
+ * a mouth about to breathe), and his whole body pulses red while a red blow is coming.
  * He picks his blows at random (never the same twice running), more often the ones that answer skill (parries,
  * rolls) than the ones you stand out of; after half health he strings them together. Like the Seraph he has a
  * <b>posture</b> (Posture): blows on his open hands and faces, parried bites and swats and blows slipped through a roll
@@ -59,7 +68,9 @@ import java.util.List;
  * the tears and most of the wingbeats taken out.
  */
 final class EmperorAttacks {
-	enum Attack {SLAM, BITE, WINGBEAT, WEEP, BOTH_HANDS, DRAG, BREATH, SWAT, CLAP}
+	enum Attack {SLAM, BITE, WINGBEAT, WEEP, BOTH_HANDS, DRAG, BREATH, SWAT, CLAP, ICEFALL,
+		/** Two blows at once (combined animations, tools/art/attack_anims.py): the clap with a wingbeat, a slam with a wingbeat, both hands while he weeps, a bite with a slam beside it. */
+		CLAP_WINGS, SLAM_WINGS, SLAM_WEEP, BITE_SLAM}
 
 	private static final float SLAM_DAMAGE = 12.0f;
 	private static final float BITE_DAMAGE = 14.0f;
@@ -129,6 +140,14 @@ final class EmperorAttacks {
 	private final java.util.Set<String> told = new java.util.HashSet<>();
 	@Nullable
 	private LivingEntity prey;
+	/**
+	 * The combined animation playing while two blows run at once: each blow times itself by its own events in it (their names
+	 * never clash) instead of playing its own animation.
+	 */
+	@Nullable
+	private EmperorAnim combo;
+	/** One line of his a blow, even when two blows come at once. */
+	private boolean spoke;
 	/** The weak point of the face now down, for a parry to keep it open longer. */
 	@Nullable
 	private EmperorWeakPoint face;
@@ -167,12 +186,16 @@ final class EmperorAttacks {
 		// icicles come only when everyone keeps beyond his reach a while: his answer to standing back
 		boolean allFar = targets.stream().allMatch(t -> t.distanceTo(emperor) > SLAM_FORWARD_REACH);
 		standoff = allFar ? standoff + 1 : 0;
+		if (fight.tick() < busyUntil) {
+			return;
+		}
 		if (standoff >= STANDOFF && fight.tick() >= nextIcefall) {
+			// he shakes his wings, and icicles fall round everyone keeping their distance
 			nextIcefall = fight.tick() + ICEFALL_EVERY;
 			standoff = STANDOFF / 2;
-			icefall(emperor);
-		}
-		if (fight.tick() < busyUntil) {
+			int length = strike(Attack.ICEFALL, emperor, prey);
+			busyUntil = fight.tick() + length;
+			cooldown = Math.max(cooldown, 10);
 			return;
 		}
 		emperor.turnToward(prey.getX(), prey.getZ(), TURN * (halved ? 1.6f : 1.2f));
@@ -184,7 +207,7 @@ final class EmperorAttacks {
 			// after half health he strings blows together: the other hand, or a bite
 			string.add(level.getRandom().nextBoolean() ? Attack.SWAT : Attack.BITE);
 		}
-		int length = perform(attack, emperor, prey);
+		int length = strike(attack, emperor, prey);
 		double faster = Math.max(0.6, 1.0 - 0.12 * fight.tier());
 		cooldown = (int) Math.round((string.isEmpty() ? (halved ? 14 : 22) : 2) * faster);
 		busyUntil = fight.tick() + (string.isEmpty() ? length : Math.max(20, length * 5 / 6));
@@ -210,17 +233,53 @@ final class EmperorAttacks {
 		if (sinceWingbeat >= 6) {
 			pool.add(Attack.WINGBEAT);
 			pool.add(Attack.WINGBEAT);
+			// two at once: a hand with the wings (more of them after half health)
+			for (int k = 0; k < (halved ? 2 : 1); k++) {
+				pool.add(Attack.SLAM_WINGS);
+				if (d > EmperorEntity.SLAM_FORWARD - CLAP_RADIUS - 4 && d < EmperorEntity.SLAM_FORWARD + CLAP_RADIUS + 4) {
+					pool.add(Attack.CLAP_WINGS);
+				}
+			}
+		}
+		pool.add(Attack.BITE_SLAM);
+		if (halved) {
+			pool.add(Attack.BITE_SLAM);
+			if (sinceWeep >= 6) {
+				pool.add(Attack.SLAM_WEEP);
+			}
 		}
 		pool.removeIf(a -> a == last);
 		Attack attack = pool.get(level.getRandom().nextInt(pool.size()));
 		last = attack;
-		sinceWingbeat = attack == Attack.WINGBEAT ? 0 : sinceWingbeat + 1;
-		sinceWeep = attack == Attack.WEEP ? 0 : sinceWeep + 1;
+		boolean wings = attack == Attack.WINGBEAT || attack == Attack.CLAP_WINGS || attack == Attack.SLAM_WINGS;
+		sinceWingbeat = wings ? 0 : sinceWingbeat + 1;
+		sinceWeep = attack == Attack.WEEP || attack == Attack.SLAM_WEEP ? 0 : sinceWeep + 1;
 		return attack;
+	}
+
+	/**
+	 * Runs one attack, and shows its colour on his body while it winds up: his whole model pulses red until the first red
+	 * blow lands (a white or purple one keeps its own warning).
+	 */
+	int strike(Attack attack, EmperorEntity emperor, LivingEntity target) {
+		int[] length = new int[1];
+		Danger.Watched blow = Danger.watch(() -> length[0] = perform(attack, emperor, target));
+		if (blow != null && emperor.warning() == BossEntity.Warning.NONE) {
+			BossEntity.Warning tint = blow.colour() == Danger.Colour.PURPLE ? BossEntity.Warning.PURPLE : BossEntity.Warning.RED;
+			emperor.warn(tint);
+			int e = epoch;
+			fight.schedule(blow.warnTicks(), () -> {
+				if (e == epoch && emperor.warning() == tint) {
+					emperor.warn(BossEntity.Warning.NONE);
+				}
+			});
+		}
+		return length[0];
 	}
 
 	/** Runs one attack at a target; returns how long he is busy with it (fight ticks). */
 	int perform(Attack attack, EmperorEntity emperor, LivingEntity target) {
+		spoke = false;
 		return switch (attack) {
 			case SLAM -> slam(emperor, target);
 			case BITE -> bite(emperor);
@@ -231,16 +290,122 @@ final class EmperorAttacks {
 			case BREATH -> breath(emperor, target);
 			case SWAT -> swat(emperor, target);
 			case CLAP -> clap(emperor, target);
+			case ICEFALL -> icefall(emperor);
+			case CLAP_WINGS -> twoAtOnce(emperor, EmperorAnim.CLAP_WINGS, "clap_wings",
+					"Two at once: his hands close on the red circle AND his wings glow purple. Roll out of the red, then get behind an ice pillar before the wings beat.",
+					() -> clap(emperor, target), () -> wingbeat(emperor));
+			case SLAM_WINGS -> twoAtOnce(emperor, rightOf(emperor, target) ? EmperorAnim.SLAM_WINGS_RIGHT : EmperorAnim.SLAM_WINGS_LEFT, "slam_wings",
+					"Two at once: a hand comes down while his wings glow purple. Hit the open hand if you dare, but be behind an ice pillar when the wings beat.",
+					() -> slam(emperor, target), () -> wingbeat(emperor));
+			case SLAM_WEEP -> twoAtOnce(emperor, EmperorAnim.SLAM_BOTH_WEEP, "slam_weep",
+					"Two at once: both hands come down while he weeps. Keep out of the red circles of his tears, and hit his hands while they lie open.",
+					() -> bothHands(emperor), () -> weep(emperor));
+			case BITE_SLAM -> twoAtOnce(emperor, rightOf(emperor, target) ? EmperorAnim.BITE_SLAM_RIGHT : EmperorAnim.BITE_SLAM_LEFT, "bite_slam",
+					"Two at once: a face comes down to bite (white: parry it) and a hand follows beside you (red): parry, then step out of the red.",
+					() -> bite(emperor), () -> slam(emperor, target));
 		};
+	}
+
+	/**
+	 * Two blows at once on one combined animation: each blow is timed by its own events in it, its marks and tells as when
+	 * it comes alone, and only the first says anything.
+	 */
+	private int twoAtOnce(EmperorEntity emperor, EmperorAnim anim, String tipKey, String tip, Runnable... blows) {
+		emperor.play(anim);
+		if (!spoke) {
+			spoke = true;
+			fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.TWO_AT_ONCE));
+		}
+		combo = anim;
+		try {
+			for (Runnable blow : blows) {
+				blow.run();
+			}
+		} finally {
+			combo = null;
+		}
+		tellOnce(tipKey, tip);
+		return anim.ticks;
+	}
+
+	/** The animation a blow is timed by: its own (played now), or the combined one it is part of. */
+	private EmperorAnim use(EmperorEntity emperor, EmperorAnim own) {
+		if (combo != null) {
+			return combo;
+		}
+		emperor.play(own);
+		return own;
+	}
+
+	/** One of his lines, unless another blow of the same moment has spoken. */
+	private void speak(String[] lines) {
+		if (!spoke) {
+			spoke = true;
+			fight.say(LuciferDialogue.pick(level.getRandom(), lines));
+		}
+	}
+
+	/** Whether a target is on his right-hand side (the hand that reaches for it). */
+	private static boolean rightOf(EmperorEntity emperor, LivingEntity target) {
+		double yaw = Math.toRadians(emperor.getYRot());
+		return (target.getX() - emperor.getX()) * -Math.cos(yaw) + (target.getZ() - emperor.getZ()) * -Math.sin(yaw) >= 0;
+	}
+
+	// ------------------------------------------------------------------ tells: the part about to strike shows it
+
+	private static final DustParticleOptions RED_DUST = new DustParticleOptions(0xD0201C, 4.0f);
+	private static final DustParticleOptions PURPLE_DUST = new DustParticleOptions(0x9B45FF, 4.0f);
+	private static final DustParticleOptions WHITE_DUST = new DustParticleOptions(0xF4F8FF, 3.5f);
+	private static final DustParticleOptions BLOOD_DUST = new DustParticleOptions(0x7A0A12, 2.5f);
+
+	/**
+	 * Streams particles from one of his parts (EmperorEntity.RIGHT_HAND, LEFT_HAND, FACE, RIGHT_WING, LEFT_WING), where the
+	 * model has it, every other fight tick from `from` to `to`: what is about to strike shows it while it winds up.
+	 */
+	private void tell(EmperorEntity emperor, int part, int from, int to, ParticleOptions particle, int count, double spread) {
+		int e = epoch;
+		for (int t = Math.max(0, from); t < to; t += 2) {
+			fight.schedule(t, () -> {
+				if (!alive(emperor, e)) {
+					return;
+				}
+				Vec3 at = emperor.bone(part);
+				BossFx.send(level, particle, at.x, at.y, at.z, count, spread, spread, spread, 0.02);
+			});
+		}
+	}
+
+	/** Frost drawn in from round a point toward it (his breath being drawn in), every other fight tick from `from` to `to`. */
+	private void drawIn(EmperorEntity emperor, int part, int from, int to) {
+		int e = epoch;
+		for (int t = Math.max(0, from); t < to; t += 2) {
+			fight.schedule(t, () -> {
+				if (!alive(emperor, e)) {
+					return;
+				}
+				Vec3 mouth = emperor.bone(part);
+				for (int k = 0; k < 6; k++) {
+					double ang = level.getRandom().nextDouble() * Math.PI * 2;
+					double up = (level.getRandom().nextDouble() - 0.5) * 6;
+					Vec3 from0 = mouth.add(Math.cos(ang) * 9, up, Math.sin(ang) * 9);
+					Vec3 v = mouth.subtract(from0).scale(0.11);
+					// count 0: the offsets are the particle's velocity
+					BossFx.send(level, ParticleTypes.SNOWFLAKE, from0.x, from0.y, from0.z, 0, v.x, v.y, v.z, 1.0);
+				}
+			});
+		}
 	}
 
 	// ------------------------------------------------------------------ both hands, the drag
 
 	private int bothHands(EmperorEntity emperor) {
 		int e = epoch;
-		EmperorAnim a = EmperorAnim.SLAM_BOTH;
-		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.SLAM));
+		EmperorAnim a = use(emperor, EmperorAnim.SLAM_BOTH);
+		speak(LuciferDialogue.SLAM);
+		tell(emperor, EmperorEntity.RIGHT_HAND, 0, a.at("slam"), RED_DUST, 6, 2.0);
+		tell(emperor, EmperorEntity.LEFT_HAND, 0, a.at("slam"), RED_DUST, 6, 2.0);
+		tell(emperor, EmperorEntity.RIGHT_HAND, 4, a.at("slam"), ParticleTypes.SNOWFLAKE, 8, 2.5);
+		tell(emperor, EmperorEntity.LEFT_HAND, 4, a.at("slam"), ParticleTypes.SNOWFLAKE, 8, 2.5);
 		Vec3[] grounds = {fight.onFloor(emperor.slamPoint(true).x, emperor.slamPoint(true).z),
 				fight.onFloor(emperor.slamPoint(false).x, emperor.slamPoint(false).z)};
 		for (Vec3 g : grounds) {
@@ -277,7 +442,8 @@ final class EmperorAttacks {
 		boolean right = (target.getX() - emperor.getX()) * -Math.cos(yaw) + (target.getZ() - emperor.getZ()) * -Math.sin(yaw) >= 0;
 		EmperorAnim a = right ? EmperorAnim.DRAG_RIGHT : EmperorAnim.DRAG_LEFT;
 		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.SLAM));
+		speak(LuciferDialogue.SLAM);
+		tell(emperor, right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND, 0, a.at("down"), RED_DUST, 6, 2.0);
 		// the hand sweeps from its side across his front: turning toward the other side
 		float turn = right ? -DRAG_TURN : DRAG_TURN;
 		Vec3 centre = emperor.position();
@@ -332,7 +498,9 @@ final class EmperorAttacks {
 		int e = epoch;
 		EmperorAnim a = EmperorAnim.BREATH;
 		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.WINGBEAT));
+		speak(LuciferDialogue.WINGBEAT);
+		// the cold drawn into his mouth before it pours out
+		drawIn(emperor, EmperorEntity.FACE, 0, a.at("breathe"));
 		float turn = level.getRandom().nextBoolean() ? BREATH_TURN : -BREATH_TURN;
 		Vec3 centre = fight.onFloor(emperor.getX(), emperor.getZ());
 		double facing = Danger.facing(emperor);
@@ -388,8 +556,14 @@ final class EmperorAttacks {
 
 	// ------------------------------------------------------------------ icicles
 
-	/** While he fights on, icicles shaken from his wings fall round everyone: red circles. */
-	private void icefall(EmperorEntity emperor) {
+	/** Everyone has kept back from him a while: he shakes his six wings and icicles fall round them, on red circles. */
+	private int icefall(EmperorEntity emperor) {
+		int e = epoch;
+		EmperorAnim a = use(emperor, EmperorAnim.ICEFALL);
+		speak(LuciferDialogue.ICEFALL);
+		tellOnce("icefall", "He shakes his wings: icicles fall on the red circles round you. Standing back from him brings them.");
+		tell(emperor, EmperorEntity.RIGHT_WING, 0, a.at("shake") + 16, ParticleTypes.SNOWFLAKE, 12, 4.0);
+		tell(emperor, EmperorEntity.LEFT_WING, 0, a.at("shake") + 16, ParticleTypes.SNOWFLAKE, 12, 4.0);
 		List<Vec3> marks = new ArrayList<>();
 		for (LivingEntity t : fight.targets()) {
 			for (int k = 0; k < 2 + fight.extraMarks(); k++) {
@@ -398,12 +572,12 @@ final class EmperorAttacks {
 				marks.add(fight.onFloor(t.getX() + Math.cos(ang) * d, t.getZ() + Math.sin(ang) * d));
 			}
 		}
-		int warn = 30;
+		int warn = a.at("shake") + 24;
 		for (Vec3 m : marks) {
 			Danger.circle(level, Danger.Colour.RED, m, 2.0, warn);
 		}
 		fight.schedule(warn, () -> {
-			if (!emperor.isAlive()) {
+			if (!alive(emperor, e)) {
 				return;
 			}
 			for (Vec3 m : marks) {
@@ -414,6 +588,7 @@ final class EmperorAttacks {
 				}
 			}
 		});
+		return a.ticks;
 	}
 
 	// ------------------------------------------------------------------ his hands
@@ -425,13 +600,20 @@ final class EmperorAttacks {
 		double rx = -Math.cos(yaw);
 		double rz = -Math.sin(yaw);
 		boolean right = (target.getX() - emperor.getX()) * rx + (target.getZ() - emperor.getZ()) * rz >= 0;
-		EmperorAnim a = right ? EmperorAnim.SLAM_RIGHT : EmperorAnim.SLAM_LEFT;
-		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.SLAM));
+		EmperorAnim a = use(emperor, right ? EmperorAnim.SLAM_RIGHT : EmperorAnim.SLAM_LEFT);
+		speak(LuciferDialogue.SLAM);
 		Vec3 hand = emperor.slamPoint(right);
 		Vec3 ground = fight.onFloor(hand.x, hand.z);
 		Danger.circle(level, Danger.Colour.RED, ground, SLAM_RADIUS, a.at("slam"));
-		Cue.HAND_RISE.play(level, hand.x, hand.y + 10, hand.z, 4.0f, 1.0f);
+		if (combo == null) {
+			Cue.HAND_RISE.play(level, hand.x, hand.y + 10, hand.z, 4.0f, 1.0f);
+		} else {
+			// in a combined blow the hand may rise later than the animation starts: its cue with it
+			fight.schedule(Math.max(0, a.at("slam") - 24), () -> Cue.HAND_RISE.play(level, hand.x, hand.y + 10, hand.z, 4.0f, 1.0f));
+		}
+		int hand0 = right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND;
+		tell(emperor, hand0, a.at("slam") - 24, a.at("slam"), RED_DUST, 6, 2.0);
+		tell(emperor, hand0, a.at("slam") - 20, a.at("slam"), ParticleTypes.SNOWFLAKE, 8, 2.5);
 		fight.schedule(a.at("slam"), () -> {
 			if (!alive(emperor, e)) {
 				return;
@@ -463,15 +645,16 @@ final class EmperorAttacks {
 	private int bite(EmperorEntity emperor) {
 		int e = epoch;
 		EmperorAnim[] faces = {EmperorAnim.BITE, EmperorAnim.BITE_RIGHT, EmperorAnim.BITE_LEFT};
-		EmperorAnim a = faces[level.getRandom().nextInt(faces.length)];
-		emperor.play(a);
+		EmperorAnim a = use(emperor, faces[level.getRandom().nextInt(faces.length)]);
 		Vec3 head = emperor.bitePoint();
+		tell(emperor, EmperorEntity.FACE, a.at("flash") - 6, a.at("bite"), WHITE_DUST, 6, 2.0);
+		tell(emperor, EmperorEntity.FACE, a.at("flash"), a.at("bite"), ParticleTypes.END_ROD, 6, 2.5);
 		Vec3 ground = fight.onFloor(head.x, head.z);
 		fight.schedule(a.at("flash"), () -> {
 			if (!alive(emperor, e)) {
 				return;
 			}
-			fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.BITE));
+			speak(LuciferDialogue.BITE);
 			emperor.warn(BossEntity.Warning.WHITE);
 			fight.openParry(a.at("bite") - a.at("flash") + 5);
 			Danger.circle(level, Danger.Colour.WHITE, ground, BITE_RADIUS, a.at("bite") - a.at("flash"));
@@ -525,12 +708,17 @@ final class EmperorAttacks {
 
 	private int wingbeat(EmperorEntity emperor) {
 		int e = epoch;
-		EmperorAnim a = EmperorAnim.WINGBEAT;
-		emperor.play(a);
+		EmperorAnim a = use(emperor, EmperorAnim.WINGBEAT);
 		emperor.warn(BossEntity.Warning.PURPLE);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.WINGBEAT));
+		speak(LuciferDialogue.WINGBEAT);
 		Vec3 centre = fight.onFloor(emperor.getX(), emperor.getZ());
 		Danger.ring(level, Danger.Colour.PURPLE, centre, EmperorEntity.BODY_RADIUS, LuciferArena.RADIUS, a.at("beat"));
+		// purple light gathers on his wings until they beat
+		int gather = Math.max(0, a.at("beat") - 32);
+		tell(emperor, EmperorEntity.RIGHT_WING, gather, a.at("beat"), PURPLE_DUST, 8, 4.0);
+		tell(emperor, EmperorEntity.LEFT_WING, gather, a.at("beat"), PURPLE_DUST, 8, 4.0);
+		tell(emperor, EmperorEntity.RIGHT_WING, gather + 8, a.at("beat"), ParticleTypes.REVERSE_PORTAL, 10, 3.0);
+		tell(emperor, EmperorEntity.LEFT_WING, gather + 8, a.at("beat"), ParticleTypes.REVERSE_PORTAL, 10, 3.0);
 		for (ServerPlayer p : fight.fighters()) {
 			CircleHazards.hintNow(p, HINT_WINGS, "His wings glow purple: get behind an ice pillar before they beat, or be thrown back and frozen.");
 		}
@@ -571,9 +759,11 @@ final class EmperorAttacks {
 
 	private int weep(EmperorEntity emperor) {
 		int e = epoch;
-		EmperorAnim a = EmperorAnim.WEEP;
-		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.WEEP));
+		EmperorAnim a = use(emperor, EmperorAnim.WEEP);
+		speak(LuciferDialogue.WEEP);
+		// blood runs from his six eyes before the tears fall
+		tell(emperor, EmperorEntity.FACE, 0, a.at("weep") + 20, BLOOD_DUST, 6, 2.0);
+		tell(emperor, EmperorEntity.FACE, 6, a.at("weep") + 20, ParticleTypes.FALLING_DRIPSTONE_LAVA, 4, 2.0);
 		fight.schedule(a.at("weep"), () -> {
 			if (!alive(emperor, e)) {
 				return;
@@ -619,7 +809,10 @@ final class EmperorAttacks {
 		boolean right = (target.getX() - emperor.getX()) * rx + (target.getZ() - emperor.getZ()) * rz >= 0;
 		EmperorAnim a = right ? EmperorAnim.SWAT_RIGHT : EmperorAnim.SWAT_LEFT;
 		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.SWAT));
+		speak(LuciferDialogue.SWAT);
+		int swatHand = right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND;
+		tell(emperor, swatHand, 0, a.at("hit"), WHITE_DUST, 6, 2.0);
+		tell(emperor, swatHand, a.at("flash"), a.at("hit"), ParticleTypes.END_ROD, 6, 2.5);
 		Vec3 centre = fight.onFloor(emperor.getX(), emperor.getZ());
 		double facing = Danger.facing(emperor);
 		double side = Math.atan2(rz, rx);
@@ -662,9 +855,10 @@ final class EmperorAttacks {
 	/** Both hands raised wide and brought together on the ice in front of him: a red circle; roll out and both lie open. */
 	private int clap(EmperorEntity emperor, LivingEntity target) {
 		int e = epoch;
-		EmperorAnim a = EmperorAnim.CLAP;
-		emperor.play(a);
-		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.CLAP));
+		EmperorAnim a = use(emperor, EmperorAnim.CLAP);
+		speak(LuciferDialogue.CLAP);
+		tell(emperor, EmperorEntity.RIGHT_HAND, 0, a.at("clap"), RED_DUST, 6, 2.0);
+		tell(emperor, EmperorEntity.LEFT_HAND, 0, a.at("clap"), RED_DUST, 6, 2.0);
 		Vec3 meet = emperor.inFrame(EmperorEntity.SLAM_FORWARD, EmperorEntity.SLAM_UP, 0);
 		Vec3 ground = fight.onFloor(meet.x, meet.z);
 		Danger.circle(level, Danger.Colour.RED, ground, CLAP_RADIUS, a.at("clap"));

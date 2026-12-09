@@ -1062,7 +1062,7 @@ public final class LuciferFight {
 		if (phase != Phase.TRUE_FORM || m == null || targets.isEmpty()) {
 			return false;
 		}
-		Danger.stretched(1.0 / tempo(), () -> emperorAttacks.perform(attack, m, targets.getFirst()));
+		Danger.stretched(1.0 / tempo(), () -> emperorAttacks.strike(attack, m, targets.getFirst()));
 		return true;
 	}
 

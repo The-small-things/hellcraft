@@ -301,8 +301,14 @@ final class PlutusFight extends GuardianFight {
 		if (!enraged) {
 			return gold(body);
 		}
+		PlutusEntity plutus = plutus(body);
+		stop(body);
+		PlutusAnim anim = PlutusAnim.COINS;
+		lockedUntil = tick + anim.ticks;
+		plutus.play(anim);
+		int warn = Math.max(COIN_WARN, anim.at("roll"));
 		say("Roll, wasters! Push, hoarders! Forever!");
-		tip("Great coins roll along the red lines: get off them!");
+		tip("He swings back to bowl: great coins roll along the red lines, get off them!");
 		int count = 2 + level.getRandom().nextInt(2);
 		double base = level.getRandom().nextDouble() * Math.PI * 2;
 		for (int i = 0; i < count; i++) {
@@ -312,8 +318,13 @@ final class PlutusFight extends GuardianFight {
 			double sx = lair.getX() + 0.5 - Math.cos(a) * COIN_FROM - Math.sin(a) * offset;
 			double sz = lair.getZ() + 0.5 - Math.sin(a) * COIN_FROM + Math.cos(a) * offset;
 			Vec3 start = new Vec3(sx, groundY(sx, sz), sz);
-			Danger.line(level, Danger.Colour.RED, start, a, COIN_FROM * 2, 1.4, COIN_WARN);
-			schedule(COIN_WARN, () -> {
+			Danger.line(level, Danger.Colour.RED, start, a, COIN_FROM * 2, 1.4, warn);
+			// gold glitters along the line it will roll
+			for (int k = 0; k <= 8; k++) {
+				double along = COIN_FROM * 2 * k / 8.0;
+				BossFx.send(level, GOLD, start.x + Math.cos(a) * along, start.y + 0.4, start.z + Math.sin(a) * along, 3, 0.4, 0.1, 0.4, 0);
+			}
+			schedule(warn, () -> {
 				RollingCoin coin = HellEntities.ROLLING_COIN.create(level, EntitySpawnReason.EVENT);
 				if (coin == null) {
 					return;
@@ -325,7 +336,7 @@ final class PlutusFight extends GuardianFight {
 			});
 		}
 		level.playSound(null, body.blockPosition(), HellSounds.PLUTUS_COINS.value(), SoundSource.HOSTILE, 3.0f, 0.82f);
-		return COIN_WARN + 30;
+		return Math.max(warn + 30, anim.ticks);
 	}
 
 	// ------------------------------------------------------------------ every tick

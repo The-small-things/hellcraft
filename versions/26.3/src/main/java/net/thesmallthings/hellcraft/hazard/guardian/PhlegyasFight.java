@@ -300,8 +300,12 @@ final class PhlegyasFight extends GuardianFight {
 		if (!enraged) {
 			return sweep(body);
 		}
+		PhlegyasEntity phlegyas = phlegyas(body);
+		PhlegyasAnim anim = PhlegyasAnim.HANDS;
+		lockedUntil = tick + anim.ticks;
+		phlegyas.play(anim);
 		say("Rise, ye sullen! Take them down!");
-		tip("Hands are coming up through the red circles: get out of them!");
+		tip("He drives his oar into the marsh and raises his hand: hands are coming up through the red circles, get out of them!");
 		List<Vec3> spots = new ArrayList<>();
 		for (LivingEntity e : targets()) {
 			spots.add(e.position());
@@ -313,10 +317,18 @@ final class PhlegyasFight extends GuardianFight {
 			double z = lair.getZ() + 0.5 + Math.sin(a) * r;
 			spots.add(new Vec3(x, groundY(x, z), z));
 		}
-		int erupt = 30;
+		int erupt = anim.at("rise");
 		for (Vec3 s : spots) {
 			Danger.circle(level, Danger.Colour.RED, s, HANDS_RADIUS, erupt);
 		}
+		// the oar strikes the marsh and the water boils where the hands will come up
+		schedule(anim.at("plant"), () -> {
+			level.playSound(null, body.blockPosition(), HellSounds.PHLEGYAS_SPLASH.value(), SoundSource.HOSTILE, 2.5f, 0.9f);
+			for (Vec3 s : spots) {
+				BossFx.send(level, ParticleTypes.BUBBLE_POP, s.x, s.y + 0.3, s.z, 16, HANDS_RADIUS * 0.6, 0.1, HANDS_RADIUS * 0.6, 0.02);
+				BossFx.send(level, ParticleTypes.SPLASH, s.x, s.y + 0.4, s.z, 20, HANDS_RADIUS * 0.6, 0.1, HANDS_RADIUS * 0.6, 0.1);
+			}
+		});
 		schedule(erupt, () -> {
 			for (Vec3 s : spots) {
 				level.playSound(null, s.x, s.y, s.z, HellSounds.RULES_SULLEN.value(), SoundSource.HOSTILE, 1.5f, 0.88f);
@@ -328,7 +340,7 @@ final class PhlegyasFight extends GuardianFight {
 				}
 			}
 		});
-		return erupt + 30;
+		return Math.max(erupt + 30, anim.ticks);
 	}
 
 	// ------------------------------------------------------------------ every tick

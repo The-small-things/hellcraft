@@ -322,6 +322,8 @@ public class BossTest implements FabricClientGameTest {
 				new Shot(VulcanAnim.POUR, VulcanAnim.POUR.at("pour"), n),
 				new Shot(VulcanAnim.THROW, VulcanAnim.THROW.at("throw"), n),
 				new Shot(VulcanAnim.SUMMON, VulcanAnim.SUMMON.at("ring"), n),
+				new Shot(VulcanAnim.SEAMS, VulcanAnim.SEAMS.at("strike") - 7, BossEntity.Warning.RED),
+				new Shot(VulcanAnim.SEAMS, VulcanAnim.SEAMS.at("strike") + 1, n),
 				new Shot(VulcanAnim.STAGGER, 10, n),
 				new Shot(VulcanAnim.PHASE, VulcanAnim.PHASE.at("plunge"), n),
 				new Shot(VulcanAnim.PHASE, VulcanAnim.PHASE.at("roar") + 6, n),
@@ -371,6 +373,12 @@ public class BossTest implements FabricClientGameTest {
 				new Shot(EmperorAnim.SWAT_RIGHT, EmperorAnim.SWAT_RIGHT.at("hit") + 2, n),
 				new Shot(EmperorAnim.CLAP, EmperorAnim.CLAP.at("rise") + 6, n),
 				new Shot(EmperorAnim.CLAP, EmperorAnim.CLAP.at("clap") + 2, n),
+				new Shot(EmperorAnim.ICEFALL, EmperorAnim.ICEFALL.at("shake") + 4, BossEntity.Warning.RED),
+				new Shot(EmperorAnim.CLAP_WINGS, EmperorAnim.CLAP_WINGS.at("clap") + 2, p),
+				new Shot(EmperorAnim.CLAP_WINGS, EmperorAnim.CLAP_WINGS.at("beat") - 6, p),
+				new Shot(EmperorAnim.SLAM_WINGS_RIGHT, EmperorAnim.SLAM_WINGS_RIGHT.at("beat") - 6, p),
+				new Shot(EmperorAnim.BITE_SLAM_RIGHT, EmperorAnim.BITE_SLAM_RIGHT.at("slam") - 4, BossEntity.Warning.RED),
+				new Shot(EmperorAnim.SLAM_BOTH_WEEP, EmperorAnim.SLAM_BOTH_WEEP.at("weep") + 10, BossEntity.Warning.RED),
 				new Shot(EmperorAnim.SLUMP, EmperorAnim.SLUMP.at("down") + 10, n),
 				new Shot(EmperorAnim.DEATH, EmperorAnim.DEATH.ticks - 4, n)));
 	}
@@ -498,6 +506,8 @@ public class BossTest implements FabricClientGameTest {
 				new PhlegyasPose(PhlegyasAnim.SWEEP, (PhlegyasAnim.SWEEP.at("sweep") + PhlegyasAnim.SWEEP.at("swept")) / 2, BossEntity.Warning.PURPLE),
 				new PhlegyasPose(PhlegyasAnim.WAVE, PhlegyasAnim.WAVE.at("slam"), BossEntity.Warning.NONE),
 				new PhlegyasPose(PhlegyasAnim.GRAB, PhlegyasAnim.GRAB.at("grab"), BossEntity.Warning.NONE),
+				new PhlegyasPose(PhlegyasAnim.HANDS, PhlegyasAnim.HANDS.at("plant"), BossEntity.Warning.RED),
+				new PhlegyasPose(PhlegyasAnim.HANDS, PhlegyasAnim.HANDS.at("rise") + 4, BossEntity.Warning.NONE),
 				new PhlegyasPose(PhlegyasAnim.STAGGER, 6, BossEntity.Warning.NONE),
 				new PhlegyasPose(PhlegyasAnim.PHASE, PhlegyasAnim.PHASE.at("roar") + 8, BossEntity.Warning.NONE),
 				new PhlegyasPose(PhlegyasAnim.DEATH, PhlegyasAnim.DEATH.at("sink"), BossEntity.Warning.NONE));
@@ -539,6 +549,8 @@ public class BossTest implements FabricClientGameTest {
 				new PlutusPose(PlutusAnim.GOLD, PlutusAnim.GOLD.at("throw") + 2, BossEntity.Warning.NONE),
 				new PlutusPose(PlutusAnim.LUNGE, PlutusAnim.LUNGE.at("leap") + 2, BossEntity.Warning.NONE),
 				new PlutusPose(PlutusAnim.PAPE, PlutusAnim.PAPE.at("shriek") + 4, BossEntity.Warning.PURPLE),
+				new PlutusPose(PlutusAnim.COINS, PlutusAnim.COINS.at("roll") - 8, BossEntity.Warning.RED),
+				new PlutusPose(PlutusAnim.COINS, PlutusAnim.COINS.at("roll") + 2, BossEntity.Warning.NONE),
 				new PlutusPose(PlutusAnim.STAGGER, 6, BossEntity.Warning.NONE),
 				new PlutusPose(PlutusAnim.PHASE, PlutusAnim.PHASE.at("roar") + 6, BossEntity.Warning.NONE),
 				new PlutusPose(PlutusAnim.DEATH, PlutusAnim.DEATH.ticks - 4, BossEntity.Warning.NONE));

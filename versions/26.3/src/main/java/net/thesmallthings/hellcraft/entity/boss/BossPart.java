@@ -200,6 +200,14 @@ public class BossPart extends Entity {
 			if (hand.z < 8 || hand.x > -8 || hand.y > 4) {
 				problem = "the Emperor's slammed right hand is at " + hand + " from his feet";
 			}
+			// two blows at once (tools/art/attack_anims.py): the combined animations' hand comes down where the slam's does
+			for (EmperorAnim combo : new EmperorAnim[]{EmperorAnim.SLAM_WINGS_RIGHT, EmperorAnim.BITE_SLAM_RIGHT}) {
+				Vec3 same = EmperorShape.SHAPE.offset(net.thesmallthings.hellcraft.entity.boss.EmperorEntity.RIGHT_HAND, EmperorShape.SHAPE.anim(combo.name()),
+						combo.at("slam"), 0, 0);
+				if (problem == null && same.distanceTo(hand) > 1.0) {
+					problem = "in " + combo + " the Emperor's right hand comes down at " + same + ", not where his slam's does (" + hand + ")";
+				}
+			}
 		}
 		if (problem != null) {
 			return "Boss hit box test FAILED: " + problem;

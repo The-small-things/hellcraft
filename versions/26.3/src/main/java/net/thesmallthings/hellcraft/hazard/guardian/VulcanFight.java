@@ -344,17 +344,35 @@ final class VulcanFight extends GuardianFight {
 
 	/** The seams of the floor (after his rage): red lines out from the middle, then fire bursts along them. */
 	private int seams(Mob body) {
+		VulcanEntity vulcan = vulcan(body);
+		stop(body);
+		VulcanAnim anim = VulcanAnim.SEAMS;
+		int strike = anim.at("strike");
+		lockedUntil = tick + anim.ticks;
+		vulcan.play(anim);
+		// the seams burst a little after his hammer splits the floor
+		int warn = Math.max(SEAM_WARN, strike + 12);
 		Vec3 c = Vec3.atBottomCenterOf(lair);
 		double turn = level.getRandom().nextBoolean() ? 0 : Math.PI / 4;
-		tip("The seams of the floor glow red: step off the lines before they burst!");
+		tip("He raises his hammer in both hands: the seams of the floor glow red, step off the lines before they burst!");
 		level.playSound(null, lair, HellSounds.VULCAN_LAVA.value(), SoundSource.HOSTILE, 3.0f, 0.88f);
 		List<Double> angles = new ArrayList<>();
 		for (int k = 0; k < 4; k++) {
 			double a = turn + k * Math.PI / 2;
 			angles.add(a);
-			Danger.line(level, Danger.Colour.RED, c, a, SEAM_REACH, SEAM_WIDTH, SEAM_WARN);
+			Danger.line(level, Danger.Colour.RED, c, a, SEAM_REACH, SEAM_WIDTH, warn);
 		}
-		schedule(SEAM_WARN, () -> {
+		schedule(strike, () -> {
+			level.playSound(null, body.blockPosition(), HellSounds.VULCAN_HAMMER.value(), SoundSource.HOSTILE, 3.0f, 0.8f);
+			BossFx.send(level, ParticleTypes.LAVA, body.getX(), body.getY() + 0.3, body.getZ(), 10, 1.0, 0.2, 1.0, 0);
+			// cracks of fire run out along the seams from the blow
+			for (double a : angles) {
+				for (int i = 2; i <= SEAM_REACH; i += 3) {
+					BossFx.send(level, ParticleTypes.SMALL_FLAME, c.x + Math.cos(a) * i, c.y + 0.15, c.z + Math.sin(a) * i, 2, 0.15, 0.05, 0.15, 0.01);
+				}
+			}
+		});
+		schedule(warn, () -> {
 			Mob b = body();
 			level.playSound(null, lair, HellSounds.BOSS_BOOM.value(), SoundSource.HOSTILE, 2.0f, 0.95f);
 			for (double a : angles) {
@@ -371,7 +389,7 @@ final class VulcanFight extends GuardianFight {
 				}
 			}
 		});
-		return SEAM_WARN + 20;
+		return Math.max(warn + 20, anim.ticks);
 	}
 
 	// ------------------------------------------------------------------ every tick
@@ -387,9 +405,9 @@ final class VulcanFight extends GuardianFight {
 			setBase(body, Attributes.ARMOR, 12.0);
 		}
 		// in his rage the seams burst every so often, between his blows
-		if (enraged && nextSeams >= 0 && tick >= nextSeams && staggerUntil < 0) {
+		if (enraged && nextSeams >= 0 && tick >= nextSeams && staggerUntil < 0 && tick >= lockedUntil) {
 			nextSeams = tick + 260;
-			seams(body);
+			telegraph(body, Danger.watch(() -> seams(body)));
 		}
 		if (tick >= lockedUntil && staggerUntil < 0) {
 			LivingEntity nearest = nearest(body, targets());

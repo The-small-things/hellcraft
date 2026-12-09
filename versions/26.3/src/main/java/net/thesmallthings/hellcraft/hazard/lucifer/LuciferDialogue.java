@@ -63,6 +63,9 @@ final class LuciferDialogue {
 	static final String[] WEEP = {"Six eyes weep... and still I cannot rise.", "Drown in my tears.", "Weep with me, heart-thief."};
 	static final String[] SWAT = {"AWAY!", "Thou art an insect on my ice.", "Begone from my sight!"};
 	static final String[] CLAP = {"Between my hands!", "I shall crush thee like a moth.", "CLOSER."};
+	static final String[] TWO_AT_ONCE = {"Hands AND wings, little soul. Which wilt thou flee?", "I have six wings and two hands. COUNT THEM!",
+			"All of me, at once!"};
+	static final String[] ICEFALL = {"Stand off from me, then. The ice will find thee.", "Cowards freeze from above.", "Come closer, or be buried."};
 	static final String[] SLUMP = {"I... cannot... rise...", "The ice- it holds me-", "No- NO-"};
 	static final String[] EMPEROR_HALF = {"Thou bleedest the Emperor? Then BLEED WITH ME!", "All three faces see thee now."};
 

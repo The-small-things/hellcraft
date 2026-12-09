@@ -541,7 +541,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$danger"
   echo "$danger" | grep -q "bypasses shields: true" || { echo "Unblockable boss blows can be blocked"; exit 1; }
   # the circle guardians: wake each one, give it something to fight, run every attack, then slay it
-  declare -A ATTACKS=([minos]="strike tail sentence coil" [cerberus]="bite maws filth howl" [plutus]="fist gold lunge pape" [phlegyas]="oar sweep wave grab" \
+  declare -A ATTACKS=([minos]="strike tail sentence coil" [cerberus]="bite maws filth howl" [plutus]="fist gold lunge pape coins" [phlegyas]="oar sweep wave grab hands" \
                       [furies]="talons shriek lash tear medusa" [farinata]="disdain pyres exile" [minotaur]="gore charge stomp frenzy" \
                       [geryon]="sting falseface coil dive" [vulcan]="strike hammerfall molten chains forgeborn seams" \
                       [seraph]="wings fire coal gloria host turning")
@@ -693,7 +693,8 @@ done
 echo "Weak point after the slam: $opened"
 echo "$opened" | grep -q "Test passed" || { echo "The Emperor's hand never opened a weak point"; exit 1; }
 sleep 4
-for a in bite wingbeat weep both_hands drag breath swat clap; do
+# icefall, then two blows at once on combined animations (tools/art/attack_anims.py)
+for a in bite wingbeat weep both_hands drag breath swat clap icefall clap_wings slam_wings slam_weep bite_slam; do
   out=$(rcon "hellcraft lucifer attack $a")
   echo "$out"
   echo "$out" | grep -q "The Emperor uses" || { echo "The Emperor could not use $a"; exit 1; }
