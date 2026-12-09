@@ -78,7 +78,8 @@ for n in sorted(names):
             if tex.startswith("#"):
                 continue
             ns, path = tex.split(":", 1) if ":" in tex else ("minecraft", tex)
-            if not path.startswith(("item/", "block/")):
+            # vanilla's armour trim overlays are stitched into the item atlas too (its paletted permutations)
+            if not path.startswith(("item/", "block/")) and not (ns == "minecraft" and path.startswith("trims/items/")):
                 bad.append(f"{n}: {key} = {tex} is outside the item and block atlases")
             elif ns == "hellcraft" and f"assets/hellcraft/textures/{path}.png" not in names:
                 bad.append(f"{n}: {key} = {tex} is not in the jar")
