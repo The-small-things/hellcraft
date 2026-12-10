@@ -121,7 +121,7 @@ public final class Guide {
 				"Heresy: darkness (a roof)",
 				"Sands: falling fire (roof, water)",
 				"Fraud: invisible foes (watch for swirls)",
-				"Treachery: cold (leather, campfire)"));
+				"Treachery: cold (leather, campfire); grey, cracked ice gives way into crevasses (go round it); Frostbites throw ice that freezes you"));
 		pages.add(page("THE NOBLE CASTLE",
 				"Halfway across Limbo, the east road runs through a castle of seven walls. Inside is the only green meadow in Hell.",
 				"",

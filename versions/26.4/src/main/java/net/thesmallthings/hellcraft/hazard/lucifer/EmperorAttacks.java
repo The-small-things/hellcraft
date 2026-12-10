@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,7 @@ import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.CircleHazards;
 import net.thesmallthings.hellcraft.hazard.Cue;
 import net.thesmallthings.hellcraft.hazard.Danger;
+import net.thesmallthings.hellcraft.hazard.Frost;
 import net.thesmallthings.hellcraft.hazard.Wingbeat;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
@@ -103,6 +105,8 @@ final class EmperorAttacks {
 	/** The breath's reach and its half-width (radians). */
 	private static final double BREATH_REACH = 26.0;
 	private static final double BREATH_HALF = 0.32;
+	/** How long an icefall's icicles are seen falling before they land (fight ticks). */
+	private static final int ICICLE_FALL_TICKS = 20;
 	/** At least this long between icefalls (fight ticks). */
 	private static final int ICEFALL_EVERY = 120;
 	/** How far round he turns a tick (degrees), and how near facing his prey he must be to strike. */
@@ -523,6 +527,8 @@ final class EmperorAttacks {
 					for (int k = 3; k < BREATH_REACH; k += 3) {
 						BossFx.send(level, ParticleTypes.SNOWFLAKE, centre.x + Math.cos(now) * k, centre.y + 2, centre.z + Math.sin(now) * k,
 								4, 0.3 + k * 0.08, 0.6, 0.3 + k * 0.08, 0.02);
+						BossFx.send(level, ParticleTypes.FREEZING, centre.x + Math.cos(now) * k, centre.y + 1.2, centre.z + Math.sin(now) * k,
+								2, 0.3 + k * 0.06, 0.4, 0.3 + k * 0.06, 0.01);
 					}
 				}
 				if (at % 6 == 0) {
@@ -537,6 +543,7 @@ final class EmperorAttacks {
 					if (off <= Math.toDegrees(BREATH_HALF) && !sheltered(mouth, v)
 							&& v.hurtServer(level, Danger.unblockable(level, emperor), BREATH_DAMAGE * fight.damageMultiplier())) {
 						v.setTicksFrozen(Math.min(v.getTicksFrozen() + 40, v.getTicksRequiredToFreeze() + 100));
+						Frost.chill(v, 80);
 					}
 				}
 			});
@@ -576,15 +583,31 @@ final class EmperorAttacks {
 		for (Vec3 m : marks) {
 			Danger.circle(level, Danger.Colour.RED, m, 2.0, warn);
 		}
-		fight.schedule(warn, () -> {
+		// 26.4's icicles, seen falling the last second onto each circle (fight ticks to real ticks for the fall)
+		int fall = ICICLE_FALL_TICKS;
+		List<FallingBlockEntity> falling = new ArrayList<>();
+		fight.schedule(Math.max(0, warn - fall), () -> {
 			if (!alive(emperor, e)) {
 				return;
 			}
+			int real = Math.max(6, fight.realTicks(Math.min(fall, warn)));
 			for (Vec3 m : marks) {
+				falling.add(Frost.dropIcicle(level, m, real));
+			}
+		});
+		fight.schedule(warn, () -> {
+			for (int i = 0; i < marks.size(); i++) {
+				Vec3 m = marks.get(i);
+				Frost.land(level, i < falling.size() ? falling.get(i) : null, m);
+				if (!alive(emperor, e)) {
+					continue;
+				}
 				BossFx.send(level, ParticleTypes.SNOWFLAKE, m.x, m.y + 6, m.z, 20, 0.2, 3, 0.2, 0.05);
 				level.playSound(null, m.x, m.y, m.z, HellSounds.EMPEROR_ICICLE.value(), SoundSource.HOSTILE, 1.0f, 1.1f);
 				for (LivingEntity v : fight.victims(m, 2.0)) {
-					v.hurtServer(level, Danger.unblockable(level, emperor), ICICLE_DAMAGE * fight.damageMultiplier());
+					if (v.hurtServer(level, Danger.unblockable(level, emperor), ICICLE_DAMAGE * fight.damageMultiplier())) {
+						Frost.chill(v, 60);
+					}
 				}
 			}
 		});

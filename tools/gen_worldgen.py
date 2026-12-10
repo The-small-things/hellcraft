@@ -44,7 +44,8 @@ CANON = {
     LOCAL: ["minecraft:amethyst_geode"],
     UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep", "hellcraft:blood_crypt"],
     SURF_STRUCT: ["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:altar_ruin", "hellcraft:feast_table", "hellcraft:vault",
-                  "hellcraft:giant_scales", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache"],
+                  "hellcraft:giant_scales", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
+                  "hellcraft:crevasse"],
     STRONGHOLDS: [],
     ORES: [
         "minecraft:ore_dirt", "minecraft:ore_gravel", "minecraft:ore_granite_upper", "minecraft:ore_granite_lower",
@@ -63,7 +64,7 @@ CANON = {
         "minecraft:glow_lichen", "minecraft:dark_forest_vegetation", "minecraft:forest_rock", "hellcraft:limbo_birch",
         "hellcraft:suicide_tree", "hellcraft:rotting_tree", "hellcraft:bloated_fungus", "hellcraft:coin_hill", "hellcraft:reed_bed", "minecraft:trees_swamp", "minecraft:crimson_fungi_surface_placeholder",
         "hellcraft:crimson_fungus", "hellcraft:boulder_blackstone", "hellcraft:boulder_crying_obsidian",
-        "hellcraft:boulder_packed_ice", "hellcraft:boulder_deepslate", "hellcraft:ice_spike",
+        "hellcraft:boulder_packed_ice", "hellcraft:boulder_deepslate", "hellcraft:ice_spike", "hellcraft:ice_crystals",
         "hellcraft:surface_delta", "hellcraft:surface_basalt_columns", "hellcraft:surface_sculk",
         "hellcraft:surface_fire", "hellcraft:surface_soul_fire", "hellcraft:cobwebs",
         "minecraft:patch_grass_forest", "minecraft:patch_grass_plain", "minecraft:flower_meadow",
@@ -430,16 +431,18 @@ BIOMES = {
         temp=-0.8, rain=True, downfall=0.5,
         colors=dict(fog_color=0x9AB8D0, sky_color=0x5A7A9A, water_color=0x3A5A8A, water_fog_color=0x0A1A2A),
         particle=("minecraft:snowflake", 0.05), sound=CAVE_MOOD, music="music.overworld.frozen_peaks",
-        features=["hellcraft:ice_spike", "hellcraft:boulder_packed_ice", "hellcraft:brazier"],
-        monster=[spawn("stray", 120, 2, 4), spawn("skeleton", 40), spawn("zombie", 40)],
+        # 26.4: crevasses under brittle ice, glowing ice crystals, and the Frostbite (it throws ice and its blows freeze)
+        features=["hellcraft:ice_spike", "hellcraft:boulder_packed_ice", "hellcraft:brazier", "hellcraft:crevasse",
+                  "hellcraft:ice_crystals"],
+        monster=[spawn("stray", 100, 2, 4), spawn("frostbite", 80, 1, 3), spawn("skeleton", 30), spawn("zombie", 20)],
         creature=[spawn("polar_bear", 2, 1, 2)],
     ),
     "judecca": dict(
         temp=-1.0, rain=True, downfall=0.5,
         colors=dict(fog_color=0x7A9AC8, sky_color=0x3A5A8A, water_color=0x3A5A8A, water_fog_color=0x0A1A2A),
         particle=("minecraft:snowflake", 0.1), sound=CAVE_MOOD, music="music.overworld.frozen_peaks",
-        features=["hellcraft:boulder_packed_ice", "hellcraft:brazier"],
-        monster=[spawn("stray", 120, 2, 4), spawn("wither_skeleton", 40, 1, 2), spawn("evoker", 3, 1, 1)],
+        features=["hellcraft:boulder_packed_ice", "hellcraft:brazier", "hellcraft:crevasse", "hellcraft:ice_crystals"],
+        monster=[spawn("stray", 100, 2, 4), spawn("frostbite", 60, 1, 2), spawn("wither_skeleton", 40, 1, 2), spawn("evoker", 3, 1, 1)],
     ),
 }
 
@@ -551,6 +554,10 @@ CONFIGURED = {
     "boulder_packed_ice": {"type": "hellcraft:boulder", "config": {"state": block("packed_ice")}},
     # vanilla's ice spikes, kept off Cocytus's braziers (ClearOfBraziersFeature)
     "ice_spike": {"type": "hellcraft:clear_of_braziers", "config": {"feature": "minecraft:ice_spike"}},
+    # 26.4: a crevasse in the ice, lidded with brittle ice that gives way underfoot (CrevasseFeature)
+    "crevasse": {"type": "hellcraft:crevasse", "config": {}},
+    # 26.4's ice crystals, glowing on the packed ice
+    "ice_crystals": random_patch(block("ice_crystal", facing="up"), 10, 4, 1, on="minecraft:packed_ice", survive=True),
     "boulder_deepslate": {"type": "hellcraft:boulder", "config": {"state": block("cobbled_deepslate")}},
     "filth_pool": {"type": "minecraft:lake", "config": {
         "fluid": {"type": "minecraft:simple_state_provider", "state": block("water", level=0)},
@@ -596,6 +603,8 @@ PLACED = {
     "boulder_packed_ice": placed("hellcraft:boulder_packed_ice", rarity(3), IN_SQUARE, heightmap(), BIOME),
     # as vanilla places minecraft:ice_spike
     "ice_spike": placed("hellcraft:ice_spike", count(3), IN_SQUARE, heightmap("MOTION_BLOCKING"), BIOME),
+    "crevasse": placed("hellcraft:crevasse", rarity(3), IN_SQUARE, heightmap("WORLD_SURFACE_WG"), BIOME),
+    "ice_crystals": placed("hellcraft:ice_crystals", rarity(2), IN_SQUARE, heightmap("MOTION_BLOCKING"), BIOME),
     "boulder_deepslate": placed("hellcraft:boulder_deepslate", rarity(4), IN_SQUARE, heightmap(), BIOME),
     "filth_pool": placed("hellcraft:filth_pool", rarity(6), IN_SQUARE, heightmap(), BIOME),
     "ore_gilded_blackstone": placed("hellcraft:ore_gilded_blackstone", count(10), IN_SQUARE, height_range(30, 120), BIOME),

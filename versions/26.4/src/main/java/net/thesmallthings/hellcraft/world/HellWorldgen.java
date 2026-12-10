@@ -14,6 +14,7 @@ import net.thesmallthings.hellcraft.world.feature.ChainPillarFeature;
 import net.thesmallthings.hellcraft.world.feature.ChainedIslandFeature;
 import net.thesmallthings.hellcraft.world.feature.ClearOfBraziersFeature;
 import net.thesmallthings.hellcraft.world.feature.CoinHillFeature;
+import net.thesmallthings.hellcraft.world.feature.CrevasseFeature;
 import net.thesmallthings.hellcraft.world.feature.CyclopsCampFeature;
 import net.thesmallthings.hellcraft.world.feature.DisWallFeature;
 import net.thesmallthings.hellcraft.world.feature.FeastTableFeature;
@@ -28,10 +29,10 @@ import net.thesmallthings.hellcraft.world.feature.PilgrimRoadFeature;
 import net.thesmallthings.hellcraft.world.feature.ReedBedFeature;
 import net.thesmallthings.hellcraft.world.feature.RingFluidFeature;
 import net.thesmallthings.hellcraft.world.feature.RottingTreeFeature;
-import net.thesmallthings.hellcraft.world.feature.SuicideTreeFeature;
 import net.thesmallthings.hellcraft.world.feature.SandRockFeature;
 import net.thesmallthings.hellcraft.world.feature.SlagCrustFeature;
 import net.thesmallthings.hellcraft.world.feature.SlagHeapFeature;
+import net.thesmallthings.hellcraft.world.feature.SuicideTreeFeature;
 import net.thesmallthings.hellcraft.world.feature.VaultFeature;
 import net.thesmallthings.hellcraft.world.feature.WatchtowerFeature;
 
@@ -72,6 +73,7 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("altar_ruin"), AltarRuinFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("boulder"), BoulderFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("clear_of_braziers"), ClearOfBraziersFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("crevasse"), CrevasseFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("forge_ruin"), ForgeRuinFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("chain_pillar"), ChainPillarFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("slag_heap"), SlagHeapFeature.CODEC);

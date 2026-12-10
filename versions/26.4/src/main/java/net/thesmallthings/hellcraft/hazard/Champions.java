@@ -521,6 +521,7 @@ public final class Champions {
 		if (hitter.has(Affix.FROZEN)) {
 			entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), champion);
 			entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), 120));
+			Frost.chill(entity, 60);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, entity.getX(), entity.getY() + 1, entity.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
 		}
 		if (hitter.has(Affix.VAMPIRIC) && champion instanceof LivingEntity living) {

@@ -41,7 +41,16 @@
                 "min_inclusive": 2,
                 "max_inclusive": 4
               },
-              "weight": 120
+              "weight": 100
+            },
+            {
+              "type": "minecraft:frostbite",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 80
             },
             {
               "type": "minecraft:skeleton",
@@ -50,7 +59,7 @@
                 "min_inclusive": 1,
                 "max_inclusive": 4
               },
-              "weight": 40
+              "weight": 30
             },
             {
               "type": "minecraft:zombie",
@@ -59,7 +68,7 @@
                 "min_inclusive": 1,
                 "max_inclusive": 4
               },
-              "weight": 40
+              "weight": 20
             }
           ],
           "creature": [
@@ -108,7 +117,8 @@
       "hellcraft:blood_crypt"
     ],
     [
-      "hellcraft:altar_ruin"
+      "hellcraft:altar_ruin",
+      "hellcraft:crevasse"
     ],
     [],
     [
@@ -147,7 +157,8 @@
     [
       "minecraft:glow_lichen",
       "hellcraft:boulder_packed_ice",
-      "hellcraft:ice_spike"
+      "hellcraft:ice_spike",
+      "hellcraft:ice_crystals"
     ],
     [
       "hellcraft:pilgrim_road",

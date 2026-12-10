@@ -14,7 +14,7 @@ import net.thesmallthings.hellcraft.world.Spine;
 import net.thesmallthings.hellcraft.world.Zone;
 
 /**
- * Cocytus's braziers (L-IX): cold iron bowls on blackstone plinths scattered across the frozen lake, one every
+ * Cocytus's braziers (L-IX): cold iron bowls on plinths of packed-ice brick scattered across the frozen lake, one every
  * {@link #CELL} blocks or so, all of them out. Light one (flint and steel, or a torch: hazard/CircleHazards) and it
  * burns for good, for everyone: the cold can't reach anyone standing by it, so lit braziers mark a warm way across.
  */
@@ -115,12 +115,12 @@ public record BrazierFeature() implements Feature {
 	private static void build(WorldGenLevel level, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		// a stepped plinth of blackstone, the bowl (an unlit campfire) on top, and a rim of slabs round its foot
+		// a stepped plinth of packed-ice bricks (26.4), the bowl (an unlit campfire) on carved ice, and a rim of slabs round its foot
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
-				level.setBlock(pos.set(x + dx, y - 1, z + dz), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 2);
-				level.setBlock(pos.set(x + dx, y, z + dz), dx == 0 && dz == 0 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState()
-						: Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState(), 2);
+				level.setBlock(pos.set(x + dx, y - 1, z + dz), Blocks.PACKED_ICE_BRICKS.defaultBlockState(), 2);
+				level.setBlock(pos.set(x + dx, y, z + dz), dx == 0 && dz == 0 ? Blocks.CHISELED_PACKED_ICE.defaultBlockState()
+						: Blocks.PACKED_ICE_BRICK_SLAB.defaultBlockState(), 2);
 				for (int up = 1; up <= 3; up++) {
 					if (!level.getBlockState(pos.set(x + dx, y + up, z + dz)).isAir()) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);

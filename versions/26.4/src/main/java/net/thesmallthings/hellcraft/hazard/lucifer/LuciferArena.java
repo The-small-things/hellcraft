@@ -185,7 +185,7 @@ final class LuciferArena {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);
-		return state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE);
+		return state.is(Blocks.ICE) || pillarIce(state);
 	}
 
 	static boolean inProtectedArea(BlockPos pos) {
@@ -200,7 +200,23 @@ final class LuciferArena {
 		return new int[]{(int) Math.round(Math.cos(a) * PILLAR_RING), (int) Math.round(Math.sin(a) * PILLAR_RING)};
 	}
 
-	/** Raises the ice pillars round the ring (3 by 3, blue ice inside packed ice). */
+	/**
+	 * A pillar's block: blue ice at its heart, packed-ice bricks round it (26.4), banded with carved ice every fourth course
+	 * and at its crown.
+	 */
+	private static BlockState pillarBlock(int dx, int dz, int course, int top) {
+		if (dx == 0 && dz == 0) {
+			return Blocks.BLUE_ICE.defaultBlockState();
+		}
+		return course % 4 == 3 || course == top - 1 ? Blocks.CHISELED_PACKED_ICE.defaultBlockState() : Blocks.PACKED_ICE_BRICKS.defaultBlockState();
+	}
+
+	/** True for any block the pillars are made of (old pillars were packed ice). */
+	private static boolean pillarIce(BlockState state) {
+		return state.is(Blocks.BLUE_ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.PACKED_ICE_BRICKS) || state.is(Blocks.CHISELED_PACKED_ICE);
+	}
+
+	/** Raises the ice pillars round the ring (3 by 3, blue ice inside packed-ice bricks). */
 	static void raisePillars(ServerLevel level, int floorY) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int k = 0; k < PILLARS; k++) {
@@ -213,7 +229,7 @@ final class LuciferArena {
 						if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(pos)).isEmpty()) {
 							continue;
 						}
-						level.setBlock(pos, dx == 0 && dz == 0 ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState(), 3);
+						level.setBlock(pos, pillarBlock(dx, dz, y - floorY, top), 3);
 					}
 				}
 			}
@@ -230,7 +246,7 @@ final class LuciferArena {
 					for (int y = floorY; y < floorY + PILLAR_HEIGHT; y++) {
 						pos.set(p[0] + dx, y, p[1] + dz);
 						BlockState state = level.getBlockState(pos);
-						if (state.is(Blocks.BLUE_ICE) || state.is(Blocks.PACKED_ICE)) {
+						if (pillarIce(state)) {
 							level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
 						}
 					}

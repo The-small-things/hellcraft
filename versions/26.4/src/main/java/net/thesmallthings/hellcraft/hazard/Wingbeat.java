@@ -76,6 +76,9 @@ public final class Wingbeat {
 		if (InfernoGeometry.zoneAt(player.getX(), player.getZ()).circle() == Circle.TREACHERY && player.canFreeze()) {
 			// the wind that froze Cocytus: a sudden chill
 			player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze() + 40, player.getTicksFrozen() + Math.round(60 * strength)));
+			if (strength > 0.5f) {
+				Frost.chill(player, Math.round(60 * strength));
+			}
 		}
 		CircleHazards.hintOnce(player, HINT, "That was Lucifer's wings. The deeper you go, the harder they push.");
 	}

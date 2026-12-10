@@ -27,7 +27,7 @@ public enum Circle {
 	FRAUD(8, "Circle VIII — Fraud", "There is a place in Hell called Malebolge", "The evil ditches",
 			"CIRCLE VIII: FRAUD", "Some monsters are invisible. Watch for their swirl of particles.", "Diamond armour and a bow"),
 	TREACHERY(9, "Circle IX — Treachery", "The Emperor of the kingdom dolorous", "Frozen betrayal",
-			"CIRCLE IX: TREACHERY", "The ice freezes you. Wear leather, or stay near a fire.", "Your best gear, and leather to keep warm");
+			"CIRCLE IX: TREACHERY", "The ice freezes you: wear leather, or stay near a fire. Grey, cracked ice breaks under you.", "Your best gear, and leather to keep warm");
 
 	private final int depth;
 	private final String title;

@@ -173,6 +173,10 @@ public final class CircleHazards {
 					int add = 43 + (int) Math.round(depth * 4);
 					int cap = player.getTicksRequiredToFreeze() + 40;
 					player.setTicksFrozen(Math.min(cap, player.getTicksFrozen() + add));
+					if (player.isFullyFrozen()) {
+						// frozen through: the Freezing effect shows it on the screen (and keeps it while you stay out in the cold)
+						Frost.chill(player, 40);
+					}
 					hint(player, circle, "Stay near fire to keep the cold off: light the braziers on the ice (they stay lit for everyone), or wear leather.");
 				}
 			}

@@ -488,6 +488,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   brazier=$(rcon "hellcraft brazier test")
   echo "$brazier"
   echo "$brazier" | grep -q "Brazier OK" || { echo "No brazier on the ice of Cocytus"; exit 1; }
+  # 26.4: crevasses under brittle ice open in the lake, never by a brazier
+  crevasse=$(rcon "hellcraft crevasse test")
+  echo "$crevasse"
+  echo "$crevasse" | grep -q "Crevasse OK" || { echo "The crevasses of Cocytus are wrong"; exit 1; }
   rcon "hellcraft wingbeat" > /dev/null
   # the Fen's ferry: lighting a watchtower's beacons calls it
   ferry=$(rcon "hellcraft ferry test")

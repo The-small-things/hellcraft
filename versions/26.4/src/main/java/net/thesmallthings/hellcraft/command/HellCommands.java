@@ -314,6 +314,8 @@ public final class HellCommands {
 						net.thesmallthings.hellcraft.world.ForgeOfDis.selfTest(ctx.getSource().getServer())))))
 				.then(Commands.literal("brazier").then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
 						net.thesmallthings.hellcraft.world.feature.BrazierFeature.selfTest(ctx.getSource().getServer().overworld())))))
+				.then(Commands.literal("crevasse").then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+						net.thesmallthings.hellcraft.world.feature.CrevasseFeature.selfTest(ctx.getSource().getServer().overworld())))))
 				.then(Commands.literal("wingbeat").executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.hazard.Wingbeat.now(ctx.getSource().getServer()))))
 				.then(Commands.literal("gate").executes(ctx -> teleportToSurface(ctx.getSource(), InfernoGeometry.gateX() + 24, 0)))
 				.then(Commands.literal("shrine")
