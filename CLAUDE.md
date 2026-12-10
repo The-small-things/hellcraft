@@ -108,6 +108,16 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   clean. Server cues: `hazard/Cue` (`play`, `playTo`); the danger marks' cues are timed on the client (`client/sound/DangerCues`,
   from `DangerMarks.receive`; a mark too quick for the full build-up gets the `*_short` cue; `Danger.quietly` marks get none).
   `ImpactTest` checks every mark plays its cue and every cue's file loads; the smoke test checks the jar.
+- `tools/audio/build_voices.py` (2026-12-10): the characters' voice lines (ElevenLabs text to speech, eleven_v4, library voices).
+  `tools/audio/voices.py` is the script: a voice per character (`VOICES`: id, tags, semitones down: the Emperor is Lucifer's voice
+  4 lower) and `LINES`, each the exact text a guardian or Lucifer puts in the message box (optionally what is spoken, with audio
+  tags). Each character was spoken in one take, lines split by "...", and cut at the quietest point between the aligned words
+  (`<character>.words.json`: the generation's own word timings, or a free Scribe alignment for long takes); `voice_takes.txt` has
+  the ids. Writes `sounds/voice/<character>/<slug>.ogg`, `voice.*` in sounds.json and `sound/VoiceLines` (text to sound and ticks).
+  Client `DialogueHud.speak` plays a voiced line on the Voice slider as it comes up and holds the box until it ends (skipped if it
+  waited over 3 s). A line whose text changes goes silent: `build_voices.py --check` fails on texts no longer in the sources.
+  ImpactTest checks every voice loads and one is spoken. Cost: about 0.5 to 1 credit a character. Not voiced yet: Virgil's tips,
+  the Shades, the Spine's whispers, lines with a player's name in them, and the narration in asterisks.
 - `tools/audio/build_sounds.py`: every other sound and all the music, made with ElevenLabs (sound effects v3, music v2.5) through
   the ElevenLabs MCP (2026-11-19). `tools/audio/hellsounds.py` is the list (each event's prompt, length, takes, subtitle; `MUSIC`;
   which biome or sphere plays which track; `NETHER_AMBIENCE`), `tools/audio/manifest.txt` the ElevenLabs generation id of every

@@ -2852,5 +2852,1216 @@
         "stream": true
       }
     ]
+  },
+  "voice.lucifer.peace_lower_thy_blade_pilgrim": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/peace_lower_thy_blade_pilgrim"
+      }
+    ]
+  },
+  "voice.lucifer.i_am_not_thy_enemy": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/i_am_not_thy_enemy"
+      }
+    ]
+  },
+  "voice.lucifer.stay_with_me_here_where": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/stay_with_me_here_where"
+      }
+    ]
+  },
+  "voice.lucifer.hold_still": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/hold_still"
+      }
+    ]
+  },
+  "voice.lucifer.gently_now": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/gently_now"
+      }
+    ]
+  },
+  "voice.lucifer.thou_art_tired_rest": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/thou_art_tired_rest"
+      }
+    ]
+  },
+  "voice.lucifer.behold_my_wings": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/behold_my_wings"
+      }
+    ]
+  },
+  "voice.lucifer.six_wings_and_still_the": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/six_wings_and_still_the"
+      }
+    ]
+  },
+  "voice.lucifer.bow": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/bow"
+      }
+    ]
+  },
+  "voice.lucifer.fall_with_me": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/fall_with_me"
+      }
+    ]
+  },
+  "voice.lucifer.i_was_the_morning_star": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/i_was_the_morning_star"
+      }
+    ]
+  },
+  "voice.lucifer.look_up": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/look_up"
+      }
+    ]
+  },
+  "voice.lucifer.here": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/here"
+      }
+    ]
+  },
+  "voice.lucifer.too_slow": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/too_slow"
+      }
+    ]
+  },
+  "voice.lucifer.behind_thee_no_here": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/behind_thee_no_here"
+      }
+    ]
+  },
+  "voice.lucifer.once_twice_and": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/once_twice_and"
+      }
+    ]
+  },
+  "voice.lucifer.dance_with_me": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/dance_with_me"
+      }
+    ]
+  },
+  "voice.lucifer.keep_up": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/keep_up"
+      }
+    ]
+  },
+  "voice.lucifer.wait_for_it": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/wait_for_it"
+      }
+    ]
+  },
+  "voice.lucifer.patience_was_never_thy_virtue": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/patience_was_never_thy_virtue"
+      }
+    ]
+  },
+  "voice.lucifer.not_yet": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/not_yet"
+      }
+    ]
+  },
+  "voice.lucifer.from_the_height_of_heaven": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/from_the_height_of_heaven"
+      }
+    ]
+  },
+  "voice.lucifer.look_up_little_soul": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/look_up_little_soul"
+      }
+    ]
+  },
+  "voice.lucifer.as_i_fell_so_shalt": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/as_i_fell_so_shalt"
+      }
+    ]
+  },
+  "voice.lucifer.strike_then": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/strike_then"
+      }
+    ]
+  },
+  "voice.lucifer.go_on_i_am_open": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/go_on_i_am_open"
+      }
+    ]
+  },
+  "voice.lucifer.i_wait": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/i_wait"
+      }
+    ]
+  },
+  "voice.lucifer.fool": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/fool"
+      }
+    ]
+  },
+  "voice.lucifer.i_said_strike": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/i_said_strike"
+      }
+    ]
+  },
+  "voice.lucifer.as_i_thought": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/as_i_thought"
+      }
+    ]
+  },
+  "voice.lucifer.behind_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/behind_thee"
+      }
+    ]
+  },
+  "voice.lucifer.here_no_here": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/here_no_here"
+      }
+    ]
+  },
+  "voice.lucifer.light_is_quicker_than_thou": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/light_is_quicker_than_thou"
+      }
+    ]
+  },
+  "voice.lucifer.how_dare": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/how_dare"
+      }
+    ]
+  },
+  "voice.lucifer.on_my_knees_again": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/on_my_knees_again"
+      }
+    ]
+  },
+  "voice.lucifer.no_not_again": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/no_not_again"
+      }
+    ]
+  },
+  "voice.lucifer.enough": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/enough"
+      }
+    ]
+  },
+  "voice.lucifer.thou_darest_wound_me_the": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/thou_darest_wound_me_the"
+      }
+    ]
+  },
+  "voice.lucifer.judas_brutus_cassius_rise_and": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/judas_brutus_cassius_rise_and"
+      }
+    ]
+  },
+  "voice.lucifer.another_heart_for_the_ice": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/another_heart_for_the_ice"
+      }
+    ]
+  },
+  "voice.lucifer.is_that_all_thy_borrowed": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/is_that_all_thy_borrowed"
+      }
+    ]
+  },
+  "voice.lucifer.rest_the_ice_is_patient": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/rest_the_ice_is_patient"
+      }
+    ]
+  },
+  "voice.lucifer.hah_again": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/hah_again"
+      }
+    ]
+  },
+  "voice.lucifer.a_scratch": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/a_scratch"
+      }
+    ]
+  },
+  "voice.lucifer.thou_bleedest_me_good_good": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/thou_bleedest_me_good_good"
+      }
+    ]
+  },
+  "voice.lucifer.insolent_worm": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/insolent_worm"
+      }
+    ]
+  },
+  "voice.lucifer.thou_blocked_me": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/thou_blocked_me"
+      }
+    ]
+  },
+  "voice.lucifer.impudence": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/impudence"
+      }
+    ]
+  },
+  "voice.lucifer.a_shield_how_very_mortal": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/a_shield_how_very_mortal"
+      }
+    ]
+  },
+  "voice.lucifer.crawl_back_to_thy_circle": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/lucifer/crawl_back_to_thy_circle"
+      }
+    ]
+  },
+  "voice.emperor.so_be_it": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/so_be_it"
+      }
+    ]
+  },
+  "voice.emperor.thou_wouldst_see_me_as": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/thou_wouldst_see_me_as"
+      }
+    ]
+  },
+  "voice.emperor.the_mountain_thou_hast_been": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/the_mountain_thou_hast_been"
+      }
+    ]
+  },
+  "voice.emperor.be_crushed": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/be_crushed"
+      }
+    ]
+  },
+  "voice.emperor.down_worm": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/down_worm"
+      }
+    ]
+  },
+  "voice.emperor.i_cannot_rise_but_i": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/i_cannot_rise_but_i"
+      }
+    ]
+  },
+  "voice.emperor.judas_has_room_for_company": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/judas_has_room_for_company"
+      }
+    ]
+  },
+  "voice.emperor.into_the_mouth_traitor": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/into_the_mouth_traitor"
+      }
+    ]
+  },
+  "voice.emperor.i_shall_chew_thee_for": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/i_shall_chew_thee_for"
+      }
+    ]
+  },
+  "voice.emperor.the_wind_of_my_wings": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/the_wind_of_my_wings"
+      }
+    ]
+  },
+  "voice.emperor.be_still": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/be_still"
+      }
+    ]
+  },
+  "voice.emperor.six_wings_and_i_cannot": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/six_wings_and_i_cannot"
+      }
+    ]
+  },
+  "voice.emperor.six_eyes_weep_and_still": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/six_eyes_weep_and_still"
+      }
+    ]
+  },
+  "voice.emperor.drown_in_my_tears": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/drown_in_my_tears"
+      }
+    ]
+  },
+  "voice.emperor.weep_with_me_heartthief": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/weep_with_me_heartthief"
+      }
+    ]
+  },
+  "voice.emperor.away": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/away"
+      }
+    ]
+  },
+  "voice.emperor.thou_art_an_insect_on": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/thou_art_an_insect_on"
+      }
+    ]
+  },
+  "voice.emperor.begone_from_my_sight": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/begone_from_my_sight"
+      }
+    ]
+  },
+  "voice.emperor.between_my_hands": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/between_my_hands"
+      }
+    ]
+  },
+  "voice.emperor.i_shall_crush_thee_like": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/i_shall_crush_thee_like"
+      }
+    ]
+  },
+  "voice.emperor.closer": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/closer"
+      }
+    ]
+  },
+  "voice.emperor.hands_and_wings_little_soul": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/hands_and_wings_little_soul"
+      }
+    ]
+  },
+  "voice.emperor.i_have_six_wings_and": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/i_have_six_wings_and"
+      }
+    ]
+  },
+  "voice.emperor.all_of_me_at_once": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/all_of_me_at_once"
+      }
+    ]
+  },
+  "voice.emperor.stand_off_from_me_then": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/stand_off_from_me_then"
+      }
+    ]
+  },
+  "voice.emperor.cowards_freeze_from_above": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/cowards_freeze_from_above"
+      }
+    ]
+  },
+  "voice.emperor.come_closer_or_be_buried": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/come_closer_or_be_buried"
+      }
+    ]
+  },
+  "voice.emperor.i_cannot_rise": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/i_cannot_rise"
+      }
+    ]
+  },
+  "voice.emperor.the_ice_it_holds_me": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/the_ice_it_holds_me"
+      }
+    ]
+  },
+  "voice.emperor.no_no": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/no_no"
+      }
+    ]
+  },
+  "voice.emperor.thou_bleedest_the_emperor_then": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/thou_bleedest_the_emperor_then"
+      }
+    ]
+  },
+  "voice.emperor.all_three_faces_see_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/all_three_faces_see_thee"
+      }
+    ]
+  },
+  "voice.emperor.impossible_bested_by_a_thing": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/impossible_bested_by_a_thing"
+      }
+    ]
+  },
+  "voice.emperor.the_ice_takes_me_it": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/the_ice_takes_me_it"
+      }
+    ]
+  },
+  "voice.emperor.go_then_climb_thou_shalt": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/emperor/go_then_climb_thou_shalt"
+      }
+    ]
+  },
+  "voice.minos.o_thou_who_comest_to": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/o_thou_who_comest_to"
+      }
+    ]
+  },
+  "voice.minos.judged_by_the_judged_go": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/judged_by_the_judged_go"
+      }
+    ]
+  },
+  "voice.minos.thy_sentence_is_mine_to": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thy_sentence_is_mine_to"
+      }
+    ]
+  },
+  "voice.minos.stand_for_judgement": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/stand_for_judgement"
+      }
+    ]
+  },
+  "voice.minos.around_and_around_how_many": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/around_and_around_how_many"
+      }
+    ]
+  },
+  "voice.minos.enough_i_have_judged_a": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/enough_i_have_judged_a"
+      }
+    ]
+  },
+  "voice.minos.thou_dare": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_dare"
+      }
+    ]
+  },
+  "voice.minos.all_of_you_down_down": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/all_of_you_down_down"
+      }
+    ]
+  },
+  "voice.minos.circle_2_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_2_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_3_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_3_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_4_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_4_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_5_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_5_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_6_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_6_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_7_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_7_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_8_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_8_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.circle_9_down_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/circle_9_down_with_thee"
+      }
+    ]
+  },
+  "voice.minos.stand_all_of_you_be": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/stand_all_of_you_be"
+      }
+    ]
+  },
+  "voice.minos.aah_insolent": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/aah_insolent"
+      }
+    ]
+  },
+  "voice.minos.go_then_thy_circle_awaits": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/go_then_thy_circle_awaits"
+      }
+    ]
+  },
+  "voice.minos.go_down_then_every_sentence": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/go_down_then_every_sentence"
+      }
+    ]
+  },
+  "voice.minos.once_and_no_more_limbo": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/once_and_no_more_limbo"
+      }
+    ]
+  },
+  "voice.minos.twice_the_tail_lust_the": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/twice_the_tail_lust_the"
+      }
+    ]
+  },
+  "voice.minos.three_times_the_tail_gluttony": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/three_times_the_tail_gluttony"
+      }
+    ]
+  },
+  "voice.minos.four_times_the_tail_greed": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/four_times_the_tail_greed"
+      }
+    ]
+  },
+  "voice.minos.five_times_the_tail_wrath": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/five_times_the_tail_wrath"
+      }
+    ]
+  },
+  "voice.minos.six_times_the_tail_heresy": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/six_times_the_tail_heresy"
+      }
+    ]
+  },
+  "voice.minos.seven_times_the_tail_violence": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/seven_times_the_tail_violence"
+      }
+    ]
+  },
+  "voice.minos.eight_times_the_tail_fraud": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/eight_times_the_tail_fraud"
+      }
+    ]
+  },
+  "voice.minos.nine_times_the_tail_treachery": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/nine_times_the_tail_treachery"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_once": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_once"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_twice": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_twice"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_three": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_three"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_four": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_four"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_five": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_five"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_six": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_six"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_seven": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_seven"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_eight": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_eight"
+      }
+    ]
+  },
+  "voice.minos.thou_art_changed_soul_nine": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/minos/thou_art_changed_soul_nine"
+      }
+    ]
+  },
+  "voice.plutus.pape_satan_pape_satan_aleppe": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/pape_satan_pape_satan_aleppe"
+      }
+    ]
+  },
+  "voice.plutus.mine": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/mine"
+      }
+    ]
+  },
+  "voice.plutus.all_of_it_mine_every": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/all_of_it_mine_every"
+      }
+    ]
+  },
+  "voice.plutus.hoarders_wasters_ill_have_it": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/hoarders_wasters_ill_have_it"
+      }
+    ]
+  },
+  "voice.plutus.pape_satan_pape_satan_aleppe_2": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/pape_satan_pape_satan_aleppe_2"
+      }
+    ]
+  },
+  "voice.plutus.roll_wasters_push_hoarders_forever": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/roll_wasters_push_hoarders_forever"
+      }
+    ]
+  },
+  "voice.plutus.thieves_youd_take_what_is": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/thieves_youd_take_what_is"
+      }
+    ]
+  },
+  "voice.plutus.my_my_gold": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/my_my_gold"
+      }
+    ]
+  },
+  "voice.plutus.pape_satan_pape_satan_aleppe_3": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/plutus/pape_satan_pape_satan_aleppe_3"
+      }
+    ]
+  },
+  "voice.phlegyas.now_art_thou_arrived_fell": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/now_art_thou_arrived_fell"
+      }
+    ]
+  },
+  "voice.phlegyas.into_the_mire_with_thee": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/into_the_mire_with_thee"
+      }
+    ]
+  },
+  "voice.phlegyas.row_row_ye_wrathful": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/row_row_ye_wrathful"
+      }
+    ]
+  },
+  "voice.phlegyas.drown_in_thy_wrath": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/drown_in_thy_wrath"
+      }
+    ]
+  },
+  "voice.phlegyas.thou_thou_art_one_of": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/thou_thou_art_one_of"
+      }
+    ]
+  },
+  "voice.phlegyas.rise_ye_sullen_take_them": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/rise_ye_sullen_take_them"
+      }
+    ]
+  },
+  "voice.phlegyas.dis_dis_thy_gates_shall": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/dis_dis_thy_gates_shall"
+      }
+    ]
+  },
+  "voice.phlegyas.ngh_a_pilgrim_then": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/ngh_a_pilgrim_then"
+      }
+    ]
+  },
+  "voice.phlegyas.ferry_them_to_dis_he": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/phlegyas/ferry_them_to_dis_he"
+      }
+    ]
+  },
+  "voice.furies.venga_medusa_well_make_him": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/furies/venga_medusa_well_make_him"
+      }
+    ]
+  },
+  "voice.furies.tear_rend_let_them_drown": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/furies/tear_rend_let_them_drown"
+      }
+    ]
+  },
+  "voice.furies.venga_medusa_si_l_farem": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/furies/venga_medusa_si_l_farem"
+      }
+    ]
+  },
+  "voice.furies.medusa_come_turn_them_to": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/furies/medusa_come_turn_them_to"
+      }
+    ]
+  },
+  "voice.farinata.who_were_thine_ancestors": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/who_were_thine_ancestors"
+      }
+    ]
+  },
+  "voice.farinata.exile_as_they_exiled_me": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/exile_as_they_exiled_me"
+      }
+    ]
+  },
+  "voice.farinata.florence_thou_shalt_not_have": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/florence_thou_shalt_not_have"
+      }
+    ]
+  },
+  "voice.farinata.hm_thou_art_not_without": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/hm_thou_art_not_without"
+      }
+    ]
+  },
+  "voice.farinata.thy_people_learned_not_that": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/thy_people_learned_not_that"
+      }
+    ]
+  },
+  "voice.farinata.i_scattered_thy_fathers_twice": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/i_scattered_thy_fathers_twice"
+      }
+    ]
+  },
+  "voice.farinata.i_rose_from_my_tomb": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/farinata/i_rose_from_my_tomb"
+      }
+    ]
+  },
+  "voice.geryon.peace_pilgrims_i_mean_you": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/geryon/peace_pilgrims_i_mean_you"
+      }
+    ]
+  },
+  "voice.geryon.be_still_it_will_only": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/geryon/be_still_it_will_only"
+      }
+    ]
+  },
+  "voice.geryon.which_face_is_mine_which": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/geryon/which_face_is_mine_which"
+      }
+    ]
+  },
+  "voice.geryon.enough_of_courtesy_see_my": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/geryon/enough_of_courtesy_see_my"
+      }
+    ]
+  },
+  "voice.geryon.fraud_carried_you_this_far": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/geryon/fraud_carried_you_this_far"
+      }
+    ]
+  },
+  "voice.vulcan.who_comes_to_my_forge": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/who_comes_to_my_forge"
+      }
+    ]
+  },
+  "voice.vulcan.stand_still_upon_my_anvil": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/stand_still_upon_my_anvil"
+      }
+    ]
+  },
+  "voice.vulcan.drink_the_iron_of_my": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/drink_the_iron_of_my"
+      }
+    ]
+  },
+  "voice.vulcan.come_here_to_the_anvil": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/come_here_to_the_anvil"
+      }
+    ]
+  },
+  "voice.vulcan.up_my_smiths_there_is": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/up_my_smiths_there_is"
+      }
+    ]
+  },
+  "voice.vulcan.enough_the_forge_itself_will": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/enough_the_forge_itself_will"
+      }
+    ]
+  },
+  "voice.vulcan.i_forged_the_chains_that": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/vulcan/i_forged_the_chains_that"
+      }
+    ]
+  },
+  "voice.seraph.holy_holy_holy_you_who": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/seraph/holy_holy_holy_you_who"
+      }
+    ]
+  },
+  "voice.seraph.burn_and_be_made_clean": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/seraph/burn_and_be_made_clean"
+      }
+    ]
+  },
+  "voice.seraph.lo_this_hath_touched_thy": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/seraph/lo_this_hath_touched_thy"
+      }
+    ]
+  },
+  "voice.seraph.look_upon_me_if_you": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/seraph/look_upon_me_if_you"
+      }
+    ]
+  },
+  "voice.seraph.come_down_you_who_never": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/seraph/come_down_you_who_never"
+      }
+    ]
+  },
+  "voice.seraph.you_have_climbed_far_now": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/seraph/you_have_climbed_far_now"
+      }
+    ]
+  },
+  "voice.malacoda.well_met_pilgrims_you_cant": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/malacoda/well_met_pilgrims_you_cant"
+      }
+    ]
+  },
+  "voice.malacoda.this_way_this_way_my": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/malacoda/this_way_this_way_my"
+      }
+    ]
+  },
+  "voice.malacoda.ha_theres_no_bridge_here": {
+    "sounds": [
+      {
+        "name": "hellcraft:voice/malacoda/ha_theres_no_bridge_here"
+      }
+    ]
   }
 }

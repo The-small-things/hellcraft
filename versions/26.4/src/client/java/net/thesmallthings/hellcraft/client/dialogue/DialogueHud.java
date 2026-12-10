@@ -6,16 +6,21 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.RandomSource;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.client.cutscene.CutscenePlayer;
 import net.thesmallthings.hellcraft.net.Dialogue.Kind;
 import net.thesmallthings.hellcraft.net.DialoguePayload;
+import net.thesmallthings.hellcraft.sound.VoiceLines;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -35,6 +40,9 @@ import java.util.Map;
  * a notice left waiting too long, and the queue never holds more than {@link #MAX_WAITING}. Each line stays long
  * enough to read at an easy pace, a little less when others are waiting, and a "+n" beside the box says how many
  * are. Lines wait while a cutscene plays.
+ *
+ * A character's line that has a voice (sound/VoiceLines, tools/audio/voices.py) is spoken as it comes up, on the Voice
+ * volume slider, and stays up until the voice has finished, so voices never talk over each other.
  */
 public final class DialogueHud implements HudElement {
 	public static final Identifier ID = HellcraftMod.id("dialogue");
@@ -119,6 +127,13 @@ public final class DialogueHud implements HudElement {
 	private static int endAt;
 	private static int shown;
 	private static int clock;
+
+	/** A voiced line that waited longer than this (ticks) comes up without its voice. */
+	private static final int VOICE_STALE = 60;
+	/** How long the line on screen is spoken for (ticks; 0 for a line without a voice). */
+	private static int voiceTicks;
+	private static SoundInstance voice;
+	private static Identifier lastVoice;
 
 	private static Line status;
 	private static int statusAge;
@@ -238,6 +253,11 @@ public final class DialogueHud implements HudElement {
 		SEEN.clear();
 		current = null;
 		status = null;
+		voiceTicks = 0;
+		if (voice != null) {
+			Minecraft.getInstance().getSoundManager().stop(voice);
+			voice = null;
+		}
 	}
 
 	/** Every client tick: ages the lines on screen, lets go of stale ones and brings on the next. */
@@ -260,7 +280,8 @@ public final class DialogueHud implements HudElement {
 			current = next();
 			if (current != null) {
 				age = 0;
-				endAt = current.typed() + current.hold() + FADE_OUT;
+				speak(mc, current);
+				endAt = Math.max(current.typed() + current.hold(), voiceTicks + 10) + FADE_OUT;
 				SEEN.put(current.key(), clock);
 				shown++;
 			}
@@ -269,12 +290,37 @@ public final class DialogueHud implements HudElement {
 		age++;
 		if (!WAITING.isEmpty()) {
 			// others are waiting: once this one has been up long enough to read, let it go
-			int enough = current.typed() + Math.max(HURRIED_MIN, (int) (current.letters * HURRIED_PER_LETTER)) + FADE_OUT;
+			int enough = Math.max(current.typed() + Math.max(HURRIED_MIN, (int) (current.letters * HURRIED_PER_LETTER)), voiceTicks + 4) + FADE_OUT;
 			endAt = Math.min(endAt, Math.max(age + FADE_OUT, enough));
 		}
 		if (age >= endAt) {
 			current = null;
 		}
+	}
+
+	/**
+	 * Speaks a line that has a voice (and stops the last one, should it still be talking). A line that waited in the queue
+	 * more than {@link #VOICE_STALE} ticks is only shown: a boss's word about a blow long since landed would sound late.
+	 */
+	private static void speak(Minecraft mc, Line line) {
+		VoiceLines.Voice spoken = VoiceLines.of(line.text.getString());
+		voiceTicks = 0;
+		if (spoken == null || line.waited > VOICE_STALE) {
+			return;
+		}
+		if (voice != null) {
+			mc.getSoundManager().stop(voice);
+		}
+		voiceTicks = spoken.ticks();
+		lastVoice = spoken.sound();
+		voice = new SimpleSoundInstance(spoken.sound(), SoundSource.VOICE, 1.0f, 1.0f, RandomSource.create(), false, 0,
+				SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+		mc.getSoundManager().play(voice);
+	}
+
+	/** The sound of the last voiced line spoken (null for none yet), for the client test. */
+	public static Identifier lastVoice() {
+		return lastVoice;
 	}
 
 	/** The most important line waiting, the first of those. */
