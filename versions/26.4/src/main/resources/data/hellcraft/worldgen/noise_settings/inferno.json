@@ -1,5 +1,4 @@
 {
-  "default_block": "minecraft:stone",
   "default_fluid": "minecraft:air",
   "disable_mob_generation": false,
   "legacy_random_source": false,
@@ -1817,6 +1816,10 @@
             }
           }
         }
+      },
+      {
+        "type": "minecraft:block",
+        "result_state": "minecraft:stone"
       }
     ]
   },
@@ -1883,9 +1886,7 @@
     "depth": 0.0,
     "erosion": 0.0,
     "final_density": {
-      "type": "minecraft:interpolated",
-      "cell_size_xz": 4,
-      "cell_size_y": 8,
+      "type": "minecraft:upscale",
       "input": {
         "type": "minecraft:add",
         "left": {
@@ -1978,6 +1979,18 @@
             "y_scale": 1.0
           }
         }
+      },
+      "x": {
+        "cell_size": 4,
+        "mode": "interpolate_linear"
+      },
+      "y": {
+        "cell_size": 8,
+        "mode": "interpolate_linear"
+      },
+      "z": {
+        "cell_size": 4,
+        "mode": "interpolate_linear"
       }
     },
     "ridges": 0.0,

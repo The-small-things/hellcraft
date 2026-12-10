@@ -1,5 +1,4 @@
 {
-  "default_block": "minecraft:air",
   "default_fluid": "minecraft:air",
   "disable_mob_generation": true,
   "legacy_random_source": false,

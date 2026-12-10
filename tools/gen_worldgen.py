@@ -2,7 +2,7 @@
 """Generates Hellcraft's data-driven worldgen JSON.
 
 Run from the repo root:  python3 tools/gen_worldgen.py            (Minecraft 1.21.1, src/main/resources)
-                         python3 tools/gen_worldgen.py --26.3     (Minecraft 26.3, versions/26.4/src/main/resources)
+                         python3 tools/gen_worldgen.py --26.4     (Minecraft 26.4, versions/26.4/src/main/resources)
 
 Everything under src/main/resources/data/{hellcraft,minecraft} that describes biomes, surface
 rules, noise settings, placed/configured features and biome tags is produced here. Keeping it in
@@ -208,6 +208,8 @@ def surface_rule():
     rules.append(cond({"type": "minecraft:vertical_gradient", "random_name": "minecraft:deepslate",
                        "true_at_and_below": {"absolute": 0}, "false_at_and_above": {"absolute": 8}},
                       blk(block("deepslate", axis="y"))))
+    # 26.4 dropped the noise settings' default block: the rules end with it
+    rules.append(blk(block("stone")))
     return seq(*rules)
 
 
@@ -837,6 +839,14 @@ def states26(o):
     return o
 
 
+def upscale26(inner, xz=4, y=8):
+    """26.4's "upscale" (was "interpolated"): sampled every xz by y blocks, linearly interpolated between."""
+    return {"type": "minecraft:upscale", "input": inner,
+            "x": {"cell_size": xz, "mode": "interpolate_linear"},
+            "y": {"cell_size": y, "mode": "interpolate_linear"},
+            "z": {"cell_size": xz, "mode": "interpolate_linear"}}
+
+
 def density26(o):
     if not isinstance(o, dict):
         return o
@@ -851,8 +861,8 @@ def density26(o):
         return {"type": "minecraft:gradient", "axis": "y", "from_coordinate": o["from_y"], "from_value": o["from_value"],
                 "to_coordinate": o["to_y"], "to_value": o["to_value"]}
     if t == "minecraft:interpolated":
-        # the old noise settings used size_horizontal 1 and size_vertical 2: 4x8 block cells
-        return {"type": t, "cell_size_xz": 4, "cell_size_y": 8, "input": density26(o["argument"])}
+        # the old noise settings used size_horizontal 1 and size_vertical 2: 4x8 block cells (26.4: "upscale")
+        return upscale26(density26(o["argument"]))
     if t == "minecraft:noise":
         return dict(o)
     if t == "hellcraft:inferno":
@@ -1025,7 +1035,6 @@ SURFACE_HEIGHT26 = density26(SURFACE_DENSITY)
 def noise_settings26():
     old = NOISE_SETTINGS["noise_router"]
     return {
-        "default_block": state26(NOISE_SETTINGS["default_block"]),
         "default_fluid": state26(NOISE_SETTINGS["default_fluid"]),
         "disable_mob_generation": False,
         "legacy_random_source": False,
@@ -1148,7 +1157,7 @@ def main26():
     for tag, values in TAGS.items():
         if tag not in TAGS26_DROPPED:
             write(os.path.join(mc, "tags", "worldgen", "biome", tag + ".json"), {"replace": False, "values": values})
-    print("Generated %d biomes, %d features and %d placed features for 26.3." % (len(BIOMES), len(CONFIGURED), len(PLACED)))
+    print("Generated %d biomes, %d features and %d placed features for 26.4." % (len(BIOMES), len(CONFIGURED), len(PLACED)))
     # the Nether, Purgatory and Paradiso (their features live in the same folders this function just cleared)
     gen_realms.main()
     import gen_advancements
@@ -1156,7 +1165,7 @@ def main26():
 
 
 if __name__ == "__main__":
-    if "--26.3" in sys.argv:
+    if "--26.4" in sys.argv or "--26.3" in sys.argv:
         main26()
     else:
         main()

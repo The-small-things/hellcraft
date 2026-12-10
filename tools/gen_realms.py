@@ -260,6 +260,8 @@ def forge_material_rule():
         # the quarries' cut faces show the strata
         region("cyclops_quarries", cond({"type": "minecraft:y_above", "add_stone_depth": False, "anchor": {"absolute": LAVA_SEA - 4},
                                          "surface_depth_multiplier": 0}, {"type": "minecraft:bandlands"})),
+        # 26.4 dropped the noise settings' default block: everything else is netherrack
+        block("netherrack"),
     )
 
 
@@ -269,10 +271,12 @@ def forge_noise_settings():
     settings["material_rule"] = "hellcraft:forge"
     settings["noise_router"]["final_density"] = {
         "type": "minecraft:add",
-        "left": {"type": "minecraft:interpolated", "cell_size_xz": 4, "cell_size_y": 8, "input": {
+        "left": {"type": "minecraft:upscale", "input": {
             "type": "minecraft:add", "left": {"type": "hellcraft:forge", "mode": "shape"},
             "right": {"type": "minecraft:mul", "left": {"type": "hellcraft:forge", "mode": "roughness"},
-                      "right": "minecraft:nether/base_3d_noise"}}},
+                      "right": "minecraft:nether/base_3d_noise"}},
+                 "x": {"cell_size": 4, "mode": "interpolate_linear"}, "y": {"cell_size": 8, "mode": "interpolate_linear"},
+                 "z": {"cell_size": 4, "mode": "interpolate_linear"}},
         "right": {"type": "minecraft:beardifier"},
     }
     return settings
@@ -460,7 +464,6 @@ def paradiso():
     # only air: the islands are a feature
     settings = vanilla("noise_settings__end")
     settings.pop("debug_functions", None)
-    settings["default_block"] = "minecraft:air"
     settings["disable_mob_generation"] = True
     settings["legacy_random_source"] = False
     settings["material_rule"] = "minecraft:end"
