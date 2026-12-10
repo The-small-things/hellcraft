@@ -1,37 +1,9 @@
-# 26.4 port, round 4: mixin targets and noise settings
-data worldgen/noise_settings/nether\.json
-data worldgen/noise_settings/caves\.json
-find levelgen\.densityfunction\..*Upscale
-UpscaleFunction
-net.minecraft.client.renderer.entity.player.AvatarRenderer extractRenderState|getRenderOffset
-net.minecraft.client.Camera alignWithEntity
-net.minecraft.client.renderer.entity.EntityRenderer getBlockLightLevel
-FirstPersonHandsAndItemsRenderer applyItemArmTransform|submitArmWithItem
-net.minecraft.client.renderer.item.ItemStackRenderState submit
-net.minecraft.client.renderer.GameRenderer update
-net.minecraft.client.gui.Hud$HeartType getSprite
-net.minecraft.client.gui.Hud extractRenderState
-net.minecraft.client.model.HumanoidModel setupAnim
-ItemInHandLayer submitArmWithItem
-com.mojang.blaze3d.vertex.PoseStack rotateDegrees
-net.minecraft.client.player.KeyboardInput tick
-net.minecraft.client.player.LocalPlayer itemUseSpeedMultiplier
-net.minecraft.client.Minecraft startUseItem|startAttack|continueAttack|handleKeybinds
-net.minecraft.client.MouseHandler turnPlayer
-net.minecraft.client.gui.screens.TitleScreen init|extractRenderState
-net.minecraft.world.entity.Avatar getDefaultDimensions
-net.minecraft.world.entity.Display setTransformation|setGlowColorOverride|setBillboardConstraints|setBrightnessOverride|setViewRange
-net.minecraft.world.entity.Display$TextDisplay setText|setLineWidth|setBackgroundColor|setFlags
-net.minecraft.world.entity.Entity broadcastToPlayer
-net.minecraft.world.entity.decoration.ItemFrame fixed
-net.minecraft.world.entity.LivingEntity hurtServer|playHurtSound
-net.minecraft.server.level.ServerLevel broadcastDamageEvent
-net.minecraft.world.entity.decoration.Mannequin setProfile|setImmovable|setHideDescription
-net.minecraft.world.entity.MobCategory getMaxInstancesPerChunk
-net.minecraft.world.entity.player.Player getAttackStrengthScale|isSweepAttack
-net.minecraft.server.level.ServerPlayer getTabListDisplayName
-net.minecraft.world.inventory.Slot mayPlace
-find \.Mannequin$
-find \.ItemFrame$
-find \.AvatarRenderer$
-find \.ItemInHandLayer$
+# 26.4 port, round 5: vanilla data for tools/vanilla26 and the material rules
+data worldgen/biome/(basalt_deltas|crimson_forest|end_barrens|end_highlands|end_midlands|nether_wastes|small_end_islands|soul_sand_valley|the_end|warped_forest)\.json
+data worldgen/density_function/end/sloped_cheese\.json
+data dimension_type/(the_end|the_nether)\.json
+data loot_table/chests/end_city_treasure\.json
+data worldgen/material_rule/(end|nether)\.json
+data worldgen/noise_settings/(end|nether|overworld)\.json
+list worldgen/material_rule/
+list worldgen/material_condition/
