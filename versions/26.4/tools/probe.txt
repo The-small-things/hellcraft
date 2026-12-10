@@ -1,9 +1,4 @@
-# 26.4 port, round 5: vanilla data for tools/vanilla26 and the material rules
-data worldgen/biome/(basalt_deltas|crimson_forest|end_barrens|end_highlands|end_midlands|nether_wastes|small_end_islands|soul_sand_valley|the_end|warped_forest)\.json
-data worldgen/density_function/end/sloped_cheese\.json
-data dimension_type/(the_end|the_nether)\.json
-data loot_table/chests/end_city_treasure\.json
-data worldgen/material_rule/(end|nether)\.json
-data worldgen/noise_settings/(end|nether|overworld)\.json
-list worldgen/material_rule/
-list worldgen/material_condition/
+# 26.4 port, round 6: post effects
+list shaders/(core|post)/
+data post_effect/(invert|creeper|blur|spider)\.json
+data shaders/post/color_convolve\.(fsh|json)
