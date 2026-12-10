@@ -3,12 +3,12 @@
 #   dist/Hellcraft-<ver>-mc<mc>.mrpack       one-click import for Modrinth App / Prism / ATLauncher / CurseForge
 #   dist/hellcraft-<ver>-mc<mc>-mods.zip     Hellcraft + Fabric API jars + INSTALL.txt for the official launcher
 #   dist/hellcraft-<ver>-mc<mc>.jar          the mod itself (servers)
-# Usage: scripts/package-singleplayer.sh [project-dir]   (default: versions/26.3; the frozen 1.21.1 project is .;
+# Usage: scripts/package-singleplayer.sh [project-dir]   (default: versions/26.4; the frozen 1.21.1 project is .;
 # run it after ./gradlew build in that project).
 # Needs network access (Modrinth API), curl, jq and python3.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PROJECT=${1:-versions/26.3}
+PROJECT=${1:-versions/26.4}
 
 prop() { grep "^$1=" "$PROJECT/gradle.properties" | cut -d= -f2-; }
 MC=$(prop minecraft_version)

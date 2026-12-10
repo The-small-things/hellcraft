@@ -8,7 +8,7 @@ Run from the repo root:  python3 tools/gen_enchants.py
 import json
 import os
 
-RES = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources")
+RES = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources")
 DATA = os.path.join(RES, "data", "hellcraft", "enchantment")
 LANG = os.path.join(RES, "assets", "hellcraft", "lang", "en_us.json")
 

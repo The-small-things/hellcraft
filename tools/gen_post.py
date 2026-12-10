@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes Hellcraft's screen effects (versions/26.3/src/main/resources/assets/hellcraft/post_effect):
+"""Writes Hellcraft's screen effects (versions/26.4/src/main/resources/assets/hellcraft/post_effect):
 
 limbo_<1-5>: Limbo drained of colour, in five steps, so the colour fades out as you walk in from the circle's edge
 and back in near the Noble Castle's light (client/layer/LimboGrey picks the step). Each is vanilla's
@@ -11,7 +11,7 @@ Run from the repo root: python3 tools/gen_post.py
 import json
 import os
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "assets", "hellcraft",
+OUT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "assets", "hellcraft",
                    "post_effect")
 GREY = (0.3, 0.59, 0.11)
 # how much colour is left at each step (1 = all, 0 = none)

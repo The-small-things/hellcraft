@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # smokelocal.sh: runs scripts/smoke-test.sh in a cloud container, where CI can't be used (Actions stuck, or before
-# pushing). Usage: bash tools/dev/smokelocal.sh [mod jar] (default: the jar in versions/26.3/build/libs).
+# pushing). Usage: bash tools/dev/smokelocal.sh [mod jar] (default: the jar in versions/26.4/build/libs).
 # Differences from CI, all in a scratch copy of the script (the script in the repo is untouched):
 # - Modrinth is blocked, so Fabric API comes from maven.fabricmc.net instead of MODRINTH_PROJECTS;
 # - Docker containers can't reach the agent proxy or trust its CA, so the server runs on the host network with the
@@ -9,8 +9,8 @@
 # Needs Docker (start it with `dockerd &` if `docker info` fails). Takes about ten minutes.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-JAR=${1:-$(ls -t "$ROOT"/versions/26.3/build/libs/hellcraft-*.jar | grep -v sources | head -1)}
-FAPI=$(grep '^fabric_api_version=' "$ROOT/versions/26.3/gradle.properties" | cut -d= -f2)
+JAR=${1:-$(ls -t "$ROOT"/versions/26.4/build/libs/hellcraft-*.jar | grep -v sources | head -1)}
+FAPI=$(grep '^fabric_api_version=' "$ROOT/versions/26.4/gradle.properties" | cut -d= -f2)
 WORK=$(mktemp -d)
 mkdir -p "$WORK/mods"
 cp "$JAR" "$WORK/mods/"

@@ -12,7 +12,7 @@ NAME=hellcraft-load
 MC_IMAGE=${MC_IMAGE:-itzg/minecraft-server:java25}
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d --name "$NAME" \
-  -e EULA=TRUE -e TYPE=FABRIC -e VERSION=26.3 \
+  -e EULA=TRUE -e TYPE=FABRIC -e VERSION=26.4 \
   -e MODRINTH_PROJECTS=fabric-api \
   -e LEVEL_TYPE=hellcraft:inferno \
   -e ONLINE_MODE=FALSE -e MEMORY=${MEMORY:-10G} -e ENABLE_RCON=true -e RCON_PASSWORD=loadtest \

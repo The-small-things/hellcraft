@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """testshard.py <n>: prints the client test classes CI machine <n> runs, comma-separated (tools/dev/clienttest.sh uses it
 for HELLCRAFT_SHARD). The shards are the lines of tools/dev/test-shards.txt; the one marked * also runs every class in
-the test manifest (versions/26.3/src/gametest/resources/fabric.mod.json) that no line names, so a new test is never
+the test manifest (versions/26.4/src/gametest/resources/fabric.mod.json) that no line names, so a new test is never
 left out. `testshard.py check` checks the table against the manifest (every class runs once, none is unknown)."""
 import json
 import os
@@ -9,7 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TABLE = os.path.join(HERE, "test-shards.txt")
-MANIFEST = os.path.join(HERE, "..", "..", "versions", "26.3", "src", "gametest", "resources", "fabric.mod.json")
+MANIFEST = os.path.join(HERE, "..", "..", "versions", "26.4", "src", "gametest", "resources", "fabric.mod.json")
 
 
 def shards():

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Starts itzg/minecraft-server with Hellcraft, generates chunks across every circle and checks the log.
 # Usage: scripts/smoke-test.sh <dir-containing-hellcraft-jar>
-# MC_VERSION / MC_IMAGE pick the Minecraft version and Java image (default 26.3 on java25; 1.21.1 is frozen).
+# MC_VERSION / MC_IMAGE pick the Minecraft version and Java image (default 26.4 on java25; 1.21.1 is frozen).
 set -euo pipefail
 MODS_DIR=$(cd "${1:-build/libs}" && pwd)
 rm -f "$MODS_DIR"/*-sources.jar
-MC_VERSION=${MC_VERSION:-26.3}
+MC_VERSION=${MC_VERSION:-26.4}
 MC_IMAGE=${MC_IMAGE:-itzg/minecraft-server:java25}
 NAME=hellcraft-smoke
 # How many times its first size the map of Hell is drawn (InfernoGeometry.SCALE): places across the map below are written
 # at the first size (radius 3,500) and scaled with sc; Lucifer's pit, the spines' decks and the arenas keep their size.
-SCALE=$(grep -oP 'public static final double SCALE = \K[0-9.]+' "$(dirname "$0")/../versions/26.3/src/main/java/net/thesmallthings/hellcraft/world/InfernoGeometry.java")
+SCALE=$(grep -oP 'public static final double SCALE = \K[0-9.]+' "$(dirname "$0")/../versions/26.4/src/main/java/net/thesmallthings/hellcraft/world/InfernoGeometry.java")
 [ -n "$SCALE" ] || { echo "Can't read InfernoGeometry.SCALE"; exit 1; }
 sc() { awk -v r="$1" -v s="$SCALE" 'BEGIN { printf "%d", r * s }'; }
 # the smoke test's spot in Lust: a way down at 30 degrees, off the road

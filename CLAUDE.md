@@ -6,15 +6,15 @@ Paradiso. The owner plays it on a server with friends. README.md describes every
 is a client mod too: every player installs it (the .mrpack), at exactly the server's version (`JoinCheck`).
 
 ## Working rules
-- **All work goes in `versions/26.3`** (Minecraft 26.3, Java 25, Loom 1.18, Fabric API 0.161, unobfuscated Mojang
+- **All work goes in `versions/26.4`** (Minecraft 26.3, Java 25, Loom 1.18, Fabric API 0.161, unobfuscated Mojang
   names). The repo root is the old 1.21.1 version, frozen since 3.0: don't touch it, and CI no longer builds it.
-  `versions/26.3` is self-contained (its own copies of `InfernoGeometry`, `Zone`, `Circle`, `OggLength` and the tests).
+  `versions/26.4` is self-contained (its own copies of `InfernoGeometry`, `Zone`, `Circle`, `OggLength` and the tests).
 - Develop on branch `claude/minecraft-dantes-inferno-mod-ukodio`; commit and push there. No pull requests unless
   asked.
 - Write player-facing text in plain language: say what happened and what to do. Characters (Lucifer, the
   guardians, the Spine's whispers) may speak in Dante's voice, but every mechanic also gets a plain tip.
 - Releases: a commit whose message contains `[release]` publishes a stable GitHub release tagged
-  `v<mod_version>`. Bump `mod_version` in `versions/26.3/gradle.properties` and add a "New in x.y.z" block to the
+  `v<mod_version>`. Bump `mod_version` in `versions/26.4/gradle.properties` and add a "New in x.y.z" block to the
   stable release's notes, `.github/notes/stable.md`. Every other push to the branch refreshes the
   `v<version>-beta` pre-release (the beta; older pre-releases are removed), with the notes in `.github/notes/beta.md`.
   Publish stable only when the owner asks. Release notes live only in those two files (`{{VER}}`, `{{REF}}` and
@@ -26,9 +26,9 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
 - CI (`.github/workflows/build.yml`) builds 26.3, then boots a real server with
   `scripts/smoke-test.sh` (Docker `itzg/minecraft-server`), drives it over RCON and fails on errors in the log.
   Most features have a self-test command or a log line that the smoke test checks; add one for new features.
-- **Client game tests** (`versions/26.3/src/gametest`, run with `bash tools/dev/clienttest.sh`): a real headless
+- **Client game tests** (`versions/26.4/src/gametest`, run with `bash tools/dev/clienttest.sh`): a real headless
   client (Xvfb; 26.3 falls back to software Vulkan, since Xvfb's GLX has no matching visual) joins a dedicated
-  server and single-player worlds and takes screenshots into `versions/26.3/build/run/clientGameTest/screenshots`.
+  server and single-player worlds and takes screenshots into `versions/26.4/build/run/clientGameTest/screenshots`.
   Look at them (Read the PNGs; crop and enlarge small details with PIL). CI runs them too (`client-test-26`, split over
   four machines at once by `tools/dev/test-shards.txt`, `HELLCRAFT_SHARD=<n>`; keep the shards about equal in time and run
   `python3 tools/dev/testshard.py check` after adding a test class; each shard's screenshots are an artifact) and releases only if they pass. Use them to check every model, texture,
@@ -36,11 +36,11 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
 - CI builds put the commit in the version (`3.0.0+26.3.abc1234`), so the join check tells test builds apart.
 - **Local builds need network access** to `maven.fabricmc.net`, `meta.fabricmc.net`, `piston-meta.mojang.com`,
   `piston-data.mojang.com`, `launchermeta.mojang.com`, `launcher.mojang.com`, `libraries.minecraft.net` and
-  `resources.download.minecraft.net`. If they are reachable: `cd versions/26.3 && ./gradlew build`. If not, push
+  `resources.download.minecraft.net`. If they are reachable: `cd versions/26.4 && ./gradlew build`. If not, push
   and wait for CI: `bash tools/dev/waitci.sh <sha>` (or `waitstable.sh` for a `[release]` commit) prints the
   first failing job and its id; fetch that job's log with the GitHub MCP `get_job_logs` tool, and
   `python3 tools/dev/joblog.py <saved log> <out>` strips the timestamps.
-- API questions about 26.3: edit `versions/26.3/tools/probe.txt` and push; the `probe-26.3` workflow prints the
+- API questions about 26.3: edit `versions/26.4/tools/probe.txt` and push; the `probe-26.3` workflow prints the
   answers (javap signatures, bytecode, data files, jar listings). Line formats are documented in `tools/probe.sh`.
 - Java imports: `python3 tools/dev/sortimports.py <files>`, then restore the blank line after `package` (see the
   script's docstring). Tabs for indentation.
@@ -54,7 +54,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   must sit under `textures/item/` or `textures/block/`, or they render as the missing texture; the smoke test
   checks this.
 - Bosses with real bodies (3.0): `tools/art/<boss>.py` builds the model, its texture and its animations in code
-  (with `tools/art/bbmodel.py`) and writes `versions/26.3/art/<boss>.bbmodel`, which Blockbench opens (look at it,
+  (with `tools/art/bbmodel.py`) and writes `versions/26.4/art/<boss>.bbmodel`, which Blockbench opens (look at it,
   play the animations). `tools/gen_bosses.py` turns every .bbmodel into `client/render/gen/<Boss>Mesh` and
   `<Boss>Animations` (Minecraft keyframes), `entity/boss/gen/<Boss>Anim` (each animation's length and named events,
   which the server times blows by) and `textures/entity/<boss>.png` (+ `_glow`). Run both after any change; the
@@ -62,7 +62,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   arm forward and tips a body or head back (the model faces -Z). `HELLCRAFT_POSE_AUDIT=1 bash tools/dev/clienttest.sh`
   (with only BossTest listed) films every model's key frames from its side, front on the right (`audit_*`): check
   that blows swing forward. `python3 tools/art/render.py <model> [--anim <name> --times 0.4,0.8] [--views front,three,side,back]`
-  renders a .bbmodel offline in a second (versions/26.3/build/art-preview/): use it while building a model, then confirm in game.
+  renders a .bbmodel offline in a second (versions/26.4/build/art-preview/): use it while building a model, then confirm in game.
 - Models in Blender (the model remake): `tools/art/blender_bridge.py` runs inside Blender 5.x (the Blender MCP) and imports a
   .bbmodel as bones (Empties), box-UV cubes and one Action per animation (events as pose markers, 20 fps), and exports it back
   (`import_model`, `play`, `rest`, `export_model`, `add_cube`, `refresh_uvs`; the axis mapping is in its docstring). Untouched
@@ -112,7 +112,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   view distance 16, 1920x1080 (`showcase_*`: the regions, the damned, the guardians fighting in their lairs, the realms). Without
   the variable ShowcaseTest does nothing, so CI skips it.
 
-## Code map (`versions/26.3/src/main/java/net/thesmallthings/hellcraft/`; client-only code in `src/client`)
+## Code map (`versions/26.4/src/main/java/net/thesmallthings/hellcraft/`; client-only code in `src/client`)
 - `blood/`: hearts and lifesteal (`Hearts`, `DeathHandler`, `HellState` = all saved data), Blood Altars and their
   menus, ghosts and revival, prestige (the Seven P's), hell weapons and blood armour, relics, boss spoils
   (`BossSpoils` cooldowns, `Judgement` style-rank rewards), the bounty, `Guide` (the Journal's how-to pages).
@@ -507,7 +507,7 @@ Decided first (2026-10-12):
   The smoke test reads SCALE from the source and writes places at the first size (`sc`). Lucifer's pit, arenas, cliffs,
   ramps and roads keep their size; tests and the smoke test use scaled coordinates too.
 - Keep lifesteal and ghosts, blood weapons and armour, style ranks and spoils, and the P's, Hall and Journey.
-- 1.21.1 is dropped for now (done: out of CI, `versions/26.3` self-contained, version 3.0.0).
+- 1.21.1 is dropped for now (done: out of CI, `versions/26.4` self-contained, version 3.0.0).
 
 **Phase 0 (foundations) is done** (2026-10-13): 26.3 stands alone, the client side and join check, real blood
 items, no resource-pack server, the animated test rig, client tests in CI. **Phase 1 (the new map) is built**
@@ -543,4 +543,4 @@ Local environment notes: the Ubuntu package `openjdk-25-jdk-headless` provides J
 21). Maven Central sometimes answers 429; re-run (or retry with a pause). Docker works (start it with `dockerd &`), but Modrinth is
 blocked and containers can't reach the proxy: `bash tools/dev/smokelocal.sh` runs the smoke test locally anyway (Fabric
 API from maven.fabricmc.net, the server on the host network through the proxy). `./gradlew genSources` decompiles Minecraft into
-`versions/26.3/.gradle/loom-cache/minecraftMaven/.../*-sources.jar`: read the real code instead of guessing.
+`versions/26.4/.gradle/loom-cache/minecraftMaven/.../*-sources.jar`: read the real code instead of guessing.

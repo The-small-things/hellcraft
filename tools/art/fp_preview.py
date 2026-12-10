@@ -13,7 +13,7 @@ weapons from their own textures, a vanilla sword, axe and mace from outlines of 
 moves are seen with the weapon that makes them.
 
     python3 tools/art/fp_preview.py sword_1 [sword_2 ...] [--times 0,3,5,9] [--step 1]
-writes versions/26.3/build/art-preview/fp_<move>.png. Keep the whole blade on screen through a swing: a blade that
+writes versions/26.4/build/art-preview/fp_<move>.png. Keep the whole blade on screen through a swing: a blade that
 leaves the bottom of the screen reads as nothing happening.
 """
 import math
@@ -28,7 +28,7 @@ import player_moves as pm  # noqa: E402
 
 W, H = 427, 240
 FOV = 70.0
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.3", "build", "art-preview")
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.4", "build", "art-preview")
 F = np.diag([-1.0, -1.0, 1.0])  # Blockbench's turn and shift of the fp bone, as the game applies them (see player_moves.fp_rot)
 
 
@@ -100,7 +100,7 @@ w...............
 dd..............""",
 }
 COLOURS = {"s": (196, 200, 208, 255), "w": (122, 86, 48, 255), "d": (78, 78, 86, 255)}
-TEXTURES = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.3", "src", "main", "resources", "assets", "hellcraft",
+TEXTURES = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.4", "src", "main", "resources", "assets", "hellcraft",
                         "textures", "item")
 # which sprite a move is seen with, by a word in its name (the first that matches)
 WIELDS = {"blood": "bloodletter", "reaper": "reaper_of_minos", "tithe": "tithe_axe", "axe": "axe", "mace": "mace", "guard_two": "axe"}

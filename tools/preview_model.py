@@ -17,7 +17,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(__file__))
 from gen_textures import png  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "assets", "hellcraft")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "assets", "hellcraft")
 
 
 def read_png(path):

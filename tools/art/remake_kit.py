@@ -138,7 +138,7 @@ class Builder:
 
     def build(self, header_from=None):
         """Replaces the model in the scene with this one (its animations go too: key them afresh with Anim).
-        header_from: the name of a model in versions/26.3/art whose other .bbmodel fields to keep."""
+        header_from: the name of a model in versions/26.4/art whose other .bbmodel fields to keep."""
         header = None
         if header_from:
             with open(f"{bb.ART}/{header_from}.bbmodel") as fh:
@@ -250,7 +250,7 @@ def ported(old, k=2):
 
 
 class Remake(Builder):
-    """Remakes a model's body and keeps its skeleton and animations: reads versions/26.3/art/<model>.bbmodel, brings
+    """Remakes a model's body and keeps its skeleton and animations: reads versions/26.4/art/<model>.bbmodel, brings
     it to `detail` model pixels per game pixel (pivots and position keys scale; the file remembers its detail in
     "hellcraft_detail", so running a remake twice changes nothing), throws its cubes away and takes this builder's.
     Bones the file has are there already (`pivot(name)`); `bone(...)` adds the ones it lacks.

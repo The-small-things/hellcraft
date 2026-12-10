@@ -84,7 +84,7 @@ Every feature is checked against these.
 - **T7. No more resource-pack server.** Art ships inside the mod, and port 25566 is no longer needed. Custom boss
   music ships in the mod too (Q6).
 - **T8. Tooling.**
-  - `versions/26.3` becomes self-contained: the four classes it borrows from the 1.21.1 tree are copied in.
+  - `versions/26.4` becomes self-contained: the four classes it borrows from the 1.21.1 tree are copied in.
   - The 1.21.1 jobs come out of CI. The 1.21.1 code itself stays.
   - Client game tests take screenshots of every boss animation, the HUD, the map and every layer. They're saved
     as CI artifacts, so I can see the art I make.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paints the title screen's panorama: Hell seen from inside the City of Dis, as six cube faces
-(versions/26.3/src/main/resources/assets/minecraft/textures/gui/title/background/panorama_<0-5>.png, which replace
+(versions/26.4/src/main/resources/assets/minecraft/textures/gui/title/background/panorama_<0-5>.png, which replace
 Minecraft's own; client/title/HellTitle darkens them and adds the embers).
 
 The funnel is a heightfield of terraces stepping down to Cocytus (the circles' floors, their cliffs, the Styx, the
@@ -9,7 +9,7 @@ the Emperor stands in the ice with his six wings spread. Each pixel is a ray mar
 below and lost in red haze with distance; the sky is smoke over a burning horizon, with embers.
 
 Run from the repo root:  python3 tools/art/panorama.py [--size 1024] [--preview]
---preview also writes versions/26.3/build/art-preview/panorama.png (the four side faces in a strip).
+--preview also writes versions/26.4/build/art-preview/panorama.png (the four side faces in a strip).
 The faces follow Minecraft's panorama screenshots (Minecraft.grabPanoramixScreenshot): 0 ahead, 1-3 turning right,
 4 straight up (the top of the image behind you), 5 straight down (the top of the image ahead).
 """
@@ -21,7 +21,7 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "versions", "26.3")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "versions", "26.4")
 OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "minecraft", "textures", "gui", "title", "background")
 PREVIEW = os.path.join(ROOT, "build", "art-preview")
 

@@ -1,6 +1,6 @@
 # Phase 3 screenshots
 
-Taken by the client game tests (`versions/26.3/src/gametest`, `bash tools/dev/clienttest.sh`) on the Phase 3 test
+Taken by the client game tests (`versions/26.4/src/gametest`, `bash tools/dev/clienttest.sh`) on the Phase 3 test
 build (commit d81ebdf), before the first play session's fixes. The number is the order they were taken in:
 
 - `join`, `hud`, `inventory`: joining a server, the blood hearts and the blood items.

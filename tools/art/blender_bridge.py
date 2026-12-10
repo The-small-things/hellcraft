@@ -1,13 +1,13 @@
-"""A two-way bridge between Blender and Hellcraft's Blockbench models (versions/26.3/art/<model>.bbmodel), so a model
+"""A two-way bridge between Blender and Hellcraft's Blockbench models (versions/26.4/art/<model>.bbmodel), so a model
 can be reshaped, painted and re-animated in Blender and still come out as what Minecraft draws: boxes on bones.
 
 Run it inside Blender (5.x), from the Blender MCP or Blender's Python console:
 
     import sys; sys.path.insert(0, "<repo>/tools/art"); import blender_bridge as bb
-    bb.import_model("minos")            # versions/26.3/art/minos.bbmodel -> a "minos" collection
+    bb.import_model("minos")            # versions/26.4/art/minos.bbmodel -> a "minos" collection
     bb.play("minos", "strike")          # pose the bones with one animation (scrub the timeline to see it)
     bb.rest("minos")                    # back to the rest pose (edit pivots and cubes here)
-    bb.export_model("minos")            # the collection -> versions/26.3/art/minos.bbmodel
+    bb.export_model("minos")            # the collection -> versions/26.4/art/minos.bbmodel
     then, outside Blender: python3 tools/gen_bosses.py
 
 or headless, to import and re-export models unchanged (the bridge's own test; writes over the .bbmodel unless an
@@ -51,7 +51,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ART = os.path.normpath(os.path.join(HERE, "..", "..", "versions", "26.3", "art"))
+ART = os.path.normpath(os.path.join(HERE, "..", "..", "versions", "26.4", "art"))
 NAMESPACE = uuid.UUID("6f2b8c1e-3d4a-4b5c-9e8f-1a2b3c4d5e6f")  # tools/art/bbmodel.py's, so ids match
 FPS = 20
 ROT_MODE = "XZY"
@@ -322,7 +322,7 @@ def _get_extra(idb):
 
 
 def import_model(model, path=None, collection=None):
-    """Reads versions/26.3/art/<model>.bbmodel (or path) into a fresh collection named after the model."""
+    """Reads versions/26.4/art/<model>.bbmodel (or path) into a fresh collection named after the model."""
     path = path or os.path.join(ART, model + ".bbmodel")
     with open(path) as fh:
         doc = json.load(fh)
@@ -858,7 +858,7 @@ def _local(obj):
 
 
 def export_model(model, path=None):
-    """Writes the model's collection back to versions/26.3/art/<model>.bbmodel (or path), in the format
+    """Writes the model's collection back to versions/26.4/art/<model>.bbmodel (or path), in the format
     tools/gen_bosses.py reads. Returns the path."""
     root = model_root(model)
     if not root.get("bb_playing"):

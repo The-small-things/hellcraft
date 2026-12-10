@@ -1,6 +1,6 @@
 """Builds Blockbench models (.bbmodel) from code: bones, box-UV cubes, a texture painted material by material, and
 keyframe animations with named events. A file in tools/art (minos.py, ...) describes one model with this; running it
-writes versions/26.3/art/<name>.bbmodel, which Blockbench opens (to look at the model and play its animations), and
+writes versions/26.4/art/<name>.bbmodel, which Blockbench opens (to look at the model and play its animations), and
 tools/gen_bosses.py turns into game code.
 
 Coordinates are Blockbench's: pixels (16 to a block), Y up, feet at y = 0, the model faces -Z (north) and +X is its
@@ -21,7 +21,7 @@ import struct
 import uuid
 import zlib
 
-ART = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.3", "art")
+ART = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.4", "art")
 FACES = ("top", "bottom", "right", "front", "left", "back")
 NAMESPACE = uuid.UUID("6f2b8c1e-3d4a-4b5c-9e8f-1a2b3c4d5e6f")
 

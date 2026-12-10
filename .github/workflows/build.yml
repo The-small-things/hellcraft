@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Hellcraft for Minecraft 26.3 (versions/26.3), built with Java 25. The 1.21.1 project at the repository
+  # Hellcraft for Minecraft 26.4 (versions/26.4), built with Java 25. The 1.21.1 project at the repository
   # root is frozen and no longer built.
   build-26:
     runs-on: ubuntu-latest
@@ -17,25 +17,25 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build and test (26.3)
-        working-directory: versions/26.3
+      - name: Build and test (26.4)
+        working-directory: versions/26.4
         run: ./gradlew build --stacktrace
-      - name: Upload mod jar (26.3)
+      - name: Upload mod jar (26.4)
         uses: actions/upload-artifact@v4
         with:
-          name: hellcraft-jar-26.3
-          path: versions/26.3/build/libs/hellcraft-*.jar
+          name: hellcraft-jar-26.4
+          path: versions/26.4/build/libs/hellcraft-*.jar
           if-no-files-found: error
-      - name: Package single-player downloads (26.3)
-        run: bash scripts/package-singleplayer.sh versions/26.3
-      - name: Upload single-player downloads (26.3)
+      - name: Package single-player downloads (26.4)
+        run: bash scripts/package-singleplayer.sh versions/26.4
+      - name: Upload single-player downloads (26.4)
         uses: actions/upload-artifact@v4
         with:
-          name: hellcraft-singleplayer-26.3
+          name: hellcraft-singleplayer-26.4
           path: dist/*
           if-no-files-found: error
 
-  # Boots a real Fabric 26.3 server (the same Docker image used for hosting, Java 25) with the mod,
+  # Boots a real Fabric 26.4 server (the same Docker image used for hosting, Java 25) with the mod,
   # generates chunks in every circle of Hell and fails on any error in the log.
   smoke-test-26:
     needs: build-26
@@ -45,24 +45,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: hellcraft-jar-26.3
+          name: hellcraft-jar-26.4
           path: mods
       - name: Install ffmpeg (for a test music track)
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-      - name: Smoke test on a real 26.3 server
+      - name: Smoke test on a real 26.4 server
         env:
-          MC_VERSION: "26.3"
+          MC_VERSION: "26.4"
           MC_IMAGE: itzg/minecraft-server:java25
         run: bash scripts/smoke-test.sh mods
       - name: Upload server log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: server-log-26.3
+          name: server-log-26.4
           path: smoke-server.log
 
   # A real Minecraft client, headless (Xvfb, software Vulkan): joins a dedicated server and single-player worlds, and
-  # screenshots the HUD, the map, the bosses and the realms (see versions/26.3/src/gametest). The tests are split over
+  # screenshots the HUD, the map, the bosses and the realms (see versions/26.4/src/gametest). The tests are split over
   # several machines that run at once (tools/dev/test-shards.txt; HELLCRAFT_SHARD picks a machine's share), so the
   # whole run takes about as long as its longest share instead of the sum of them all.
   client-test-26:
@@ -91,8 +91,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: client-screenshots-26.3-${{ matrix.shard }}
-          path: versions/26.3/build/run/clientGameTest/screenshots
+          name: client-screenshots-26.4-${{ matrix.shard }}
+          path: versions/26.4/build/run/clientGameTest/screenshots
           if-no-files-found: warn
 
   # Publishes the single-player downloads as a GitHub pre-release so they can be grabbed with one click. A run
@@ -112,12 +112,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: hellcraft-singleplayer-26.3
+          name: hellcraft-singleplayer-26.4
           path: dist
       - name: Name the beta
         id: tag
         run: |
-          VER=$(grep '^mod_version=' versions/26.3/gradle.properties | cut -d= -f2)
+          VER=$(grep '^mod_version=' versions/26.4/gradle.properties | cut -d= -f2)
           echo "tag=v${VER}-beta" >> "$GITHUB_OUTPUT"
           echo "ver=${VER}" >> "$GITHUB_OUTPUT"
       # an older run whose workflow differs from the branch tip's can't create the tag (403), so it must not delete
@@ -173,13 +173,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: hellcraft-singleplayer-26.3
+          name: hellcraft-singleplayer-26.4
           path: dist
       - uses: actions/checkout@v4
         with:
           path: src
       - id: ver
-        run: echo "ver=$(grep '^mod_version=' src/versions/26.3/gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+        run: echo "ver=$(grep '^mod_version=' src/versions/26.4/gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
       # the notes live in .github/notes, so changing them never changes this workflow (GitHub will not let the
       # workflow token tag a commit whose workflow differs from the branch tip's: a notes edit pushed during a
       # build used to fail its release)

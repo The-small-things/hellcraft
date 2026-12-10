@@ -136,7 +136,7 @@ sneak + right-click. Plain right-click becomes guard. The weapons' lore and the 
   move's multiplier, so enchantments, crits, lifesteal, `HellWeapons` passives, `StyleMeter`, fairness rules and
   `BossRules` all keep working. Vanilla's sweep is suppressed during our sweep. Line of sight is required per target.
 - Other players see the swing: the server relays `SwingPayload` (entity id, move, start) to everyone tracking.
-- **Animation source, the boss pipeline reused:** `tools/art/player_moves.py` builds `versions/26.3/art/player_moves.bbmodel`,
+- **Animation source, the boss pipeline reused:** `tools/art/player_moves.py` builds `versions/26.4/art/player_moves.bbmodel`,
   a player-shaped rig with bones `head body right_arm left_arm right_leg left_leg`, one animation per move, with `hit` events.
   `tools/gen_bosses.py` turns it into keyframes (`client/render/gen/PlayerMovesAnimations`) and timings
   (`entity/boss/gen/PlayerMovesAnim`, or a `combat/gen` target), so the server times hits by the same events, exactly
@@ -179,7 +179,7 @@ sneak + right-click. Plain right-click becomes guard. The weapons' lore and the 
 ## Files
 - New: `combat/{Stamina,Dodge,Guard,Moveset,Swing,CombatSync}.java`, `net/{CombatConfigPayload,StaminaPayload,SwingPayload,HitPayload}.java`,
   client `client/combat/{StaminaHud,SwingAnimator,FirstPersonSwing,HitFeel}.java`, mixins `client/mixin/{MinecraftAttackMixin,HumanoidModelMixin,FirstPersonHandsMixin}.java`,
-  `tools/art/player_moves.py`, `versions/26.3/art/player_moves.bbmodel`, generated `PlayerMoves*`.
+  `tools/art/player_moves.py`, `versions/26.4/art/player_moves.bbmodel`, generated `PlayerMoves*`.
 - Changed: `blood/LayerEnchants` (dash goes to `Dodge`), `blood/HellWeapons` (Blood Art on heavy, lore), `hazard/BossRules`
   (weapon guard counts like a shield), `entity/monster/SoulMonster` (`stagger`), `hazard/StyleMeter` (`onDodge`),
   `client/mixin/CameraMixin` (kick and roll dip), `client/DashKey`, `config/HellConfig`, `assets/hellcraft/sounds.json`,
@@ -188,7 +188,7 @@ sneak + right-click. Plain right-click becomes guard. The weapons' lore and the 
 - Docs: README "Combat" section, `.github/notes/beta.md`, CLAUDE.md code map.
 
 ## Verification
-- `cd versions/26.3 && ./gradlew build compileGametestJava`; `python3 tools/gen_bosses.py` leaves the generated files in step.
+- `cd versions/26.4 && ./gradlew build compileGametestJava`; `python3 tools/gen_bosses.py` leaves the generated files in step.
 - Server self-test `/hellcraft combat test` (moveset table sane, arc maths hits the right spots offline, stamina costs and
   regen, guard values), checked by `scripts/smoke-test.sh`; run `bash tools/dev/smokelocal.sh`.
 - New client test `CombatTest` (added to the manifest and `tools/dev/test-shards.txt`, then `python3 tools/dev/testshard.py check`):

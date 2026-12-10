@@ -6,7 +6,7 @@ Run from the repo root:  python3 tools/gen_realms.py
 Worlds keep their Nether and End generators in level.dat, pointing at vanilla ids (minecraft:nether,
 minecraft:end, the vanilla biomes). So the new terrain overrides those vanilla files by id: it applies to new
 worlds and to chunks not generated yet in existing ones. Each override starts from the vanilla 26.3 file saved
-in tools/vanilla26/ (printed from the game jar by versions/26.3/tools/probe.sh) and changes only what it must.
+in tools/vanilla26/ (printed from the game jar by versions/26.4/tools/probe.sh) and changes only what it must.
 """
 import copy
 import json
@@ -18,7 +18,7 @@ from hellsounds import NETHER_AMBIENCE, SPHERE_MUSIC  # noqa: E402
 
 HERE = os.path.dirname(__file__)
 VANILLA = os.path.join(HERE, "vanilla26")
-RES = os.path.join(HERE, "..", "versions", "26.3", "src", "main", "resources")
+RES = os.path.join(HERE, "..", "versions", "26.4", "src", "main", "resources")
 MC = os.path.join(RES, "data", "minecraft")
 HC = os.path.join(RES, "data", "hellcraft")
 LANG = os.path.join(RES, "assets", "hellcraft", "lang", "en_us.json")

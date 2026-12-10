@@ -4,7 +4,7 @@ fight be read by ear. Each is built from sine partials, filtered noise and envel
 mono and encoded to Ogg Vorbis with ffmpeg (needs ffmpeg with libvorbis).
 
 Writes, for every cue:
-  versions/26.3/src/main/resources/assets/hellcraft/sounds/cue/<name>.ogg
+  versions/26.4/src/main/resources/assets/hellcraft/sounds/cue/<name>.ogg
   its entry in assets/hellcraft/sounds.json ("cue.<name>"; the file's other entries are left alone)
   its subtitle in assets/hellcraft/lang/en_us.json
 and hazard/gen/CueTimes.java (common code: the server times Lucifer's tells by it too): how long before its moment each cue must start (a danger cue builds up and lands
@@ -21,7 +21,7 @@ import tempfile
 
 import numpy as np
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "versions", "26.3")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "versions", "26.4")
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "hellcraft")
 SOUNDS = os.path.join(ASSETS, "sounds", "cue")
 COMMON = os.path.join(ROOT, "src", "main", "java", "net", "thesmallthings", "hellcraft", "hazard", "gen")

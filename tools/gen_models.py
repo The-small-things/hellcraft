@@ -14,7 +14,7 @@ tools/preview_model.py renders the models to PNGs for a quick look without Minec
 import json
 import os
 
-ASSETS = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "assets", "hellcraft")
+ASSETS = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "assets", "hellcraft")
 
 FLAT_ITEMS = {
     "blood_heart": "minecraft:item/generated",
@@ -349,7 +349,7 @@ GUARDIANS = {
 # ------------------------------------------------------------------------------------ recipes
 # Since 3.0 the hell weapons and blood armour are real items (HellItems.java): the recipes only name them.
 
-DATA = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "data", "hellcraft")
+DATA = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "data", "hellcraft")
 # Hellcraft's own items (HellItems.java)
 HEART = "hellcraft:blood_heart"
 FRAGMENT = "hellcraft:blood_fragment"

@@ -1,0 +1,54 @@
+# 26.4 port: commands and permissions
+Commands hasPermission|LEVEL|static
+CommandPermissionLevels
+PermissionProviderCheck
+net.minecraft.server.permissions.PermissionCheck
+find permissions\.PermissionCheck
+StringArgument static
+IntegerArgument static
+DoubleArgument static
+LongArgument static
+net.minecraft.commands.suggestions.SuggestionContext static
+SuggestionProviders
+find ServerOnlyCustomSuggestion
+ServerOnlyCustomSuggestion
+# GUI
+GuiGraphicsExtractor
+GuiPipeline
+find renderer\.pipeline\.RenderPipelines$
+net.minecraft.client.renderer.pipeline.RenderPipelines gui|GUI|static
+GuiRenderPipelineVariant
+Renderable
+Updatable
+net.minecraft.client.gui.screens.Screen extract|render|tick|update
+net.minecraft.client.gui.components.AbstractWidget extract|render
+net.minecraft.client.gui.components.Button extract|builder|Builder
+# textures
+TextureResources
+TextureHandle
+net.minecraft.client.renderer.texture.TextureManager
+TextureProvider
+find texture\.
+# blocks, items, sounds
+BlockSoundSets
+BlockSoundSet
+net.minecraft.world.item.Item$Properties spawn|dispens
+SpawnEggItem
+net.minecraft.world.inventory.Slot <init>|Section
+net.minecraft.world.inventory.Slot$Section
+# 26.4 additions for Treachery
+Blocks ICICLE|ICE|SNOW_BRICK|CALCITE|SOULSHALE
+Items ICE_BALL|ICICLE|FROSTBITE|FREEZING|SOULSHALE
+MobEffects FREEZ
+EntityType FROSTBITE|SULFUR
+ParticleTypes FREEZ|ICE|SNOW
+SoundEvents ICICLE|ICE_CRYSTAL|BRITTLE|FROSTBITE|FREEZ
+find (Icicle|IceCrystal|BrittleIce|Frostbite|IceBall|Freezing)
+IcicleBlock
+IceCrystalBlock
+BrittleIceBlock
+Frostbite
+list worldgen/(configured_feature|placed_feature)/.*(ic|freez|crevasse|crystal)
+data worldgen/configured_feature/(icicle|large_icicle|ice_crystal|ice_cave.*)\.json
+list (blockstates|models/block)/(icicle|ice_crystal|brittle_ice|packed_ice_brick|snow_brick|chiseled_packed_ice|chiseled_soulshale|polished_calcite)
+list assets/minecraft/textures/(block|mob_effect|particle)/.*(icicle|ice_crystal|brittle|freez|frost|snow_brick|packed_ice_brick)

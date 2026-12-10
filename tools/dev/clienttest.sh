@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# clienttest.sh: runs the client game tests (versions/26.3/src/gametest) in a real, headless Minecraft client and
-# lists the screenshots they took (versions/26.3/build/run/clientGameTest/screenshots). Needs Xvfb, Mesa (software
+# clienttest.sh: runs the client game tests (versions/26.4/src/gametest) in a real, headless Minecraft client and
+# lists the screenshots they took (versions/26.4/build/run/clientGameTest/screenshots). Needs Xvfb, Mesa (software
 # OpenGL) and JDK 25. Locally: apt-get install xvfb mesa-utils mesa-vulkan-drivers openjdk-25-jdk-headless.
 # HELLCRAFT_TESTS=A,B runs only those test classes; HELLCRAFT_SHARD=<n> runs one CI machine's share (tools/dev/test-shards.txt).
 set -uo pipefail
-cd "$(dirname "$0")/../../versions/26.3"
+cd "$(dirname "$0")/../../versions/26.4"
 if [ -z "${DISPLAY:-}" ]; then
   export DISPLAY=:99
   Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset >/dev/null 2>&1 &

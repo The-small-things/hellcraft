@@ -1,10 +1,10 @@
-name: probe-26.3
+name: probe-26.4
 
-# Temporary porting aid: prints Minecraft 26.3 class signatures listed in versions/26.3/tools/probe.txt.
+# Temporary porting aid: prints Minecraft 26.4 class signatures listed in versions/26.4/tools/probe.txt.
 on:
   push:
     paths:
-      - versions/26.3/tools/probe.txt
+      - versions/26.4/tools/probe.txt
       - .github/workflows/probe.yml
   workflow_dispatch:
 
@@ -19,4 +19,4 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - name: Probe
-        run: bash versions/26.3/tools/probe.sh
+        run: bash versions/26.4/tools/probe.sh

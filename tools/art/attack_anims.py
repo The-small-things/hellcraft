@@ -20,7 +20,7 @@ import json
 import os
 import uuid
 
-ART = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.3", "art")
+ART = os.path.join(os.path.dirname(__file__), "..", "..", "versions", "26.4", "art")
 NS = uuid.UUID("6c1f3b52-6a0e-4a51-9d4a-8f3e2b1c0d77")
 
 

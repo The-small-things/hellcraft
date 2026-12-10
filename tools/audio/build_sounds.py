@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 from hellsounds import SFX, MUSIC  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-V = os.path.join(ROOT, "versions", "26.3", "src", "main")
+V = os.path.join(ROOT, "versions", "26.4", "src", "main")
 ASSETS = os.path.join(V, "resources", "assets", "hellcraft")
 SOUNDS = os.path.join(ASSETS, "sounds")
 CACHE = os.path.join(HERE, "cache")

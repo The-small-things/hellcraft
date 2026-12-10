@@ -13,7 +13,7 @@ import math
 import struct
 import zlib
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "assets", "hellcraft",
+OUT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "assets", "hellcraft",
                    "textures")
 
 
@@ -1011,7 +1011,7 @@ FILL_SHADE = [
     ".........",
     "....q....",   # the drop that has run off the point
 ]
-HUD = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "assets", "hellcraft",
+HUD = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "assets", "hellcraft",
                    "textures", "gui", "sprites", "hud", "heart")
 
 

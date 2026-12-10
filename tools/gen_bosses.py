@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns the Blockbench models in versions/26.3/art (*.bbmodel) into game code. For a model "minos":
+"""Turns the Blockbench models in versions/26.4/art (*.bbmodel) into game code. For a model "minos":
 
 - client/render/gen/MinosMesh.java: the jointed model (Minecraft's LayerDefinition), one part per bone;
 - client/render/gen/MinosAnimations.java: each animation as an AnimationDefinition (Minecraft's own keyframes);
@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "art
 import render  # noqa: E402  (tools/art/render.py: the same bones and keyframes, worked out in Python)
 from hitboxes import HITBOXES  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4")
 ART = os.path.join(ROOT, "art")
 CLIENT = os.path.join(ROOT, "src", "client", "java", "net", "thesmallthings", "hellcraft", "client", "render", "gen")
 COMMON = os.path.join(ROOT, "src", "main", "java", "net", "thesmallthings", "hellcraft", "entity", "boss", "gen")
@@ -475,7 +475,7 @@ public final class {self.java}Shape {{
 def main():
     models = sorted(glob.glob(os.path.join(ART, "*.bbmodel")))
     if not models:
-        raise SystemExit("No models in versions/26.3/art")
+        raise SystemExit("No models in versions/26.4/art")
     for path in models:
         Converter(path).run()
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders a boss's .bbmodel (versions/26.3/art) to PNG without Minecraft, so a model can be looked at while it is
+"""Renders a boss's .bbmodel (versions/26.4/art) to PNG without Minecraft, so a model can be looked at while it is
 being built: from the front, the side, three-quarters and behind, at rest or at any moment of an animation.
 
 Run from the repo root:
@@ -7,7 +7,7 @@ Run from the repo root:
     python3 tools/art/render.py minos --anim strike --times 0.4,0.8,1.2 --views side,front
     python3 tools/art/render.py minos --out /tmp/minos.png --size 360
 
-Writes versions/26.3/build/art-preview/<model>[_<anim>].png by default (build/ is not checked in).
+Writes versions/26.4/build/art-preview/<model>[_<anim>].png by default (build/ is not checked in).
 
 Works in Blockbench's space (Y up, the model faces -Z): a group or cube turns about its origin by (x, y, z) degrees,
 applied X first, then Y, then Z (the same order Minecraft uses; see tools/gen_bosses.py), and an animation's
@@ -30,7 +30,7 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("render.py needs Pillow (pip install pillow)")
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "versions", "26.3")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "versions", "26.4")
 ART = os.path.join(ROOT, "art")
 OUT = os.path.join(ROOT, "build", "art-preview")
 

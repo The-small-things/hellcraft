@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The player's combat moves (the combat overhaul, docs/COMBAT.md): every swing, the dodge roll and the guard stances,
-as animations on a player-shaped rig. It writes versions/26.3/art/player_moves.bbmodel, which Blockbench opens (play the
+as animations on a player-shaped rig. It writes versions/26.4/art/player_moves.bbmodel, which Blockbench opens (play the
 animations there) and tools/art/render.py draws offline; tools/gen_bosses.py turns it into keyframes
 (client/render/gen/PlayerMovesAnimations) and timings (entity/boss/gen/PlayerMovesAnim: lengths and the "hit" events the
 server lands blows by). No mesh or texture is made from it: the game plays these on the real player model.

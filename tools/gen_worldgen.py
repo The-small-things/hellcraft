@@ -2,7 +2,7 @@
 """Generates Hellcraft's data-driven worldgen JSON.
 
 Run from the repo root:  python3 tools/gen_worldgen.py            (Minecraft 1.21.1, src/main/resources)
-                         python3 tools/gen_worldgen.py --26.3     (Minecraft 26.3, versions/26.3/src/main/resources)
+                         python3 tools/gen_worldgen.py --26.3     (Minecraft 26.3, versions/26.4/src/main/resources)
 
 Everything under src/main/resources/data/{hellcraft,minecraft} that describes biomes, surface
 rules, noise settings, placed/configured features and biome tags is produced here. Keeping it in
@@ -800,7 +800,7 @@ def main():
 # inline feature configs, new block state and density function syntax), so the definitions above
 # are translated here rather than duplicated.
 
-ROOT26 = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "data")
+ROOT26 = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "data")
 
 
 def is_state(o):

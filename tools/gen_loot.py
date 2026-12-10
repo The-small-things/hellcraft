@@ -20,7 +20,7 @@ import json
 import os
 import sys
 
-DATA = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "data", "hellcraft",
+DATA = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "data", "hellcraft",
                     "loot_table")
 
 def write(path, obj):
@@ -280,7 +280,7 @@ TABLES = {
 
 
 # Vanilla's oak and dark oak leaves (26.3), with apples six times as likely: Hell has few other foods early on.
-VANILLA = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "data", "minecraft",
+VANILLA = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "data", "minecraft",
                        "loot_table")
 NOT_SHEARED = {"type": "minecraft:inverted", "term": {"type": "minecraft:any_of",
                                                       "terms": ["minecraft:tool/can_shear", "minecraft:tool/can_silk_touch"]}}

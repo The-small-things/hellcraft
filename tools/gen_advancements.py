@@ -10,7 +10,7 @@ awards from code (util/Journey.java).
 import json
 import os
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.3", "src", "main", "resources", "data", "hellcraft",
+OUT = os.path.join(os.path.dirname(__file__), "..", "versions", "26.4", "src", "main", "resources", "data", "hellcraft",
                    "advancement", "journey")
 
 
