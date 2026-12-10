@@ -1,15 +1,37 @@
-# 26.4 port, round 3: Treachery's new ice
-data worldgen/(placed_feature|configured_feature)/(ice_crevasse|ice_crystals|icicle_cluster|large_icicle|ice_patch)\.json
-data worldgen/biome/(frozen_caves|ice_caves|deep_freeze|frozen_depths)\.json
-list worldgen/biome/.*(ice|froz|cave)
-code FreezingMobEffect
-net.minecraft.world.entity.EntityType FROSTBITE
-Frostbite
-IceBall
-find IceBall
-list loot_table/entities/frostbite
-net.minecraft.world.level.block.SpeleothemBlock
-CrackingIceBlock
-code BrittleIceBlock meltsInto|stepOn|shouldEntityIncreaseCracking
-code IcicleBlock fallOn
-net.minecraft.world.level.block.AbstractCrystalClusterBlock
+# 26.4 port, round 4: mixin targets and noise settings
+data worldgen/noise_settings/nether\.json
+data worldgen/noise_settings/caves\.json
+find levelgen\.densityfunction\..*Upscale
+UpscaleFunction
+net.minecraft.client.renderer.entity.player.AvatarRenderer extractRenderState|getRenderOffset
+net.minecraft.client.Camera alignWithEntity
+net.minecraft.client.renderer.entity.EntityRenderer getBlockLightLevel
+FirstPersonHandsAndItemsRenderer applyItemArmTransform|submitArmWithItem
+net.minecraft.client.renderer.item.ItemStackRenderState submit
+net.minecraft.client.renderer.GameRenderer update
+net.minecraft.client.gui.Hud$HeartType getSprite
+net.minecraft.client.gui.Hud extractRenderState
+net.minecraft.client.model.HumanoidModel setupAnim
+ItemInHandLayer submitArmWithItem
+com.mojang.blaze3d.vertex.PoseStack rotateDegrees
+net.minecraft.client.player.KeyboardInput tick
+net.minecraft.client.player.LocalPlayer itemUseSpeedMultiplier
+net.minecraft.client.Minecraft startUseItem|startAttack|continueAttack|handleKeybinds
+net.minecraft.client.MouseHandler turnPlayer
+net.minecraft.client.gui.screens.TitleScreen init|extractRenderState
+net.minecraft.world.entity.Avatar getDefaultDimensions
+net.minecraft.world.entity.Display setTransformation|setGlowColorOverride|setBillboardConstraints|setBrightnessOverride|setViewRange
+net.minecraft.world.entity.Display$TextDisplay setText|setLineWidth|setBackgroundColor|setFlags
+net.minecraft.world.entity.Entity broadcastToPlayer
+net.minecraft.world.entity.decoration.ItemFrame fixed
+net.minecraft.world.entity.LivingEntity hurtServer|playHurtSound
+net.minecraft.server.level.ServerLevel broadcastDamageEvent
+net.minecraft.world.entity.decoration.Mannequin setProfile|setImmovable|setHideDescription
+net.minecraft.world.entity.MobCategory getMaxInstancesPerChunk
+net.minecraft.world.entity.player.Player getAttackStrengthScale|isSweepAttack
+net.minecraft.server.level.ServerPlayer getTabListDisplayName
+net.minecraft.world.inventory.Slot mayPlace
+find \.Mannequin$
+find \.ItemFrame$
+find \.AvatarRenderer$
+find \.ItemInHandLayer$
