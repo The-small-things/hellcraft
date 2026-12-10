@@ -80,6 +80,9 @@ public record CrevasseFeature() implements Feature {
 			for (double w = -half; w <= half; w += 0.5) {
 				int x = (int) Math.floor(origin.getX() + 0.5 + dx * s - dz * w);
 				int z = (int) Math.floor(origin.getZ() + 0.5 + dz * s + dx * w);
+				if (keepOut(x, z)) {
+					continue; // the cleft closes before a brazier, a road or a Rest between the points checked above
+				}
 				placed |= column(level, random, pos, x, z, depth, Math.abs(w) > half - 0.6);
 			}
 		}
