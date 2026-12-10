@@ -58,6 +58,11 @@ public final class BlockUses {
 
 	public static void register() {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() && hand == InteractionHand.MAIN_HAND && !player.isSpectator() && player.getItemInHand(hand).is(HellItems.BLOOD_FRAGMENT)
+					&& level.getBlockState(hit.getBlockPos()).is(HellBlocks.VIGIL_BRAZIER)) {
+				// taken on the client too: otherwise the click goes on to use the fragments in the air, which clots them into a heart
+				return InteractionResult.SUCCESS;
+			}
 			if (!(level instanceof ServerLevel server) || hand != InteractionHand.MAIN_HAND || player.isSpectator()) {
 				return InteractionResult.PASS;
 			}

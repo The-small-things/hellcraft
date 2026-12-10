@@ -62,8 +62,8 @@ public final class Swing {
 	}
 
 	/**
-	 * Ticks the attack key must stay down for a press to become the heavy move. The press has already struck its light blow
-	 * on the next tick (client/combat/SwingControl); held this long, the light move's recovery gives way to the heavy.
+	 * Ticks the attack key must stay down for a press to become the heavy move. The client waits that long before it swings
+	 * a held press (client/combat/SwingControl): let go sooner it is a light move, held this long the heavy, with no light blow first.
 	 */
 	public static final int CHARGE_AT = 6;
 	/** At most this many ticks of a heavy's wind-up may be left out when it begins (none now: kept for the payload's sake). */

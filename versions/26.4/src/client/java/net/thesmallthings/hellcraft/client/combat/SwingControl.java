@@ -31,11 +31,13 @@ import org.jetbrains.annotations.Nullable;
  * has moves in hand, the attack key no longer pokes at whatever is under the crosshair: it swings.
  *
  * <ul>
- *     <li><b>A click</b> starts the next light move of the chain at once, its wind-up left out (Moveset.Move.lead): the blow
- *     lands on the very next tick, here and on the server.</li>
+ *     <li><b>A click</b> (the key let go within {@link Swing#CHARGE_AT} ticks) starts the next light move of the chain the
+ *     moment the key comes up, its wind-up left out (Moveset.Move.lead): the blow lands on the very next tick, here and on
+ *     the server.</li>
  *     <li><b>Clicking again</b> during a move queues the next, which begins the moment this one frees it: a combo.</li>
- *     <li><b>Holding</b> the key {@link Swing#CHARGE_AT} ticks turns the light move's recovery into the heavy move (if there
- *     is stamina for it), which keeps its whole wind-up and hits harder. With no stamina, holding just keeps the chain going.</li>
+ *     <li><b>Holding</b> the key {@link Swing#CHARGE_AT} ticks starts the heavy move straight away, with no light blow first
+ *     (if there is stamina for it): it keeps its whole wind-up and hits harder. With no stamina a press is a light move at
+ *     once, and holding just keeps the chain going.</li>
  *     <li>Looking at a block with nothing to fight in front of you, the key mines as it always did.</li>
  * </ul>
  */
@@ -57,9 +59,18 @@ public final class SwingControl {
 	private static int pressHeld;
 	/** The key came up since the queued click. */
 	private static boolean pressUp;
-	/** The key has stayed down since the press that began the light move now playing: held long enough, it becomes the heavy. */
-	private static boolean charging;
-	private static int chargeHeld;
+	/**
+	 * A press still held, not yet told apart: let go before {@link Swing#CHARGE_AT} ticks it is this light move, held that
+	 * long it is the heavy. Nothing swings meanwhile, so a heavy never begins with a light blow.
+	 */
+	@Nullable
+	private static Moveset.Move primed;
+	@Nullable
+	private static Moveset primedSet;
+	private static float primedBlend;
+	private static int primedHeld;
+	/** Ticks a heavy move left behind by a press still has to run: the server takes no heavy until it ends. */
+	private static int heavyLeft;
 	/** After a heavy move the key must come up before holding it does anything again. */
 	private static boolean spent;
 	@Nullable
@@ -68,7 +79,7 @@ public final class SwingControl {
 
 	/** A move is playing or a press is queued: the attack key isn't vanilla's for now (no mining what's behind the target). */
 	public static boolean busy() {
-		return current != null || pressed;
+		return current != null || pressed || primed != null;
 	}
 
 	/** Winding up: before the blow has gone forward. */
@@ -100,7 +111,8 @@ public final class SwingControl {
 		current = null;
 		last = null;
 		pressed = false;
-		charging = false;
+		primed = null;
+		heavyLeft = 0;
 		sinceLast = 1000;
 		spent = false;
 		fresh = 0;
@@ -110,7 +122,7 @@ public final class SwingControl {
 	/** A roll or a raised guard takes over. */
 	public static void cancel() {
 		pressed = false;
-		charging = false;
+		primed = null;
 		if (current != null) {
 			// past its blow, the server keeps the move until its combo window (cut in the wind-up, it lets it go at once)
 			fresh = time >= current.hitTick() ? Math.max(0, Mth.ceil((current.window() - 2 - time) / pace)) : 0;
@@ -160,12 +172,33 @@ public final class SwingControl {
 		return true;
 	}
 
-	/** The next light move, its blow on the very next tick; the key still down may yet turn it into the heavy. */
+	/**
+	 * A press for the next light move. Let go already (or with no heavy to be had) it begins now, its blow on the very next
+	 * tick; still held, it waits ({@link #primed}) to see whether it is a click or the heavy.
+	 */
 	private static void light(Minecraft mc, Moveset moves, Moveset.Move move, float blendIn, int held, boolean up) {
 		pressed = false;
-		begin(mc, moves, move, blendIn);
-		charging = !up;
-		chargeHeld = held;
+		LocalPlayer player = mc.player;
+		if (up || spent || !canHeavy(player)) {
+			begin(mc, moves, move, blendIn);
+			return;
+		}
+		if (current != null) {
+			// the move playing has freed the next: it finishes on its own while the press is told apart
+			if (current.heavy()) {
+				heavyLeft = Math.max(0, Mth.ceil((current.ticks() - time) / pace));
+			}
+			last = current.heavy() ? null : current;
+			sinceLast = 0;
+			current = null;
+		}
+		primed = move;
+		primedSet = moves;
+		primedBlend = blendIn;
+		primedHeld = held;
+		if (held >= Swing.CHARGE_AT && heavyLeft <= 0) {
+			heavy(mc, moves);
+		}
 	}
 
 	private static void heavy(Minecraft mc, Moveset moves) {
@@ -173,6 +206,7 @@ public final class SwingControl {
 			StaminaHud.predict(Combat.rules(true).heavyCost());
 		}
 		spent = true;
+		primed = null;
 		begin(mc, moves, moves.heavy, 3.0f);
 	}
 
@@ -224,12 +258,31 @@ public final class SwingControl {
 				pressUp = true;
 			}
 		}
-		if (charging) {
-			if (down) {
-				chargeHeld++;
-			} else {
-				charging = false;
+		if (heavyLeft > 0) {
+			heavyLeft--;
+		}
+		if (primed != null) {
+			Moveset moves = player == null ? null : Moveset.of(player.getMainHandItem());
+			if (moves != primedSet || !player.isAlive() || player.isUsingItem() || RollControl.busy() || !Combat.rules(true).on()) {
+				primed = null;
+				return;
 			}
+			if (!down) {
+				// let go in time: a click, the light move
+				Moveset.Move move = primed;
+				primed = null;
+				begin(mc, moves, move, primedBlend);
+			} else if (++primedHeld >= Swing.CHARGE_AT && heavyLeft <= 0) {
+				// held: the heavy, with nothing before it (or the light move after all, if the stamina has gone meanwhile)
+				Moveset.Move move = primed;
+				primed = null;
+				if (canHeavy(player)) {
+					heavy(mc, moves);
+				} else {
+					begin(mc, moves, move, primedBlend);
+				}
+			}
+			return;
 		}
 		if (current == null) {
 			if (sinceLast < 1000) {
@@ -247,13 +300,6 @@ public final class SwingControl {
 				}
 				Moveset.Move next = last != null && sinceLast <= Swing.CHAIN_GRACE ? moves.after(last) : moves.light.get(0);
 				light(mc, moves, next, 2.0f, pressHeld, pressUp);
-			} else if (charging && chargeHeld >= Swing.CHARGE_AT) {
-				// a quick weapon's light move ended before the key had been held long enough: the heavy follows it now
-				charging = false;
-				Moveset moves = player == null ? null : Moveset.of(player.getMainHandItem());
-				if (moves != null && player.isAlive() && !player.isUsingItem() && !RollControl.busy() && !spent && canHeavy(player)) {
-					heavy(mc, moves);
-				}
 			}
 			return;
 		}
@@ -270,21 +316,13 @@ public final class SwingControl {
 		if (before < current.hitTick() && time >= current.hitTick() && (aimedAtSomething(mc) || somethingToFight(player, current))) {
 			HitFeel.predict(current.heavy());
 		}
-		// held: the light move begun on the press gives way to the heavy (which winds up in full)
-		if (charging && !current.heavy() && chargeHeld >= Swing.CHARGE_AT) {
-			charging = false;
-			if (!spent && canHeavy(player)) {
-				heavy(mc, set);
-				return;
-			}
-		}
 		if (time >= current.window()) {
 			if (pressed) {
 				// a click queued mid-move: the next light move (held, it may yet become the heavy)
 				light(mc, set, set.after(current), 3.0f, pressHeld, pressUp);
 				return;
 			}
-			if (down && !spent && !charging && !current.heavy()) {
+			if (down && !spent && !current.heavy()) {
 				// the key held with no stamina for a heavy: the chain goes on
 				light(mc, set, set.after(current), 3.0f, 0, true);
 				return;

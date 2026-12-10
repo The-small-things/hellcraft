@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.thesmallthings.hellcraft.block.HellBlocks;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
@@ -70,6 +71,10 @@ public final class BloodEvents {
 			if (hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && HellWeapons.of(stack) != null) {
 				// a Blood Oath can be sworn at the ground too (sneaking only, so axes still strip logs)
 				return HellWeapons.use(sp, stack);
+			}
+			if (level.getBlockState(hit.getBlockPos()).is(HellBlocks.VIGIL_BRAZIER)) {
+				// fragments are the brazier's fuel (block/BlockUses), not clotted into a heart
+				return InteractionResult.PASS;
 			}
 			if (BloodItems.isBlood(stack)) {
 				// never let blood be used as dye or planted; treat it like using it in the air
