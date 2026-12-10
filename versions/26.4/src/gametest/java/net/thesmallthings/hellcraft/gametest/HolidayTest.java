@@ -59,11 +59,16 @@ public class HolidayTest implements FabricClientGameTest {
 				throw new AssertionError("holidayAccessories is off, but the client still dresses the monsters up");
 			}
 			world.getServer().runCommand("hellcraft config holidayAccessories true");
-			world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(e -> {
-				if (e.entityTags().contains("holiday")) {
-					e.discard();
-				}
-			}));
+			// gathered first: discarding while the level walks its entities can throw
+			world.getServer().runOnServer(server -> {
+				java.util.List<net.minecraft.world.entity.Entity> dressed = new java.util.ArrayList<>();
+				server.overworld().getAllEntities().forEach(e -> {
+					if (e.entityTags().contains("holiday")) {
+						dressed.add(e);
+					}
+				});
+				dressed.forEach(net.minecraft.world.entity.Entity::discard);
+			});
 
 			// a guardian dresses up too (holidayBosses)
 			world.getServer().runCommand("execute at Player0 run summon hellcraft:minos ~ ~-1.6 ~16 {Rotation:[180f,0f],Silent:1b}");
