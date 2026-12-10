@@ -340,7 +340,10 @@ public class JournalScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float a = g.partialTicks();
 		book(g);
 		tabs(g, mouseX, mouseY);
 		if (tab == Tab.HELP) {
@@ -348,7 +351,7 @@ public class JournalScreen extends Screen {
 			return;
 		}
 		// the search box goes on the page
-		super.extractRenderState(g, mouseX, mouseY, a);
+		super.extractRenderState(g);
 
 		// the left page: the table of contents
 		int lx = leftPageX();
@@ -967,7 +970,7 @@ public class JournalScreen extends Screen {
 				b.setMessage(Component.literal(action.text()));
 			}
 		});
-		super.extractRenderState(g, mouseX, mouseY, a);
+		super.extractRenderState(g);
 
 		// the left page: the topics
 		int lx = leftPageX();

@@ -349,7 +349,8 @@ public final class DialogueHud implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		if (CutscenePlayer.active()) {
 			return;
 		}

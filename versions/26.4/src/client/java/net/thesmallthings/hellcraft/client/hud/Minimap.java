@@ -253,7 +253,8 @@ public final class Minimap implements HudElement {
 	// ------------------------------------------------------------------ drawing
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		Minecraft mc = Minecraft.getInstance();
 		HudLayout.Box box = HudLayout.box(ID);
 		if (box == null || !showing(mc)) {

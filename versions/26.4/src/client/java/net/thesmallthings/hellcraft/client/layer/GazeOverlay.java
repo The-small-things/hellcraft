@@ -54,7 +54,8 @@ public final class GazeOverlay implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		float s = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), previous, stone) / STONE_AT;
 		if (s <= 0.01f) {
 			return;

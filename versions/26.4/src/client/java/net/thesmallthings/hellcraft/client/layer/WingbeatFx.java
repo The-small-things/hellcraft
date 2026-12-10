@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -68,7 +68,8 @@ public final class WingbeatFx implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		if (age < 0 || !frost) {
 			return;
 		}
@@ -78,6 +79,6 @@ public final class WingbeatFx implements HudElement {
 		if (alpha <= 0.01f) {
 			return;
 		}
-		g.blit(RenderPipelines.GUI_TEXTURED, FROST, 0, 0, 0.0F, 0.0F, g.guiWidth(), g.guiHeight(), g.guiWidth(), g.guiHeight(), ARGB.white(alpha));
+		g.blit(GuiPipeline.TEXTURED, FROST, 0, 0, 0.0F, 0.0F, g.guiWidth(), g.guiHeight(), g.guiWidth(), g.guiHeight(), ARGB.white(alpha));
 	}
 }

@@ -82,7 +82,8 @@ public final class WingsMeter implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		Minecraft mc = Minecraft.getInstance();
 		HudLayout.Box box = HudLayout.box(ID);
 		float partial = delta.getGameTimeDeltaPartialTick(false);

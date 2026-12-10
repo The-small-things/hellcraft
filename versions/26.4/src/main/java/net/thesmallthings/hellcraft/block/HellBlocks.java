@@ -6,7 +6,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -22,7 +22,7 @@ public final class HellBlocks {
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.COLOR_ORANGE)
 					.strength(0.6f)
-					.sound(SoundType.BASALT)
+					.sound(BlockSoundSets.BASALT)
 					.lightLevel(SlagCrustBlock::light)
 					.emissiveRendering(state -> state.getValue(SlagCrustBlock.STAGE) > 0)
 					.isValidSpawn((state, level, pos, type) -> type.fireImmune())
@@ -38,7 +38,7 @@ public final class HellBlocks {
 					.mapColor(MapColor.COLOR_BLACK)
 					.noCollision()
 					.strength(0.4f)
-					.sound(SoundType.SWEET_BERRY_BUSH)
+					.sound(BlockSoundSets.SWEET_BERRY_BUSH)
 					.offsetType(BlockBehaviour.OffsetType.XZ)
 					.ignitedByLava()
 					.pushReaction(PushReaction.POPPED));
@@ -62,7 +62,7 @@ public final class HellBlocks {
 					.mapColor(MapColor.DEEPSLATE)
 					.requiresCorrectToolForDrops()
 					.strength(4.5f, 3.0f)
-					.sound(SoundType.DEEPSLATE)
+					.sound(BlockSoundSets.DEEPSLATE)
 					.lightLevel(state -> 3));
 
 	/** The Vigil Brazier (3.7, VigilBrazierBlock): fed fragments, it keeps monsters from appearing round it. */
@@ -71,7 +71,7 @@ public final class HellBlocks {
 					.mapColor(MapColor.METAL)
 					.requiresCorrectToolForDrops()
 					.strength(3.5f, 6.0f)
-					.sound(SoundType.LANTERN)
+					.sound(BlockSoundSets.LANTERN)
 					.noOcclusion()
 					.lightLevel(state -> state.getValue(VigilBrazierBlock.LIT) ? 15 : 0));
 
@@ -81,7 +81,7 @@ public final class HellBlocks {
 					.mapColor(MapColor.COLOR_BLACK)
 					.requiresCorrectToolForDrops()
 					.strength(1.5f, 6.0f)
-					.sound(SoundType.BASALT)
+					.sound(BlockSoundSets.BASALT)
 					.lightLevel(state -> 4));
 
 	/** Malebolge's Snare (3.7, SnareBlock): a trap that holds whoever walks into it. */
@@ -91,7 +91,7 @@ public final class HellBlocks {
 					.noCollision()
 					.noOcclusion()
 					.strength(0.2f)
-					.sound(SoundType.WOOL)
+					.sound(BlockSoundSets.WOOL)
 					.pushReaction(PushReaction.POPPED));
 
 	/** The Bell of Judgement (3.7, JudgementBellBlock): shows the invisible round it. */
@@ -100,7 +100,7 @@ public final class HellBlocks {
 					.mapColor(MapColor.GOLD)
 					.requiresCorrectToolForDrops()
 					.strength(5.0f)
-					.sound(SoundType.ANVIL)
+					.sound(BlockSoundSets.ANVIL)
 					.noOcclusion()
 					.pushReaction(PushReaction.POPPED));
 
@@ -112,7 +112,7 @@ public final class HellBlocks {
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.METAL)
 					.strength(-1.0f, 3600000.0f)
-					.sound(SoundType.ANVIL)
+					.sound(BlockSoundSets.ANVIL)
 					.noOcclusion()
 					.lightLevel(state -> 11)
 					.pushReaction(PushReaction.IMMOVEABLE)

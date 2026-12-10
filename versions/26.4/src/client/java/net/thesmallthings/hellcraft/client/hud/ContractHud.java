@@ -60,7 +60,8 @@ public final class ContractHud implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		List<String> lines = lines();
 		HudLayout.Box box = HudLayout.box(ID);
 		if (lines.isEmpty() || box == null) {

@@ -195,7 +195,7 @@ public final class LayerRules {
 			Feedback.syncMotion(p);
 			if (left % 10 == 0) {
 				p.hurtServer(level, level.damageSources().drown(), 1.5f);
-				level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, p.getX(), p.getY() + 0.5, p.getZ(), 20, 0.4, 0.4, 0.4, 0.05);
+				level.sendParticles(ParticleTypes.BUBBLE, p.getX(), p.getY() + 0.5, p.getZ(), 20, 0.4, 0.4, 0.4, 0.05);
 			}
 			GRIPPED.put(id, left - 1);
 			return;

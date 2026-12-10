@@ -205,10 +205,13 @@ public class AltarScreen extends Screen {
 	// ------------------------------------------------------------------ drawing
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float a = g.partialTicks();
 		frame(g);
 		search.visible = tab == Tab.TRAVEL;
-		super.extractRenderState(g, mouseX, mouseY, a);
+		super.extractRenderState(g);
 
 		int mid = (pageX0() + pageX1()) / 2;
 		centred(g, Component.literal("Blood Altar").withStyle(ChatFormatting.BOLD), mid, pageTop() + 8, JournalScreen.TITLE);

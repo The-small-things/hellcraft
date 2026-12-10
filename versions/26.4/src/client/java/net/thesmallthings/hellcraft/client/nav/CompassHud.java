@@ -72,7 +72,8 @@ public final class CompassHud implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		Minecraft mc = Minecraft.getInstance();
 		boolean forge = ClientNav.inForge(mc);
 		boolean paradiso = ClientNav.inParadiso(mc);

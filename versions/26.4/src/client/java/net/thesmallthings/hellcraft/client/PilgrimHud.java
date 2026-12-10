@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.thesmallthings.hellcraft.HellcraftMod;
@@ -67,7 +67,8 @@ public final class PilgrimHud implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		if (!on) {
 			return;
 		}
@@ -82,7 +83,7 @@ public final class PilgrimHud implements HudElement {
 		String depth = "Deepest: " + Pilgrimage.depthName(deepest);
 		int width = Math.max(mc.font.width(time), mc.font.width(depth));
 		g.fill(x - 2, y - 2, x + 22 + width, y + 20, ARGB.black(110));
-		g.blit(RenderPipelines.GUI_TEXTURED, SHELL, x, y + 1, 0.0F, 0.0F, 16, 16, 16, 16, ARGB.white(1.0f));
+		g.blit(GuiPipeline.TEXTURED, SHELL, x, y + 1, 0.0F, 0.0F, 16, 16, 16, 16, ARGB.white(1.0f));
 		g.text(mc.font, time, x + 20, y, hardcore ? 0xFFFF6050 : 0xFFF0D090);
 		g.text(mc.font, depth, x + 20, y + 10, 0xFFB0A890);
 	}

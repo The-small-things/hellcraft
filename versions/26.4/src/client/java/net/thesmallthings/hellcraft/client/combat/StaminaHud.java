@@ -99,7 +99,8 @@ public final class StaminaHud implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		float partial = delta.getGameTimeDeltaPartialTick(false);

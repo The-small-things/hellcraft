@@ -8,7 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.thesmallthings.hellcraft.HellcraftMod;
@@ -45,7 +45,7 @@ public class InfernoBiomeSource extends BiomeSource {
 	}
 
 	@Override
-	public BiomeResolver createResolver(Climate.Sampler sampler) {
+	public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
 		return (quartX, quartY, quartZ) -> {
 			int x = (quartX << 2) + 2;
 			int z = (quartZ << 2) + 2;

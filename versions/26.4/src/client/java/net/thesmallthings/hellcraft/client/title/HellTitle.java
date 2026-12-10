@@ -4,7 +4,7 @@ import net.thesmallthings.hellcraft.util.Maths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -61,7 +61,7 @@ public final class HellTitle {
 	public static void logo(GuiGraphicsExtractor g, int width, float alpha) {
 		int x = width / 2 - 128;
 		int y = 30 - FLAMES;
-		g.blit(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0.0F, 0.0F, 256, 64, 256, 64, ARGB.white(alpha));
+		g.blit(GuiPipeline.TEXTURED, LOGO, x, y, 0.0F, 0.0F, 256, 64, 256, 64, ARGB.white(alpha));
 		Font font = Minecraft.getInstance().font;
 		int glow = (int) (200 + 55 * Math.sin(Util.getMillis() / 700.0));
 		g.text(font, GATE, width / 2 - font.width(GATE) / 2, y + 62, ARGB.color(alpha, ARGB.color(glow, 60, 40)), true);

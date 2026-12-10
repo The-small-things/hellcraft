@@ -30,17 +30,18 @@ public abstract class LivingEntityMixin {
 
 	/** A weapon's guard (combat/Guard) turns aside its share of the blow; shields are left to vanilla. */
 	@Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
-	private void hellcraft$weaponGuard(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+	private void hellcraft$weaponGuard(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<java.util.Optional<Float>> cir) {
 		float blocked = Guard.block((LivingEntity) (Object) this, level, source, damage);
 		if (blocked >= 0) {
-			cir.setReturnValue(blocked);
+			cir.setReturnValue(java.util.Optional.of(blocked));
 		}
 	}
 
 	/** A blow taken on a shield (not a weapon's guard, which returns early above): those watching see the player rock back. */
 	@Inject(method = "applyItemBlocking", at = @At("RETURN"))
-	private void hellcraft$shieldHit(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
-		if (cir.getReturnValueF() > 0 && (Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
+	private void hellcraft$shieldHit(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<java.util.Optional<Float>> cir) {
+		java.util.Optional<Float> blocked = cir.getReturnValue();
+		if (blocked != null && blocked.isPresent() && blocked.get() > 0 && (Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
 			net.thesmallthings.hellcraft.combat.Combat.show(player, net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim.SHIELD_HIT, 0, 0, 1.0f, true);
 		}
 	}

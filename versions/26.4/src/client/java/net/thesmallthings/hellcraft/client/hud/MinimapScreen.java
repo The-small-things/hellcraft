@@ -89,8 +89,11 @@ public final class MinimapScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		super.extractRenderState(g, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float a = g.partialTicks();
+		super.extractRenderState(g);
 		g.centeredText(font, title.getString(), width / 2, Math.max(12, height / 2 - 100), 0xFFFFFFFF);
 		g.centeredText(font, "Z and X zoom, hold Tab for heads, B marks a spot (in Hell), Y opens this.",
 				width / 2, height - 20, 0xFFA0A0A0);

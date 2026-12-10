@@ -150,7 +150,8 @@ public final class StylePanel implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		if (slide == 0 && lastSlide == 0 || CutscenePlayer.active()) {
 			return;
 		}

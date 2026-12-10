@@ -68,9 +68,14 @@ public final class FlashbackCompat {
 	public static HudElement hud(HudElement element) {
 		return new HudElement() {
 			@Override
-			public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+			public void update(DeltaTracker delta) {
+				element.update(delta);
+			}
+
+			@Override
+			public void extractRenderState(GuiGraphicsExtractor graphics) {
 				if (!watching()) {
-					element.extractRenderState(graphics, delta);
+					element.extractRenderState(graphics);
 				}
 			}
 		};

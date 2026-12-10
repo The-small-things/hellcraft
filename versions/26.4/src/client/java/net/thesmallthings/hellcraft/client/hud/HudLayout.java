@@ -176,7 +176,8 @@ public final class HudLayout implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		DeltaTracker delta = g.deltaTracker();
 		solve(Minecraft.getInstance(), g.guiWidth(), g.guiHeight());
 	}
 

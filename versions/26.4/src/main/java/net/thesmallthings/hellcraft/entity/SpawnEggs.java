@@ -49,7 +49,7 @@ public final class SpawnEggs {
 
 	private static void egg(String id, EntityType<? extends Mob> type) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, HellcraftMod.id(id + "_spawn_egg"));
-		Item item = Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().spawnEgg(type).setId(key)));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().spawns(type).setId(key)));
 		EGGS.put(id, item);
 	}
 }

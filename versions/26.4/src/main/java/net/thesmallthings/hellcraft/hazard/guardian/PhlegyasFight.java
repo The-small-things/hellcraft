@@ -332,7 +332,7 @@ final class PhlegyasFight extends GuardianFight {
 		schedule(erupt, () -> {
 			for (Vec3 s : spots) {
 				level.playSound(null, s.x, s.y, s.z, HellSounds.RULES_SULLEN.value(), SoundSource.HOSTILE, 1.5f, 0.88f);
-				BossFx.send(level, ParticleTypes.BUBBLE_COLUMN_UP, s.x, s.y + 0.5, s.z, 30, 0.6, 0.6, 0.6, 0.1);
+				BossFx.send(level, ParticleTypes.BUBBLE, s.x, s.y + 0.5, s.z, 30, 0.6, 0.6, 0.6, 0.1);
 				for (LivingEntity e : victims(s, HANDS_RADIUS + 0.3)) {
 					if (e.hurtServer(level, Danger.unblockable(level, body), HANDS_DAMAGE)) {
 						e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 3));

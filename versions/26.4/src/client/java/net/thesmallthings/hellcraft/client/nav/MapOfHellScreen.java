@@ -184,10 +184,13 @@ public class MapOfHellScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float a = g.partialTicks();
 		drawMap(g, mouseX, mouseY);
 		// the waymark panel's widgets go over the map
-		super.extractRenderState(g, mouseX, mouseY, a);
+		super.extractRenderState(g);
 	}
 
 	private void drawMap(GuiGraphicsExtractor g, int mouseX, int mouseY) {
