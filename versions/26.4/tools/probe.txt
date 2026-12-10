@@ -1,24 +1,15 @@
-# 26.4 port, round 2
-code TextureResources from2dImage
-find RenderSystem$
-RenderSystem getDevice|getSamplerCache|static
-find SamplerCache$
-SamplerCache
-find renderpearl\.api\.textures\.
-CommandEncoder write
-GpuDevice createTexture
-ExternalTextureProvider
-ExternalTextureProvider$ExternalTexture
-TextureManager$Entry
-BubbleColumnUpParticleOptions
-LivingEntity applyItemBlocking|getItemBlockingWith
-code LivingEntity applyItemBlocking
-BlockSoundSets
-IcicleBlock
-IceCrystalBlock
-BrittleIceBlock
-net.minecraft.world.item.Item$Properties spawn|dispens
-SpawnEggItem
-net.minecraft.world.inventory.Slot <init>|Section
-LogoRenderer extract
-SplashRenderer extract
+# 26.4 port, round 3: Treachery's new ice
+data worldgen/(placed_feature|configured_feature)/(ice_crevasse|ice_crystals|icicle_cluster|large_icicle|ice_patch)\.json
+data worldgen/biome/(frozen_caves|ice_caves|deep_freeze|frozen_depths)\.json
+list worldgen/biome/.*(ice|froz|cave)
+code FreezingMobEffect
+net.minecraft.world.entity.EntityType FROSTBITE
+Frostbite
+IceBall
+find IceBall
+list loot_table/entities/frostbite
+net.minecraft.world.level.block.SpeleothemBlock
+CrackingIceBlock
+code BrittleIceBlock meltsInto|stepOn|shouldEntityIncreaseCracking
+code IcicleBlock fallOn
+net.minecraft.world.level.block.AbstractCrystalClusterBlock
