@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.npc.Shade;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,6 +22,11 @@ public class ShadeRenderer extends MobRenderer<Shade, ShadeRenderState, ShadeMod
 
 	public ShadeRenderer(EntityRendererProvider.Context context) {
 		super(context, new ShadeModel(context.bakeLayer(ShadeModel.LAYER)), 0.3f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "shade");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -37,6 +43,7 @@ public class ShadeRenderer extends MobRenderer<Shade, ShadeRenderState, ShadeMod
 	@Override
 	public void extractRenderState(Shade shade, ShadeRenderState state, float partialTick) {
 		super.extractRenderState(shade, state, partialTick);
+		HolidayLayer.extract(shade, state);
 		state.idle.copyFrom(shade.idle);
 		state.talk.copyFrom(shade.talk);
 	}

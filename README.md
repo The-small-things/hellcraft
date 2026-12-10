@@ -904,8 +904,30 @@ When you lose your last heart you are not banned. *There is no more room in hell
 | `/hellcraft whois <player>` | A soul at a glance for moderators: hearts, side, company, deaths, combat, marks and where they are (3.7) |
 | `/hellcraft protect here` | Whether the block you stand on is a protected landmark (3.7) |
 | `/hellcraft staff` | Which op level each `/hellcraft` command needs (3.7) |
+| `/hellcraft holiday [<name>\|auto\|none\|test]` | Which holiday the monsters dress up for; pin one to see it until the server restarts (3.7) |
 | `/hellcraft config <setting> [value]` | Read or change any setting live (tab-completes); it's saved to `config/hellcraft.json` |
 | `/hellcraft whiteroom <player>` | Shut a player in the white room (see Commands) |
+
+## Holidays (3.7)
+
+On holidays Hell's monsters dress up for the day. It's only for looks: nothing about the fight changes. Every monster of
+Hell, the damned and the shades wears something on its head, and so do the guardians, the Cyclops, Vulcan, the Seraph and
+both of Lucifer's bodies (Cerberus on all three heads). The hat sits on the head itself, so it nods, turns and falls with it.
+
+| Holiday | When | What they wear |
+|---|---|---|
+| Christmas | 18 to 28 December | Santa hats, and now and then reindeer antlers |
+| New Year | 29 December to 2 January | Striped party hats |
+| Valentine's Day | 12 to 15 February | A headband with two hearts on springs |
+| St Patrick's Day | 16 to 18 March | A green top hat |
+| April Fools' Day | 1 April | A propeller beanie (the propeller spins) |
+| Easter | Good Friday to Easter Monday | Bunny ears |
+| Halloween | 25 October to 1 November | Witch hats, or a glowing jack-o'-lantern over the whole head |
+
+The date is the server's, so everyone on a server sees the same holiday. Operators: `holidayAccessories` (on) turns it all
+off, `holidayBosses` (on) leaves the bosses out, and `/hellcraft holiday <name>` puts on any holiday to see it (until the
+server restarts; `auto` goes back to the calendar, `none` takes them off). Each player can hide the accessories for
+themselves with `/hellcraft-client holidays off`.
 
 ## Commands
 
@@ -932,6 +954,7 @@ When you lose your last heart you are not banned. *There is no more room in hell
 | `/ghost mark\|haunt\|beacon` | ghosts | Ghost powers (26.3) |
 | `/hellcraft-client healthbars [above\|side\|off]` | each player | where mobs' health bars go: over their heads, upright beside them, or hidden (kept in your own `config/hellcraft-client.json`) (3.5) |
 | `/hellcraft-client minimap [on\|off\|settings]` | each player | shows or hides the minimap, or opens its settings (also the Y key) (3.6.1) |
+| `/hellcraft-client holidays [on\|off]` | each player | shows or hides the monsters' holiday accessories, for you alone (3.7) |
 | `/hellcraft-client animations [on\|off]` | each player | Hellcraft's animations for walking, running, jumping, bows, shields and food, in first and third person: on or off for you alone (kept in your own `config/hellcraft-client.json`) (3.5) |
 | `/hellcraft combat test` | op | Self-test Hellcraft's combat: stamina, guards, swings, the roll (3.5) |
 | `/hellcraft charge <players>` | op | Fill their hell weapon's blood charge, to try a Blood Art (3.5) |
@@ -1007,6 +1030,7 @@ When you lose your last heart you are not banned. *There is no more room in hell
 - what style ranks give from S up (3.6.1): `styleRankBonuses` (on), and per rank `styleSpeedPerRank` (0.03), `styleAttackSpeedPerRank` (0.04), `styleReachPerRank` (0.15 blocks)
 - tab-list hearts, the Hall of the Damned and circle ambience (26.3): `tabListHearts`, `sidebarHall`, `circleAmbience`
 - the damned suffering in every circle (3.1): `damnedSouls`
+- holiday accessories on Hell's monsters (3.7): `holidayAccessories` (on), `holidayBosses` (on: the bosses dress up too)
 - onlookers, the shades that stare from afar (3.2): `onlookers`, `onlookerMinutes` (about how many minutes between one and the next, for each player), `onlookersMax` (3.7: the most at once on the whole server, 12)
 - running a big server (3.7): `commandLevels` (which op level a `/hellcraft` command needs, by its first word: `moderator`, `gamemaster`, `admin` or `owner`), `protectLandmarks` (on), `altarScreen` (the Blood Altar's own screen, on)
 - the blocks with uses (3.7): `brazierMinutes` (20), `brazierRadius` (24), `bellRadius` (32), `bellCooldownSeconds` (30)
@@ -1017,7 +1041,7 @@ When you lose your last heart you are not banned. *There is no more room in hell
 - the champions of the circles (3.1): `champions`, `championMinMinutes`, `championMaxMinutes`, `championHealth`, `championDamage`, `championFragments`, `championBookChance`
 - Lucifer's models (26.3): `luciferModels` (false gives him his vanilla look back) and `luciferModelYawOffset` (degrees, if a model faces the wrong way)
 
-Each player also has a small settings file of their own, `config/hellcraft-client.json` in their game folder: `smoothAnimations` (Hellcraft's animations for getting about and using items; `/hellcraft-client animations on|off` changes it in game) `healthBars` (`above`, `side` or `off`; `/hellcraft-client healthbars`) and `minimap` (the minimap's settings, changed with Y in game) (3.6.1).
+Each player also has a small settings file of their own, `config/hellcraft-client.json` in their game folder: `smoothAnimations` (Hellcraft's animations for getting about and using items; `/hellcraft-client animations on|off` changes it in game) `healthBars` (`above`, `side` or `off`; `/hellcraft-client healthbars`), `holidays` (the monsters' holiday accessories; `/hellcraft-client holidays on|off`, 3.7) and `minimap` (the minimap's settings, changed with Y in game) (3.6.1).
 
 ## Version history
 

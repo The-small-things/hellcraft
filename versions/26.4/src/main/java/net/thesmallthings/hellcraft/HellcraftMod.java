@@ -117,6 +117,7 @@ public class HellcraftMod implements ModInitializer {
 		Dialogue.register();
 		MapSync.register();
 		WindSync.register();
+		net.thesmallthings.hellcraft.holiday.Holidays.register();
 		RestNames.register();
 		FoundAltars.register();
 		net.thesmallthings.hellcraft.world.RuinedAltars.register();

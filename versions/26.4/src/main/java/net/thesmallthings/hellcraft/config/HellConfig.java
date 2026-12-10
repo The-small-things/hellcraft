@@ -86,6 +86,10 @@ public class HellConfig {
 	public int onlookerMinutes = 5;
 	/** At most this many onlookers stand at once on the whole server (each seen only by the player it watches). */
 	public int onlookersMax = 12;
+	/** On holidays (Christmas, Halloween, New Year...) Hell's monsters wear something for the day: a Santa hat, a witch's hat. Looks only. */
+	public boolean holidayAccessories = true;
+	/** The guardians, Lucifer and the other bosses dress up for holidays too. */
+	public boolean holidayBosses = true;
 	/** The Keys of Peter: one set on the server, given by the angel at Purgatory's gate (KeysOfPeter). */
 	public boolean keysOfPeter = true;
 	/** How long the keys' holder may stay offline before the keys go back to the angel (hours). */

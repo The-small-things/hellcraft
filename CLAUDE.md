@@ -88,6 +88,11 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   source. Draw sizes halved in HellcraftClient (Medusa, Antaeus, the Fallen Seraph and the Emperor `<Entity>.SCALE / 2`, the entity
   constants unchanged for the server; Farinata 0.9, the Minotaur 0.7, Geryon and his carrier 1.0, the Cyclops 0.65, Vulcan 0.8, the
   Seraph 1.0; every SoulMonsterRenderer 0.5) and in `ShadeRenderer`, `DamnedRenderer` and `HoarderRenderer` (`scale`).
+- Holiday accessories (3.7): `tools/art/holiday.py` builds `art/holiday.bbmodel` (one root bone per accessory, built for a head 16 model
+  pixels wide with its crown's top at y = 24; `PROPS` in gen_bosses: mesh and texture only, `HolidayMesh`, `textures/entity/holiday.png` +
+  `_glow`), `tools/gen_holidays.py` works out where each model wears it (`WEARERS` model -> head bones, `BOSSES`, `OVERRIDES` by hand; the
+  skull = the head bone's largest plain cube, raised by hair on top) into `client/render/gen/HolidayFits`; `--preview [models]` draws every
+  wearer in every accessory offline (`build/art-preview/holiday_<model>.png`). Run holiday.py, gen_bosses.py, then gen_holidays.py.
 - `tools/gen_sounds.py`: the mod's own sounds, synthesised with numpy and encoded with ffmpeg (libvorbis; installed in this
   container) into `assets/hellcraft/sounds/cue/*.ogg`, their `cue.*` entries in `sounds.json` and subtitles in the lang file, and
   `hazard/gen/CueTimes` (how early each cue starts so its moment lands with the blow; common code, the server times Lucifer's tells by it). Deterministic: re-running leaves git
@@ -408,6 +413,12 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   blood armour. Chainlands bridges: wall-post railings (`ChainedIslandFeature.bridge`). Maps: `ClientNav.realm` (minimap tag, Map of Hell banner
   and the ring above you in the Nether). Style panel: `StyleMeter` resends every second; `HudLayout.register(..., fallback)` and
   `StylePanel.measureCompact` (rank and meter only) when the full plate finds no room; `place` also tries sideways from each height it passed.
+- Holidays (3.7, looks only): `holiday/Holiday` (the calendar: windows, Easter, each holiday's accessories, `selfTest`), `holiday/Holidays`
+  (the server's date or an operator's pin, `/hellcraft holiday <name>|auto|none|test`, `net/HolidayPayload` on join and on change, config
+  `holidayAccessories`, `holidayBosses`), client `holiday/ClientHoliday` (`/hellcraft-client holidays on|off`, `anim/Settings.holidays`) and
+  `holiday/HolidayLayer` (a RenderLayer added by every Hell renderer with `HolidayLayer.of(this, context, name)` plus `extract` in
+  extractRenderState for the per-monster pick: poses the parent model, walks root and head bones, places the accessory at the fit).
+  `HolidayTest` films every holiday (`holiday_*`); the smoke test runs `/hellcraft holiday test`.
 - `world/`: worldgen glue and landmarks: Gate of Hell, Virgil's Rests (`Shrines`, sites in `ShrineSites`), the
   Spines, Purgatory, the Great Forge, Paradiso and Heaven, the Hall of the Damned, the white room, villages.
   `InfernoGeometry` is the one source of the map's shape (bands, roads, ramps, rivers, walls); `Navigation` (the

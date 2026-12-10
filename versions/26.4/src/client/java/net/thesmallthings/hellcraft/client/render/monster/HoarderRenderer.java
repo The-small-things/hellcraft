@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.monster.Hoarder;
 
 /** Draws a hoarder: its gold-greedy eyes lit in the dark (hoarder_glow.png); it plays its own death. */
@@ -17,6 +18,11 @@ public class HoarderRenderer extends MobRenderer<Hoarder, HoarderRenderState, Ho
 
 	public HoarderRenderer(EntityRendererProvider.Context context) {
 		super(context, new HoarderModel(context.bakeLayer(HoarderModel.LAYER)), 0.6f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "hoarder");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -39,6 +45,7 @@ public class HoarderRenderer extends MobRenderer<Hoarder, HoarderRenderState, Ho
 	@Override
 	public void extractRenderState(Hoarder hoarder, HoarderRenderState state, float partialTick) {
 		super.extractRenderState(hoarder, state, partialTick);
+		HolidayLayer.extract(hoarder, state);
 		state.idle.copyFrom(hoarder.idle);
 		state.attack.copyFrom(hoarder.attack);
 		state.hurt.copyFrom(hoarder.hurt);

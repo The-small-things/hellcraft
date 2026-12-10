@@ -205,6 +205,10 @@ public class HellcraftClient implements ClientModInitializer {
 		net.thesmallthings.hellcraft.client.nav.JournalHelp.register();
 
 		// the danger language's marks on the ground
+		// on holidays, Hell's monsters wear something for the day
+		net.thesmallthings.hellcraft.client.holiday.ClientHoliday.register();
+		ModelLayerRegistry.registerModelLayer(net.thesmallthings.hellcraft.client.holiday.HolidayLayer.LAYER,
+				net.thesmallthings.hellcraft.client.render.gen.HolidayMesh::createLayer);
 		LevelRenderEvents.COLLECT_SUBMITS.register(DangerMarks::render);
 		// Lust's wind streams, and the flocks of souls in its sky
 		LevelRenderEvents.COLLECT_SUBMITS.register(LayerFx::render);

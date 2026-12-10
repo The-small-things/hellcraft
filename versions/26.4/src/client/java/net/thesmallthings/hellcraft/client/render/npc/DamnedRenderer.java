@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.npc.Damned;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +31,11 @@ public class DamnedRenderer extends MobRenderer<Damned, DamnedRenderState, Damne
 
 	public DamnedRenderer(EntityRendererProvider.Context context) {
 		super(context, new DamnedModel(context.bakeLayer(DamnedModel.LAYER)), 0.35f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "damned");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -52,6 +58,7 @@ public class DamnedRenderer extends MobRenderer<Damned, DamnedRenderState, Damne
 	@Override
 	public void extractRenderState(Damned damned, DamnedRenderState state, float partialTick) {
 		super.extractRenderState(damned, state, partialTick);
+		HolidayLayer.extract(damned, state);
 		for (int i = 0; i < state.states.length; i++) {
 			state.states[i].copyFrom(damned.states[i]);
 		}

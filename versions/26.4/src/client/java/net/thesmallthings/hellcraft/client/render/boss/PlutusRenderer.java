@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.PlutusEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlutusAnim;
@@ -26,6 +27,11 @@ public class PlutusRenderer extends MobRenderer<PlutusEntity, PlutusRenderState,
 
 	public PlutusRenderer(EntityRendererProvider.Context context) {
 		super(context, new PlutusModel(context.bakeLayer(PlutusModel.LAYER)), 2.6f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "plutus");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -42,6 +48,7 @@ public class PlutusRenderer extends MobRenderer<PlutusEntity, PlutusRenderState,
 	@Override
 	public void extractRenderState(PlutusEntity plutus, PlutusRenderState state, float partialTick) {
 		super.extractRenderState(plutus, state, partialTick);
+		HolidayLayer.extract(plutus, state);
 		for (int i = 0; i < state.states.length; i++) {
 			state.states[i].copyFrom(plutus.states[i]);
 			state.speeds[i] = plutus.speedOf(PlutusAnim.values()[i]);

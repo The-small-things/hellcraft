@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.PhlegyasEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.PhlegyasAnim;
@@ -26,6 +27,11 @@ public class PhlegyasRenderer extends MobRenderer<PhlegyasEntity, PhlegyasRender
 
 	public PhlegyasRenderer(EntityRendererProvider.Context context) {
 		super(context, new PhlegyasModel(context.bakeLayer(PhlegyasModel.LAYER)), 2.2f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "phlegyas");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -42,6 +48,7 @@ public class PhlegyasRenderer extends MobRenderer<PhlegyasEntity, PhlegyasRender
 	@Override
 	public void extractRenderState(PhlegyasEntity phlegyas, PhlegyasRenderState state, float partialTick) {
 		super.extractRenderState(phlegyas, state, partialTick);
+		HolidayLayer.extract(phlegyas, state);
 		for (int i = 0; i < state.states.length; i++) {
 			state.states[i].copyFrom(phlegyas.states[i]);
 			state.speeds[i] = phlegyas.speedOf(PhlegyasAnim.values()[i]);

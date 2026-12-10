@@ -46,6 +46,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
            assets/hellcraft/textures/item/tithe_axe.png assets/hellcraft/items/vigil_candle.json assets/hellcraft/items/soul_anchor.json \
            assets/hellcraft/equipment/blood.json assets/hellcraft/textures/entity/equipment/humanoid/blood.png \
            assets/hellcraft/textures/entity/equipment/humanoid_leggings/blood.png \
+           assets/hellcraft/textures/entity/holiday.png assets/hellcraft/textures/entity/holiday_glow.png \
            assets/hellcraft/textures/gui/sprites/hud/heart/full.png assets/hellcraft/textures/gui/sprites/hud/heart/rank_3/container.png \
            hellcraft.client.mixins.json; do
     grep -q "$f" <(unzip -l "$JAR") || { echo "The mod jar is missing $f"; exit 1; }
@@ -450,6 +451,14 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   wind=$(rcon "hellcraft wind test")
   echo "$wind"
   echo "$wind" | grep -q "Wind edit test OK" || { echo "Lust's wind can't be reshaped"; exit 1; }
+  # holiday accessories (looks only): the calendar's windows and Easter, and an operator can pin a holiday
+  holiday=$(rcon "hellcraft holiday test")
+  echo "$holiday"
+  echo "$holiday" | grep -q "Holiday test OK" || { echo "The holiday calendar is wrong"; exit 1; }
+  pinned=$(rcon "hellcraft holiday halloween")
+  echo "$pinned"
+  echo "$pinned" | grep -q "It's Halloween" || { echo "/hellcraft holiday can't pin a holiday"; exit 1; }
+  rcon "hellcraft holiday auto" > /dev/null
   rcon "summon hellcraft:hoarder $LUST_X 200 $LUST_Z {NoAI:1b,Tags:[\"smoke_hoarder\"]}"
   hoarder=$(rcon "execute if entity @e[type=hellcraft:hoarder,tag=smoke_hoarder]" || true)
   echo "Hoarder: $hoarder"

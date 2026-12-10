@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.MinosEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.MinosAnim;
@@ -26,6 +27,11 @@ public class MinosRenderer extends MobRenderer<MinosEntity, MinosRenderState, Mi
 
 	public MinosRenderer(EntityRendererProvider.Context context) {
 		super(context, new MinosModel(context.bakeLayer(MinosModel.LAYER)), 2.2f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "minos");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -42,6 +48,7 @@ public class MinosRenderer extends MobRenderer<MinosEntity, MinosRenderState, Mi
 	@Override
 	public void extractRenderState(MinosEntity minos, MinosRenderState state, float partialTick) {
 		super.extractRenderState(minos, state, partialTick);
+		HolidayLayer.extract(minos, state);
 		for (int i = 0; i < state.states.length; i++) {
 			state.states[i].copyFrom(minos.states[i]);
 			state.speeds[i] = minos.speedOf(MinosAnim.values()[i]);

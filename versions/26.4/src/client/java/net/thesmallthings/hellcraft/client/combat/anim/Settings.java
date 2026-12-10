@@ -14,6 +14,7 @@ import java.nio.file.Path;
  * item use with Hellcraft's animations ({@link Locomotion}, the item stances) and eases vanilla's sudden pose changes
  * ({@link PoseSmoother}). Changed in game with /hellcraft-client animations on|off. `healthBars` (`above` by default,
  * `side` or `off`) places the mobs' health bars (layer/MobHealthBars): /hellcraft-client healthbars above|side|off.
+ * `holidays` (on by default) shows the monsters' holiday accessories (client holiday/HolidayLayer): /hellcraft-client holidays on|off.
  * The minimap's settings (client hud/Minimap) live here too, under `minimap*`: /hellcraft-client minimap, or its settings
  * screen.
  */
@@ -21,6 +22,7 @@ public final class Settings {
 	private static boolean loaded;
 	private static boolean smooth = true;
 	private static HealthBars bars = HealthBars.ABOVE;
+	private static boolean holidays = true;
 	private static final MapPrefs minimap = new MapPrefs();
 
 	/** The minimap's settings (client hud/Minimap). Change a field, then call {@link #save()}. */
@@ -109,6 +111,17 @@ public final class Settings {
 		save();
 	}
 
+	public static boolean holidays() {
+		load();
+		return holidays;
+	}
+
+	public static void setHolidays(boolean on) {
+		load();
+		holidays = on;
+		save();
+	}
+
 	private static Path file() {
 		return FabricLoader.getInstance().getConfigDir().resolve("hellcraft-client.json");
 	}
@@ -126,6 +139,9 @@ public final class Settings {
 			JsonObject json = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
 			if (json.has("smoothAnimations")) {
 				smooth = json.get("smoothAnimations").getAsBoolean();
+			}
+			if (json.has("holidays")) {
+				holidays = json.get("holidays").getAsBoolean();
 			}
 			if (json.has("minimap") && json.get("minimap").isJsonObject()) {
 				JsonObject m = json.getAsJsonObject("minimap");
@@ -178,6 +194,7 @@ public final class Settings {
 		JsonObject json = new JsonObject();
 		json.addProperty("smoothAnimations", smooth);
 		json.addProperty("healthBars", bars.name().toLowerCase(java.util.Locale.ROOT));
+		json.addProperty("holidays", holidays);
 		JsonObject m = new JsonObject();
 		m.addProperty("on", minimap.on);
 		m.addProperty("rotate", minimap.rotate);

@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.monster.SoulMonster;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +33,11 @@ public class SoulMonsterRenderer<T extends SoulMonster> extends MobRenderer<T, S
 	public SoulMonsterRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, SoulMonsterModel.Anims anims, String name,
 							   float shadow, int alpha, float scale, String... headPath) {
 		super(context, new SoulMonsterModel(context.bakeLayer(layer), anims, alpha < 255, headPath), shadow);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, name);
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		this.scale = scale;
 		this.texture = HellcraftMod.id("textures/entity/" + name + ".png");
 		this.alpha = alpha;
@@ -60,6 +66,7 @@ public class SoulMonsterRenderer<T extends SoulMonster> extends MobRenderer<T, S
 	@Override
 	public void extractRenderState(T monster, SoulMonsterRenderState state, float partialTick) {
 		super.extractRenderState(monster, state, partialTick);
+		HolidayLayer.extract(monster, state);
 		state.idle.copyFrom(monster.idle);
 		state.attack.copyFrom(monster.attack);
 		state.hurt.copyFrom(monster.hurt);

@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.boss.AnimatedBoss;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 
@@ -32,6 +33,11 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 	public AnimatedBossRenderer(EntityRendererProvider.Context context, String name, List<AnimationDefinition> anims, int walk, float scale,
 								float shadow, float gaze, String... headPath) {
 		super(context, new AnimatedBossModel(context.bakeLayer(layer(name)), anims, walk, gaze, headPath), shadow);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, name);
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		this.texture = HellcraftMod.id("textures/entity/" + name + ".png");
 		this.scale = scale;
 		this.animations = anims.size();
@@ -70,6 +76,7 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 	@Override
 	public void extractRenderState(T boss, AnimatedBossRenderState state, float partialTick) {
 		super.extractRenderState(boss, state, partialTick);
+		HolidayLayer.extract(boss, state);
 		for (int i = 0; i < state.states.length; i++) {
 			state.states[i].copyFrom(boss.states[i]);
 			state.speeds[i] = boss.speed(i);

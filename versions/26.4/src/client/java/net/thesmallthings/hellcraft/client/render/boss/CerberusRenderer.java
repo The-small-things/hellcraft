@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.CerberusEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.CerberusAnim;
@@ -25,6 +26,11 @@ public class CerberusRenderer extends MobRenderer<CerberusEntity, CerberusRender
 
 	public CerberusRenderer(EntityRendererProvider.Context context) {
 		super(context, new CerberusModel(context.bakeLayer(CerberusModel.LAYER)), 3.0f);
+		// on holidays, something for the day on its head
+		var holiday = HolidayLayer.of(this, context, "cerberus");
+		if (holiday != null) {
+			addLayer(holiday);
+		}
 		addLayer(new EyesLayer<>(this) {
 			@Override
 			public RenderType renderType() {
@@ -41,6 +47,7 @@ public class CerberusRenderer extends MobRenderer<CerberusEntity, CerberusRender
 	@Override
 	public void extractRenderState(CerberusEntity cerberus, CerberusRenderState state, float partialTick) {
 		super.extractRenderState(cerberus, state, partialTick);
+		HolidayLayer.extract(cerberus, state);
 		for (int i = 0; i < state.states.length; i++) {
 			state.states[i].copyFrom(cerberus.states[i]);
 			state.speeds[i] = cerberus.speedOf(CerberusAnim.values()[i]);

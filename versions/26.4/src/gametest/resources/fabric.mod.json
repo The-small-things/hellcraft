@@ -19,6 +19,7 @@
 			"net.thesmallthings.hellcraft.gametest.WaymarkTest",
 			"net.thesmallthings.hellcraft.gametest.LimboTest",
 			"net.thesmallthings.hellcraft.gametest.DamnedTest",
+			"net.thesmallthings.hellcraft.gametest.HolidayTest",
 			"net.thesmallthings.hellcraft.gametest.BossTest",
 			"net.thesmallthings.hellcraft.gametest.LuciferTest",
 			"net.thesmallthings.hellcraft.gametest.NetherTest",
