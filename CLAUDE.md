@@ -6,7 +6,7 @@ Paradiso. The owner plays it on a server with friends. README.md describes every
 is a client mod too: every player installs it (the .mrpack), at exactly the server's version (`JoinCheck`).
 
 ## Working rules
-- **All work goes in `versions/26.4`** (Minecraft 26.3, Java 25, Loom 1.18, Fabric API 0.161, unobfuscated Mojang
+- **All work goes in `versions/26.4`** (Minecraft 26.4, Java 25, Loom 1.19, Fabric API 0.169, unobfuscated Mojang
   names). The repo root is the old 1.21.1 version, frozen since 3.0: don't touch it, and CI no longer builds it.
   `versions/26.4` is self-contained (its own copies of `InfernoGeometry`, `Zone`, `Circle`, `OggLength` and the tests).
 - Develop on branch `claude/minecraft-dantes-inferno-mod-ukodio`; commit and push there. No pull requests unless
@@ -22,31 +22,40 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   token tag a commit whose workflow file differs from the branch tip's, so a notes edit inside the workflow made every
   build still running fail its release (403).
 
+- **26.4 (2026-12-10):** the mod moved from 26.3 to 26.4 (`versions/26.3` renamed; 26.3 is no longer built). What changed for
+  our code: `DynamicTexture` is gone, so CPU-drawn textures (minimap, Map of Hell tiles and close-up) are `client/render/CpuTexture`
+  (a `NativeImage` uploaded with `TextureResources.from2dImage`, drawn with `blit(g, ...)`); GUI drawing is `extractRenderState(GuiGraphicsExtractor)`;
+  command nodes need vanilla permission checks (`command/Perms`) and `StringArgument`/`SuggestionProviders.serverOnly`; worldgen data has
+  no `minecraft:interpolated` (`upscale` with per-axis `cell_size`, gen_worldgen `upscale26`) and no `default_block` (material rules end with a
+  fallback block); post effects use the `minecraft:core/screentriangle` vertex shader. Treachery uses 26.4's ice: `world/feature/CrevasseFeature`
+  (brittle ice over a drop, icicles under the lid, powder snow below; `/hellcraft crevasse test`), ice crystal patches, Frostbites in Cocytus and
+  Judecca, packed-ice brick braziers and Lucifer's pillars, and `hazard/Frost` (falling icicles in the Emperor's icefall, the Freezing effect).
+
 ## Building and testing
-- CI (`.github/workflows/build.yml`) builds 26.3, then boots a real server with
+- CI (`.github/workflows/build.yml`) builds 26.4, then boots a real server with
   `scripts/smoke-test.sh` (Docker `itzg/minecraft-server`), drives it over RCON and fails on errors in the log.
   Most features have a self-test command or a log line that the smoke test checks; add one for new features.
 - **Client game tests** (`versions/26.4/src/gametest`, run with `bash tools/dev/clienttest.sh`): a real headless
-  client (Xvfb; 26.3 falls back to software Vulkan, since Xvfb's GLX has no matching visual) joins a dedicated
+  client (Xvfb; 26.4 falls back to software Vulkan, since Xvfb's GLX has no matching visual) joins a dedicated
   server and single-player worlds and takes screenshots into `versions/26.4/build/run/clientGameTest/screenshots`.
   Look at them (Read the PNGs; crop and enlarge small details with PIL). CI runs them too (`client-test-26`, split over
   four machines at once by `tools/dev/test-shards.txt`, `HELLCRAFT_SHARD=<n>`; keep the shards about equal in time and run
   `python3 tools/dev/testshard.py check` after adding a test class; each shard's screenshots are an artifact) and releases only if they pass. Use them to check every model, texture,
   animation and HUD change. Locally they need `apt-get install xvfb mesa-vulkan-drivers mesa-utils`.
-- CI builds put the commit in the version (`3.0.0+26.3.abc1234`), so the join check tells test builds apart.
+- CI builds put the commit in the version (`3.0.0+26.4.abc1234`), so the join check tells test builds apart.
 - **Local builds need network access** to `maven.fabricmc.net`, `meta.fabricmc.net`, `piston-meta.mojang.com`,
   `piston-data.mojang.com`, `launchermeta.mojang.com`, `launcher.mojang.com`, `libraries.minecraft.net` and
   `resources.download.minecraft.net`. If they are reachable: `cd versions/26.4 && ./gradlew build`. If not, push
   and wait for CI: `bash tools/dev/waitci.sh <sha>` (or `waitstable.sh` for a `[release]` commit) prints the
   first failing job and its id; fetch that job's log with the GitHub MCP `get_job_logs` tool, and
   `python3 tools/dev/joblog.py <saved log> <out>` strips the timestamps.
-- API questions about 26.3: edit `versions/26.4/tools/probe.txt` and push; the `probe-26.3` workflow prints the
+- API questions about 26.4: edit `versions/26.4/tools/probe.txt` and push; the `probe-26.4` workflow prints the
   answers (javap signatures, bytecode, data files, jar listings). Line formats are documented in `tools/probe.sh`.
 - Java imports: `python3 tools/dev/sortimports.py <files>`, then restore the blank line after `package` (see the
   script's docstring). Tabs for indentation.
 
 ## Generated files (edit the generator, then re-run it; never hand-edit the output)
-- `tools/gen_worldgen.py --26.3`: biomes, features, dimension, timelines (also runs `gen_realms.py` for the
+- `tools/gen_worldgen.py --26.4`: biomes, features, dimension, timelines (also runs `gen_realms.py` for the
   Nether and Paradiso, and `gen_advancements.py`).
 - `tools/gen_models.py`: item and boss models, item definitions, and the hell weapon and blood armour recipes
   (their names and lore must match the Java code, which `RecipeCheck` verifies at startup).
