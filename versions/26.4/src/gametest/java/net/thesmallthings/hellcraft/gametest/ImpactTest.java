@@ -49,32 +49,6 @@ public class ImpactTest implements FabricClientGameTest {
 			if (!missing.isEmpty()) {
 				throw new AssertionError("cue sounds without their file: " + missing);
 			}
-			// every voice line (tools/audio/build_voices.py) has its sound and file, and a voiced line is spoken as it comes up
-			String unvoiced = context.computeOnClient(client -> {
-				java.util.List<String> gone = new java.util.ArrayList<>();
-				for (net.thesmallthings.hellcraft.sound.VoiceLines.Voice v : net.thesmallthings.hellcraft.sound.VoiceLines.all()) {
-					net.minecraft.resources.Identifier file = net.minecraft.resources.Identifier.fromNamespaceAndPath("hellcraft",
-							"sounds/" + v.sound().getPath().replace('.', '/') + ".ogg");
-					if (!client.getSoundManager().getAvailableSounds().contains(v.sound()) || client.getResourceManager().getResource(file).isEmpty()) {
-						gone.add(v.sound().toString());
-					}
-				}
-				return net.thesmallthings.hellcraft.sound.VoiceLines.all().size() < 100 ? "too few voice lines" : String.join(", ", gone);
-			});
-			if (!unvoiced.isEmpty()) {
-				throw new AssertionError("voice lines without their sound: " + unvoiced);
-			}
-			context.runOnClient(client -> {
-				net.thesmallthings.hellcraft.client.dialogue.DialogueHud.reset();
-				net.thesmallthings.hellcraft.client.dialogue.DialogueHud.receive(new net.thesmallthings.hellcraft.net.DialoguePayload(
-						net.thesmallthings.hellcraft.net.Dialogue.Kind.SPEECH.ordinal(), "Lucifer", 0xAA0000,
-						net.minecraft.network.chat.Component.literal("Fool."), false));
-			});
-			context.waitTicks(5);
-			net.minecraft.resources.Identifier spoke = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.dialogue.DialogueHud.lastVoice());
-			if (spoke == null || !spoke.getPath().equals("voice.lucifer.fool")) {
-				throw new AssertionError("Lucifer's \"Fool.\" should be spoken as it comes up, spoke " + spoke);
-			}
 		}
 	}
 }

@@ -65,11 +65,6 @@ if not cues or missing:
     sys.exit("Sounds missing from the jar: %s (of %d)" % (missing, len(sounds)))
 print("Cue sounds: %d, all in the jar" % len(cues))
 print("Hellcraft sounds: %d events, all in the jar" % len(sounds))
-# the voice lines (tools/audio/build_voices.py): Lucifer's and the guardians' lines spoken
-voices = [k for k in sounds if k.startswith("voice.")]
-if len(voices) < 100:
-    sys.exit("Only %d voice lines in sounds.json" % len(voices))
-print("Voice lines: %d, all in the jar" % len(voices))
 CUES
   # item models (the boss models included) can only use textures stitched into the item or block atlas,
   # anything else draws as the black and magenta missing texture

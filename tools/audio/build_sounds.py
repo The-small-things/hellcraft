@@ -12,7 +12,7 @@ cache can be fetched again from the ElevenLabs flow without paying twice. Writes
       (the guardians' fights have two each, music/<guardian>_1.ogg and _2.ogg, played by music/BossTheme by phase;
       Lucifer's tracks are music/duel.ogg, enraged.ogg and true_form.ogg as `music/BossMusic` expects, under the events
       lucifer.<track>; the rest are music.<name>)
-  their entries in assets/hellcraft/sounds.json (gen_sounds.py's "cue.*" and build_voices.py's "voice.*" entries are left alone; every other entry is
+  their entries in assets/hellcraft/sounds.json (gen_sounds.py's "cue.*" entries are left alone; every other entry is
       rewritten from the spec), subtitles in lang/en_us.json, and
   net.thesmallthings.hellcraft.sound.HellSounds (a Holder<SoundEvent> per event, plus a few helpers).
 Deterministic: re-running leaves git clean.
@@ -121,7 +121,7 @@ def main():
     lang_path = os.path.join(ASSETS, "lang", "en_us.json")
     with open(lang_path) as f:
         lang = json.load(f)
-    sounds = {k: v for k, v in old.items() if k.startswith("cue.") or k.startswith("voice.")}  # gen_sounds.py's, build_voices.py's
+    sounds = {k: v for k, v in old.items() if k.startswith("cue.")}
     missing = []
 
     for name, spec in SFX.items():

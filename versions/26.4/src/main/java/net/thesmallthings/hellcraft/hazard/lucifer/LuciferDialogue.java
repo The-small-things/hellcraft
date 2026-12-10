@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
-import net.thesmallthings.hellcraft.sound.VoiceLines;
 import net.thesmallthings.hellcraft.util.Feedback;
 
 import java.util.List;
@@ -99,17 +98,13 @@ final class LuciferDialogue {
 		return lines[random.nextInt(lines.length)];
 	}
 
-	/** Lucifer speaks in the dialogue box: in his own voice (sound/VoiceLines), or with a low cue so lines aren't missed. */
+	/** Lucifer speaks in the dialogue box, with a low voice cue so lines aren't missed. */
 	static void say(List<ServerPlayer> audience, String line) {
 		boolean shout = line.equals(line.toUpperCase()) || line.endsWith("!");
 		Component text = Component.literal(line).withStyle(shout ? new ChatFormatting[]{ChatFormatting.RED, ChatFormatting.BOLD}
 				: new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.ITALIC});
-		boolean voiced = VoiceLines.voiced(line);
 		for (ServerPlayer p : audience) {
 			Dialogue.say(p, "Lucifer", ChatFormatting.DARK_RED, text, shout);
-			if (voiced) {
-				continue;
-			}
 			if (shout) {
 				Feedback.sound(p, HellSounds.LUCIFER_SHOUT.value(), SoundSource.HOSTILE, 0.35f, 0.88f);
 			} else {
