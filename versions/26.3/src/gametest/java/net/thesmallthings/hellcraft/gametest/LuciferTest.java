@@ -193,7 +193,7 @@ public class LuciferTest implements FabricClientGameTest {
 		context.waitTicks((int) ((EmperorAnim.CLAP.at("clap") - 6) * SLOW));
 		context.takeScreenshot("lucifer_clap");
 		context.waitTicks(160);
-		// two blows at once (combined animations): the clap with a wingbeat, and a bite with a slam beside it
+		// two blows at once (combined animations): the clap with a wingbeat, and a bite with a slam as he rises from it
 		use(server, "clap_wings");
 		context.waitTicks((int) ((EmperorAnim.CLAP_WINGS.at("beat") - 8) * SLOW));
 		context.takeScreenshot("lucifer_clap_wings");

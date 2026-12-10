@@ -803,7 +803,7 @@ public final class EmperorAnimations {
 					new Keyframe(3.6F, KeyframeAnimations.degreeVec(16F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(4.3F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition BITE_SLAM_RIGHT = AnimationDefinition.Builder.withLength(4.9F)
+	public static final AnimationDefinition BITE_SLAM_RIGHT = AnimationDefinition.Builder.withLength(7.1F)
 			.addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.6F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -818,18 +818,18 @@ public final class EmperorAnimations {
 					new Keyframe(4F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.addAnimation("right_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(0.6F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(1.45F, KeyframeAnimations.degreeVec(-140F, 0F, 10F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(1.8F, KeyframeAnimations.degreeVec(-36F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(4.2F, KeyframeAnimations.degreeVec(-36F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(4.9F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
+					new Keyframe(2.8F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(3.65F, KeyframeAnimations.degreeVec(-140F, 0F, 10F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(4F, KeyframeAnimations.degreeVec(-22.96F, -5.04F, 16.19F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(6.4F, KeyframeAnimations.degreeVec(-22.96F, -5.04F, 16.19F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(7.1F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.addAnimation("upper", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(1.05F, KeyframeAnimations.degreeVec(55F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(3.2F, KeyframeAnimations.degreeVec(55F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(4F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition BITE_SLAM_LEFT = AnimationDefinition.Builder.withLength(4.9F)
+	public static final AnimationDefinition BITE_SLAM_LEFT = AnimationDefinition.Builder.withLength(7.1F)
 			.addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.6F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -839,11 +839,11 @@ public final class EmperorAnimations {
 					new Keyframe(4F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.addAnimation("left_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(0.6F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(1.45F, KeyframeAnimations.degreeVec(-140F, 0F, -10F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(1.8F, KeyframeAnimations.degreeVec(-36F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(4.2F, KeyframeAnimations.degreeVec(-36F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
-					new Keyframe(4.9F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
+					new Keyframe(2.8F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(3.65F, KeyframeAnimations.degreeVec(-140F, 0F, -10F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(4F, KeyframeAnimations.degreeVec(-24.59F, -7.63F, 2.13F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(6.4F, KeyframeAnimations.degreeVec(-24.59F, -7.63F, 2.13F), AnimationChannel.Interpolations.LINEAR),
+					new Keyframe(7.1F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.addAnimation("neck", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(1.05F, KeyframeAnimations.degreeVec(35F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),

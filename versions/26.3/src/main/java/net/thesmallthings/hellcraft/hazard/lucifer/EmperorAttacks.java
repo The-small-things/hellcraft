@@ -69,7 +69,7 @@ import java.util.List;
  */
 final class EmperorAttacks {
 	enum Attack {SLAM, BITE, WINGBEAT, WEEP, BOTH_HANDS, DRAG, BREATH, SWAT, CLAP, ICEFALL,
-		/** Two blows at once (combined animations, tools/art/attack_anims.py): the clap with a wingbeat, a slam with a wingbeat, both hands while he weeps, a bite with a slam beside it. */
+		/** Two blows at once (combined animations, tools/art/attack_anims.py): the clap with a wingbeat, a slam with a wingbeat, both hands while he weeps, a bite, then a slam as he rises from it. */
 		CLAP_WINGS, SLAM_WINGS, SLAM_WEEP, BITE_SLAM}
 
 	private static final float SLAM_DAMAGE = 12.0f;
@@ -301,7 +301,7 @@ final class EmperorAttacks {
 					"Two at once: both hands come down while he weeps. Keep out of the red circles of his tears, and hit his hands while they lie open.",
 					() -> bothHands(emperor), () -> weep(emperor));
 			case BITE_SLAM -> twoAtOnce(emperor, rightOf(emperor, target) ? EmperorAnim.BITE_SLAM_RIGHT : EmperorAnim.BITE_SLAM_LEFT, "bite_slam",
-					"Two at once: a face comes down to bite (white: parry it) and a hand follows beside you (red): parry, then step out of the red.",
+					"Two at once: a face comes down to bite (white: parry it), and as he rises a hand slams down beside you (red): parry, then step out of the red.",
 					() -> bite(emperor), () -> slam(emperor, target));
 		};
 	}

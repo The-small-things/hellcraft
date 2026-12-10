@@ -3,7 +3,7 @@
 Every boss attack should read from the boss itself: its own wind-up, then the blow. A few attacks played no animation at
 all (Phlegyas calling up the sullen, Plutus's rolling coins, Vulcan's seams, the Emperor's icefall); this script writes one
 for each. Lucifer's true form also strikes with two parts of his body at once (a clap with a wingbeat, a slam with a
-wingbeat, both hands while he weeps, a bite with a slam beside it): each combined animation takes some bones from one of his
+wingbeat, both hands while he weeps, a bite, then a slam as he rises from it): each combined animation takes some bones from one of his
 animations and the rest from another, shifted in time, and carries both animations' events (their names never clash), so
 the server times each blow by the event of the same name it always used (hazard/lucifer/EmperorAttacks).
 
@@ -161,6 +161,97 @@ def combined(doc, short, base, overlays):
     put(doc, a)
 
 
+def retarget(doc, short, bone, hand, source, offset, after=0.0):
+    """
+    Re-solves one overlaid bone of a combined animation so its far end (the hit box `hand` of tools/art/hitboxes.py) lands
+    where it does in the source animation: when the base animation bends the body the bone hangs from (the bite bows his
+    upper body 55 degrees), the source's own rotations would swing it somewhere else (a slammed hand under the ice). At every
+    key time of the bone and of its parents in the combined animation from `after` seconds into the source on (its blow and
+    what follows: the wind-up keeps the source's own keys), the bone's rotation is found that puts its end back at the
+    source's spot (relative to the root, at the source's time `t - offset`).
+    """
+    import numpy as np
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import render
+    from gen_bosses import Converter
+    from hitboxes import HITBOXES
+    conv = Converter(os.path.join(ART, doc["name"] + ".bbmodel"))
+    conv.doc = doc
+    rest = conv.matrices({})
+    _, group, opts = next(p for p in HITBOXES[doc["name"]]["parts"] if p[0] == hand)
+    assert group == bone, f"{hand} is on {group}, not {bone}"
+    m, _, g = rest[group]
+    points = np.array(conv.cube_points(g, m, opts.get("children", False), opts.get("cubes")))
+    local = np.linalg.inv(m) @ np.append((points.min(0) + points.max(0)) / 2, 1)
+    anim = find(doc, short)
+    ids = bone_uuids(doc)
+    parents = []
+
+    def walk(children, chain):
+        for c in children:
+            if isinstance(c, dict):
+                if c["name"] == bone:
+                    parents.extend(chain)
+                walk(c.get("children", []), chain + [c["name"]])
+
+    walk(doc["outliner"], [])
+    times = set()
+    for animator in anim["animators"].values():
+        if animator.get("type") == "bone" and animator["name"] in parents + [bone]:
+            times |= {round(k["time"], 4) for k in animator["keyframes"] if k["time"] >= offset + after - 1e-6}
+    times = sorted(times)
+    src = find(doc, source)
+    end = round(src["length"] + offset, 4)
+
+    def place(t, rot):
+        poses = render.pose_of(doc, short, t)
+        poses[bone] = (np.array(rot, dtype=float), poses.get(bone, (None, np.zeros(3)))[1])
+        return (conv.matrices(poses)[group][0] @ local)[:3]
+
+    keys = []
+    for t in times:
+        if t > end + 1e-6:
+            continue
+        want = (conv.matrices(render.pose_of(doc, source, t - offset))[group][0] @ local)[:3]
+        start = np.array(render.pose_of(doc, short, t)[bone][0], dtype=float)
+        # Nelder-Mead over the three angles
+        simplex = [start] + [start + np.eye(3)[i] * 12 for i in range(3)]
+        cost = lambda r: float(np.sum((place(t, r) - want) ** 2))
+        vals = [cost(v) for v in simplex]
+        for _ in range(400):
+            order = np.argsort(vals)
+            simplex = [simplex[i] for i in order]
+            vals = [vals[i] for i in order]
+            if vals[0] < 1e-6:
+                break
+            centre = np.mean(simplex[:3], axis=0)
+            refl = centre + (centre - simplex[3])
+            fr = cost(refl)
+            if fr < vals[0]:
+                exp = centre + 2 * (centre - simplex[3])
+                fe = cost(exp)
+                simplex[3], vals[3] = (exp, fe) if fe < fr else (refl, fr)
+            elif fr < vals[2]:
+                simplex[3], vals[3] = refl, fr
+            else:
+                con = centre + 0.5 * (simplex[3] - centre)
+                fc = cost(con)
+                if fc < vals[3]:
+                    simplex[3], vals[3] = con, fc
+                else:
+                    simplex = [simplex[0]] + [simplex[0] + 0.5 * (v - simplex[0]) for v in simplex[1:]]
+                    vals = [cost(v) for v in simplex]
+        best = simplex[int(np.argmin(vals))]
+        keys.append((t, tuple(round(float(v), 2) for v in best), np.sqrt(min(vals))))
+    worst = max(k[2] for k in keys)
+    assert worst < 3.0, f"{short}: {bone} can't reach where {source} puts it (off by {worst:.1f} model pixels)"
+    animator = anim["animators"][ids[bone]]
+    hold = [k for k in animator["keyframes"] if k["channel"] == "rotation" and k["time"] < offset + after - 1e-6]
+    others = [k for k in animator["keyframes"] if k["channel"] != "rotation"]
+    animator["keyframes"] = others + hold + [key(doc["name"], short, bone, "rotation", t, v, "linear") for t, v, _ in keys]
+
+
 def shudder(sign, start, end, low, high, step=0.1):
     """Keys of a bone shaking between two angles (about Z), for wings shivering."""
     keys = [(0.0, (0, 0, 0)), (start, (0, 0, sign * (low + high) / 2))]
@@ -194,8 +285,13 @@ def emperor():
     combined(doc, "slam_wings_right", "slam_right", [("wingbeat", 0.8, WINGS)])
     combined(doc, "slam_wings_left", "slam_left", [("wingbeat", 0.8, WINGS)])
     combined(doc, "slam_both_weep", "slam_both", [("weep", 0.0, ["head"] + WINGS)])
-    combined(doc, "bite_slam_right", "bite", [("slam_right", 0.6, ["right_arm"])])
-    combined(doc, "bite_slam_left", "bite", [("slam_left", 0.6, ["left_arm"])])
+    # the bite bows his upper body 55 degrees, and an arm hanging from it can't reach the slam's spot on the ice while he is
+    # bowed: the hand comes down as he straightens from the bite (2.8 s in, the bite's face still lying open), its keys from
+    # the blow on re-aimed so it lands where a slam's does
+    combined(doc, "bite_slam_right", "bite", [("slam_right", 2.8, ["right_arm"])])
+    combined(doc, "bite_slam_left", "bite", [("slam_left", 2.8, ["left_arm"])])
+    retarget(doc, "bite_slam_right", "right_arm", "right_hand", "slam_right", 2.8, after=1.2)
+    retarget(doc, "bite_slam_left", "left_arm", "left_hand", "slam_left", 2.8, after=1.2)
     save("emperor", doc)
 
 
