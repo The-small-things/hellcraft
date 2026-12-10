@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.nav;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -15,12 +14,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.thesmallthings.hellcraft.net.AltarActionPayload;
 import net.thesmallthings.hellcraft.net.AltarScreenPayload;
+import net.thesmallthings.hellcraft.util.Maths;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -149,7 +148,7 @@ public class AltarScreen extends Screen {
 			query = text;
 			scroll = 0;
 		});
-		search.visible = tab == Tab.TRAVEL;
+		search.setVisible(tab == Tab.TRAVEL);
 		addRenderableWidget(search);
 		if (tab == Tab.TRAVEL) {
 			setInitialFocus(search);
@@ -210,7 +209,7 @@ public class AltarScreen extends Screen {
 		int mouseY = g.mouseY();
 		float a = g.partialTicks();
 		frame(g);
-		search.visible = tab == Tab.TRAVEL;
+		search.setVisible(tab == Tab.TRAVEL);
 		super.extractRenderState(g);
 
 		int mid = (pageX0() + pageX1()) / 2;
@@ -510,7 +509,7 @@ public class AltarScreen extends Screen {
 		if (t != tab) {
 			tab = t;
 			scroll = 0;
-			search.visible = t == Tab.TRAVEL;
+			search.setVisible(t == Tab.TRAVEL);
 			if (t == Tab.TRAVEL) {
 				setFocused(search);
 			} else {

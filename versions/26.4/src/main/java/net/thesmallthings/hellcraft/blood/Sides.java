@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.blood;
 
-import net.thesmallthings.hellcraft.command.Perms;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -14,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.command.Perms;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
@@ -24,7 +24,6 @@ import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 /**
  * Guelphs and Ghibellines (3.7; Dante's Florence was torn between them, Inferno X): every soul may take a side (/side join),

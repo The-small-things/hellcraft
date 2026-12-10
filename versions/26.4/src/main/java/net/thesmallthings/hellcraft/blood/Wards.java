@@ -1,12 +1,12 @@
 package net.thesmallthings.hellcraft.blood;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.StringArgument;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;

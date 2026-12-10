@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.hazard.guardian;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -51,6 +50,7 @@ import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
 import net.thesmallthings.hellcraft.util.Journey;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

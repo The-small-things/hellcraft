@@ -1,16 +1,16 @@
 package net.thesmallthings.hellcraft.net;
 
-import net.thesmallthings.hellcraft.command.Perms;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.thesmallthings.hellcraft.blood.HellState;
+import net.thesmallthings.hellcraft.command.Perms;
 import net.thesmallthings.hellcraft.util.Discord;
 import net.thesmallthings.hellcraft.util.Replay;
 

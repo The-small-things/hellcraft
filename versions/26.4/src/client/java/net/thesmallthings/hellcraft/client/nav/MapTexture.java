@@ -1,10 +1,7 @@
 package net.thesmallthings.hellcraft.client.nav;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
-import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.render.CpuTexture;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.MapPainter;
 import org.jetbrains.annotations.Nullable;
@@ -20,13 +17,12 @@ public final class MapTexture {
 	private MapTexture() {
 	}
 
-	public static final Identifier ID = HellcraftMod.id("map_of_hell");
 	public static final int SIZE = 1024;
 	/** The picture runs from -EXTENT to +EXTENT on both axes. */
 	public static final double EXTENT = InfernoGeometry.BORDER_RADIUS + 100;
 
 	private static CompletableFuture<int[]> painting;
-	private static boolean uploaded;
+	private static CpuTexture texture;
 
 	/** Starts painting, if it hasn't started yet. */
 	public static synchronized void prepare() {
@@ -37,10 +33,10 @@ public final class MapTexture {
 
 	/** The texture, once painted (call on the render thread); null while it's still being painted. */
 	@Nullable
-	public static synchronized Identifier get() {
+	public static synchronized CpuTexture get() {
 		prepare();
-		if (uploaded) {
-			return ID;
+		if (texture != null) {
+			return texture;
 		}
 		int[] pixels = painting.getNow(null);
 		if (pixels == null) {
@@ -52,9 +48,9 @@ public final class MapTexture {
 				image.setPixel(x, y, pixels[y * SIZE + x]);
 			}
 		}
-		Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(() -> "Map of Hell", image));
-		uploaded = true;
-		return ID;
+		texture = new CpuTexture("Map of Hell", image);
+		texture.upload();
+		return texture;
 	}
 
 	/** World x (or z) at the middle of a pixel column (or row). */

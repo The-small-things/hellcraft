@@ -1,5 +1,6 @@
 package net.thesmallthings.hellcraft.util;
 
+
 /**
  * Clamps with the old {@code Mth.clamp} behaviour (26.4 removed it for {@link Math#clamp}, which throws when
  * min is above max; these return min then, as Mth did).

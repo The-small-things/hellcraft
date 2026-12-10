@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -14,6 +13,7 @@ import net.thesmallthings.hellcraft.blood.Judgement.Grade;
 import net.thesmallthings.hellcraft.client.cutscene.CutscenePlayer;
 import net.thesmallthings.hellcraft.client.hud.HudLayout;
 import net.thesmallthings.hellcraft.net.StylePayload;
+import net.thesmallthings.hellcraft.util.Maths;
 
 import java.util.ArrayDeque;
 import java.util.Deque;

@@ -8,10 +8,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +18,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.LevelResource;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.render.CpuTexture;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.DataInputStream;
@@ -86,8 +85,7 @@ public final class MapTiles {
 		final byte[] colours;
 		boolean dirty = true;
 		boolean unsaved;
-		DynamicTexture texture;
-		Identifier id;
+		CpuTexture texture;
 
 		Tile(int tx, int tz, byte[] colours) {
 			this.tx = tx;
@@ -111,8 +109,7 @@ public final class MapTiles {
 		final byte[] cells;
 		volatile boolean dirty = true;
 		volatile boolean unsaved;
-		DynamicTexture texture;
-		Identifier id;
+		CpuTexture texture;
 
 		Region(int rx, int rz, byte[] cells) {
 			this.rx = rx;
@@ -257,7 +254,7 @@ public final class MapTiles {
 		}
 		for (Region r : REGIONS.values()) {
 			if (r.texture != null) {
-				Minecraft.getInstance().getTextureManager().release(r.id);
+				r.texture.close();
 				r.texture = null;
 			}
 		}
@@ -274,7 +271,7 @@ public final class MapTiles {
 
 	private static void release(Tile t) {
 		if (t.texture != null) {
-			Minecraft.getInstance().getTextureManager().release(t.id);
+			t.texture.close();
 			t.texture = null;
 		}
 	}
@@ -715,40 +712,36 @@ public final class MapTiles {
 	// ------------------------------------------------------------------ textures
 
 	/** The tile's texture, uploaded afresh if it changed. Render thread only. */
-	public static Identifier texture(Tile t) {
+	public static CpuTexture texture(Tile t) {
 		if (t.texture == null) {
-			t.id = HellcraftMod.id("map_tile/" + name(t.tx) + "_" + name(t.tz));
-			t.texture = new DynamicTexture(() -> "Hellcraft map tile", SIZE, SIZE, true);
-			Minecraft.getInstance().getTextureManager().register(t.id, t.texture);
+			t.texture = new CpuTexture("Hellcraft map tile " + name(t.tx) + "_" + name(t.tz), SIZE, SIZE, true);
 			t.dirty = true;
 		}
 		if (t.dirty) {
 			t.dirty = false;
 			fill(t.texture, t.colours, SIZE);
 		}
-		return t.id;
+		return t.texture;
 	}
 
 	/** The overview region's texture, uploaded afresh if it changed. Render thread only. */
-	public static Identifier texture(Region r) {
+	public static CpuTexture texture(Region r) {
 		if (r.texture == null) {
-			r.id = HellcraftMod.id("map_region/" + name(r.rx) + "_" + name(r.rz));
-			r.texture = new DynamicTexture(() -> "Hellcraft map overview", REGION_CELLS, REGION_CELLS, true);
-			Minecraft.getInstance().getTextureManager().register(r.id, r.texture);
+			r.texture = new CpuTexture("Hellcraft map overview " + name(r.rx) + "_" + name(r.rz), REGION_CELLS, REGION_CELLS, true);
 			r.dirty = true;
 		}
 		if (r.dirty) {
 			r.dirty = false;
 			fill(r.texture, r.cells, REGION_CELLS);
 		}
-		return r.id;
+		return r.texture;
 	}
 
 	private static String name(int n) {
 		return Integer.toString(n).replace('-', 'm');
 	}
 
-	private static void fill(DynamicTexture texture, byte[] packed, int size) {
+	private static void fill(CpuTexture texture, byte[] packed, int size) {
 		NativeImage image = texture.getPixels();
 		for (int i = 0; i < size * size; i++) {
 			image.setPixel(i % size, i / size, packed[i] == 0 ? 0 : 0xFF000000 | MapColor.getColorFromPackedId(packed[i]));

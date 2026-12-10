@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
-import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
+import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 
 /**
  * Paradiso's columns of light (Phase 7): from each sphere's departure dais up through the hole in the next sphere's

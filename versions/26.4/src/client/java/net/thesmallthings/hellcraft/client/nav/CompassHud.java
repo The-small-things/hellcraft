@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.nav;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -15,6 +14,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.client.hud.HudLayout;
 import net.thesmallthings.hellcraft.client.mixin.BossOverlayAccessor;
 import net.thesmallthings.hellcraft.net.WaymarksPayload;
+import net.thesmallthings.hellcraft.util.Maths;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.ForgeGeometry;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;

@@ -1,7 +1,5 @@
 package net.thesmallthings.hellcraft.world;
 
-import net.thesmallthings.hellcraft.util.Maths;
-import net.thesmallthings.hellcraft.command.Perms;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -12,12 +10,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
+import net.thesmallthings.hellcraft.command.Perms;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.WaymarkEditPayload;
 import net.thesmallthings.hellcraft.net.WaymarksPayload;
+import net.thesmallthings.hellcraft.util.Maths;
 import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;

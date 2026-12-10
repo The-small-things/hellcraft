@@ -18,7 +18,7 @@ public abstract class ScreenMixin {
 	public int height;
 
 	@Inject(method = "extractPanorama", at = @At("TAIL"))
-	private void hellcraft$underworld(GuiGraphicsExtractor graphics, float a, CallbackInfo ci) {
+	private void hellcraft$underworld(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		HellTitle.underworld(graphics, width, height);
 	}
 }

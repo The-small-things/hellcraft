@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.cutscene;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -16,6 +15,7 @@ import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
 import net.thesmallthings.hellcraft.net.CutsceneDonePayload;
 import net.thesmallthings.hellcraft.net.CutscenePayload;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;

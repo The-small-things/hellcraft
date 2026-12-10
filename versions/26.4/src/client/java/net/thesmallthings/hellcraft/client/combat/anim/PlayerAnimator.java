@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.combat.anim;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.thesmallthings.hellcraft.combat.Guard;
 import net.thesmallthings.hellcraft.combat.WeaponClass;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 /**

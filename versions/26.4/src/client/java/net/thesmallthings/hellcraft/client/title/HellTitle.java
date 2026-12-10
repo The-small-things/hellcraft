@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.title;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -8,9 +7,9 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.util.Maths;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;

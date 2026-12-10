@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.nav;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,12 +12,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.blood.Guide;
 import net.thesmallthings.hellcraft.codex.Codex;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
+import net.thesmallthings.hellcraft.util.Maths;
 import net.thesmallthings.hellcraft.world.Circle;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Navigation;

@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.combat;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,6 +23,7 @@ import net.thesmallthings.hellcraft.entity.boss.BossPart;
 import net.thesmallthings.hellcraft.entity.boss.EmperorWeakPoint;
 import net.thesmallthings.hellcraft.net.SwingPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 /**

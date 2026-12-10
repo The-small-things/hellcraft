@@ -1,11 +1,10 @@
 package net.thesmallthings.hellcraft.combat;
 
-import net.thesmallthings.hellcraft.util.Maths;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;

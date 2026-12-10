@@ -1,12 +1,12 @@
 package net.thesmallthings.hellcraft.client.layer;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
 import net.thesmallthings.hellcraft.entity.Carrier;
+import net.thesmallthings.hellcraft.util.Maths;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
 

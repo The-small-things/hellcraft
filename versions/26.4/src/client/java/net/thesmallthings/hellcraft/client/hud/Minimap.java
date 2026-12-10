@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.hud;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -11,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -33,6 +31,7 @@ import net.thesmallthings.hellcraft.client.nav.ClientNav;
 import net.thesmallthings.hellcraft.client.nav.ClientWaymarks;
 import net.thesmallthings.hellcraft.client.nav.LayerCard;
 import net.thesmallthings.hellcraft.client.nav.NavKeys;
+import net.thesmallthings.hellcraft.client.render.CpuTexture;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.monster.Mimic;
 import net.thesmallthings.hellcraft.entity.npc.Angel;
@@ -41,6 +40,7 @@ import net.thesmallthings.hellcraft.entity.npc.Shade;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.DialoguePayload;
 import net.thesmallthings.hellcraft.net.WaymarksPayload;
+import net.thesmallthings.hellcraft.util.Maths;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Navigation;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
@@ -63,7 +63,6 @@ import java.util.Locale;
  */
 public final class Minimap implements HudElement {
 	public static final Identifier ID = HellcraftMod.id("minimap");
-	private static final Identifier TEXTURE = HellcraftMod.id("minimap_view");
 
 	public static final KeyMapping ZOOM_IN = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hellcraft.minimap_zoom_in", InputConstants.KEY_Z,
 			NavKeys.CATEGORY));
@@ -80,7 +79,7 @@ public final class Minimap implements HudElement {
 	/** The texture is one texel per screen pixel, up to this (a 160 wide map at GUI scale 8). */
 	private static final int MAX_TEXTURE = 1280;
 
-	private static DynamicTexture texture;
+	private static CpuTexture texture;
 	private static int textureSize;
 	/** What the texture was last drawn for, so it is only drawn again when something changed. */
 	private static double drawnX = Double.NaN;
@@ -280,7 +279,7 @@ public final class Minimap implements HudElement {
 		int res = Math.min(MAX_TEXTURE, size * scale);
 		draw(res, pos, yaw, p.blocksPerScreenPixel(), circle, p.rotate);
 		g.fill(x0, y0, x0 + size, y0 + size, circle ? 0 : 0xC0080606);
-		g.blit(TEXTURE, x0, y0, x0 + size, y0 + size, 0, 1, 0, 1);
+		texture.blit(g, x0, y0, x0 + size, y0 + size, 0, 1, 0, 1);
 
 		// the frame: dark iron with the realm's colour on its rim
 		frame(g, x0, y0, size, circle, rim);
@@ -389,10 +388,9 @@ public final class Minimap implements HudElement {
 		}
 		if (texture == null || textureSize != res) {
 			if (texture != null) {
-				Minecraft.getInstance().getTextureManager().release(TEXTURE);
+				texture.close();
 			}
-			texture = new DynamicTexture(() -> "Hellcraft minimap", res, res, true);
-			Minecraft.getInstance().getTextureManager().register(TEXTURE, texture);
+			texture = new CpuTexture("Hellcraft minimap", res, res, true);
 			textureSize = res;
 		}
 		drawnX = mx;

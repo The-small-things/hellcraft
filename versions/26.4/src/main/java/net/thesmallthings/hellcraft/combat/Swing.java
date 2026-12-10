@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.combat;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -33,6 +32,7 @@ import net.thesmallthings.hellcraft.hazard.BossRules;
 import net.thesmallthings.hellcraft.net.SwingPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

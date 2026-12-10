@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.combat;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -11,6 +10,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.combat.Combat;
+import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * The stamina bar (combat/Stamina): a thin bar over the hunger bar, where the air bubbles go (it moves up a row under

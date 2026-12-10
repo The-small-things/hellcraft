@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.hud;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.Relics;
+import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * The Seraph Wings' rush of wind (sneak while gliding), shown as a thin pale-blue line over the food bar, like the oath meter

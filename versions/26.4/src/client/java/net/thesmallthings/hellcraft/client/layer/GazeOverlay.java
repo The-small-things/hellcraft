@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.layer;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -13,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.entity.boss.MedusaEntity;
+import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * Medusa's gaze, seen from inside: while her eyes are open and you look at her, the screen turns stone grey from the

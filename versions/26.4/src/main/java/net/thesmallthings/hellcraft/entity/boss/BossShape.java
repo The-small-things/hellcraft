@@ -1,8 +1,8 @@
 package net.thesmallthings.hellcraft.entity.boss;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.util.Maths;
 
 import java.util.Base64;
 

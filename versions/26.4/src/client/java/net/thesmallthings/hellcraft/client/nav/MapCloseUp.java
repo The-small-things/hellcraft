@@ -1,10 +1,7 @@
 package net.thesmallthings.hellcraft.client.nav;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
-import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.render.CpuTexture;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.MapPainter;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +20,6 @@ final class MapCloseUp {
 	private MapCloseUp() {
 	}
 
-	static final Identifier ID = HellcraftMod.id("map_close_up");
 	/** The most pixels painted for one view (a view with more is painted a little coarser). */
 	private static final int MAX_PIXELS = 1_400_000;
 	/** How long the view must hold still before it is painted (ms), and how much is painted round it (each side). */
@@ -49,7 +45,7 @@ final class MapCloseUp {
 	@Nullable
 	private static Picture shown;
 	@Nullable
-	private static DynamicTexture texture;
+	private static CpuTexture texture;
 	@Nullable
 	private static Job job;
 	private static double lastX0;
@@ -136,10 +132,9 @@ final class MapCloseUp {
 	}
 
 	private static void upload(Picture p, int[] pixels) {
-		if (texture == null || texture.getPixels().getWidth() != p.w() || texture.getPixels().getHeight() != p.h()) {
+		if (texture == null || texture.width() != p.w() || texture.height() != p.h()) {
 			close();
-			texture = new DynamicTexture(() -> "Hellcraft map close-up", p.w(), p.h(), false);
-			Minecraft.getInstance().getTextureManager().register(ID, texture);
+			texture = new CpuTexture("Hellcraft map close-up", p.w(), p.h(), false);
 		}
 		NativeImage image = texture.getPixels();
 		for (int y = 0; y < p.h(); y++) {
@@ -151,6 +146,11 @@ final class MapCloseUp {
 		shown = p;
 	}
 
+	/** The sharp picture's texture (while {@link #frame} returns a picture). */
+	static CpuTexture texture() {
+		return texture;
+	}
+
 	/** True once a sharp picture is on show (for the tests). */
 	static boolean ready() {
 		return shown != null;
@@ -159,7 +159,7 @@ final class MapCloseUp {
 	/** The map has closed: the picture goes. */
 	static void close() {
 		if (texture != null) {
-			Minecraft.getInstance().getTextureManager().release(ID);
+			texture.close();
 			texture = null;
 		}
 		shown = null;

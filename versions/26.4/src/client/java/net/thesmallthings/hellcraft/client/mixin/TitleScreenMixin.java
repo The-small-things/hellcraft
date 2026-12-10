@@ -49,7 +49,7 @@ public abstract class TitleScreenMixin extends Screen {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void hellcraft$version(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void hellcraft$version(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		HellTitle.version(graphics, height, 1.0F);
 	}
 }

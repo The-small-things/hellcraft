@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.combat.anim;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
@@ -8,6 +7,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.thesmallthings.hellcraft.client.combat.HitFeel;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
+import net.thesmallthings.hellcraft.util.Maths;
 import org.joml.Quaternionf;
 
 /**

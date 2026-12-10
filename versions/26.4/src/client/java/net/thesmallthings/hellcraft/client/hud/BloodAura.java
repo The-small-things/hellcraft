@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.hud;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -12,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellWeapons;
+import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * A Blood Art ready to loose, shown where the weapon sits: while the blood charge is full (BloodClient), every hotbar slot

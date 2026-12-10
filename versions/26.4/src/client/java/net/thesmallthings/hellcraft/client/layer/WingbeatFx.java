@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.layer;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -12,6 +11,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * Lucifer's wingbeat as you feel it (hazard/Wingbeat): two great slow flaps and a far-off boom, the view shaking, and
@@ -47,10 +47,10 @@ public final class WingbeatFx implements HudElement {
 			return;
 		}
 		if (frost && (age == 0 || age == 14)) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(HellSounds.WINGBEAT_FLAP.value(), 0.45f, 0.85f + 0.15f * strength));
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(HellSounds.WINGBEAT_FLAP, 0.45f, 0.85f + 0.15f * strength));
 		}
 		if (age == 4) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(HellSounds.WINGBEAT_RUMBLE.value(), 0.3f, 0.85f + 0.15f * strength));
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(HellSounds.WINGBEAT_RUMBLE, 0.3f, 0.85f + 0.15f * strength));
 		}
 		if (++age > LENGTH) {
 			age = -1;

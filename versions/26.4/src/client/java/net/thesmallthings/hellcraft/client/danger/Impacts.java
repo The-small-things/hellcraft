@@ -1,6 +1,5 @@
 package net.thesmallthings.hellcraft.client.danger;
 
-import net.thesmallthings.hellcraft.util.Maths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -18,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.net.DangerPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * The moment a boss's blow lands (a danger mark fills, DangerMarks): the whole mark erupts in its colour, so a blow
