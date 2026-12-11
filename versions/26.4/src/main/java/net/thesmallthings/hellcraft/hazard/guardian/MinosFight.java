@@ -83,6 +83,8 @@ final class MinosFight extends GuardianFight {
 	private boolean enraged;
 	/** Until this tick he keeps the direction he chose (a telegraphed blow doesn't turn to follow you). */
 	private int lockedUntil;
+	/** Until this tick he is judging: nothing hurries him. */
+	private int judgingUntil;
 	private int staggerUntil = -1;
 	@Nullable
 	private UUID coiled;
@@ -233,6 +235,12 @@ final class MinosFight extends GuardianFight {
 			case "tail" -> MinosAnim.TAIL.ticks * 2 + 6;
 			default -> MinosAnim.SENTENCE.at("hit") + 4;
 		};
+	}
+
+	@Override
+	protected boolean holdsBack() {
+		// souls waiting to hear their verdict, or the tail going round: he judges before he hunts anyone down
+		return super.holdsBack() || tick < judgingUntil || (!toPronounce.isEmpty() && coiled == null);
 	}
 
 	@Override
@@ -487,6 +495,7 @@ final class MinosFight extends GuardianFight {
 		int length = turns * turn;
 		face(body, souls.get(0));
 		lockedUntil = tick + length + 10;
+		judgingUntil = tick + length + 30;
 		minos.warn(BossEntity.Warning.NONE);
 		shield(minos, length + 10);
 		say(souls.size() == 1 ? "Stand, " + souls.get(0).getGameProfile().name() + ". Confess thyself, and be judged." : "Stand, all of you. Be judged.");

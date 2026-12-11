@@ -155,6 +155,8 @@ public abstract class GuardianFight {
 	protected String lastAttack;
 	/** Fight ticks every fighter has kept beyond gapRange(); its gap-closer answers a retreat. */
 	private int farTicks;
+	/** Until this tick the next attack is held on purpose (an entrance, a stun, a speech): keeping away doesn't hurry it. */
+	private int holdUntil;
 	private boolean retreatTold;
 	/** The finishing blow: it has knelt (once a fight), and until spentUntil it waits for the last blow. */
 	private boolean knelt;
@@ -422,11 +424,21 @@ public abstract class GuardianFight {
 	/** The next attack comes in exactly this long (a string of charges cut short by a stun). */
 	protected void setNextAttack(int ticks) {
 		cooldown = ticks;
+		holdUntil = Math.max(holdUntil, tick + ticks);
 	}
 
 	/** Holds off the next attack for at least this long. */
 	protected void delayNextAttack(int ticks) {
 		cooldown = Math.max(cooldown, ticks);
+		holdUntil = Math.max(holdUntil, tick + ticks);
+	}
+
+	/**
+	 * Whether the fight is holding its next attack on purpose (its entrance, a stun, a judgement): while it is, a fighter
+	 * keeping away doesn't bring the gap-closer sooner. Fights add their own long moments.
+	 */
+	protected boolean holdsBack() {
+		return tick < holdUntil;
 	}
 
 	/** Makes the body unhurtable for a while (an entrance, a roar). */
@@ -484,6 +496,7 @@ public abstract class GuardianFight {
 			if (intro > 0) {
 				shield(body, intro);
 				cooldown = intro + 10;
+				holdUntil = tick + intro + 10;
 			}
 		} else {
 			model.attach(body, kind.model(), Math.max(kind.modelHeight, body.getBbHeight()));
@@ -621,7 +634,7 @@ public abstract class GuardianFight {
 			windUp(body);
 			int[] chosen = new int[1];
 			Link link = chain.poll();
-			String closer = link == null && farTicks >= FAR_TICKS ? gapCloser() : null;
+			String closer = link == null && farTicks >= FAR_TICKS && !holdsBack() ? gapCloser() : null;
 			LivingEntity nearest = nearest(body, targets);
 			telegraph(body, Danger.watch(() -> {
 				if (link != null) {
@@ -660,6 +673,9 @@ public abstract class GuardianFight {
 	private void watchRetreat(Mob body, List<LivingEntity> targets) {
 		if (targets.isEmpty() || gapCloser() == null) {
 			farTicks = 0;
+			return;
+		}
+		if (holdsBack()) {
 			return;
 		}
 		double range = gapRange();
