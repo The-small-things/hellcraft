@@ -4,15 +4,18 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
@@ -104,6 +107,19 @@ public final class LuciferManager {
 				Dialogue.status(sp, Component.literal(refusal).withStyle(ChatFormatting.AQUA));
 			}
 			return false;
+		});
+		// no towers or walls in the pit while he fights (2026-12-11: no camping on a perch out of his reach)
+		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+			if (world.isClientSide() || fight == null || !fight.underway() || player.isCreative() || !HellConfig.get().bossNoBuilding
+					|| !(player.getItemInHand(hand).getItem() instanceof BlockItem)
+					|| !LuciferArena.inside(hit.getBlockPos().getX() + 0.5, hit.getBlockPos().getZ() + 0.5)) {
+				return InteractionResult.PASS;
+			}
+			if (player instanceof ServerPlayer sp) {
+				Dialogue.status(sp, Component.literal("You can't build in Lucifer's pit while he fights.").withStyle(ChatFormatting.AQUA));
+				sp.containerMenu.sendAllDataToRemote();
+			}
+			return InteractionResult.FAIL;
 		});
 		// leftovers from a fight interrupted by a restart
 		// never more than one Lucifer: anything tagged as him that the current fight doesn't own goes

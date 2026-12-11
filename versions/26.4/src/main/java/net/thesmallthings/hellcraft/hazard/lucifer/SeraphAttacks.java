@@ -88,6 +88,7 @@ final class SeraphAttacks {
 	/** How often the stars come down on their own (fight ticks), before and after he snaps. */
 	private static final int STARS_EVERY = 800;
 	private static final int STARS_EVERY_ENRAGED = 600;
+	private static final int STARS_EVERY_DESPERATE = 400;
 
 	private final LuciferFight fight;
 	private final ServerLevel level;
@@ -144,6 +145,10 @@ final class SeraphAttacks {
 		int length = perform(attack, seraph, target);
 		double faster = Math.max(0.6, 1.0 - 0.12 * fight.tier());
 		int gap = string.isEmpty() ? (fight.enraged() ? 16 : 28) : (fight.enraged() ? 6 : 10);
+		if (fight.seraphDesperate()) {
+			// his last quarter: hardly a breath between strings
+			gap = gap * 2 / 3;
+		}
 		cooldown = length + (int) Math.round(gap * faster);
 	}
 
@@ -156,7 +161,7 @@ final class SeraphAttacks {
 		List<Attack[]> pool = new ArrayList<>();
 		boolean rage = fight.enraged();
 		if (fight.tick() >= nextStars) {
-			nextStars = fight.tick() + (rage ? STARS_EVERY_ENRAGED : STARS_EVERY);
+			nextStars = fight.tick() + (fight.seraphDesperate() ? STARS_EVERY_DESPERATE : rage ? STARS_EVERY_ENRAGED : STARS_EVERY);
 			string.add(Attack.STARS);
 			return;
 		}
@@ -640,6 +645,8 @@ final class SeraphAttacks {
 		flurrying = false;
 		counterUntil = -1;
 		string.clear();
+		// broken, his wrath goes out of him (BossBalance)
+		net.thesmallthings.hellcraft.hazard.BossBalance.calm(seraph);
 		seraph.warn(BossEntity.Warning.NONE);
 		seraph.play(FallenSeraphAnim.BROKEN);
 		posture.brokenFor(BROKEN_FOR);

@@ -134,6 +134,17 @@ final class PlutusFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 7 / 10, 25) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "Plutus strikes faster, and his gold falls twice as thick: more red circles round each of you. Gold you carry still makes it hurt more.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "MINE! All of it is MINE! Pape Satan, pape Satan aleppe!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
@@ -191,7 +202,7 @@ final class PlutusFight extends GuardianFight {
 		List<Vec3> marks = new ArrayList<>();
 		for (LivingEntity t : targets()) {
 			marks.add(t.position());
-			for (int k = 0; k < (enraged ? 2 : 1); k++) {
+			for (int k = 0; k < (desperate() ? 4 : enraged ? 2 : 1); k++) {
 				double x = t.getX() + (level.getRandom().nextDouble() - 0.5) * 9;
 				double z = t.getZ() + (level.getRandom().nextDouble() - 0.5) * 9;
 				marks.add(new Vec3(x, groundY(x, z), z));

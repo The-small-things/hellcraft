@@ -45,6 +45,7 @@ import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
 import net.thesmallthings.hellcraft.entity.boss.FallenSeraphEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.FallenSeraphAnim;
+import net.thesmallthings.hellcraft.hazard.BossBalance;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.BossRules;
 import net.thesmallthings.hellcraft.hazard.Danger;
@@ -93,6 +94,16 @@ public final class LuciferFight {
 	private static final int READY_ALL_IN = 100;
 	private static final int FAIL_AFTER_EMPTY_TICKS = 600;
 	private static final Identifier VETERAN_MODIFIER = HellcraftMod.id("veteran");
+	/** Fight ticks without a fighter's blow before his form heals back to the top of its notch. */
+	private static final int RECOVER_AFTER = 300;
+	/** Standing this many blocks above the pit's floor for PERCH_TICKS counts as camping on a perch: he drags you down. */
+	private static final int PERCH_HEIGHT = 6;
+	private static final int PERCH_TICKS = 60;
+	/** Stacks of wrath at which the fighters are told what it means. */
+	private static final int WRATH_TIP_AT = 3;
+	/** The traitors' health for one fighter, and how much more for each fighter beyond. */
+	private static final double TRAITOR_HEALTH = 50.0;
+	private static final double TRAITOR_HEALTH_EACH = 20.0;
 	/** Where the Seraph comes down: this far out from the centre, between the Emperor and the fighters. */
 	private static final double DESCENT = 22.0;
 	/** The Emperor faces east, the way the first road comes in. */
@@ -135,6 +146,18 @@ public final class LuciferFight {
 	private int missingTicks;
 	/** Until this fight tick, a shield block of the boss's blow staggers it (the white flash). */
 	private int parryUntil = -1;
+	/** The fight tick a fighter last hurt one of his forms: left alone long enough he heals to the top of his notch (BossBalance). */
+	private int lastBossHurt;
+	/** Judas, Brutus and Cassius, spat out of his mouths at two thirds and one third of the Emperor's health: while they live he can't be hurt. */
+	private final List<UUID> ward = new ArrayList<>();
+	private int wardsRaised;
+	private boolean wardUp;
+	/** His last quarter (the Seraph) and last fifth (the Emperor): told once each. */
+	private boolean seraphDesperateTold;
+	private boolean emperorDesperateTold;
+	private boolean wrathTold;
+	/** player -> fight ticks spent perched high above the pit's floor */
+	private final Map<UUID, Integer> perched = new HashMap<>();
 	@Nullable
 	private UUID seraphId;
 	@Nullable
@@ -179,6 +202,29 @@ public final class LuciferFight {
 
 	boolean done() {
 		return phase == Phase.DONE;
+	}
+
+	/** The Morning Star's last quarter: he barely pauses, and the stars fall more often. */
+	boolean seraphDesperate() {
+		FallenSeraphEntity s = seraph();
+		return phase == Phase.ENRAGED && s != null && s.getHealth() <= s.getMaxHealth() * 0.25f;
+	}
+
+	/** The Emperor's last fifth: he barely pauses and strings almost every blow. */
+	boolean emperorDesperate() {
+		EmperorEntity m = emperor();
+		return phase == Phase.TRUE_FORM && m != null && m.getHealth() <= m.getMaxHealth() * 0.2f;
+	}
+
+	/** While the pit is sealed and he fights: no building in it (LuciferManager). */
+	boolean underway() {
+		return phase != Phase.READY && phase != Phase.DONE && phase != Phase.FAILED && phase != Phase.DEFEAT;
+	}
+
+	/** Whether the traitors he spat out still stand (he can't be hurt meanwhile). */
+	boolean warded() {
+		ward.removeIf(id -> !(level.getEntity(id) instanceof LivingEntity t) || !t.isAlive());
+		return !ward.isEmpty();
 	}
 
 	String phaseName() {
@@ -337,7 +383,21 @@ public final class LuciferFight {
 			Dialogue.notice(p, Component.literal("The fight starts in 30 seconds, sooner once everyone is on the pit's floor. "
 					+ "Then the pit seals until it's over.").withStyle(ChatFormatting.GOLD));
 			Feedback.sound(p, HellSounds.LUCIFER_TOLL.value(), SoundSource.HOSTILE, 1.0f, 0.88f);
+			if (HellConfig.get().luciferMortalWeapons < 1.0 && !carriesHellWeapon(p)) {
+				Dialogue.notice(p, Component.literal("You carry no Hell weapon. Lucifer takes only " + Math.round(HellConfig.get().luciferMortalWeapons * 100)
+						+ "% of the damage of anything else: bring the Bloodletter, the Reaper of Minos or the Tithe Axe (a crafting table: a tool and Blood Fragments).")
+						.withStyle(ChatFormatting.RED));
+			}
 		}
+	}
+
+	private static boolean carriesHellWeapon(ServerPlayer p) {
+		for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+			if (BossBalance.hellWeapon(p.getInventory().getItem(i))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** One real tick of the ready check. */
@@ -544,6 +604,16 @@ public final class LuciferFight {
 		if (floor != null && tick % 10 == 0) {
 			LuciferArena.heal(level, floor);
 		}
+		if (fighting(phase) && tick % 10 == 0) {
+			watchPerches();
+		}
+		if (fighting(phase) && tick % 20 == 0 && tick - lastBossHurt > RECOVER_AFTER && !warded()) {
+			// left alone, his form heals back to the top of the notch it is in (never past it)
+			LivingEntity form = phase == Phase.TRUE_FORM ? emperor() : seraph();
+			if (form != null) {
+				BossBalance.recover(form);
+			}
+		}
 		switch (phase) {
 			case DUEL, ENRAGED -> {
 				FallenSeraphEntity seraph = seraph();
@@ -562,6 +632,11 @@ public final class LuciferFight {
 					beginEnrage();
 					return;
 				}
+				if (!seraphDesperateTold && seraphDesperate()) {
+					seraphDesperateTold = true;
+					say("I was the brightest of them all! I will NOT fall twice!");
+					tip("Last stand: the Morning Star barely pauses between strings now, and the stars fall more often. Parry and roll; don't trade blows.");
+				}
 				seraphAttacks.tick(seraph, targets());
 			}
 			case TRUE_FORM -> {
@@ -576,6 +651,26 @@ public final class LuciferFight {
 				missingTicks = 0;
 				if (checkForFailure()) {
 					return;
+				}
+				if (HellConfig.get().luciferTraitorWards && wardsRaised < 2 && !warded()
+						&& emperor.getHealth() <= emperor.getMaxHealth() * (1.0f - (wardsRaised + 1) / 3.0f)) {
+					raiseWard(emperor);
+				}
+				boolean sealed = warded();
+				if (wardUp && !sealed) {
+					wardBroken(emperor);
+				} else if (sealed && tick % 40 == 0) {
+					Component left = Component.literal("Lucifer is sealed in the ice: kill the traitors he spat out (" + ward.size() + " left) to hurt him again.")
+							.withStyle(ChatFormatting.AQUA);
+					for (ServerPlayer p : fighters()) {
+						Dialogue.status(p, left);
+					}
+				}
+				wardUp = sealed;
+				if (!emperorDesperateTold && emperorDesperate()) {
+					emperorDesperateTold = true;
+					say("Stay, then! Stay in the ice with me FOREVER!");
+					tip("Last stand: the Emperor barely pauses now and strings nearly every blow. Keep hitting his open hands and faces.");
 				}
 				emperorAttacks.tick(emperor, targets());
 			}
@@ -640,6 +735,7 @@ public final class LuciferFight {
 	private void setPhase(Phase next) {
 		phase = next;
 		phaseTick = 0;
+		lastBossHurt = tick;
 		HellcraftMod.LOGGER.info("Lucifer phase: {}{}", next, next == Phase.INTRO && tier() > 0 ? " (returning champions: " + veterans + ")" : "");
 		List<ServerPlayer> audience = audience();
 		switch (next) {
@@ -878,7 +974,7 @@ public final class LuciferFight {
 			return phase == Phase.DUEL || phase == Phase.ENRAGED;
 		}
 		if (entity.getUUID().equals(emperorId)) {
-			return phase == Phase.TRUE_FORM;
+			return phase == Phase.TRUE_FORM && !warded();
 		}
 		return true;
 	}
@@ -920,13 +1016,21 @@ public final class LuciferFight {
 							// a parry strikes back (once a tick: a weapon's parry has already countered)
 							net.thesmallthings.hellcraft.combat.Guard.counter(player, s, 0);
 						}
+						BossBalance.calm(s);
 						seraphAttacks.parried(s);
 					} else if (m != null && source.getEntity() == m) {
+						BossBalance.calm(m);
 						emperorAttacks.parried(m);
 					}
 				}
 			} else if (dealt > 0) {
 				hurt.onHurt(dealt / Math.max(1.0f, entity.getMaxHealth()));
+				Entity from = source.getEntity();
+				if (from != null && (from.getUUID().equals(seraphId) || from.getUUID().equals(emperorId)) && from instanceof LivingEntity form
+						&& BossBalance.landed(form) >= WRATH_TIP_AT && !wrathTold) {
+					wrathTold = true;
+					tip("Every blow Lucifer lands makes him angrier and his blows harder (the angry sparks). Block, parry or roll: a parry or a broken posture calms him.");
+				}
 			}
 			return;
 		}
@@ -934,6 +1038,7 @@ public final class LuciferFight {
 		if (!boss || !(source.getEntity() instanceof ServerPlayer player)) {
 			return;
 		}
+		lastBossHurt = tick;
 		boolean newcomer = !participants.containsKey(player.getUUID());
 		participants.merge(player.getUUID(), dealt, Float::sum);
 		if (styles.containsKey(player.getUUID())) {
@@ -1014,6 +1119,7 @@ public final class LuciferFight {
 			case ENRAGED -> beginTrueFormTransition();
 			case TRUE_FORM -> {
 				// killed the way nothing but a command can, so the test covers his real end
+				discardWard();
 				EmperorEntity m = emperor();
 				if (m != null) {
 					m.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
@@ -1139,6 +1245,7 @@ public final class LuciferFight {
 		emperor.setYHeadRot(EMPEROR_FACING);
 		emperor.addTag(LuciferManager.TAG);
 		emperor.addTag(BossRules.BODY_TAG);
+		emperor.addTag(BossBalance.FORGED_TAG);
 		emperor.setCustomName(Component.literal("Lucifer, Three-Faced Emperor").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
 		setBase(emperor, Attributes.MAX_HEALTH, HellConfig.get().luciferHealth);
 		emperor.setHealth(emperor.getMaxHealth());
@@ -1157,6 +1264,7 @@ public final class LuciferFight {
 		seraph.setYHeadRot(facing);
 		seraph.addTag(LuciferManager.TAG);
 		seraph.addTag(BossRules.BODY_TAG);
+		seraph.addTag(BossBalance.FORGED_TAG);
 		seraph.setCustomName(Component.literal("Lucifer").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 		setBase(seraph, Attributes.MAX_HEALTH, HellConfig.get().luciferAvatarHealth);
 		seraph.setHealth(seraph.getMaxHealth());
@@ -1198,7 +1306,14 @@ public final class LuciferFight {
 		styles.values().forEach(StyleMeter::finish);
 		discardStrays();
 		traitors.clear();
+		ward.clear();
 		owned.clear();
+		if (seraphId != null) {
+			BossBalance.forget(seraphId);
+		}
+		if (emperorId != null) {
+			BossBalance.forget(emperorId);
+		}
 		if (floor != null) {
 			LuciferArena.heal(level, floor);
 		}
@@ -1226,7 +1341,7 @@ public final class LuciferFight {
 				+ " trueForm=" + (emperor() != null ? "present" : emperorId == null ? "none" : "missing")
 				+ " awake=" + (emperor() != null && emperor().awake()) + " traitors=" + traitors.size() + " floor=" + floorY
 				+ (phase == Phase.TRUE_FORM ? " emperorHalved=" + emperorAttacks.halved() : "") + " participants=" + participants.size()
-				+ " champions=" + veterans;
+				+ " champions=" + veterans + " warded=" + warded() + " wards=" + wardsRaised;
 	}
 
 
@@ -1323,7 +1438,15 @@ public final class LuciferFight {
 		bar.setName(Component.literal(name + (tier() > 0 ? "  " + stars() : "")).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 	}
 
-	/** Each returning champion makes this form tougher (keeps its current health fraction). */
+	/** The fighters in the pit, for his health (at least one). */
+	private int partySize() {
+		return Math.max(1, participants.size());
+	}
+
+	/**
+	 * Each returning champion makes this form tougher, and so does every fighter beyond the first, as a guardian grows with
+	 * its crowd (GuardianFight.crowd; config luciferPartyHealth). Keeps its current health fraction.
+	 */
 	private void applyVeteranScaling(LivingEntity boss) {
 		AttributeInstance health = boss.getAttribute(Attributes.MAX_HEALTH);
 		if (health == null) {
@@ -1331,13 +1454,98 @@ public final class LuciferFight {
 		}
 		float fraction = boss.getHealth() / Math.max(1.0f, boss.getMaxHealth());
 		health.removeModifier(VETERAN_MODIFIER);
-		if (tier() > 0) {
-			health.addPermanentModifier(new AttributeModifier(VETERAN_MODIFIER, HellConfig.get().luciferVeteranHealthBonus * tier(),
-					AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		double bonus = HellConfig.get().luciferVeteranHealthBonus * tier()
+				+ (HellConfig.get().luciferPartyHealth ? net.thesmallthings.hellcraft.hazard.guardian.GuardianFight.crowd(partySize()) - 1.0 : 0.0);
+		if (bonus > 0) {
+			health.addPermanentModifier(new AttributeModifier(VETERAN_MODIFIER, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		}
 		boss.setHealth(Math.max(1.0f, boss.getMaxHealth() * fraction));
 		if (phase == Phase.DUEL || phase == Phase.ENRAGED) {
 			updateBarName(phase == Phase.ENRAGED ? "LUCIFER \u2014 The Morning Star" : "LUCIFER \u2014 The Fallen Seraph");
+		}
+	}
+
+	// ------------------------------------------------------------------ the traitors in his mouths (2026-12-11)
+
+	/**
+	 * At two thirds and at one third of his health the Emperor spits out the three he chews (Inferno XXXIV: Judas, Brutus and
+	 * Cassius): the ice closes over him and he can't be hurt until all three fall, though he fights on. (After the
+	 * Bosses of Mass Destruction's Obsidilith, whose runes must be broken, and the Masquerader, shielded while his guests live.)
+	 */
+	private void raiseWard(EmperorEntity emperor) {
+		wardsRaised++;
+		discardWard();
+		String[] names = {"Judas", "Brutus", "Cassius"};
+		double facing = Math.toRadians(emperor.getYRot() + 90.0f);
+		double health = TRAITOR_HEALTH + TRAITOR_HEALTH_EACH * (partySize() - 1);
+		for (int i = 0; i < names.length; i++) {
+			double a = facing + (i - 1) * 0.9;
+			double r = EmperorEntity.BODY_RADIUS + 9.0;
+			WitherSkeleton traitor = spawnTraitor(names[i], Math.cos(a) * r, Math.sin(a) * r);
+			setBase(traitor, Attributes.MAX_HEALTH, health);
+			traitor.setHealth(traitor.getMaxHealth());
+			traitor.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
+			traitors.add(traitor.getUUID());
+			ward.add(traitor.getUUID());
+		}
+		wardUp = true;
+		emperor.warn(BossEntity.Warning.NONE);
+		bar.setColor(BossEvent.BossBarColor.WHITE);
+		updateBarName("LUCIFER — Sealed in the Ice");
+		BossFx.send(level, ParticleTypes.SNOWFLAKE, emperor.getX(), emperor.getY() + 12, emperor.getZ(), 400, 6, 8, 6, 0.1);
+		level.playSound(null, emperor.blockPosition().above(12), HellSounds.EMPEROR_ROAR.value(), SoundSource.HOSTILE, 4.0f, 0.75f);
+		say(wardsRaised == 1 ? "Judas! Brutus! Cassius! Up, my faithful, and DEFEND your lord!" : "Again! Out of my mouths, betrayers, and betray THEM!");
+		LuciferDialogue.nameCard(audience(), "JUDAS · BRUTUS · CASSIUS", "the traitors he chews", ChatFormatting.GRAY);
+		tip("Lucifer spat out the three traitors and the ice seals him: he can't be hurt until Judas, Brutus and Cassius are dead. "
+				+ "Kill them (they glow) while you dodge his blows.");
+		HellcraftMod.LOGGER.info("Lucifer raises his traitors ({} of 2)", wardsRaised);
+	}
+
+	/** The last traitor fell: the ice breaks and he can be hurt again. */
+	private void wardBroken(EmperorEntity emperor) {
+		// no healing straight after: the notch clock starts again from the ice breaking
+		lastBossHurt = tick;
+		bar.setColor(BossEvent.BossBarColor.BLUE);
+		updateBarName("LUCIFER — The Three-Faced Emperor");
+		BossFx.send(level, ParticleTypes.ITEM_SNOWBALL, emperor.getX(), emperor.getY() + 10, emperor.getZ(), 300, 6, 6, 6, 0.3);
+		level.playSound(null, emperor.blockPosition().above(10), HellSounds.EMPEROR_ICE_BREAK.value(), SoundSource.HOSTILE, 4.0f, 0.9f);
+		say("Faithless... even now!");
+		tip("The traitors are dead and the ice has broken: Lucifer can be hurt again.");
+	}
+
+	private void discardWard() {
+		for (UUID id : ward) {
+			Entity t = level.getEntity(id);
+			if (t != null) {
+				t.discard();
+			}
+		}
+		ward.clear();
+	}
+
+	/** Anyone standing high over the pit's floor (a pillar, a tower) for three seconds is torn down onto the ice. */
+	private void watchPerches() {
+		if (!HellConfig.get().bossPullsArchers) {
+			return;
+		}
+		for (ServerPlayer p : fighters()) {
+			if (p.isCreative() || p.getY() < floorY + PERCH_HEIGHT) {
+				perched.remove(p.getUUID());
+				continue;
+			}
+			int ticks = perched.merge(p.getUUID(), 10, Integer::sum);
+			if (ticks == 10) {
+				Dialogue.status(p, Component.literal("You're too high up: come down onto the ice, or Lucifer will tear you down.").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+			} else if (ticks >= PERCH_TICKS) {
+				perched.remove(p.getUUID());
+				Vec3 to = clampToRing(onFloor(p.getX(), p.getZ()));
+				Vec3 floorAt = onFloor(to.x, to.z);
+				BossFx.send(level, ParticleTypes.SNOWFLAKE, p.getX(), p.getY() + 1, p.getZ(), 40, 0.5, 1, 0.5, 0.1);
+				p.teleportTo(floorAt.x, floorAt.y, floorAt.z);
+				p.resetFallDistance();
+				p.hurtServer(level, Danger.unblockable(level, emperor() != null && phase == Phase.TRUE_FORM ? emperor() : seraph()), 4.0f);
+				Dialogue.status(p, Component.literal("Lucifer tore you down onto the ice. Fight him there!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+			}
 		}
 	}
 

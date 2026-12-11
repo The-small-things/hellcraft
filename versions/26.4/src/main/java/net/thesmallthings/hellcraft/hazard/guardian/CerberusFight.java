@@ -70,6 +70,8 @@ final class CerberusFight extends GuardianFight {
 	private static final int CHARGE_WARN = 22;
 	/** He stalks his prey until it is this close. */
 	private static final double CLOSE = 5.0;
+	/** The share of his health each blow he lands heals in his last stand. */
+	private static final float DEVOUR = 0.02f;
 
 	private int cycle;
 	private boolean enraged;
@@ -154,6 +156,25 @@ final class CerberusFight extends GuardianFight {
 		}
 		int cooldown = perform(attack, body, nearest == null ? targets.get(0) : nearest);
 		return enraged ? Math.max(cooldown * 7 / 10, 25) : cooldown;
+	}
+
+	/** Gluttony: in his last stand every blow he lands feeds him. */
+	@Override
+	protected void onLanded(Mob body, ServerPlayer victim, float dealt) {
+		if (desperate() && dealt > 0) {
+			body.heal(body.getMaxHealth() * DEVOUR);
+			BossFx.send(level, ParticleTypes.HEART, body.getX(), body.getY() + body.getBbHeight(), body.getZ(), 4, 1.0, 0.5, 1.0, 0.0);
+		}
+	}
+
+	@Override
+	protected String lastStandTip() {
+		return "Cerberus bites faster, and he devours: every blow he lands heals him. Block his bites (white) and keep out of the red.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "More... MORE! I will gorge on you all!";
 	}
 
 	@Override

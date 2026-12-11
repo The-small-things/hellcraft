@@ -207,13 +207,13 @@ final class EmperorAttacks {
 			return;
 		}
 		Attack attack = string.isEmpty() ? choose(emperor) : string.poll();
-		if (string.isEmpty() && halved && (attack == Attack.SLAM || attack == Attack.SWAT) && level.getRandom().nextFloat() < 0.5f) {
+		if (string.isEmpty() && halved && (attack == Attack.SLAM || attack == Attack.SWAT) && level.getRandom().nextFloat() < (fight.emperorDesperate() ? 0.85f : 0.5f)) {
 			// after half health he strings blows together: the other hand, or a bite
 			string.add(level.getRandom().nextBoolean() ? Attack.SWAT : Attack.BITE);
 		}
 		int length = strike(attack, emperor, prey);
 		double faster = Math.max(0.6, 1.0 - 0.12 * fight.tier());
-		cooldown = (int) Math.round((string.isEmpty() ? (halved ? 14 : 22) : 2) * faster);
+		cooldown = (int) Math.round((string.isEmpty() ? (fight.emperorDesperate() ? 9 : halved ? 14 : 22) : 2) * faster);
 		busyUntil = fight.tick() + (string.isEmpty() ? length : Math.max(20, length * 5 / 6));
 		// the next blow goes to someone else as often as not
 		prey = level.getRandom().nextBoolean() ? null : prey;
@@ -962,6 +962,8 @@ final class EmperorAttacks {
 		epoch++;
 		string.clear();
 		swatting = false;
+		// slumped, his wrath goes out of him (BossBalance)
+		net.thesmallthings.hellcraft.hazard.BossBalance.calm(emperor);
 		EmperorAnim a = EmperorAnim.SLUMP;
 		emperor.warn(BossEntity.Warning.NONE);
 		emperor.play(a);

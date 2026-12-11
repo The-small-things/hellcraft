@@ -165,6 +165,17 @@ final class FarinataFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "Farinata commands faster, and his tombs blast three rounds instead of two: keep crossing between the red circles.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "Who were thine ancestors? Burn, all of you, as I burn!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
@@ -217,7 +228,7 @@ final class FarinataFight extends GuardianFight {
 		tip("The tombs round him will blast where the red circles are: keep clear of them!");
 		List<int[]> waves = pattern(pattern++ % 3);
 		int t = fire;
-		for (int round = 0; round < (enraged ? 2 : 1); round++) {
+		for (int round = 0; round < (desperate() ? 3 : enraged ? 2 : 1); round++) {
 			for (int[] wave : waves) {
 				blast(body, wave, t);
 				t += 24;

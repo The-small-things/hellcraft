@@ -169,6 +169,17 @@ final class GeryonFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "Geryon strikes faster, and makes four false faces instead of two: more purple lines to step off. Hit a false one and it pops.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "An honest face, a serpent's heart... which of us is real? ALL of us!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
@@ -225,12 +236,13 @@ final class GeryonFight extends GuardianFight {
 		tip("False Geryons! All of them dive along the purple lines: get off them. Hit a false one and it pops.");
 		schedule(split, () -> {
 			Vec3 c = centre();
-			for (int i = 0; i < 2; i++) {
+			double[] sides = desperate() ? new double[]{2.1, -2.1, 1.05, -1.05} : new double[]{2.1, -2.1};
+			for (double side : sides) {
 				GeryonEntity copy = HellEntities.GERYON.create(level, EntitySpawnReason.EVENT);
 				if (copy == null) {
 					continue;
 				}
-				double a = Danger.facing(body) + (i == 0 ? 2.1 : -2.1);
+				double a = Danger.facing(body) + side;
 				copy.snapTo(c.x + Math.cos(a) * SWIM, body.getY(), c.z + Math.sin(a) * SWIM, body.getYRot(), 0);
 				copy.makeFalse();
 				copy.addTag(TAG);

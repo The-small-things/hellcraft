@@ -162,6 +162,17 @@ final class VulcanFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "Vulcan hammers faster, and the forge's seams burst more often: watch the floor for their lines.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "The forge runs hot! I will beat you flat on my anvil!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
@@ -406,7 +417,7 @@ final class VulcanFight extends GuardianFight {
 		}
 		// in his rage the seams burst every so often, between his blows
 		if (enraged && nextSeams >= 0 && tick >= nextSeams && staggerUntil < 0 && tick >= lockedUntil) {
-			nextSeams = tick + 260;
+			nextSeams = tick + (desperate() ? 160 : 260);
 			telegraph(body, Danger.watch(() -> seams(body)));
 		}
 		if (tick >= lockedUntil && staggerUntil < 0) {

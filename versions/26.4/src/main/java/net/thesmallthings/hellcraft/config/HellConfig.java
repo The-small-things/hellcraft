@@ -16,7 +16,7 @@ public class HellConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static HellConfig instance = new HellConfig();
 	/** Bumped when default balance values change; see {@link #migrate()}. */
-	private static final int CURRENT_VERSION = 6;
+	private static final int CURRENT_VERSION = 7;
 
 	/** Which defaults this file was written with (0: before versioning). Don't edit. */
 	public int configVersion;
@@ -111,10 +111,18 @@ public class HellConfig {
 	public int luciferCooldownMinutes = 120;
 	/** Minutes before he returns after everyone in the arena died or fled. */
 	public int luciferRetryMinutes = 5;
-	/** Health of his first form (the fallen seraph). */
-	public double luciferAvatarHealth = 500;
-	/** Health of his true, three-faced form. */
-	public double luciferHealth = 600;
+	/** Health of his first form (the fallen seraph), for one fighter (more fighters: luciferPartyHealth). */
+	public double luciferAvatarHealth = 700;
+	/** Health of his true, three-faced form, for one fighter. */
+	public double luciferHealth = 900;
+	/** Lucifer's health grows with the fighters in the pit, as a guardian's does (half again each for the second to fourth...). Off: the same for any party. */
+	public boolean luciferPartyHealth = true;
+	/** The share of a blow Lucifer, Vulcan and the Seraph take from anything but a Hell weapon (Bloodletter, Reaper, Tithe Axe). 1.0 = no difference. */
+	public double luciferMortalWeapons = 0.5;
+	/** How much more of Lucifer's blows gets through armour with no toughness (iron and weaker): 0.4 = up to 40% more. 0 = off. */
+	public double luciferArmourPierce = 0.4;
+	/** Lucifer spits out Judas, Brutus and Cassius at two thirds and one third of his true form's health; he can't be hurt until they fall. */
+	public boolean luciferTraitorWards = true;
 	/** Extra heart capacity granted by each Lucifer's Bane consumed (they stack). */
 	public int luciferMaxHeartBonus = 2;
 	/** Per returning champion in the fight: extra boss health (0.35 = +35%). */
@@ -158,12 +166,22 @@ public class HellConfig {
 	 * same share of your health at 40 hearts as at 10 (4x the damage), 0.5 (the default) 2.5x, 0 turns it off.
 	 */
 	public double bossHeartScaling = 0.5;
+	/** Wrath: every blow a boss lands makes its next ones harder (bossWrathPerHit a stack, up to bossWrathMax); a parry or broken posture calms it. */
+	public boolean bossWrath = true;
+	public double bossWrathPerHit = 0.05;
+	public int bossWrathMax = 6;
+	/** Left alone a while, a boss heals, but only back to the top of the tenth of its health bar it is in. */
+	public boolean bossNotches = true;
+	/** The most damage one blow can do to a boss (no skipping a fight with one mace drop). 0 = no cap. */
+	public double bossHitCap = 30.0;
+	/** Below a quarter of their health the guardians make a last stand: faster, each with a blow of its own (GuardianFight.lastStand). */
+	public boolean bossLastStand = true;
 	/**
 	 * How fast the guardians fight, 0.2 to 1.0 (1.0: as made). Lower gives more time to read each blow: every
 	 * wind-up, warning, parry window and pause between attacks lasts 1/bossTempo as long, and their animations slow to
 	 * match. Their walking speed doesn't change.
 	 */
-	public double bossTempo = 0.6;
+	public double bossTempo = 0.7;
 	// --- Style ranks (hazard/StyleMeter, hazard/RankBonus): what a high rank is worth while you hold it in a boss fight
 	/** From S up, every style rank makes the fighter a little faster, quicker to swing and longer in reach. Off: ranks only score. */
 	public boolean styleRankBonuses = true;
@@ -213,7 +231,7 @@ public class HellConfig {
 	public int heavyCost = 22;
 
 	/** The share of their damage Lucifer's forms and attacks do (1.0 = full). */
-	public double luciferDamage = 0.9;
+	public double luciferDamage = 1.0;
 	/**
 	 * How fast Lucifer's fight runs, as bossTempo does for the guardians (1.0 = full speed): his own, since the last
 	 * fight should be the hardest (playtest: at the guardians' tempo he was slow and easy to read).
@@ -531,6 +549,13 @@ public class HellConfig {
 		bossHeartScaling = Math.max(0.0, bossHeartScaling);
 		bossTempo = Math.max(0.2, Math.min(1.0, bossTempo));
 		luciferDamage = Math.max(0.0, luciferDamage);
+		luciferMortalWeapons = Math.max(0.0, Math.min(1.0, luciferMortalWeapons));
+		luciferArmourPierce = Math.max(0.0, luciferArmourPierce);
+		bossWrathPerHit = Math.max(0.0, bossWrathPerHit);
+		bossWrathMax = Math.max(0, bossWrathMax);
+		bossHitCap = Math.max(0.0, bossHitCap);
+		luciferAvatarHealth = Math.max(1.0, luciferAvatarHealth);
+		luciferHealth = Math.max(1.0, luciferHealth);
 		luciferTempo = Math.max(0.2, Math.min(1.0, luciferTempo));
 		wingbeatMinutes = Math.max(0.0, wingbeatMinutes);
 		bossProjectileDamage = Math.max(0.0, Math.min(1.0, bossProjectileDamage));
@@ -572,6 +597,13 @@ public class HellConfig {
 		if (configVersion < 6) {
 			// playtest: Virgil talked too much; his lessons come half as often
 			lessonSeconds = (int) moved(lessonSeconds, 60, 120);
+		}
+		if (configVersion < 7) {
+			// playtest: Lucifer fell to half health against iron armour and tools; the guardians were slow to read
+			luciferAvatarHealth = moved(luciferAvatarHealth, 500, 700);
+			luciferHealth = moved(luciferHealth, 600, 900);
+			luciferDamage = moved(luciferDamage, 0.9, 1.0);
+			bossTempo = moved(bossTempo, 0.6, 0.7);
 		}
 		if (configVersion < CURRENT_VERSION) {
 			HellcraftMod.LOGGER.info("Hellcraft config updated from version {} to {}", configVersion, CURRENT_VERSION);

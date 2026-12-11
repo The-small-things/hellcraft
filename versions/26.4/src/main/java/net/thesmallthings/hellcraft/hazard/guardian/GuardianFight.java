@@ -37,6 +37,7 @@ import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.CutsceneManager;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
+import net.thesmallthings.hellcraft.hazard.BossBalance;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.BossModel;
 import net.thesmallthings.hellcraft.hazard.BossRules;
@@ -83,6 +84,12 @@ public abstract class GuardianFight {
 	private static final double ARCHER_RANGE = 8.0;
 	/** Standing this many blocks above the guardian counts as a perch. */
 	private static final double PERCH_HEIGHT = 6.0;
+	/** Fight ticks without a fighter's blow before the body starts to heal back to the top of its notch. */
+	private static final int RECOVER_AFTER = 200;
+	/** The share of its health at which it makes its last stand. */
+	private static final float LAST_STAND = 0.25f;
+	/** Stacks of wrath at which the fighters are told what it means. */
+	private static final int WRATH_TIP_AT = 3;
 
 	protected final ServerLevel level;
 	protected final Guardian kind;
@@ -117,6 +124,11 @@ public abstract class GuardianFight {
 	protected boolean unbound;
 	/** Set before start() to wake it Unbound whoever is in the lair (the summon command, for tests). */
 	boolean forceUnbound;
+	/** The fight tick a fighter last hurt the body: left alone long enough, it heals back to the top of its notch (BossBalance). */
+	private int lastHurt;
+	/** Below a quarter of its health: its last stand (faster, and a blow of its own). */
+	private boolean desperate;
+	private boolean wrathTold;
 	/** player -> ticks spent perched high above the guardian */
 	private final Map<UUID, Integer> perched = new HashMap<>();
 	/** player -> tick before which they aren't told again that they're out of reach */
@@ -162,6 +174,24 @@ public abstract class GuardianFight {
 	/** A guardian that flies (Geryon) is fair game for arrows: full projectile damage, no pull, no perch rule. */
 	protected boolean flies() {
 		return false;
+	}
+
+	/** True once it has made its last stand (below a quarter of its health). */
+	protected boolean desperate() {
+		return desperate;
+	}
+
+	/**
+	 * What its last stand brings, said plainly to everyone in the lair as it begins (each guardian has its own; the blows
+	 * themselves change in its fight where desperate() is asked).
+	 */
+	protected String lastStandTip() {
+		return kind.title + " fights in desperation: it attacks faster.";
+	}
+
+	/** Its words as the last stand begins. */
+	protected String lastStandLine() {
+		return "Not yet... NOT YET!";
 	}
 
 	/** The fight's second phase (each guardian's rage at half health): its second track. */
@@ -233,6 +263,10 @@ public abstract class GuardianFight {
 		body.setCustomName(Component.literal(unbound ? kind.title + " Unbound" : kind.title).withStyle(unbound ? ChatFormatting.DARK_RED : kind.color, ChatFormatting.BOLD));
 		if (unbound) {
 			body.addTag(BossRules.UNBOUND_TAG);
+		}
+		if (kind == Guardian.VULCAN || kind == Guardian.SERAPH) {
+			// the bosses after Lucifer's pit (by the journey) take full damage only from Hell weapons
+			body.addTag(BossBalance.FORGED_TAG);
 		}
 		body.setCustomNameVisible(true);
 		body.setPersistenceRequired();
@@ -336,6 +370,12 @@ public abstract class GuardianFight {
 		missingTicks = 0;
 		if (tick % 20 == 0) {
 			gather(body);
+			if (tick - lastHurt > RECOVER_AFTER) {
+				BossBalance.recover(body);
+			}
+		}
+		if (!desperate && HellConfig.get().bossLastStand && body.getHealth() <= body.getMaxHealth() * LAST_STAND) {
+			beginLastStand(body);
 		}
 		List<ServerPlayer> watchers = audience();
 		model.tick(watchers);
@@ -373,6 +413,9 @@ public abstract class GuardianFight {
 			int[] chosen = new int[1];
 			telegraph(body, Danger.watch(() -> chosen[0] = nextAttack(body, targets)));
 			int next = chosen[0];
+			if (desperate) {
+				next = next * 4 / 5;
+			}
 			cooldown = Math.max(20, unbound ? (int) (next * 0.8) : next);
 		}
 	}
@@ -465,17 +508,25 @@ public abstract class GuardianFight {
 				if (tick <= parryUntil && source.getEntity().getUUID().equals(bodyId) && entity instanceof ServerPlayer player && body() != null) {
 					parryUntil = -1;
 					Cue.PARRY.play(level, player.getX(), player.getEyeY(), player.getZ(), 1.4f, 0.9f);
-					// a parry strikes back (once a tick: a weapon's parry has already countered)
+					// a parry strikes back (once a tick: a weapon's parry has already countered), and calms its wrath
 					Guard.counter(player, body(), 0);
+					BossBalance.calm(body());
 					onParried(body(), player);
 				}
 			} else if (dealt > 0) {
 				hurt.onHurt(dealt / Math.max(1.0f, entity.getMaxHealth()));
+				Mob body = body();
+				if (body != null && source.getEntity() == body && entity instanceof ServerPlayer) {
+					landed(body, (ServerPlayer) entity, dealt);
+				}
 			}
 			return;
 		}
 		if (!entity.getUUID().equals(bodyId)) {
 			return;
+		}
+		if (source.getEntity() instanceof Player) {
+			lastHurt = tick;
 		}
 		onHurt(dealt);
 		if (!(entity instanceof BossEntity)) {
@@ -489,6 +540,33 @@ public abstract class GuardianFight {
 			nextPull = tick + 160;
 			pullIn(archer);
 		}
+	}
+
+	/** One of the body's blows landed on a fighter: its wrath grows (BossBalance), and some guardians feed on it. */
+	private void landed(Mob body, ServerPlayer victim, float dealt) {
+		int stacks = BossBalance.landed(body);
+		if (stacks >= WRATH_TIP_AT && !wrathTold) {
+			wrathTold = true;
+			tip("Every blow " + kind.title + " lands makes it angrier and its blows harder (see the angry sparks). Block, parry or roll: a parry calms it at once.");
+		}
+		onLanded(body, victim, dealt);
+	}
+
+	/** A guardian's own answer to landing a blow (Cerberus feeds on it in his last stand). */
+	protected void onLanded(Mob body, ServerPlayer victim, float dealt) {
+	}
+
+	/** Below a quarter of its health: faster, louder, and its own blow (each fight asks desperate()). */
+	private void beginLastStand(Mob body) {
+		desperate = true;
+		level.playSound(null, body.blockPosition(), HellSounds.BOSS_AWAKEN.value(), SoundSource.HOSTILE, 2.5f, 0.8f);
+		BossFx.send(level, ParticleTypes.FLAME, body.getX(), body.getY() + body.getBbHeight() * 0.6, body.getZ(), 120, 1.5, 1.5, 1.5, 0.08);
+		ringParticles(ParticleTypes.SOUL_FIRE_FLAME, body.position(), 4.0, 32);
+		say(lastStandLine());
+		for (ServerPlayer p : audience()) {
+			Dialogue.notice(p, Component.literal("Last stand! " + lastStandTip()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+		}
+		HellcraftMod.LOGGER.info("Guardian {} makes its last stand", kind.id());
 	}
 
 	/** An archer keeping their distance is dragged in, a second after a warning. */
@@ -671,6 +749,9 @@ public abstract class GuardianFight {
 		done = true;
 		scheduled.clear();
 		theme.stopAll();
+		if (bodyId != null) {
+			BossBalance.forget(bodyId);
+		}
 		bar.removeAllPlayers();
 		styles.values().forEach(StyleMeter::finish);
 		model.clear();
@@ -737,7 +818,7 @@ public abstract class GuardianFight {
 	 * a third for the fifth to eighth, a quarter for every one after (3.7: a crowd of twenty no longer makes it ten times
 	 * as tough, and a guardian beaten by one soul isn't a sponge for the next).
 	 */
-	static double crowd(int n) {
+	public static double crowd(int n) {
 		double m = 1.0;
 		for (int i = 2; i <= n; i++) {
 			m += i <= 4 ? 0.5 : i <= 8 ? 0.35 : 0.25;

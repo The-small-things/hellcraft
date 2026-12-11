@@ -372,6 +372,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   farm=$(rcon "hellcraft farm test" || true)
   echo "$farm"
   echo "$farm" | grep -q "Farm decay test OK" || { echo "The blood farming decay is wrong"; exit 1; }
+  # the boss rules (2026-12-11): notches, hellfire through iron, wrath, the hit cap, Lucifer's party health
+  balance=$(rcon "hellcraft balance test" || true)
+  echo "$balance"
+  echo "$balance" | grep -q "Boss balance test OK" || { echo "The boss balance rules are wrong"; exit 1; }
   # bosses' hit boxes beyond their main one (Cerberus's heads, Geryon's and Minos's tails): they follow the model and pass blows on
   hitbox=$(rcon "hellcraft hitbox test" || true)
   echo "$hitbox"
@@ -733,6 +737,20 @@ sleep 2
 healed=$(rcon "execute unless block 20 $((floor - 1)) 0 minecraft:air" || true)
 echo "Pit floor healed: $healed"
 echo "$healed" | grep -q "Test passed" || { echo "The pit floor did not heal"; exit 1; }
+# at two thirds of his health he spits out Judas, Brutus and Cassius and can't be hurt until they fall
+rcon "damage @e[type=hellcraft:emperor,tag=hellcraft_lucifer,limit=1] 400 minecraft:generic_kill" || true
+sleep 3
+status=$(rcon "hellcraft lucifer status")
+echo "$status"
+echo "$status" | grep -q "warded=true" || { echo "The Emperor raised no traitors at two thirds of his health"; exit 1; }
+traitors=$(rcon "execute if entity @e[type=minecraft:wither_skeleton,tag=hellcraft_lucifer,name=Judas]" || true)
+echo "Judas out of his mouth: $traitors"
+echo "$traitors" | grep -q "Test passed" || { echo "Judas did not come out"; exit 1; }
+rcon "kill @e[type=minecraft:wither_skeleton,tag=hellcraft_lucifer]" > /dev/null
+sleep 3
+status=$(rcon "hellcraft lucifer status")
+echo "$status"
+echo "$status" | grep -q "warded=false" || { echo "The Emperor stayed sealed after his traitors died"; exit 1; }
 rcon "hellcraft lucifer skip"   # -> defeat: he freezes, the climb out
 sleep 20
 leftover=$(rcon "execute if entity @e[tag=hellcraft_lucifer]" || true)

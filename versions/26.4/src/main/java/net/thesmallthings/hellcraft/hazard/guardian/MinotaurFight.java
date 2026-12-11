@@ -138,11 +138,22 @@ final class MinotaurFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "The Minotaur strikes faster, and charges three times in a row: keep stepping off the red lines.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "HRRAAAGH! Theseus is not here to save you!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "gore" -> gore(body, target);
-			case "charge" -> charge(body, target, enraged);
+			case "charge" -> charge(body, target, desperate() ? 2 : enraged ? 1 : 0);
 			case "stomp" -> stomp(body);
 			case "frenzy" -> frenzy(body);
 			default -> -1;
@@ -180,7 +191,7 @@ final class MinotaurFight extends GuardianFight {
 	}
 
 	/** The Charge: a red line, then he charges along it (twice in his fury). */
-	private int charge(Mob body, LivingEntity target, boolean again) {
+	private int charge(Mob body, LivingEntity target, int again) {
 		MinotaurEntity minotaur = minotaur(body);
 		stop(body);
 		face(body, target);
@@ -198,16 +209,16 @@ final class MinotaurFight extends GuardianFight {
 			chargeUntil = tick + 20;
 			trampled.clear();
 		});
-		if (again) {
-			// in his fury he turns at the end of it and comes again
+		if (again > 0) {
+			// in his fury he turns at the end of it and comes again (in his last stand, twice)
 			schedule(go + 26, () -> {
 				LivingEntity next = nearest(body, targets());
 				if (next != null && staggerUntil < 0) {
-					charge(body, next, false);
+					charge(body, next, again - 1);
 				}
 			});
 		}
-		return go + (again ? 70 : 40);
+		return go + 40 + again * (go + 30);
 	}
 
 	/** The Stomp: a red circle round him. Get away from him before his hoof comes down. */

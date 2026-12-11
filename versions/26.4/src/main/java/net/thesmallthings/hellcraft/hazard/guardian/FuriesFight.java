@@ -170,6 +170,17 @@ final class FuriesFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 7 / 10, 20) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "The Furies strike faster, and Medusa opens her eyes more often: look away from her whenever they glow.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "Medusa! Look on them, sister! Turn them all to stone!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
@@ -452,6 +463,10 @@ final class FuriesFight extends GuardianFight {
 				petrify(m);
 			} else if (tick >= nextGaze) {
 				gaze(m);
+				if (desperate()) {
+					// their last stand: Medusa looks again sooner
+					nextGaze = tick + GAZE_EVERY * 3 / 5;
+				}
 			}
 		}
 	}

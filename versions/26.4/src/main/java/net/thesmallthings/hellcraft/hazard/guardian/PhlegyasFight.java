@@ -126,11 +126,23 @@ final class PhlegyasFight extends GuardianFight {
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		LivingEntity nearest = nearest(body, targets);
-		String[] order = enraged ? new String[]{"oar", "hands", "sweep", "grab", "hands", "wave"} : new String[]{"oar", "sweep", "grab", "oar", "wave"};
+		String[] order = desperate() ? new String[]{"oar", "hands", "grab", "hands", "sweep", "hands"}
+				: enraged ? new String[]{"oar", "hands", "sweep", "grab", "hands", "wave"} : new String[]{"oar", "sweep", "grab", "oar", "wave"};
 		String attack = order[cycle++ % order.length];
 		LivingEntity target = attack.equals("grab") ? targets.get(level.getRandom().nextInt(targets.size())) : nearest;
 		int cooldown = perform(attack, body, target == null ? targets.get(0) : target);
 		return enraged ? Math.max(cooldown * 7 / 10, 25) : cooldown;
+	}
+
+
+	@Override
+	protected String lastStandTip() {
+		return "Phlegyas rows faster, and the sullen rise again and again: hands come up through the red circles every other blow.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "Rise, all ye sullen! Drag them into the mire!";
 	}
 
 	@Override

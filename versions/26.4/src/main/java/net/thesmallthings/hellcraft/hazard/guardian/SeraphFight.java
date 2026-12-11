@@ -158,6 +158,17 @@ final class SeraphFight extends GuardianFight {
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
 	}
 
+
+	@Override
+	protected String lastStandTip() {
+		return "The Seraph burns faster, and the heavens turn more often. Only Hell weapons wound it fully.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "Holy, holy, holy! The last trial is fire!";
+	}
+
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
@@ -366,7 +377,7 @@ final class SeraphFight extends GuardianFight {
 			setBase(body, Attributes.ARMOR, 10.0);
 		}
 		if (enraged && nextTurn >= 0 && tick >= nextTurn && tick >= lockedUntil && staggerUntil < 0) {
-			nextTurn = tick + 280;
+			nextTurn = tick + (desperate() ? 180 : 280);
 			delayNextAttack(SeraphAnim.TURNING.ticks + 10);
 			turning(body);
 		}

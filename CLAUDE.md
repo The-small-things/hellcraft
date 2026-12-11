@@ -389,6 +389,15 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   bones from one animation, the rest from another, shifted; events merged, names never clash). The Emperor's two-at-once blows
   (`CLAP_WINGS`, `SLAM_WINGS`, `SLAM_WEEP`, `BITE_SLAM`: `twoAtOnce` runs both blows, each timed by its own events through `use`), and
   `tell`/`drawIn` stream particles from the bone about to strike (`EmperorEntity.bone`, wings too: `RIGHT_WING`, `LEFT_WING`).
+- Boss balance (3.7, 2026-12-11, after Lucifer fell to half health against iron; research and per-boss table in `docs/BOSS_BALANCE.md`):
+  `hazard/BossBalance` (wrath stacks per boss UUID: `landed` from the fights' afterDamage when the body's blow lands, `calm` on a parry or broken
+  posture, `wrath()` multiplies in `BossRules.adjust`; `recover` heals to the top of the current tenth (`notchTop`) when nobody has hurt it for
+  `RECOVER_AFTER`; `playerBlow` = `FORGED_TAG` bodies (Lucifer's forms, Vulcan, the Seraph) take `luciferMortalWeapons` from anything but a Hell
+  weapon, then `bossHitCap`; `hellfire` = Lucifer's blows x`pierce(toughness)`; `/hellcraft balance test`, smoke test). `GuardianFight`: `desperate()`
+  below `LAST_STAND` 0.25 (`beginLastStand`, cooldowns x0.8, `lastStandTip`/`lastStandLine` per fight, `onLanded` hook: Cerberus heals). `LuciferFight`:
+  health x `GuardianFight.crowd(partySize())` in `applyVeteranScaling`; traitor wards (`raiseWard` at 2/3 and 1/3, `warded()` blocks `allowDamage`,
+  status `warded=`/`wards=`; smoke test damages him 400 and kills the traitors); `seraphDesperate`/`emperorDesperate`; `watchPerches`; no building in
+  the pit (`LuciferManager`, `underway()`). Config version 7 (health 700/900, `luciferDamage` 1.0, `bossTempo` 0.7).
 - 3.1: the Journal as an open book (client `nav/JournalScreen`: contents on the left page in sections with a ribbon on the
   open page, the page on the right, Back/Next and arrow keys; every page has item pictures, `nav/JournalIcons`, by Guide title
   or Codex id: an icon in the contents and a plate of them under the title) and the Map of Hell on parchment (`MapPainter`

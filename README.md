@@ -446,7 +446,7 @@ Eight of Dante's monsters wait in lairs ringed with soul-fire braziers, each wel
 
 **Antaeus (3.0).** The unchained giant stands in the ice of Cocytus at the foot of the Well of Giants, his hand resting on the rim of a cleft worn in the cliff. Wait on the crying obsidian at the brink by his hand: he lifts you, bends, and sets you down on the ice. To go back up, wait on the crying obsidian beside his hand down on the ice. Nobody in his hand can be hurt.
 
-**Time to react (3.0).** The guardians fight at 60% of their old pace (`bossTempo`): every wind-up, warning on the ground, white parry window and pause between blows lasts longer, and their animations slow to match, so there is time to see a blow coming and get out of the way or raise your shield. The flyers come down to be hit: Geryon sinks to just above the ground after each attack, and a Fury lands where her talons strike and stays down a moment. Lucifer, the last fight, runs at full speed (`luciferTempo`, 1.0) and hits for 90% (`luciferDamage`). **Late blocks count (playtest):** against a boss or one of Hell's monsters a shield blocks the moment it's raised (vanilla only counts it a quarter of a second later), so a block timed to the white flash works; it must still face the blow.
+**Time to react (3.0).** The guardians fight at 70% of their old pace (`bossTempo`; 60% until 2026-12-11): every wind-up, warning on the ground, white parry window and pause between blows lasts longer, and their animations slow to match, so there is time to see a blow coming and get out of the way or raise your shield. The flyers come down to be hit: Geryon sinks to just above the ground after each attack, and a Fury lands where her talons strike and stays down a moment. Lucifer, the last fight, runs at full speed (`luciferTempo`, 1.0) and hits at full strength (`luciferDamage`). **Late blocks count (playtest):** against a boss or one of Hell's monsters a shield blocks the moment it's raised (vanilla only counts it a quarter of a second later), so a block timed to the white flash works; it must still face the blow.
 
 A slain guardian sleeps for 30 minutes (in all four of its lairs). If everyone leaves its lair, it goes back to sleep at full health.
 
@@ -500,7 +500,13 @@ When the boss dies, your **rank is the average of your style over the fight**. C
 - **Again after 3 hours:** 1 Blood Heart, but only for a victory ranked S or better (a lower rank doesn't use up the wait).
 - **Lucifer:** his full reward comes back every 6 hours. A win in between pays twice the fragments, plus a treasure roll for S or better.
 
-Config: `guardians`, `guardianRespawnMinutes`, `guardianHealthMultiplier`, `guardianHearts`, `guardianRepeatHearts`, `guardianSpoilsCooldownMinutes`. The rules above: `bossHeartScaling` (0.5; 1.0 = full scaling, 0 = off), `bossTempo` (0.6; 1.0 = full speed), `luciferDamage` (0.9), `luciferTempo` (1.0), `bossProjectileDamage` (0.4), `bossPullsArchers`, `bossNoBuilding`. Ops can use `/hellcraft guardian <name> summon|slay|stop|status|attack <attack>`.
+**Every boss fights by these rules (2026-12-11):**
+- **Wrath:** every blow a boss lands makes its next ones 5% harder, up to +30% (angry sparks show it). A parry or a broken posture calms it at once; otherwise it ebbs a stack every five seconds. Block, parry and roll instead of trading blows (`bossWrath`, `bossWrathPerHit`, `bossWrathMax`).
+- **Notches:** left alone for about 15 seconds a boss heals, but only back to the top of the tenth of its bar it's in, so damage past a notch is never lost (`bossNotches`).
+- **Hit cap:** no single blow takes more than 30 from a boss (`bossHitCap`).
+- **Last stand:** below a quarter of its health a guardian attacks a fifth faster and says what changes (`bossLastStand`): Minos's tail sweeps twice, Cerberus heals from every blow he lands, Plutus's gold falls twice as thick, Phlegyas raises the sullen every other blow, Medusa gazes more often, Farinata's tombs blast three rounds, the Minotaur charges three times, Geryon makes four false faces, Vulcan's seams burst more often and the Seraph's heavens turn more often.
+
+Config: `guardians`, `guardianRespawnMinutes`, `guardianHealthMultiplier`, `guardianHearts`, `guardianRepeatHearts`, `guardianSpoilsCooldownMinutes`. The rules above: `bossHeartScaling` (0.5; 1.0 = full scaling, 0 = off), `bossTempo` (0.7; 1.0 = full speed), `luciferDamage` (1.0), `luciferTempo` (1.0), `bossProjectileDamage` (0.4), `bossPullsArchers`, `bossNoBuilding`. Ops can use `/hellcraft guardian <name> summon|slay|stop|status|attack <attack>`.
 
 | Minos | Cerberus | Plutus | The Minotaur | Geryon |
 |---|---|---|---|---|
@@ -553,6 +559,17 @@ The road to Lucifer is a quiet one. At each point of the compass on the **rim of
 **No enemies.** Nothing hostile can exist on or near a spine, or anywhere in Judecca. The freezing of the ninth circle spares you while you walk it. The only company is a heartbeat that quickens the deeper you go, ash drifting in the dark, and **Lucifer's voice from far below**, a new line at every stretch of the descent.
 
 The first time you reach the Well of Giants or Cocytus, chat tells you where the nearest spine starts. Their bones can't be broken. Worlds made with just the east spine get the other three on their next start.
+
+### Come armed (3.7, 2026-12-11)
+
+Lucifer is the hardest fight in Hellcraft, and iron won't do (the research and numbers: `docs/BOSS_BALANCE.md`).
+- **Only Hell weapons wound him fully** (the Bloodletter, the Reaper of Minos, the Tithe Axe); anything else does half (`luciferMortalWeapons`, 0.5). The ready check tells anyone who carries none. Vulcan and the Seraph, met after him, follow the same rule.
+- **His hellfire burns through armour with no toughness**: iron, chain, gold and leather let up to 40% more of each blow through (`luciferArmourPierce`); diamond, netherite and blood armour keep it out.
+- **He grows with the party**, as a guardian does (`luciferPartyHealth`): 700 and 900 health for one soul (`luciferAvatarHealth`, `luciferHealth`), two and a half times that for four.
+- **At two thirds and one third of his health the Emperor spits out Judas, Brutus and Cassius** (they glow): the ice seals him and he can't be hurt until all three are dead, though he fights on (`luciferTraitorWards`).
+- **Last stands:** the Morning Star's last quarter and the Emperor's last fifth barely pause between blows.
+- **No camping:** no building in the pit while he fights; stand high over the ice for three seconds and he tears you down; arrows from more than 20 blocks away do nothing.
+- The rules every boss now fights by (below) apply to him too: wrath, notches and the hit cap.
 
 ### The fight (3.0)
 
@@ -1026,7 +1043,8 @@ themselves with `/hellcraft-client holidays off`.
 - toggles for hazards, titles and revenants
 - Lucifer's health (both forms), cooldowns and the heart-cap bonus
 - Hellcraft's combat (3.5): `combatOverhaul` (on), `staminaMax` (100), `staminaRegen` (1.6 a tick), `staminaRegenDelay` (16 ticks), `dodgeCost` (26), `dodgeCooldownTicks` (16), `dodgeDistance` (3.4 blocks), `dodgeInvulnerableTicks` (8), `guardBlock` (0.6), `guardStaminaPerDamage` (4), `parryTicks` (6), `parryStaggerTicks` (30), `guardBreakTicks` (30), `heavyCost` (22)
-- how fast the bosses fight and how hard they hit (3.0): `bossTempo` (0.6), `bossHeartScaling` (0.5), `luciferDamage` (0.9), `luciferTempo` (1.0)
+- how fast the bosses fight and how hard they hit (3.0): `bossTempo` (0.7), `bossHeartScaling` (0.5), `luciferDamage` (1.0), `luciferTempo` (1.0)
+- the boss rules (2026-12-11): `bossWrath`, `bossWrathPerHit` (0.05), `bossWrathMax` (6), `bossNotches`, `bossHitCap` (30), `bossLastStand`; Lucifer's `luciferPartyHealth`, `luciferMortalWeapons` (0.5), `luciferArmourPierce` (0.4), `luciferTraitorWards`
 - what style ranks give from S up (3.6.1): `styleRankBonuses` (on), and per rank `styleSpeedPerRank` (0.03), `styleAttackSpeedPerRank` (0.04), `styleReachPerRank` (0.15 blocks)
 - tab-list hearts, the Hall of the Damned and circle ambience (26.4): `tabListHearts`, `sidebarHall`, `circleAmbience`
 - the damned suffering in every circle (3.1): `damnedSouls`

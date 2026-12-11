@@ -225,6 +225,12 @@ public final class Codex {
 					"He has a POSTURE too: blows on his hands and faces, parries and blows you roll through fill it, and full, he "
 							+ "slumps onto the ice with every face open. Keep far from him and icicles fall; at half his health he strings "
 							+ "his blows together and now and then weeps red circles of frozen tears.",
+					"At two thirds and at one third of his health he spits out Judas, Brutus and Cassius, and the ice seals him: "
+							+ "he can't be hurt until all three are dead. Kill them while you keep out of his blows.",
+					"Come armed for him: only Hell weapons (the Bloodletter, the Reaper of Minos, the Tithe Axe) wound him fully; "
+							+ "anything else does half. His hellfire burns through iron and weaker armour (no toughness): wear diamond, "
+							+ "netherite or blood armour. Every blow he lands makes him angrier and the next harder, so block, parry and "
+							+ "roll; a parry or a broken posture calms him. Left alone he heals, but never past the last notch of his bar.",
 					"The wingbeat reaches all of Cocytus: if you feel it far from the pit, a lit brazier keeps you warm."),
 			"The Emperor of the kingdom dolorous from his mid-breast forth issued from the ice.",
 			"Inferno XXXIV");

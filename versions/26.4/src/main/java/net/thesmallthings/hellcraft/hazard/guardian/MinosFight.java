@@ -161,7 +161,28 @@ final class MinosFight extends GuardianFight {
 		}
 		LivingEntity target = attack.equals("sentence") ? targets.get(level.getRandom().nextInt(targets.size())) : nearest;
 		int cooldown = perform(attack, body, target == null ? targets.get(0) : target);
+		if (desperate() && attack.equals("tail")) {
+			// his last stand: the tail comes round a second time
+			int again = MinosAnim.TAIL.ticks + 4;
+			schedule(again, () -> {
+				Mob b = body();
+				if (b != null && coiled == null) {
+					tail(b);
+				}
+			});
+			cooldown += again;
+		}
 		return enraged ? Math.max(cooldown * 7 / 10, 30) : cooldown;
+	}
+
+	@Override
+	protected String lastStandTip() {
+		return "Minos strikes faster, and his tail sweeps round twice in a row: jump, then jump again.";
+	}
+
+	@Override
+	protected String lastStandLine() {
+		return "Every soul... EVERY soul is weighed! None escapes the tail!";
 	}
 
 	@Override

@@ -35,6 +35,8 @@ public final class BossRules {
 	/** On the body of a guardian woken Unbound (GuardianFight): its blows land harder. */
 	public static final String UNBOUND_TAG = "hellcraft_unbound";
 	public static final float UNBOUND_DAMAGE = 1.3f;
+	/** Arrows shot at Lucifer from further than this do nothing (Ignis's rule: no fighting him from the far wall). */
+	private static final double LUCIFER_ARROW_RANGE = 20.0;
 
 	/** A boss, or one of the monsters it brought. */
 	public static boolean fromBoss(Entity entity) {
@@ -108,7 +110,10 @@ public final class BossRules {
 		if (victim instanceof Player && attacker != null && attacker != victim && fromBoss(attacker)) {
 			float lucifer = attacker.entityTags().contains(LUCIFER_TAG) ? (float) HellConfig.get().luciferDamage : 1.0f;
 			float unbound = attacker.entityTags().contains(UNBOUND_TAG) ? UNBOUND_DAMAGE : 1.0f;
-			return amount * heartScale(victim) * lucifer * unbound * LayerEnchants.bossDamageTaken(victim);
+			// wrath: every blow it has landed lately makes this one harder (BossBalance)
+			float dealt = amount * heartScale(victim) * lucifer * unbound * BossBalance.wrath(attacker) * LayerEnchants.bossDamageTaken(victim);
+			// Lucifer's hellfire burns through armour without toughness
+			return attacker.entityTags().contains(LUCIFER_TAG) ? BossBalance.hellfire((Player) victim, dealt) : dealt;
 		}
 		if (attacker instanceof Player player && attacker == source.getDirectEntity() && fromBoss(victim)) {
 			// Judgement: melee blows at a boss hit harder
@@ -124,7 +129,15 @@ public final class BossRules {
 			amount = LuciferManager.bossDamageTaken(victim, player, amount);
 		}
 		if (attacker instanceof Player && victim.entityTags().contains(BODY_TAG) && source.is(DamageTypeTags.IS_PROJECTILE)) {
-			return amount * (float) HellConfig.get().bossProjectileDamage;
+			amount *= (float) HellConfig.get().bossProjectileDamage;
+			if (victim.entityTags().contains(LUCIFER_TAG) && attacker.distanceTo(victim) > LUCIFER_ARROW_RANGE) {
+				// shot from across the pit: the arrow dies in the cold before it reaches him
+				amount = 0.0f;
+			}
+		}
+		if (attacker instanceof Player player && (fromBoss(victim) || victim.entityTags().contains(BossBalance.FORGED_TAG))) {
+			// forged arms only, and no blow past the cap (BossBalance): the guardians, Lucifer and what they bring (not the champions)
+			amount = BossBalance.playerBlow(victim, player, source, amount);
 		}
 		return amount;
 	}
