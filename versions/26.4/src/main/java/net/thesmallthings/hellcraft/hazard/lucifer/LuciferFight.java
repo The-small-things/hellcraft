@@ -1507,7 +1507,7 @@ public final class LuciferFight {
 		lastBossHurt = tick;
 		bar.setColor(BossEvent.BossBarColor.BLUE);
 		updateBarName("LUCIFER — The Three-Faced Emperor");
-		BossFx.send(level, ParticleTypes.ITEM_SNOWBALL, emperor.getX(), emperor.getY() + 10, emperor.getZ(), 300, 6, 6, 6, 0.3);
+		BossFx.send(level, ParticleTypes.SNOWFLAKE, emperor.getX(), emperor.getY() + 10, emperor.getZ(), 300, 6, 6, 6, 0.3);
 		level.playSound(null, emperor.blockPosition().above(10), HellSounds.EMPEROR_ICE_BREAK.value(), SoundSource.HOSTILE, 4.0f, 0.9f);
 		say("Faithless... even now!");
 		tip("The traitors are dead and the ice has broken: Lucifer can be hurt again.");
