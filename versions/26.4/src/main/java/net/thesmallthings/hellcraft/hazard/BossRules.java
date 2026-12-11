@@ -127,6 +127,8 @@ public final class BossRules {
 		if (attacker instanceof Player player) {
 			// the Fallen Seraph's guard (LuciferFight)
 			amount = LuciferManager.bossDamageTaken(victim, player, amount);
+			// a guardian left open by a parry or a missed big blow (GuardianFight.open)
+			amount = net.thesmallthings.hellcraft.hazard.guardian.GuardianManager.bossDamageTaken(victim, player, amount);
 		}
 		if (attacker instanceof Player && victim.entityTags().contains(BODY_TAG) && source.is(DamageTypeTags.IS_PROJECTILE)) {
 			amount *= (float) HellConfig.get().bossProjectileDamage;

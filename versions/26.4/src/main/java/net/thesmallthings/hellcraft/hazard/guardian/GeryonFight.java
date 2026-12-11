@@ -45,7 +45,12 @@ import java.util.UUID;
  *     the middle.</li>
  *     <li><b>The Dive</b> (a red line): he swoops low across the lair. Step aside.</li>
  * </ul>
- * At half his health every knot and circlet on him blazes; from then on venom drips where you stand (red circles).
+ * The exam (docs/BOSS_DESIGN.md) is fraud: tell a true blow from a false one. He flies, so arrows hurt him fully. Act I:
+ * one blow at a time, and after each he sinks low within reach. Act II (two thirds of his health): every knot and circlet
+ * on him blazes, venom drips where you stand (red circles), and his Sting may be a <b>feint</b>: a glitter of purple on
+ * his face as he rises to sting means the first flash is false (he laughs, and the true sting comes a beat later). Act
+ * III (a third): his one honest lie: he <b>bows his head as if beaten</b>, then rises laughing; from then on most of his
+ * stings are feints and he makes four false faces.
  * Beaten, he doesn't die: he bows his head, and from then on he'll fly any soul down the cliff (GeryonCarrier), as he
  * carried Dante and Virgil.
  */
@@ -66,8 +71,10 @@ final class GeryonFight extends GuardianFight {
 	private static final double DIVE_WIDTH = 2.0;
 	private static final float DIVE_DAMAGE = 9.0f;
 	private static final double VENOM_RADIUS = 2.0;
+	/** The feint: ticks between the false flash and the true sting's. His false bow at his last stand. */
+	private static final int FEINT_DELAY = 18;
+	private static final int FALSE_BOW = 70;
 
-	private int cycle;
 	private boolean enraged;
 	private int lockedUntil;
 	private int staggerUntil = -1;
@@ -112,7 +119,7 @@ final class GeryonFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("sting", "falseface", "coil", "dive");
+		return List.of("sting", "falseface", "coil", "dive", "feint");
 	}
 
 	@Override
@@ -152,8 +159,16 @@ final class GeryonFight extends GuardianFight {
 
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
-		String[] order = enraged ? new String[]{"sting", "dive", "falseface", "sting", "coil", "dive"} : new String[]{"sting", "dive", "sting", "falseface", "coil"};
-		String attack = order[cycle++ % order.length];
+		String attack;
+		if (!enraged) {
+			attack = pick("sting", 3, "dive", 2, "falseface", 2, "coil", 2);
+		} else {
+			attack = pick("sting", 3, "dive", 2, "falseface", 2, "coil", 2);
+			if (attack.equals("sting") && level.getRandom().nextInt(desperate() ? 3 : 2) > 0) {
+				// fraud: a feint first, the true sting after
+				attack = "feint";
+			}
+		}
 		LivingEntity target = targets.get(level.getRandom().nextInt(targets.size()));
 		int cooldown = perform(attack, body, target);
 		// spent, he sinks low for a while: the time to hit him
@@ -172,13 +187,56 @@ final class GeryonFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "Geryon strikes faster, and makes four false faces instead of two: more purple lines to step off. Hit a false one and it pops.";
+		return "It was a lie: Geryon only pretended to bow. Most of his stings are feints now (wait for the second flash), and he makes four false faces.";
 	}
 
 	@Override
 	protected String lastStandLine() {
-		return "An honest face, a serpent's heart... which of us is real? ALL of us!";
+		return "Didst thou believe me? Thou, of all souls, in the circle of FRAUD?";
 	}
+
+	/** His one honest lie: he bows his head as if beaten, then rises laughing. */
+	@Override
+	protected int onLastStand(Mob body) {
+		GeryonEntity geryon = geryon(body);
+		clearFalses();
+		goal = null;
+		diveStart = -1;
+		geryon.warn(BossEntity.Warning.NONE);
+		geryon.play(GeryonAnim.DEATH);
+		shield(geryon, FALSE_BOW);
+		delayNextAttack(FALSE_BOW + 20);
+		lockedUntil = tick + FALSE_BOW;
+		staggerUntil = tick + FALSE_BOW;
+		say("I yield... I yield. I will carry thee down, as I carried the poet...");
+		schedule(FALSE_BOW - 20, () -> {
+			level.playSound(null, geryon.blockPosition(), HellSounds.GERYON_ILLUSION.value(), SoundSource.HOSTILE, 3.0f, 0.7f);
+			geryon.play(GeryonAnim.PHASE);
+		});
+		schedule(FALSE_BOW, () -> level.playSound(null, geryon.blockPosition(), HellSounds.GERYON_ROAR.value(), SoundSource.HOSTILE, 3.0f, 1.0f));
+		return FALSE_BOW;
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "dive";
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		clearFalses();
+		goal = null;
+		diveStart = -1;
+		geryon(body).play(GeryonAnim.STAGGER);
+		staggerUntil = tick + 100;
+	}
+
+	@Override
+	protected String finishLine() {
+		return "Mercy... truly, this time. Truly.";
+	}
+
 
 	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
@@ -187,6 +245,7 @@ final class GeryonFight extends GuardianFight {
 			case "falseface" -> falseFace(body);
 			case "coil" -> coil(body);
 			case "dive" -> dive(body, target);
+			case "feint" -> feint(body, target);
 			default -> -1;
 		};
 	}
@@ -194,6 +253,41 @@ final class GeryonFight extends GuardianFight {
 	// ------------------------------------------------------------------ the attacks
 
 	/** The Sting: a white circle follows a soul; his tail strikes down on it. Block it and he sags to the ground. */
+	/**
+	 * The feint (act II): a glitter of purple on his smiling face as he rises (the tell), a false white flash and circle
+	 * that come to nothing (he laughs), and then the true sting, a beat later: parry the second flash, not the first.
+	 */
+	private int feint(Mob body, LivingEntity target) {
+		GeryonEntity geryon = geryon(body);
+		int flash = GeryonAnim.STING.at("flash");
+		int hit = GeryonAnim.STING.at("hit");
+		lockedUntil = tick + GeryonAnim.STING.ticks + FEINT_DELAY;
+		goal = target.position().add(0, 3.2, 0);
+		goalUntil = tick + hit;
+		geryon.play(GeryonAnim.STING);
+		say("Trust me...");
+		tip("A purple glitter on his face: the first flash is a FEINT. Wait, and parry the second.");
+		for (int t = 0; t < flash; t += 3) {
+			schedule(t, () -> BossFx.send(level, ParticleTypes.WITCH, body.getX(), body.getY() + body.getBbHeight() * 0.8, body.getZ(), 8, 0.5, 0.4, 0.5, 0.02));
+		}
+		level.playSound(null, body.blockPosition(), HellSounds.GERYON_ILLUSION.value(), SoundSource.HOSTILE, 1.5f, 1.3f);
+		Danger.follow(level, Danger.Colour.WHITE, target, STING_RADIUS, hit - 6, hit);
+		schedule(flash, () -> geryon.warn(BossEntity.Warning.WHITE));
+		schedule(hit, () -> {
+			geryon.warn(BossEntity.Warning.NONE);
+			say("Ha! Not yet.");
+			level.playSound(null, body.blockPosition(), HellSounds.GERYON_ILLUSION.value(), SoundSource.HOSTILE, 2.0f, 1.5f);
+		});
+		// the true sting, a beat later
+		schedule(hit + FEINT_DELAY - flash, () -> {
+			Mob b = body();
+			if (b != null && staggerUntil < 0 && !kneeling() && target.isAlive()) {
+				sting(b, target);
+			}
+		});
+		return GeryonAnim.STING.ticks + FEINT_DELAY + 20;
+	}
+
 	private int sting(Mob body, LivingEntity target) {
 		GeryonEntity geryon = geryon(body);
 		int flash = GeryonAnim.STING.at("flash");
@@ -367,7 +461,7 @@ final class GeryonFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		GeryonEntity geryon = geryon(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(geryon);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -422,6 +516,7 @@ final class GeryonFight extends GuardianFight {
 
 	private void rage(GeryonEntity geryon) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		geryon.warn(BossEntity.Warning.NONE);
 		geryon.play(GeryonAnim.PHASE);
@@ -429,7 +524,7 @@ final class GeryonFight extends GuardianFight {
 		delayNextAttack(GeryonAnim.PHASE.ticks + 10);
 		lockedUntil = tick + GeryonAnim.PHASE.ticks;
 		say("Enough of courtesy! See my true colours!");
-		tip("Geryon is furious: venom will drip where you stand (red circles). Keep moving.");
+		tip("Geryon is furious: venom drips where you stand (red circles), and his stings can be feints now: a purple glitter on his face means wait for the second flash.");
 		schedule(GeryonAnim.PHASE.at("roar"), () -> level.playSound(null, geryon.blockPosition(), HellSounds.GERYON_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.95f));
 	}
 

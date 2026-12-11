@@ -156,6 +156,8 @@ public final class LuciferFight {
 	private boolean seraphDesperateTold;
 	private boolean emperorDesperateTold;
 	private boolean wrathTold;
+	/** The climax: his first fatal blow left him slumped for the finishing blow (once a fight). */
+	private boolean emperorKnelt;
 	/** player -> fight ticks spent perched high above the pit's floor */
 	private final Map<UUID, Integer> perched = new HashMap<>();
 	@Nullable
@@ -1074,7 +1076,7 @@ public final class LuciferFight {
 	}
 
 	/** Neither body truly dies: the Seraph breaks into the Emperor, and the Emperor freezes. */
-	boolean allowDeath(LivingEntity entity) {
+	boolean allowDeath(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
 		if (entity.getUUID().equals(seraphId)) {
 			entity.setHealth(1.0f);
 			beginTrueFormTransition();
@@ -1082,7 +1084,35 @@ public final class LuciferFight {
 		}
 		if (entity.getUUID().equals(emperorId)) {
 			entity.setHealth(1.0f);
+			if (!emperorKnelt && HellConfig.get().bossFinishingBlow && entity instanceof EmperorEntity emperor && phase == Phase.TRUE_FORM
+					&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+				// the climax: he slumps onto the ice, every face open, and someone must strike the last blow
+				emperorKnelt = true;
+				emperorAttacks.posture.breakNow(emperor);
+				say("No... NO... not by these... not by THESE...");
+				for (ServerPlayer p : fighters()) {
+					Dialogue.headline(p, "FINISH HIM", ChatFormatting.GOLD, "Lucifer is down on the ice: strike one of his faces or hands!");
+				}
+				HellcraftMod.LOGGER.info("Lucifer kneels for the finishing blow");
+				schedule(EmperorAnim.SLUMP.ticks, () -> {
+					EmperorEntity e = emperor();
+					if (e != null && e.isAlive() && phase == Phase.TRUE_FORM) {
+						// nobody struck: he rises with a little of his strength back
+						e.setHealth(Math.max(2.0f, e.getMaxHealth() * 0.08f));
+						for (ServerPlayer p : fighters()) {
+							Dialogue.notice(p, Component.literal("Lucifer rose again: nobody struck the last blow while he was down.").withStyle(ChatFormatting.RED));
+						}
+					}
+				});
+				return false;
+			}
 			HellcraftMod.LOGGER.info("Lucifer's true form is slain");
+			if (emperorKnelt && source.getEntity() instanceof ServerPlayer finisher && styles.containsKey(finisher.getUUID())) {
+				styles.get(finisher.getUUID()).onFinishingBlow();
+				for (ServerPlayer p : fighters()) {
+					Dialogue.notice(p, Component.literal(finisher.getGameProfile().name() + " struck the last blow.").withStyle(ChatFormatting.GOLD));
+				}
+			}
 			beginDefeat();
 			return false;
 		}

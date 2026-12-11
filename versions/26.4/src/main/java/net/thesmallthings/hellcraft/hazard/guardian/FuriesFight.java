@@ -45,8 +45,12 @@ import java.util.UUID;
  *     <li><b>The Lash</b> (a red line): her serpent hair cracks like a scourge along it. Step aside.</li>
  *     <li><b>Tears of Blood</b> (red circles): they rend their breasts and blood rains where you stand. Move.</li>
  * </ul>
- * At half their life they cry "Venga Medusa!" and Medusa rises over the battlements of Dis. While her eyes are open,
- * look away from her: whoever looks at her turns to stone (the screen greys while you do).
+ * The exam (docs/BOSS_DESIGN.md) is attention: which sister is coming, and where your eyes are. Act I: one sister at a
+ * time; talons that strike only ground leave her crouched there, open. Act II (two thirds of their life): they cry "Venga
+ * Medusa!" and Medusa rises over the battlements of Dis. While her eyes are open, look away from her: whoever looks at
+ * her turns to stone (the screen greys while you do). The sisters now strike in turns, one dive and then another
+ * sister's lash or tears. Act III (a third): <b>sisters together</b>: the talons come two at once from two sisters, a
+ * beat apart (parry one, then the other), and Medusa looks more often.
  */
 final class FuriesFight extends GuardianFight {
 	private static final double ORBIT = 9.0;
@@ -163,8 +167,21 @@ final class FuriesFight extends GuardianFight {
 
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
-		String[] order = enraged ? new String[]{"talons", "tear", "lash", "talons", "shriek", "lash"} : new String[]{"talons", "lash", "shriek", "talons", "tear"};
-		String attack = order[cycle++ % order.length];
+		String attack;
+		if (!enraged) {
+			attack = pick("talons", 3, "lash", 2, "shriek", 2, "tear", 2);
+		} else if (desperate() && level.getRandom().nextInt(3) > 0) {
+			// sisters together: two dives, a beat apart (the second sister follows the first's mark)
+			attack = "talons";
+			chain(FuryAnim.TALONS.at("hit") + 8, "talons");
+			lastAttack = "talons";
+		} else {
+			attack = pick("talons", 3, "lash", 2, "shriek", 2, "tear", 2);
+			if (attack.equals("talons")) {
+				// in turns: as one sister lands, another lashes or weeps blood
+				chain(FuryAnim.TALONS.at("hit") + 10, level.getRandom().nextBoolean() ? "lash" : "tear");
+			}
+		}
 		LivingEntity target = targets.get(level.getRandom().nextInt(targets.size()));
 		int cooldown = perform(attack, body, target);
 		return enraged ? Math.max(cooldown * 7 / 10, 20) : cooldown;
@@ -173,7 +190,27 @@ final class FuriesFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "The Furies strike faster, and Medusa opens her eyes more often: look away from her whenever they glow.";
+		return "Sisters together: two Furies dive at once, a beat apart. Parry the first, then the second. Medusa looks more often: look away whenever her eyes glow.";
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "talons";
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		striking = null;
+		for (FuryEntity f : furies(body)) {
+			f.warn(BossEntity.Warning.NONE);
+			f.play(FuryAnim.STAGGER);
+		}
+	}
+
+	@Override
+	protected String finishLine() {
+		return "Sisters... sisters, the gate... we kept the gate...";
 	}
 
 	@Override
@@ -201,7 +238,7 @@ final class FuriesFight extends GuardianFight {
 	/** The next Fury in turn (they take it in turns to come down). */
 	private FuryEntity next(Mob body) {
 		List<FuryEntity> all = furies(body);
-		FuryEntity fury = all.get(cycle % all.size());
+		FuryEntity fury = all.get(cycle++ % all.size());
 		lastFury = fury;
 		return fury;
 	}
@@ -252,9 +289,15 @@ final class FuriesFight extends GuardianFight {
 			// she lands where she struck, and stays down a moment
 			diveTo = new Vec3(at[0].x, groundY(at[0].x, at[0].z) + 0.2, at[0].z);
 			strikeUntil = Math.max(strikeUntil, tick + LANDED);
+			boolean struck = false;
 			for (LivingEntity e : victims(at[0], TALON_RADIUS + 0.3)) {
 				// the blow is the Furies' (the leader's), so a shield can parry it
 				e.hurtServer(level, level.damageSources().mobAttack(body), TALON_DAMAGE);
+				struck = true;
+			}
+			if (!struck && !chaining() && body() != null) {
+				// her talons struck only ground: she crouches there, open
+				open(body(), LANDED);
 			}
 		});
 		return FuryAnim.TALONS.ticks + LANDED;
@@ -424,7 +467,7 @@ final class FuriesFight extends GuardianFight {
 
 	@Override
 	protected void everyTick(Mob body) {
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(body);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -474,6 +517,7 @@ final class FuriesFight extends GuardianFight {
 	/** At half their life: "Venga Medusa!" */
 	private void rage(Mob body) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		for (FuryEntity f : furies(body)) {
 			f.warn(BossEntity.Warning.NONE);

@@ -46,7 +46,12 @@ import java.util.UUID;
  *     <li><b>Howl</b> (a purple ring): three throats at once. It can't be blocked: be out of the ring when it sounds,
  *     or be stunned.</li>
  * </ul>
- * At half his health he rears up and slams down (a red ring), and from then on he also charges along red lines.
+ * The exam (docs/BOSS_DESIGN.md) is the roll: a starving beast whose heads never agree. Act I: one blow at a time; keep
+ * away and he charges along a red line (a charge that hits nobody leaves him skidding, open). Act II (two thirds of his
+ * health): he rears up and slams down (a red ring), and the heads strike in strings, <b>Three Heads</b>: two quick snaps
+ * (red, from either side) and then the white bite, the dangerous one; roll through the snaps without spending all your
+ * stamina, then parry the bite, or roll through it too and he overreaches, open. Act III (a third): <b>the mire rises</b>:
+ * his filth lies twice as long, his charges leave a trail of it, and every blow he lands heals him.
  */
 final class CerberusFight extends GuardianFight {
 	private static final DustParticleOptions FILTH = new DustParticleOptions(0x3A2E14, 1.8f);
@@ -70,10 +75,12 @@ final class CerberusFight extends GuardianFight {
 	private static final int CHARGE_WARN = 22;
 	/** He stalks his prey until it is this close. */
 	private static final double CLOSE = 5.0;
+	/** Three Heads: ticks between its blows, and a snap's damage. */
+	private static final int SNAP_GAP = 17;
+	private static final float SNAP_DAMAGE = 5.0f;
 	/** The share of his health each blow he lands heals in his last stand. */
 	private static final float DEVOUR = 0.02f;
 
-	private int cycle;
 	private boolean enraged;
 	/** Until this tick he keeps the direction he chose (a telegraphed blow doesn't turn to follow you). */
 	private int lockedUntil;
@@ -83,6 +90,10 @@ final class CerberusFight extends GuardianFight {
 	private Vec3 chargeDir;
 	private int chargeUntil = -1;
 	private final Set<UUID> trampled = new HashSet<>();
+	/** Three Heads: which side snaps next, whether the next bite ends a string, and the tick that bite landed. */
+	private boolean snapRight;
+	private boolean finalBite;
+	private int lastBiteAt = -1;
 
 	private record Puddle(Vec3 at, int until) {
 	}
@@ -106,7 +117,7 @@ final class CerberusFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("bite", "maws", "filth", "howl", "charge");
+		return List.of("bite", "maws", "filth", "howl", "charge", "heads");
 	}
 
 	@Override
@@ -146,13 +157,18 @@ final class CerberusFight extends GuardianFight {
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		LivingEntity nearest = nearest(body, targets);
-		String[] order = enraged ? new String[]{"bite", "charge", "maws", "filth", "bite", "howl", "charge"}
-				: new String[]{"bite", "maws", "filth", "bite", "howl"};
-		String attack = order[cycle++ % order.length];
 		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
-		if ((attack.equals("bite") && reach > BITE_REACH + 1.5) || (attack.equals("maws") && reach > MAWS_REACH + 1)) {
-			// too far to bite: he spits filth at them (or, in his fury, charges)
-			attack = enraged ? "charge" : "filth";
+		boolean close = reach <= BITE_REACH + 1.5;
+		String attack;
+		if (!enraged) {
+			attack = pick("bite", close ? 4 : 0, "maws", reach <= MAWS_REACH + 1 ? 2 : 0, "filth", 2, "howl", close ? 1 : 0);
+		} else {
+			attack = pick("heads", close ? 4 : 0, "bite", close ? 1 : 0, "maws", reach <= MAWS_REACH + 1 ? 2 : 0, "filth", 2, "howl", close ? 2 : 0,
+					"charge", close ? 1 : 3);
+			if (attack.equals("maws")) {
+				// a branch to read: after the maws, the howl or a charge
+				chain(CerberusAnim.MAWS.ticks + 6, level.getRandom().nextBoolean() ? "howl" : "charge");
+			}
 		}
 		int cooldown = perform(attack, body, nearest == null ? targets.get(0) : nearest);
 		return enraged ? Math.max(cooldown * 7 / 10, 25) : cooldown;
@@ -169,7 +185,39 @@ final class CerberusFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "Cerberus bites faster, and he devours: every blow he lands heals him. Block his bites (white) and keep out of the red.";
+		return "The mire rises: his filth lies twice as long, his charges leave a trail of it, and every blow he lands heals him. Keep clear ground under you.";
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "charge";
+	}
+
+	@Override
+	protected void onDodged(Mob body, ServerPlayer player) {
+		if (lastBiteAt >= 0 && tick - lastBiteAt <= 3 && staggerUntil < 0) {
+			// rolled through the last bite of the string: he overreaches
+			lastBiteAt = -1;
+			CerberusEntity cerberus = cerberus(body);
+			stop(body);
+			cerberus.play(CerberusAnim.STAGGER);
+			lockedUntil = tick + CerberusAnim.STAGGER.ticks;
+			delayNextAttack(CerberusAnim.STAGGER.ticks + 10);
+			open(body, CerberusAnim.STAGGER.ticks);
+			Dialogue.status(player, Component.literal("Rolled through the bite: Cerberus overreached. Hit him now!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		}
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		chargeUntil = -1;
+		cerberus(body).play(CerberusAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "*All three heads sink into the mud, whimpering*";
 	}
 
 	@Override
@@ -185,6 +233,8 @@ final class CerberusFight extends GuardianFight {
 			case "filth" -> filth(body, target);
 			case "howl" -> howl(body);
 			case "charge" -> charge(body, target);
+			case "heads" -> heads(body, target);
+			case "snap" -> snap(body, target);
 			default -> -1;
 		};
 	}
@@ -213,8 +263,13 @@ final class CerberusFight extends GuardianFight {
 			openParry(bite - flash + 3);
 			Danger.cone(level, Danger.Colour.WHITE, c, angle, BITE_REACH, BITE_ARC, bite - flash);
 		});
+		boolean last = finalBite;
+		finalBite = false;
 		schedule(bite, () -> {
 			cerberus.warn(BossEntity.Warning.NONE);
+			if (last) {
+				lastBiteAt = tick;
+			}
 			level.playSound(null, body.blockPosition(), HellSounds.CERBERUS_BITE.value(), SoundSource.HOSTILE, 2.0f, 0.9f);
 			for (LivingEntity e : inCone(c, angle, BITE_REACH, BITE_ARC)) {
 				if (e.hurtServer(level, level.damageSources().mobAttack(body), BITE_DAMAGE)) {
@@ -223,6 +278,44 @@ final class CerberusFight extends GuardianFight {
 			}
 		});
 		return anim.ticks + 20;
+	}
+
+	/**
+	 * Three Heads (act II): a string of two quick snaps and then the white bite, the dangerous one. The snaps are red (a roll
+	 * or a block takes them); the bite can be parried, or rolled through, and then he overreaches, open.
+	 */
+	private int heads(Mob body, LivingEntity target) {
+		tip("Three Heads: two quick snaps (red), then the big bite (white). Roll through the snaps but keep stamina for the bite: parry it, or roll through it and he overreaches.");
+		int cooldown = snap(body, target);
+		chain(SNAP_GAP, "snap");
+		chain(SNAP_GAP, "bite");
+		finalBite = true;
+		return cooldown;
+	}
+
+	/** One snap of Three Heads: a side head lunges, red, quick, and lighter than the bite. */
+	private int snap(Mob body, LivingEntity target) {
+		CerberusEntity cerberus = cerberus(body);
+		stop(body);
+		face(body, target);
+		boolean right = snapRight = !snapRight;
+		CerberusAnim anim = right ? CerberusAnim.BITE_RIGHT : CerberusAnim.BITE_LEFT;
+		double angle = Danger.facing(body) + (right ? SIDE_HEAD : -SIDE_HEAD) * 0.5;
+		Vec3 c = body.position();
+		int bite = anim.at("bite");
+		lockedUntil = tick + anim.ticks;
+		cerberus.play(anim);
+		level.playSound(null, body.blockPosition(), HellSounds.CERBERUS_GROWL.value(), SoundSource.HOSTILE, 1.6f, 1.05f);
+		Danger.cone(level, Danger.Colour.RED, c, angle, BITE_REACH, BITE_ARC, bite);
+		schedule(bite, () -> {
+			level.playSound(null, body.blockPosition(), HellSounds.CERBERUS_BITE.value(), SoundSource.HOSTILE, 1.8f, 1.1f);
+			for (LivingEntity e : inCone(c, angle, BITE_REACH, BITE_ARC)) {
+				if (e.hurtServer(level, level.damageSources().mobAttack(body), SNAP_DAMAGE)) {
+					fling(e, c, 0.5, 0.2);
+				}
+			}
+		});
+		return anim.ticks + 10;
 	}
 
 	/** Three Maws: a red cone. All three heads, one after another, in front of him: get behind him. */
@@ -283,7 +376,7 @@ final class CerberusFight extends GuardianFight {
 			for (Vec3 s : spots) {
 				BossFx.send(level, ParticleTypes.ITEM_SLIME, s.x, s.y + 0.5, s.z, 30, 1.2, 0.3, 1.2, 0.1);
 				level.playSound(null, s.x, s.y, s.z, HellSounds.CERBERUS_MUD.value(), SoundSource.HOSTILE, 1.5f, 0.9f);
-				puddles.add(new Puddle(s, tick + PUDDLE_TICKS));
+				puddles.add(new Puddle(s, tick + (desperate() ? PUDDLE_TICKS * 2 : PUDDLE_TICKS)));
 			}
 		});
 		return CerberusAnim.FILTH.ticks + 20;
@@ -321,9 +414,6 @@ final class CerberusFight extends GuardianFight {
 
 	/** In his fury: a red line, then he charges along it, trampling whoever is still there. */
 	private int charge(Mob body, LivingEntity target) {
-		if (!enraged) {
-			return filth(body, target);
-		}
 		CerberusEntity cerberus = cerberus(body);
 		stop(body);
 		face(body, target);
@@ -349,7 +439,7 @@ final class CerberusFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		CerberusEntity cerberus = cerberus(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(cerberus);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -390,7 +480,19 @@ final class CerberusFight extends GuardianFight {
 			chargeUntil = -1;
 			cerberus.setDeltaMovement(Vec3.ZERO);
 			cerberus.play(CerberusAnim.IDLE);
+			if (trampled.isEmpty()) {
+				// he charged into nothing: skidding in the mud, open
+				cerberus.play(CerberusAnim.STAGGER);
+				lockedUntil = tick + CerberusAnim.STAGGER.ticks;
+				delayNextAttack(CerberusAnim.STAGGER.ticks + 6);
+				open(cerberus, CerberusAnim.STAGGER.ticks);
+			}
 			return;
+		}
+		if (desperate() && tick % 4 == 0) {
+			// act III: the mire rises behind him
+			Vec3 at = cerberus.position();
+			puddles.add(new Puddle(new Vec3(at.x, groundY(at.x, at.z), at.z), tick + PUDDLE_TICKS));
 		}
 		cerberus.setDeltaMovement(chargeDir.x * 1.0, cerberus.getDeltaMovement().y, chargeDir.z * 1.0);
 		for (LivingEntity e : victims(cerberus.position(), 3.0)) {
@@ -407,6 +509,7 @@ final class CerberusFight extends GuardianFight {
 	/** At half his health: he rears up, roars with all three throats and slams down (a red ring). */
 	private void rage(CerberusEntity cerberus) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		stop(cerberus);
 		chargeUntil = -1;
@@ -419,7 +522,7 @@ final class CerberusFight extends GuardianFight {
 		int roar = CerberusAnim.PHASE.at("roar");
 		int slam = CerberusAnim.PHASE.at("slam");
 		say("*He rears up out of the mire, and all three throats roar at once*");
-		tip("Cerberus is furious: he slams the ground, and charges along red lines from now on.");
+		tip("Cerberus is furious: his heads strike in strings now, two snaps and then the big bite. Save stamina for the last one.");
 		schedule(roar, () -> {
 			level.playSound(null, cerberus.blockPosition(), HellSounds.CERBERUS_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f);
 			Danger.ring(level, Danger.Colour.RED, c, 0, SLAM_RADIUS, slam - roar);

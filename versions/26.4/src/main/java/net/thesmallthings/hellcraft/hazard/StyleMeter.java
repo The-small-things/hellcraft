@@ -206,6 +206,13 @@ public final class StyleMeter {
 		}
 	}
 
+	/** The fighter struck a kneeling boss's finishing blow (GuardianFight). */
+	public void onFinishingBlow() {
+		if (!finished) {
+			feat(25.0f, "FINISHING BLOW", "FINISHING BLOW");
+		}
+	}
+
 	/** A boss's blow passed through the fighter's dodge roll. */
 	public void onDodge() {
 		lastDefenceTick = ticks;

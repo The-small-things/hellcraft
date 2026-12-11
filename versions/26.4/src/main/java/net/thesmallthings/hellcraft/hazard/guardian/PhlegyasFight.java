@@ -45,8 +45,12 @@ import java.util.UUID;
  *     <li><b>The Grab</b> (a red circle that follows a soul): he reaches for it and hurls it out into the marsh, where
  *     the sullen lurk. Keep moving.</li>
  * </ul>
- * At half his health he roars at the burning city, and from then on the sullen's hands burst up through the deck
- * (red circles) between his blows. Beaten, he sinks, and his ferry is free to carry pilgrims to Dis.
+ * The exam (docs/BOSS_DESIGN.md) is where to stand: in close or out by the rail, read from the water. Act I: one blow at
+ * a time; an oar that strikes only planks sticks there a moment, open. Act II (two thirds of his health): he roars at the
+ * burning city, the sullen's hands burst up through the deck (red circles), the oar comes in strings (the oar, then the
+ * sweep: block, then jump), and the water has two moves to read: the <b>Wave</b> washes the outer deck (get in close)
+ * and the <b>Backwash</b> drags the water in round him (get out), each with its own words, sound and mark. Act III (a
+ * third): <b>the Tide</b>: every blow he strikes is followed by a wave or a backwash, so in or out is never settled. Beaten, he sinks, and his ferry is free to carry pilgrims to Dis.
  */
 final class PhlegyasFight extends GuardianFight {
 	private static final double OAR_REACH = 18.0;
@@ -60,10 +64,11 @@ final class PhlegyasFight extends GuardianFight {
 	private static final float WAVE_DAMAGE = 4.0f;
 	private static final double GRAB_RADIUS = 2.5;
 	private static final float GRAB_DAMAGE = 5.0f;
+	/** The backwash's disc round him (inside the wave's ring, which starts at WAVE_INNER). */
+	private static final double BACKWASH_RADIUS = 8.5;
 	private static final double HANDS_RADIUS = 2.0;
 	private static final float HANDS_DAMAGE = 5.0f;
 
-	private int cycle;
 	private boolean enraged;
 	private int lockedUntil;
 	private int staggerUntil = -1;
@@ -87,7 +92,7 @@ final class PhlegyasFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("oar", "sweep", "wave", "grab", "hands");
+		return List.of("oar", "sweep", "wave", "grab", "hands", "backwash");
 	}
 
 	@Override
@@ -126,9 +131,28 @@ final class PhlegyasFight extends GuardianFight {
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		LivingEntity nearest = nearest(body, targets);
-		String[] order = desperate() ? new String[]{"oar", "hands", "grab", "hands", "sweep", "hands"}
-				: enraged ? new String[]{"oar", "hands", "sweep", "grab", "hands", "wave"} : new String[]{"oar", "sweep", "grab", "oar", "wave"};
-		String attack = order[cycle++ % order.length];
+		String attack;
+		if (!enraged) {
+			attack = pick("oar", 3, "sweep", 2, "grab", 2, "wave", 2);
+		} else {
+			attack = pick("oar", 3, "sweep", 2, "grab", 2, "hands", 2, "wave", 2, "backwash", 2);
+			if (attack.equals("oar") && level.getRandom().nextBoolean()) {
+				// a string: the oar, then the sweep (block, then jump)
+				chain(PhlegyasAnim.OAR.ticks + 2, "sweep");
+			}
+		}
+		if (desperate() && !attack.equals("wave") && !attack.equals("backwash")) {
+			// the Tide: every blow is followed by the water, in or out
+			int after = switch (attack) {
+				case "oar" -> PhlegyasAnim.OAR.ticks + 4;
+				case "sweep" -> PhlegyasAnim.SWEEP.ticks + 4;
+				case "grab" -> PhlegyasAnim.GRAB.ticks + 4;
+				default -> PhlegyasAnim.HANDS.ticks + 4;
+			};
+			if (!chaining()) {
+				chain(after, level.getRandom().nextBoolean() ? "wave" : "backwash");
+			}
+		}
 		LivingEntity target = attack.equals("grab") ? targets.get(level.getRandom().nextInt(targets.size())) : nearest;
 		int cooldown = perform(attack, body, target == null ? targets.get(0) : target);
 		return enraged ? Math.max(cooldown * 7 / 10, 25) : cooldown;
@@ -137,7 +161,28 @@ final class PhlegyasFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "Phlegyas rows faster, and the sullen rise again and again: hands come up through the red circles every other blow.";
+		return "The Tide: every blow he strikes is followed by the water. A wave (get in close) or a backwash (get out): watch which.";
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "grab";
+	}
+
+	@Override
+	protected double gapRange() {
+		return WAVE_INNER + 2;
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		phlegyas(body).play(PhlegyasAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "Ngh... row thyself across, then... if thou canst...";
 	}
 
 	@Override
@@ -153,6 +198,7 @@ final class PhlegyasFight extends GuardianFight {
 			case "wave" -> wave(body);
 			case "grab" -> grab(body, target);
 			case "hands" -> hands(body);
+			case "backwash" -> backwash(body);
 			default -> -1;
 		};
 	}
@@ -178,10 +224,18 @@ final class PhlegyasFight extends GuardianFight {
 		schedule(hit, () -> {
 			phlegyas.warn(BossEntity.Warning.NONE);
 			level.playSound(null, body.blockPosition(), HellSounds.PHLEGYAS_OAR_STRIKE.value(), SoundSource.HOSTILE, 2.5f, 0.88f);
+			boolean struck = false;
 			for (LivingEntity e : inLine(c, angle, OAR_REACH, OAR_WIDTH)) {
+				struck = true;
 				if (e.hurtServer(level, level.damageSources().mobAttack(body), OAR_DAMAGE)) {
 					fling(e, c, 0.8, 0.4);
 				}
+			}
+			if (!struck && !chaining()) {
+				// it struck only planks: stuck there a moment
+				lockedUntil = Math.max(lockedUntil, tick + 24);
+				delayNextAttack(30);
+				open(body, 24);
 			}
 			for (double r = 4; r <= OAR_REACH; r += 2) {
 				BossFx.send(level, ParticleTypes.SPLASH, c.x + Math.cos(angle) * r, c.y + 3, c.z + Math.sin(angle) * r, 20, 0.6, 0.2, 0.6, 0.2);
@@ -263,6 +317,38 @@ final class PhlegyasFight extends GuardianFight {
 	}
 
 	/** The Grab: a red circle follows a soul; he reaches for it and hurls it out into the marsh. */
+	/**
+	 * The Backwash (act II): the opposite of the wave. He dips his oar and drags the Styx in round him: a red disc round
+	 * him, so get OUT, toward the rail. Its own words, a low draw of water, and a disc where the wave's mark is a ring.
+	 */
+	private int backwash(Mob body) {
+		PhlegyasEntity phlegyas = phlegyas(body);
+		Vec3 c = body.position();
+		int slam = PhlegyasAnim.WAVE.at("slam");
+		lockedUntil = tick + PhlegyasAnim.WAVE.ticks;
+		phlegyas.play(PhlegyasAnim.WAVE);
+		say("Back, back into the mud!");
+		tip("Backwash: the water drags IN round him. Get OUT of the red, toward the rail (the wave is the other way round).");
+		Danger.circle(level, Danger.Colour.RED, c, BACKWASH_RADIUS, slam + 6);
+		level.playSound(null, body.blockPosition(), HellSounds.PHLEGYAS_SPLASH.value(), SoundSource.HOSTILE, 2.0f, 0.6f);
+		for (int t = 0; t < slam; t += 4) {
+			schedule(t, () -> BossFx.send(level, ParticleTypes.BUBBLE_POP, c.x, lair.getY() + 0.2, c.z, 30, BACKWASH_RADIUS * 0.4, 0.1,
+					BACKWASH_RADIUS * 0.4, 0.05));
+		}
+		schedule(slam + 6, () -> {
+			level.playSound(null, body.blockPosition(), HellSounds.PHLEGYAS_OAR_SWEEP.value(), SoundSource.HOSTILE, 3.0f, 0.7f);
+			BossFx.send(level, ParticleTypes.SPLASH, c.x, c.y + 2, c.z, 200, BACKWASH_RADIUS * 0.5, 0.5, BACKWASH_RADIUS * 0.5, 0.3);
+			for (LivingEntity e : victims(c, BACKWASH_RADIUS + 0.3)) {
+				if (e.hurtServer(level, Danger.unblockable(level, body), WAVE_DAMAGE + 2)) {
+					// dragged under for a moment
+					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2));
+					fling(e, c, 0.6, 0.2);
+				}
+			}
+		});
+		return PhlegyasAnim.WAVE.ticks + 25;
+	}
+
 	private int grab(Mob body, LivingEntity target) {
 		PhlegyasEntity phlegyas = phlegyas(body);
 		face(body, target);
@@ -360,7 +446,7 @@ final class PhlegyasFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		PhlegyasEntity phlegyas = phlegyas(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(phlegyas);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -381,6 +467,7 @@ final class PhlegyasFight extends GuardianFight {
 	/** At half his health: he roars at the burning city and beats the water. */
 	private void rage(PhlegyasEntity phlegyas) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		phlegyas.warn(BossEntity.Warning.NONE);
 		phlegyas.play(PhlegyasAnim.PHASE);
@@ -388,7 +475,7 @@ final class PhlegyasFight extends GuardianFight {
 		delayNextAttack(PhlegyasAnim.PHASE.ticks + 10);
 		lockedUntil = tick + PhlegyasAnim.PHASE.ticks;
 		say("Dis! DIS! Thy gates shall never open for these!");
-		tip("Phlegyas is furious: the sullen's hands will burst up through the deck in red circles.");
+		tip("Phlegyas is furious: the sullen's hands burst up through the deck in red circles, and the water moves both ways now. Wave: get in close. Backwash: get out.");
 		schedule(PhlegyasAnim.PHASE.at("roar"), () -> level.playSound(null, phlegyas.blockPosition(), HellSounds.PHLEGYAS_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f));
 		schedule(PhlegyasAnim.PHASE.at("slam"), () -> {
 			level.playSound(null, phlegyas.blockPosition(), HellSounds.PHLEGYAS_SPLASH.value(), SoundSource.HOSTILE, 3.0f, 0.85f);

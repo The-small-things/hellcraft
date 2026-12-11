@@ -49,7 +49,11 @@ import java.util.UUID;
  *     <li><b>The Coil</b> (a red line): his tail lunges along the line and closes on whoever is still in it, and
  *     squeezes until the others hurt him enough to make him let go.</li>
  * </ul>
- * At half his health he rises in fury: every soul in the lair is sentenced at once, and he attacks faster.
+ * The exam (docs/BOSS_DESIGN.md): the first guardian, so it teaches the danger language one colour at a time and then
+ * mixes them. Act I: one blow at a time, long pauses, and his tail's sweep leaves him open. Act II (two thirds of his
+ * health): he rises in fury, sentences every soul at once, the Coil joins, and his claw strikes in strings (claw, claw;
+ * claw, then the tail). Act III (a third): <b>the Verdict</b>: he calls three colours aloud, then strikes them in that
+ * order, and his tail sweeps twice. Keep away and he reaches across the lair with the Coil or a sentence.
  * <p>
  * Before he fights he judges (blood/Sins): every soul that walks into his lair for the first time, or whose worst sin
  * has changed since, watches his tail wrap round him once for every circle and hears its verdict. He can't be hurt
@@ -109,7 +113,7 @@ final class MinosFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("strike", "tail", "sentence", "coil");
+		return List.of("strike", "tail", "sentence", "coil", "verdict");
 	}
 
 	@Override
@@ -151,33 +155,114 @@ final class MinosFight extends GuardianFight {
 			}
 		}
 		LivingEntity nearest = nearest(body, targets);
-		String[] order = coiled != null ? new String[]{"sentence", "strike"} : new String[]{"strike", "tail", "sentence", "coil"};
-		String attack = order[cycle++ % order.length];
 		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
-		if (attack.equals("strike") && reach > CLAW_REACH + 1.5) {
-			attack = "sentence";
-		} else if (attack.equals("coil") && reach > COIL_REACH) {
-			attack = "sentence";
+		boolean close = reach <= CLAW_REACH + 1.5;
+		String attack;
+		if (coiled != null) {
+			attack = pick("sentence", 1, "strike", close ? 1 : 0);
+		} else if (act() == 3 && close && cycle++ % 2 == 0) {
+			return verdict(body, nearest);
+		} else if (act() == 1) {
+			// act I: one colour at a time
+			attack = pick("strike", close ? 3 : 0, "tail", close ? 2 : 1, "sentence", 2);
+		} else {
+			attack = pick("strike", close ? 3 : 0, "tail", close ? 2 : 1, "sentence", 2, "coil", reach <= COIL_REACH ? 2 : 0);
+			if (attack.equals("strike")) {
+				// a string: a second claw, or the claw and then the tail (block, then jump)
+				if (level.getRandom().nextBoolean()) {
+					chain(MinosAnim.STRIKE.ticks + 4, "strike");
+				} else {
+					chain(MinosAnim.STRIKE.ticks + 6, "tail");
+				}
+			}
 		}
 		LivingEntity target = attack.equals("sentence") ? targets.get(level.getRandom().nextInt(targets.size())) : nearest;
 		int cooldown = perform(attack, body, target == null ? targets.get(0) : target);
-		if (desperate() && attack.equals("tail")) {
-			// his last stand: the tail comes round a second time
-			int again = MinosAnim.TAIL.ticks + 4;
-			schedule(again, () -> {
-				Mob b = body();
-				if (b != null && coiled == null) {
-					tail(b);
-				}
-			});
-			cooldown += again;
-		}
 		return enraged ? Math.max(cooldown * 7 / 10, 30) : cooldown;
+	}
+
+	/**
+	 * Act III, the Verdict: he calls three colours aloud, then strikes them in that order (the claw for white, the tail for
+	 * purple, a sentence for red). The last is the dangerous one: purple is the double sweep.
+	 */
+	private int verdict(Mob body, LivingEntity target) {
+		List<String> order = new ArrayList<>(List.of("strike", "sentence", "tail"));
+		java.util.Collections.shuffle(order.subList(0, 2), new java.util.Random(level.getRandom().nextLong()));
+		StringBuilder call = new StringBuilder();
+		for (String a : order) {
+			call.append(call.isEmpty() ? "" : "... ").append(switch (a) {
+				case "strike" -> "WHITE";
+				case "tail" -> "PURPLE";
+				default -> "RED";
+			});
+		}
+		say("Hear thy verdict: " + call + "!");
+		for (ServerPlayer p : audience()) {
+			Dialogue.status(p, Component.literal("Verdict: " + call.toString().replace("... ", ", ") + ". Block the white, leave the red, jump the purple.")
+					.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+		}
+		level.playSound(null, body.blockPosition(), HellSounds.MINOS_JUDGEMENT.value(), SoundSource.HOSTILE, 2.5f, 0.8f);
+		// the call takes a breath; then the three blows, back to back
+		int first = 24;
+		chain(first, order.get(0));
+		chain(gapAfter(order.get(0)), order.get(1));
+		chain(gapAfter(order.get(1)), order.get(2));
+		lastAttack = "verdict";
+		return first;
+	}
+
+	/** His last stand: the tail comes round a second time. */
+	private int doubleTail(Mob body) {
+		int cooldown = tail(body);
+		int again = MinosAnim.TAIL.ticks + 4;
+		schedule(again, () -> {
+			Mob b = body();
+			if (b != null && coiled == null && !kneeling()) {
+				tail(b);
+				// the second sweep spends him
+				schedule(MinosAnim.TAIL.at("swept") + 4, () -> open(body(), MinosAnim.TAIL.ticks - MinosAnim.TAIL.at("swept") + 18));
+			}
+		});
+		return cooldown + again;
+	}
+
+	/** How long a blow of the Verdict takes before the next can begin. */
+	private static int gapAfter(String attack) {
+		return switch (attack) {
+			case "strike" -> MinosAnim.STRIKE.ticks + 2;
+			case "tail" -> MinosAnim.TAIL.ticks * 2 + 6;
+			default -> MinosAnim.SENTENCE.at("hit") + 4;
+		};
+	}
+
+	@Override
+	protected String gapCloser() {
+		return coiled != null ? null : act() >= 2 ? "coil" : "sentence";
+	}
+
+	@Override
+	protected double gapRange() {
+		return COIL_REACH - 1;
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		MinosEntity minos = minos(body);
+		if (coiled != null && level.getEntity(coiled) instanceof LivingEntity victim) {
+			letGo(minos, victim, true);
+		}
+		minos.play(MinosAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "The judge... judged? Strike, then. Pronounce it.";
 	}
 
 	@Override
 	protected String lastStandTip() {
-		return "Minos strikes faster, and his tail sweeps round twice in a row: jump, then jump again.";
+		return "The Verdict: Minos calls three colours, then strikes them in that order. Block the white, leave the red, jump the purple (his tail goes round twice now).";
 	}
 
 	@Override
@@ -189,9 +274,10 @@ final class MinosFight extends GuardianFight {
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "strike" -> strike(body, target);
-			case "tail" -> tail(body);
+			case "tail" -> desperate() ? doubleTail(body) : tail(body);
 			case "sentence" -> sentence(body, target);
 			case "coil" -> coil(body, target);
+			case "verdict" -> verdict(body, target);
 			default -> -1;
 		};
 	}
@@ -275,6 +361,12 @@ final class MinosFight extends GuardianFight {
 		}
 		schedule(sweep, () -> level.playSound(null, body.blockPosition(), HellSounds.MINOS_TAIL_SWEEP.value(), SoundSource.HOSTILE, 2.5f, 0.9f));
 		schedule(swept + 2, () -> minos.warn(BossEntity.Warning.NONE));
+		// the big sweep spends him: a moment to punish (not mid-string, nor before the second sweep of his last stand)
+		schedule(swept + 4, () -> {
+			if (!chaining() && !desperate() && body() != null) {
+				open(body(), MinosAnim.TAIL.ticks - swept + 14);
+			}
+		});
 		return MinosAnim.TAIL.ticks + 25;
 	}
 
@@ -434,7 +526,7 @@ final class MinosFight extends GuardianFight {
 		if (tick % 20 == 0) {
 			watchArrivals();
 		}
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(minos);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -486,6 +578,7 @@ final class MinosFight extends GuardianFight {
 	/** At half his health: he rises in fury. */
 	private void rage(MinosEntity minos) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		if (coiled != null && level.getEntity(coiled) instanceof LivingEntity victim) {
 			letGo(minos, victim, true);
@@ -496,7 +589,7 @@ final class MinosFight extends GuardianFight {
 		delayNextAttack(MinosAnim.PHASE.ticks + 10);
 		lockedUntil = tick + MinosAnim.PHASE.ticks;
 		say("ENOUGH! I have judged a thousand thousand souls. I will judge you ALL!");
-		tip("Minos is furious: he sentences everyone at once now, and strikes faster.");
+		tip("Minos is furious: he sentences everyone at once now, his claw strikes twice or follows with the tail, and his tail lunges to coil you.");
 		schedule(MinosAnim.PHASE.at("roar"), () -> {
 			level.playSound(null, minos.blockPosition(), HellSounds.MINOS_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.88f);
 			BossFx.send(level, JUDGEMENT, minos.getX(), minos.getY() + 4, minos.getZ(), 120, 2.5, 2.5, 2.5, 0.05);

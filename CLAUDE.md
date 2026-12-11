@@ -398,6 +398,17 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   health x `GuardianFight.crowd(partySize())` in `applyVeteranScaling`; traitor wards (`raiseWard` at 2/3 and 1/3, `warded()` blocks `allowDamage`,
   status `warded=`/`wards=`; smoke test damages him 400 and kills the traitors); `seraphDesperate`/`emperorDesperate`; `watchPerches`; no building in
   the pit (`LuciferManager`, `underway()`). Config version 7 (health 700/900, `luciferDamage` 1.0, `bossTempo` 0.7).
+- Boss design (3.7, 2026-12-11, from the report "Crafting the Perfect Boss"; each boss's exam, performance and three acts in `docs/BOSS_DESIGN.md`).
+  `GuardianFight` gives every fight three acts (`act()`: I above `ACT_TWO` 2/3, II to `LAST_STAND` 1/3 (was 0.25), III below; act I pauses
+  x`ACT_ONE_PAUSE`), openings (`open(body, ticks)`: gold sparks, damage x`OPEN_DAMAGE`, heavies/finishers/Blood Arts x`OPEN_HEAVY_DAMAGE`
+  (`heavyBlow`); a parry opens for `PARRY_OPENING`; `damageTaken` -> `taken(...)` hook, reached from `BossRules.adjust` via
+  `GuardianManager.bossDamageTaken`), strings (`chain(gap, attack)` queues follow-ups, `breakChain` on parry/last stand; `pick(name, weight, ...)`
+  never repeats `lastAttack`), no keeping away (`gapCloser()`/`gapRange()`: after `FAR_TICKS` with everyone out of range the fight uses it;
+  `watchRetreat`), `onDodged`, `onLastStand` (returns a delay; Geryon's false death), and the finishing blow (`allowDeath` from Fabric's
+  `ALLOW_DEATH`: the first fatal blow leaves it at 1 health, `kneel`, "FINISH IT", `FINISH_TICKS` before it rises at `RISE_SHARE`; not for
+  bypass-invulnerability damage; config `bossFinishingBlow`; `StyleMeter.onFinishingBlow`; log `Guardian <id> kneels for the finishing blow`,
+  smoke test). Lucifer: `LuciferFight.allowDeath` breaks the Emperor's posture and he kneels for one blow (`emperorKnelt`, heals to 8% after
+  `EmperorAnim.SLUMP`); `SeraphAttacks.choose` keeps the Fallen Seraph honest (no feints) above `HONEST_UNTIL` 0.8.
 - 3.1: the Journal as an open book (client `nav/JournalScreen`: contents on the left page in sections with a ribbon on the
   open page, the page on the right, Back/Next and arrow keys; every page has item pictures, `nav/JournalIcons`, by Guide title
   or Codex id: an icon in the contents and a plate of them under the title) and the Map of Hell on parchment (`MapPainter`

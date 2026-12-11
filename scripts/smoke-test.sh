@@ -564,9 +564,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$danger"
   echo "$danger" | grep -q "bypasses shields: true" || { echo "Unblockable boss blows can be blocked"; exit 1; }
   # the circle guardians: wake each one, give it something to fight, run every attack, then slay it
-  declare -A ATTACKS=([minos]="strike tail sentence coil" [cerberus]="bite maws filth howl" [plutus]="fist gold lunge pape coins" [phlegyas]="oar sweep wave grab hands" \
-                      [furies]="talons shriek lash tear medusa" [farinata]="disdain pyres exile" [minotaur]="gore charge stomp frenzy" \
-                      [geryon]="sting falseface coil dive" [vulcan]="strike hammerfall molten chains forgeborn seams" \
+  declare -A ATTACKS=([minos]="strike tail sentence coil verdict" [cerberus]="bite maws filth howl charge heads" [plutus]="fist gold lunge pape coins" \
+                      [phlegyas]="oar sweep wave grab hands backwash" \
+                      [furies]="talons shriek lash tear medusa" [farinata]="disdain pyres exile prophecy" [minotaur]="gore charge stomp frenzy" \
+                      [geryon]="sting falseface coil dive feint" [vulcan]="strike hammerfall molten chains forgeborn seams stoke" \
                       [seraph]="wings fire coal gloria host turning")
   # a guardian woken Unbound (as for a soul who has beaten Lucifer): its name, its tag, then it's put back to sleep
   out=$(rcon "hellcraft guardian minos summon unbound")
@@ -633,6 +634,21 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     fi
     rcon "kill @e[tag=smoke_dummy]"
   done
+  # the finishing blow (docs/BOSS_DESIGN.md): a guardian's first fatal blow leaves it kneeling; the next blow ends it
+  rcon "hellcraft guardian minos summon"
+  # past his entrance (he can't be hurt while he rises)
+  sleep 12
+  rcon "damage @e[tag=hellcraft_guardian_body,limit=1] 100000 minecraft:generic" || true
+  sleep 2
+  docker logs "$NAME" > "$LOG" 2>&1 || true
+  grep -q "Guardian minos kneels for the finishing blow" "$LOG" || { echo "Minos didn't kneel for the finishing blow"; exit 1; }
+  knelt=$(rcon "hellcraft guardian minos status")
+  echo "$knelt"
+  echo "$knelt" | grep -q " 1/" || { echo "Minos kneeling isn't on his last sliver of health: $knelt"; exit 1; }
+  rcon "damage @e[tag=hellcraft_guardian_body,limit=1] 5 minecraft:generic" || true
+  sleep 6
+  docker logs "$NAME" > "$LOG" 2>&1 || true
+  [ "$(grep -c "Guardian slain: minos" "$LOG")" -ge 2 ] || { echo "The finishing blow didn't end Minos"; exit 1; }
   # the Chronicle (net/News): the server's news kept with the world, guardians slain among it; Discord webhooks recognised
   chron=$(rcon "chronicle" || true)
   echo "$chron"

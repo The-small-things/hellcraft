@@ -43,8 +43,13 @@ import java.util.UUID;
  *     <li><b>The Lunge</b> (a red line): he hurls his bulk along it. Step aside.</li>
  *     <li><b>Pape Satàn</b> (a purple ring): a shriek that can't be blocked; it scatters and sickens. Keep away.</li>
  * </ul>
- * At half his health he beats his belly and the Mint opens: from then on great coins roll across the lair along red
- * lines, as the misers and the wasters roll their weights in the poem.
+ * The exam (docs/BOSS_DESIGN.md) is greed, the player's: when to commit to a heavy blow. Act I: one blow at a time; his
+ * Lunge carries him across the lair (and answers anyone keeping away), and leaves him stuck where he lands, open. Act II
+ * (two thirds of his health): he beats his belly and the Mint opens (great coins roll along red lines), and his hide
+ * turns to <b>gold</b>: light blows glance off it, and three heavy blows (or a finisher, or a Blood Art) crack it, which
+ * leaves him open and bare for a while. His fist strikes in strings, the last a lunge. Act III (a third): <b>the
+ * Scramble</b>: he flings his hoard across the lair and waddles after it; every pile he scoops up heals him and gilds
+ * him again. Stand on the piles first to scatter them.
  */
 final class PlutusFight extends GuardianFight {
 	private static final DustParticleOptions GOLD = new DustParticleOptions(0xE8B923, 1.6f);
@@ -63,9 +68,24 @@ final class PlutusFight extends GuardianFight {
 	private static final int COIN_WARN = 30;
 	private static final int COIN_TICKS = 75;
 	private static final double CLOSE = 5.0;
+	/** The gilded hide: what a light blow does through it, heavy blows to crack it, how long it stays bare. */
+	private static final float GLANCE = 0.4f;
+	private static final int CRACKS = 3;
+	private static final int GILD_AGAIN = 360;
+	/** The Scramble: how many piles he flings, how near counts as on one, and what a pile heals him. */
+	private static final int PILES = 5;
+	private static final double PILE_REACH = 1.6;
+	private static final float PILE_HEAL = 0.03f;
 
-	private int cycle;
 	private boolean enraged;
+	/** Act II's gilded hide: on until three heavy blows crack it (it comes back GILD_AGAIN ticks later). */
+	private boolean gilded;
+	private int cracks;
+	private int regildAt = -1;
+	private int glanceTold = -1000;
+	/** Act III's scattered hoard: piles of gold he waddles to scoop up (and souls scatter by standing on them). */
+	private final List<Vec3> piles = new ArrayList<>();
+	private int nextScatter;
 	private int lockedUntil;
 	private int staggerUntil = -1;
 
@@ -124,11 +144,18 @@ final class PlutusFight extends GuardianFight {
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		LivingEntity nearest = nearest(body, targets);
-		String[] order = enraged ? new String[]{"fist", "coins", "gold", "lunge", "coins", "pape"} : new String[]{"fist", "gold", "lunge", "fist", "pape"};
-		String attack = order[cycle++ % order.length];
 		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
-		if (attack.equals("fist") && reach > FIST_REACH + 1.5) {
-			attack = reach < LUNGE_REACH ? "lunge" : "gold";
+		boolean close = reach <= FIST_REACH + 1.5;
+		String attack;
+		if (!enraged) {
+			attack = pick("fist", close ? 4 : 0, "gold", 2, "lunge", reach < LUNGE_REACH ? 2 : 0, "pape", close ? 1 : 0);
+		} else {
+			attack = pick("fist", close ? 3 : 0, "coins", 2, "gold", 2, "lunge", reach < LUNGE_REACH ? 1 : 0, "pape", close ? 2 : 0);
+			if (attack.equals("fist")) {
+				// a string: the fist, again, then he hurls himself after you (the dangerous one)
+				chain(PlutusAnim.FIST.ticks + 2, "fist");
+				chain(PlutusAnim.FIST.ticks + 4, "lunge");
+			}
 		}
 		int cooldown = perform(attack, body, nearest == null ? targets.get(0) : nearest);
 		return enraged ? Math.max(cooldown * 7 / 10, 25) : cooldown;
@@ -137,7 +164,139 @@ final class PlutusFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "Plutus strikes faster, and his gold falls twice as thick: more red circles round each of you. Gold you carry still makes it hurt more.";
+		return "The Scramble: Plutus flings his hoard across the lair and waddles after it. Every pile he scoops up heals him and gilds him again: stand on the piles first to scatter them.";
+	}
+
+	// ------------------------------------------------------------------ the gilded hide (act II) and the Scramble (act III)
+
+	/** His hide turns to gold: light blows glance off until three heavy blows crack it. */
+	private void gild(PlutusEntity plutus) {
+		gilded = true;
+		cracks = 0;
+		regildAt = -1;
+		level.playSound(null, plutus.blockPosition(), HellSounds.PLUTUS_COINS.value(), SoundSource.HOSTILE, 2.5f, 0.7f);
+		BossFx.send(level, GOLD, plutus.getX(), plutus.getY() + 2, plutus.getZ(), 120, 1.5, 2, 1.5, 0.1);
+		tip("Plutus's hide has turned to gold: light blows glance off it. Crack it with three heavy blows (hold attack), a finisher or a Blood Art.");
+	}
+
+	@Override
+	protected float taken(ServerPlayer player, boolean heavy, float amount) {
+		if (!gilded) {
+			return amount;
+		}
+		Mob body = body();
+		if (!heavy) {
+			if (tick - glanceTold > 100) {
+				glanceTold = tick;
+				Dialogue.status(player, Component.literal("It glances off his gold: crack it with heavy blows (hold attack).").withStyle(ChatFormatting.GOLD));
+			}
+			if (body != null) {
+				BossFx.send(level, ParticleTypes.WAX_OFF, body.getX(), body.getY() + body.getBbHeight() * 0.6, body.getZ(), 6, 0.6, 0.6, 0.6, 0.2);
+			}
+			return amount * GLANCE;
+		}
+		if (++cracks >= CRACKS && body != null) {
+			gilded = false;
+			regildAt = tick + GILD_AGAIN;
+			level.playSound(null, body.blockPosition(), HellSounds.BOSS_BOOM.value(), SoundSource.HOSTILE, 2.0f, 1.3f);
+			BossFx.send(level, GOLD, body.getX(), body.getY() + 2, body.getZ(), 160, 2, 2, 2, 0.4);
+			say("My gold! My beautiful GOLD!");
+			breakChain();
+			stop(body);
+			plutus(body).play(PlutusAnim.STAGGER);
+			staggerUntil = tick + PlutusAnim.STAGGER.ticks;
+			lockedUntil = staggerUntil;
+			delayNextAttack(PlutusAnim.STAGGER.ticks + 20);
+			open(body, PlutusAnim.STAGGER.ticks + 30);
+			Dialogue.status(player, Component.literal("You cracked his gold! He's bare: hit him now.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		} else if (body != null) {
+			level.playSound(null, body.blockPosition(), HellSounds.PLUTUS_SLAM.value(), SoundSource.HOSTILE, 1.5f, 1.4f);
+			Dialogue.status(player, Component.literal("His gold cracks (" + cracks + "/" + CRACKS + ")").withStyle(ChatFormatting.GOLD));
+		}
+		return amount;
+	}
+
+	/** Act III: flings his hoard across the lair, then goes after it; souls on a pile scatter it first. */
+	private void scramble(PlutusEntity plutus) {
+		if (piles.isEmpty() && tick >= nextScatter) {
+			nextScatter = tick + 400;
+			plutus.play(PlutusAnim.GOLD);
+			level.playSound(null, plutus.blockPosition(), HellSounds.PLUTUS_COINS.value(), SoundSource.HOSTILE, 3.0f, 0.8f);
+			say("My hoard! MY HOARD! Nobody touches it!");
+			for (int i = 0; i < PILES; i++) {
+				double a = level.getRandom().nextDouble() * Math.PI * 2;
+				double r = 6 + level.getRandom().nextDouble() * (ARENA - 10);
+				double x = lair.getX() + 0.5 + Math.cos(a) * r;
+				double z = lair.getZ() + 0.5 + Math.sin(a) * r;
+				piles.add(new Vec3(x, groundY(x, z), z));
+			}
+			return;
+		}
+		if (tick % 6 == 0) {
+			for (Vec3 p : piles) {
+				BossFx.send(level, GOLD, p.x, p.y + 0.4, p.z, 8, 0.5, 0.3, 0.5, 0);
+				BossFx.send(level, ParticleTypes.WAX_ON, p.x, p.y + 0.8, p.z, 2, 0.3, 0.3, 0.3, 0);
+			}
+		}
+		java.util.Iterator<Vec3> it = piles.iterator();
+		while (it.hasNext()) {
+			Vec3 p = it.next();
+			ServerPlayer on = null;
+			for (LivingEntity e : targets()) {
+				if (e instanceof ServerPlayer sp && Math.hypot(e.getX() - p.x, e.getZ() - p.z) < PILE_REACH) {
+					on = sp;
+				}
+			}
+			if (on != null) {
+				it.remove();
+				level.playSound(null, p.x, p.y, p.z, HellSounds.PLUTUS_COINS.value(), SoundSource.HOSTILE, 1.5f, 1.4f);
+				BossFx.send(level, GOLD, p.x, p.y + 0.5, p.z, 40, 1.0, 0.5, 1.0, 0.2);
+				Dialogue.status(on, Component.literal("You scattered a pile of his gold (" + piles.size() + " left).").withStyle(ChatFormatting.GOLD));
+				continue;
+			}
+			if (Math.hypot(plutus.getX() - p.x, plutus.getZ() - p.z) < PILE_REACH + 1.2) {
+				it.remove();
+				plutus.heal(plutus.getMaxHealth() * PILE_HEAL);
+				level.playSound(null, p.x, p.y, p.z, HellSounds.PLUTUS_COINS.value(), SoundSource.HOSTILE, 2.0f, 0.7f);
+				BossFx.send(level, ParticleTypes.HEART, plutus.getX(), plutus.getY() + plutus.getBbHeight(), plutus.getZ(), 4, 1, 0.5, 1, 0);
+				say("Mine again... MINE!");
+				if (!gilded) {
+					gild(plutus);
+				}
+			}
+		}
+		if (!piles.isEmpty() && tick >= lockedUntil && staggerUntil < 0) {
+			// he waddles to the nearest pile, not to you
+			Vec3 best = piles.get(0);
+			for (Vec3 p : piles) {
+				if (p.distanceToSqr(plutus.position()) < best.distanceToSqr(plutus.position())) {
+					best = p;
+				}
+			}
+			plutus.getNavigation().moveTo(best.x, best.y, best.z, 1.15);
+		}
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "lunge";
+	}
+
+	@Override
+	protected double gapRange() {
+		return LUNGE_REACH - 2;
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		piles.clear();
+		plutus(body).play(PlutusAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "No... no, it's mine... it's all mine...";
 	}
 
 	@Override
@@ -274,7 +433,14 @@ final class PlutusFight extends GuardianFight {
 				}
 			});
 		}
-		schedule(land, () -> level.playSound(null, body.blockPosition(), HellSounds.BOSS_BOOM.value(), SoundSource.HOSTILE, 1.5f, 0.93f));
+		schedule(land, () -> {
+			level.playSound(null, body.blockPosition(), HellSounds.BOSS_BOOM.value(), SoundSource.HOSTILE, 1.5f, 0.93f);
+			// all that bulk takes a moment to heave up again: punish it (not in the middle of a string)
+			if (hit.isEmpty() && !chaining() && body() != null) {
+				open(body(), PlutusAnim.LUNGE.ticks - land + 20);
+				lockedUntil = Math.max(lockedUntil, tick + PlutusAnim.LUNGE.ticks - land + 20);
+			}
+		});
 		return PlutusAnim.LUNGE.ticks + 25;
 	}
 
@@ -355,8 +521,21 @@ final class PlutusFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		PlutusEntity plutus = plutus(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(plutus);
+		}
+		if (enraged && !gilded && regildAt >= 0 && tick >= regildAt) {
+			gild(plutus);
+		}
+		if (gilded && tick % 8 == 0) {
+			BossFx.send(level, GOLD, body.getX(), body.getY() + body.getBbHeight() * 0.5, body.getZ(), 6, body.getBbWidth() * 0.4, body.getBbHeight() * 0.3,
+					body.getBbWidth() * 0.4, 0);
+		}
+		if (desperate()) {
+			scramble(plutus);
+			if (!piles.isEmpty() && tick >= lockedUntil && staggerUntil < 0) {
+				return;
+			}
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
 			staggerUntil = -1;
@@ -378,6 +557,13 @@ final class PlutusFight extends GuardianFight {
 	/** At half his health: he beats his belly, roars, and the Mint opens. */
 	private void rage(PlutusEntity plutus) {
 		enraged = true;
+		breakChain();
+		schedule(PlutusAnim.PHASE.ticks, () -> {
+			Mob b = body();
+			if (b != null) {
+				gild((PlutusEntity) b);
+			}
+		});
 		phaseTwo();
 		stop(plutus);
 		plutus.warn(BossEntity.Warning.NONE);
@@ -386,7 +572,7 @@ final class PlutusFight extends GuardianFight {
 		delayNextAttack(PlutusAnim.PHASE.ticks + 10);
 		lockedUntil = tick + PlutusAnim.PHASE.ticks;
 		say("THIEVES! You'd take what is MINE? Then take ALL of it!");
-		tip("Plutus is furious: great coins will roll across the lair along red lines. Get off the lines!");
+		tip("Plutus is furious: great coins roll along red lines (get off them), and his hide is turning to gold.");
 		schedule(PlutusAnim.PHASE.at("roar"), () -> level.playSound(null, plutus.blockPosition(), HellSounds.PLUTUS_ROAR.value(), SoundSource.HOSTILE, 4.0f, 0.82f));
 		schedule(PlutusAnim.PHASE.at("mint"), () -> {
 			level.playSound(null, plutus.blockPosition(), HellSounds.PLUTUS_SLAM.value(), SoundSource.HOSTILE, 3.0f, 0.82f);

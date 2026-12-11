@@ -86,8 +86,24 @@ public abstract class GuardianFight {
 	private static final double PERCH_HEIGHT = 6.0;
 	/** Fight ticks without a fighter's blow before the body starts to heal back to the top of its notch. */
 	private static final int RECOVER_AFTER = 200;
-	/** The share of its health at which it makes its last stand. */
-	private static final float LAST_STAND = 0.25f;
+	/**
+	 * The three acts of every guardian's fight (docs/BOSS_DESIGN.md): act I, its grammar, from full health; act II from two
+	 * thirds, its old blows layered with new ones; act III, its last stand, from a third, where the rules change.
+	 */
+	protected static final float ACT_TWO = 2.0f / 3.0f;
+	private static final float LAST_STAND = 1.0f / 3.0f;
+	/** Act I is the testing ground: the pauses between its blows are this much longer. */
+	private static final double ACT_ONE_PAUSE = 1.15;
+	/** While open (after a parry or a big blow that missed), blows land this much harder; a heavy blow or a Blood Art more. */
+	static final float OPEN_DAMAGE = 1.35f;
+	static final float OPEN_HEAVY_DAMAGE = 1.7f;
+	/** How long a parry leaves it open, on top of its own stagger. */
+	private static final int PARRY_OPENING = 40;
+	/** Fight ticks with every fighter beyond gapRange() before it answers with its gap-closer. */
+	private static final int FAR_TICKS = 50;
+	/** The finishing blow: how long it kneels at the last, and the share of its health it rises with if nobody strikes. */
+	private static final int FINISH_TICKS = 100;
+	private static final float RISE_SHARE = 0.12f;
 	/** Stacks of wrath at which the fighters are told what it means. */
 	private static final int WRATH_TIP_AT = 3;
 
@@ -129,12 +145,29 @@ public abstract class GuardianFight {
 	/** Below a quarter of its health: its last stand (faster, and a blow of its own). */
 	private boolean desperate;
 	private boolean wrathTold;
+	/** Until this fight tick it is open: blows land harder (OPEN_DAMAGE), and the style meter scores them as punishes. */
+	private int openUntil = -1;
+	private boolean openTold;
+	/** The links of a string of blows still to come (chain()), each with the ticks between it and the one before. */
+	private final java.util.ArrayDeque<Link> chain = new java.util.ArrayDeque<>();
+	/** The last attack picked (pick() won't choose it twice running when it has another choice). */
+	@Nullable
+	protected String lastAttack;
+	/** Fight ticks every fighter has kept beyond gapRange(); its gap-closer answers a retreat. */
+	private int farTicks;
+	private boolean retreatTold;
+	/** The finishing blow: it has knelt (once a fight), and until spentUntil it waits for the last blow. */
+	private boolean knelt;
+	private int spentUntil = -1;
 	/** player -> ticks spent perched high above the guardian */
 	private final Map<UUID, Integer> perched = new HashMap<>();
 	/** player -> tick before which they aren't told again that they're out of reach */
 	private final Map<UUID, Integer> warned = new HashMap<>();
 
 	private record Scheduled(int at, Runnable action) {
+	}
+
+	private record Link(int gap, String attack) {
 	}
 
 	protected GuardianFight(GuardianContext ctx) {
@@ -176,9 +209,161 @@ public abstract class GuardianFight {
 		return false;
 	}
 
-	/** True once it has made its last stand (below a quarter of its health). */
+	/** True once it has made its last stand (act III, below a third of its health). */
 	protected boolean desperate() {
 		return desperate;
+	}
+
+	/** Which act of the fight it is in: 1 from full health, 2 below two thirds, 3 (its last stand) below a third. */
+	protected int act() {
+		Mob body = body();
+		if (desperate) {
+			return 3;
+		}
+		return body != null && body.getHealth() <= body.getMaxHealth() * ACT_TWO ? 2 : 1;
+	}
+
+	/** True once its health has fallen to act II's share (each fight starts its act II, its rage, when this turns true). */
+	protected static boolean pastActTwo(Mob body) {
+		return body.getHealth() <= body.getMaxHealth() * ACT_TWO;
+	}
+
+	/**
+	 * Its answer to a fighter who keeps away: an attack (one of attacks()) that closes the distance or reaches across the lair.
+	 * Asked once every fighter has stayed beyond gapRange() for a few seconds; null for none.
+	 */
+	@Nullable
+	protected String gapCloser() {
+		return null;
+	}
+
+	/** Beyond this, a fighter is keeping away (see gapCloser()). */
+	protected double gapRange() {
+		return 12.0;
+	}
+
+	/** A fighter rolled through one of its blows (Dodge): for guardians whose blows a roll can turn into an opening. */
+	protected void onDodged(Mob body, ServerPlayer player) {
+	}
+
+	/** It falls to its knees for the finishing blow (or reels from a broken guard): each body plays its stagger here. */
+	protected void kneel(Mob body) {
+		if (body instanceof BossEntity boss) {
+			boss.warn(BossEntity.Warning.NONE);
+		}
+		body.getNavigation().stop();
+		body.setDeltaMovement(Vec3.ZERO);
+	}
+
+	/**
+	 * A string of blows: after this attack, the next link comes {@code gap} ticks after it starts (the links are run in
+	 * order before anything else is chosen). A parry breaks the string.
+	 */
+	protected void chain(int gap, String attack) {
+		chain.add(new Link(gap, attack));
+	}
+
+	/** Drops the rest of a string of blows (a parry, a stagger, its rage). */
+	protected void breakChain() {
+		chain.clear();
+	}
+
+	/** True while a string of blows is still to come. */
+	protected boolean chaining() {
+		return !chain.isEmpty();
+	}
+
+	/**
+	 * Picks one of these attacks by weight ({@code "name", weight, "name", weight, ...}; a weight of 0 or less leaves it out),
+	 * never the one it used last if there is another: the reaction layer over a fight's patterns.
+	 */
+	protected String pick(Object... namesAndWeights) {
+		List<String> names = new ArrayList<>();
+		List<Integer> weights = new ArrayList<>();
+		for (int i = 0; i + 1 < namesAndWeights.length; i += 2) {
+			int w = ((Number) namesAndWeights[i + 1]).intValue();
+			if (w > 0) {
+				names.add((String) namesAndWeights[i]);
+				weights.add(w);
+			}
+		}
+		if (names.isEmpty()) {
+			throw new IllegalArgumentException("nothing to pick");
+		}
+		int total = 0;
+		for (int k = 0; k < names.size(); k++) {
+			if (names.size() == 1 || !names.get(k).equals(lastAttack)) {
+				total += weights.get(k);
+			}
+		}
+		int roll = level.getRandom().nextInt(Math.max(1, total));
+		String chosen = names.get(0);
+		for (int k = 0; k < names.size(); k++) {
+			if (names.size() > 1 && names.get(k).equals(lastAttack)) {
+				continue;
+			}
+			roll -= weights.get(k);
+			if (roll < 0) {
+				chosen = names.get(k);
+				break;
+			}
+		}
+		lastAttack = chosen;
+		return chosen;
+	}
+
+	/**
+	 * It is open for this many ticks: blows land harder (a heavy blow or a Blood Art most), the style meter scores them as
+	 * punishes, and gold sparks show it. A parry opens it; so does a big blow that missed, in the fights that say so.
+	 */
+	protected void open(Mob body, int ticks) {
+		if (body == null) {
+			return;
+		}
+		openUntil = Math.max(openUntil, tick + ticks);
+		level.playSound(null, body.blockPosition(), HellSounds.BOSS_FALL.value(), SoundSource.HOSTILE, 1.2f, 1.25f);
+		BossFx.send(level, ParticleTypes.WAX_ON, body.getX(), body.getY() + body.getBbHeight() * 0.6, body.getZ(), 30,
+				body.getBbWidth() * 0.4, body.getBbHeight() * 0.3, body.getBbWidth() * 0.4, 0.4);
+		if (!openTold) {
+			openTold = true;
+			tip(kind.title + " is open (the gold sparks): hit it now, your blows land harder. A heavy blow or a Blood Art lands hardest.");
+		}
+	}
+
+	/** True while it is open (see open()). */
+	protected boolean isOpen() {
+		return tick <= openUntil;
+	}
+
+	/** How hard a fighter's blow lands on the body (GuardianManager.bossDamageTaken, from BossRules.adjust). */
+	float damageTaken(LivingEntity victim, Player attacker, float amount) {
+		if (!victim.getUUID().equals(bodyId) || !(attacker instanceof ServerPlayer player)) {
+			return amount;
+		}
+		boolean heavy = heavyBlow(player);
+		amount = taken(player, heavy, amount);
+		if (!isOpen()) {
+			return amount;
+		}
+		return amount * (heavy ? OPEN_HEAVY_DAMAGE : OPEN_DAMAGE);
+	}
+
+	/** True while this player's blow is a heavy one: a heavy move, a weapon's finisher, or a Blood Art. */
+	protected static boolean heavyBlow(ServerPlayer player) {
+		if (net.thesmallthings.hellcraft.blood.HellWeapons.unleashing()) {
+			return true;
+		}
+		if (!net.thesmallthings.hellcraft.combat.Swing.landing(player)) {
+			return false;
+		}
+		net.thesmallthings.hellcraft.combat.Moveset.Move move = net.thesmallthings.hellcraft.combat.Swing.landingMove();
+		net.thesmallthings.hellcraft.combat.Moveset set = net.thesmallthings.hellcraft.combat.Moveset.of(player.getMainHandItem());
+		return move != null && (move.heavy() || set != null && move.finisher(set));
+	}
+
+	/** A fighter's blow at the body, before an opening adds to it: for guardians whose hide turns some blows (Plutus's gold). */
+	protected float taken(ServerPlayer player, boolean heavy, float amount) {
+		return amount;
 	}
 
 	/**
@@ -187,6 +372,14 @@ public abstract class GuardianFight {
 	 */
 	protected String lastStandTip() {
 		return kind.title + " fights in desperation: it attacks faster.";
+	}
+
+	/**
+	 * Its last stand begins (act III): for a guardian with something of its own to do first (Geryon's false death). Returns how
+	 * long before the last stand is announced (0: at once).
+	 */
+	protected int onLastStand(Mob body) {
+		return 0;
 	}
 
 	/** Its words as the last stand begins. */
@@ -224,6 +417,11 @@ public abstract class GuardianFight {
 	/** For the next few ticks, blocking the body's blow with a shield counts as a parry. */
 	protected void openParry(int ticks) {
 		parryUntil = tick + ticks;
+	}
+
+	/** The next attack comes in exactly this long (a string of charges cut short by a stun). */
+	protected void setNextAttack(int ticks) {
+		cooldown = ticks;
 	}
 
 	/** Holds off the next attack for at least this long. */
@@ -384,7 +582,9 @@ public abstract class GuardianFight {
 		if (tick % 10 == 0) {
 			watchPerches(body);
 		}
-		everyTick(body);
+		if (spentUntil < 0) {
+			everyTick(body);
+		}
 		boolean anyone = false;
 		for (ServerPlayer p : level.players()) {
 			if (inArena(p) && p.isAlive() && !p.isSpectator() && !p.isCreative()) {
@@ -408,16 +608,138 @@ public abstract class GuardianFight {
 			return;
 		}
 		List<LivingEntity> targets = targets();
+		if (spentUntil >= 0) {
+			kneeling(body);
+			return;
+		}
+		if (isOpen() && tick % 5 == 0) {
+			BossFx.send(level, ParticleTypes.WAX_ON, body.getX(), body.getY() + body.getBbHeight() * 0.6, body.getZ(), 4,
+					body.getBbWidth() * 0.4, body.getBbHeight() * 0.3, body.getBbWidth() * 0.4, 0.2);
+		}
+		watchRetreat(body, targets);
 		if (--cooldown <= 0 && !targets.isEmpty()) {
 			windUp(body);
 			int[] chosen = new int[1];
-			telegraph(body, Danger.watch(() -> chosen[0] = nextAttack(body, targets)));
+			Link link = chain.poll();
+			String closer = link == null && farTicks >= FAR_TICKS ? gapCloser() : null;
+			LivingEntity nearest = nearest(body, targets);
+			telegraph(body, Danger.watch(() -> {
+				if (link != null) {
+					// the next blow of a string
+					lastAttack = link.attack();
+					chosen[0] = perform(link.attack(), body, nearest == null ? targets.get(0) : nearest);
+				} else if (closer != null) {
+					// a fighter keeps away: it closes the gap
+					farTicks = 0;
+					lastAttack = closer;
+					chosen[0] = perform(closer, body, nearest == null ? targets.get(0) : nearest);
+				} else {
+					chosen[0] = nextAttack(body, targets);
+				}
+			}));
 			int next = chosen[0];
+			if (next < 0) {
+				breakChain();
+				next = 20;
+			}
+			if (!chain.isEmpty()) {
+				// the string goes on: its next link comes on time, whatever the act
+				cooldown = Math.max(6, chain.peek().gap());
+				return;
+			}
 			if (desperate) {
 				next = next * 4 / 5;
+			} else if (act() == 1) {
+				next = (int) (next * ACT_ONE_PAUSE);
 			}
 			cooldown = Math.max(20, unbound ? (int) (next * 0.8) : next);
 		}
+	}
+
+	/** Every fighter keeping beyond gapRange() for a while: its gap-closer comes soon (see gapCloser()). */
+	private void watchRetreat(Mob body, List<LivingEntity> targets) {
+		if (targets.isEmpty() || gapCloser() == null) {
+			farTicks = 0;
+			return;
+		}
+		double range = gapRange();
+		for (LivingEntity e : targets) {
+			if (e.distanceTo(body) <= range) {
+				farTicks = 0;
+				return;
+			}
+		}
+		if (++farTicks == FAR_TICKS) {
+			cooldown = Math.min(cooldown, 12);
+			if (!retreatTold) {
+				retreatTold = true;
+				tip("Keeping away won't wear " + kind.title + " down: it closes the distance, and it heals when nobody hurts it. Fight up close.");
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ the finishing blow
+
+	/**
+	 * The fatal blow (GuardianManager, ALLOW_DEATH): the first time, it falls to its knees on its last sliver of health instead,
+	 * and waits for a fighter to strike the finishing blow (any blow does it). Nobody does in time, and it rises with a little
+	 * health back. Kills that ignore invulnerability (slay, /kill) and bodies without the rule go straight through.
+	 */
+	boolean allowDeath(LivingEntity entity, DamageSource source) {
+		if (done || !entity.getUUID().equals(bodyId) || !(entity instanceof Mob body)) {
+			return true;
+		}
+		if (spentUntil >= 0) {
+			return true;
+		}
+		if (knelt || !HellConfig.get().bossFinishingBlow || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return true;
+		}
+		knelt = true;
+		spentUntil = tick + FINISH_TICKS;
+		body.setHealth(1.0f);
+		breakChain();
+		openUntil = -1;
+		kneel(body);
+		level.playSound(null, body.blockPosition(), HellSounds.BOSS_FALL.value(), SoundSource.HOSTILE, 2.5f, 0.75f);
+		BossFx.send(level, ParticleTypes.SOUL, body.getX(), body.getY() + body.getBbHeight() * 0.5, body.getZ(), 60, 1.0, 1.0, 1.0, 0.05);
+		say(finishLine());
+		for (ServerPlayer p : audience()) {
+			Dialogue.headline(p, "FINISH IT", ChatFormatting.GOLD, kind.title + " is on its knees: strike the last blow!");
+		}
+		HellcraftMod.LOGGER.info("Guardian {} kneels for the finishing blow", kind.id());
+		return false;
+	}
+
+	/** What it says as it falls to its knees for the finishing blow. */
+	protected String finishLine() {
+		return "*" + kind.title + " falls to its knees*";
+	}
+
+	/** Kneeling: no blows of its own, glowing, until the finishing blow or until it rises. */
+	private void kneeling(Mob body) {
+		body.getNavigation().stop();
+		if (tick % 6 == 0) {
+			BossFx.send(level, ParticleTypes.END_ROD, body.getX(), body.getY() + body.getBbHeight() * 0.7, body.getZ(), 6,
+					body.getBbWidth() * 0.3, body.getBbHeight() * 0.3, body.getBbWidth() * 0.3, 0.02);
+		}
+		if (tick < spentUntil) {
+			return;
+		}
+		// nobody struck: it rises, a little of its strength back, and its last stand goes on
+		spentUntil = -1;
+		body.setHealth(Math.max(2.0f, body.getMaxHealth() * RISE_SHARE));
+		cooldown = 30;
+		level.playSound(null, body.blockPosition(), HellSounds.BOSS_AWAKEN.value(), SoundSource.HOSTILE, 2.5f, 0.9f);
+		for (ServerPlayer p : audience()) {
+			Dialogue.notice(p, Component.literal(kind.title + " rose again: nobody struck the finishing blow in time. Next time, hit it while it kneels.")
+					.withStyle(ChatFormatting.RED));
+		}
+	}
+
+	/** True while it kneels for the finishing blow. */
+	protected boolean kneeling() {
+		return spentUntil >= 0;
 	}
 
 	boolean forceAttack(String attack) {
@@ -481,6 +803,10 @@ public abstract class GuardianFight {
 
 	/** Only souls inside the lair can hurt a guardian: no shooting it from beyond the braziers. */
 	boolean allowDamage(LivingEntity entity, DamageSource source) {
+		if (spentUntil >= 0 && entity instanceof Player && source.getEntity() != null && BossRules.fromBoss(source.getEntity()) && inArena(entity)) {
+			// its blows still in the air when it knelt don't land
+			return false;
+		}
 		if (!entity.getUUID().equals(bodyId) || !(source.getEntity() instanceof ServerPlayer player) || inArena(player)) {
 			return true;
 		}
@@ -495,6 +821,10 @@ public abstract class GuardianFight {
 		StyleMeter style = styles.get(player.getUUID());
 		if (style != null && inArena(player)) {
 			style.onDodge();
+			Mob body = body();
+			if (body != null && spentUntil < 0) {
+				onDodged(body, player);
+			}
 		}
 	}
 
@@ -511,7 +841,10 @@ public abstract class GuardianFight {
 					// a parry strikes back (once a tick: a weapon's parry has already countered), and calms its wrath
 					Guard.counter(player, body(), 0);
 					BossBalance.calm(body());
+					// a parry pays more than letting the blow pass: the string it began is broken, and it is open
+					breakChain();
 					onParried(body(), player);
+					open(body(), PARRY_OPENING);
 				}
 			} else if (dealt > 0) {
 				hurt.onHurt(dealt / Math.max(1.0f, entity.getMaxHealth()));
@@ -533,7 +866,7 @@ public abstract class GuardianFight {
 			model.hurt(entity);
 		}
 		if (source.getEntity() instanceof ServerPlayer attacker && styles.containsKey(attacker.getUUID())) {
-			styles.get(attacker.getUUID()).onHit(attacker, source, dealt);
+			styles.get(attacker.getUUID()).onHit(attacker, source, dealt, isOpen());
 		}
 		if (!flies() && HellConfig.get().bossPullsArchers && source.is(DamageTypeTags.IS_PROJECTILE) && source.getEntity() instanceof ServerPlayer archer
 				&& archer.distanceTo(entity) > ARCHER_RANGE && tick >= nextPull) {
@@ -562,9 +895,18 @@ public abstract class GuardianFight {
 		level.playSound(null, body.blockPosition(), HellSounds.BOSS_AWAKEN.value(), SoundSource.HOSTILE, 2.5f, 0.8f);
 		BossFx.send(level, ParticleTypes.FLAME, body.getX(), body.getY() + body.getBbHeight() * 0.6, body.getZ(), 120, 1.5, 1.5, 1.5, 0.08);
 		ringParticles(ParticleTypes.SOUL_FIRE_FLAME, body.position(), 4.0, 32);
-		say(lastStandLine());
-		for (ServerPlayer p : audience()) {
-			Dialogue.notice(p, Component.literal("Last stand! " + lastStandTip()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+		breakChain();
+		int delay = onLastStand(body);
+		Runnable announce = () -> {
+			say(lastStandLine());
+			for (ServerPlayer p : audience()) {
+				Dialogue.notice(p, Component.literal("Last stand! " + lastStandTip()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+			}
+		};
+		if (delay > 0) {
+			schedule(delay, announce);
+		} else {
+			announce.run();
 		}
 		HellcraftMod.LOGGER.info("Guardian {} makes its last stand", kind.id());
 	}
@@ -641,6 +983,13 @@ public abstract class GuardianFight {
 				styles.get(source.getEntity().getUUID()).onCleanup();
 			}
 			return;
+		}
+		if (knelt && source.getEntity() instanceof ServerPlayer finisher && styles.containsKey(finisher.getUUID())) {
+			// the last blow, struck while it knelt: a feat, and everyone hears who struck it
+			styles.get(finisher.getUUID()).onFinishingBlow();
+			for (ServerPlayer p : audience()) {
+				Dialogue.notice(p, Component.literal(finisher.getGameProfile().name() + " struck the finishing blow.").withStyle(ChatFormatting.GOLD));
+			}
 		}
 		say(deathLine());
 		String rumour = net.thesmallthings.hellcraft.codex.Codex.rumour(kind.id());

@@ -40,6 +40,8 @@ s = s.replace("grep -vE 'rcon|RCON|Failed to fetch mob spawner entity'",
               "grep -vE 'rcon|RCON|Failed to fetch mob spawner entity|minecraftservices|Services are unavailable'")
 open(dst, 'w').write(s)
 PY
+# The script reads the map scale from the source next to it: point it at the repo instead.
+sed -i "s#\$(dirname \"\$0\")/..#$ROOT#g" "$WORK/smoke-test.sh"
 cd "$WORK"
 echo "Smoke test in $WORK (server log: $WORK/smoke-server.log)"
 bash "$WORK/smoke-test.sh" "$WORK/mods"

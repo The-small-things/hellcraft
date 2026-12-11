@@ -26,7 +26,9 @@ public final class Codex {
 					"Purple ring: his tail sweeps all the way round. Jump as it reaches you, or stand off past its tip.",
 					"Red circle: a sentence. It follows you, stops, then the storm falls there. Keep moving.",
 					"Red line: his coil. Step out of the line. If a friend is caught, hit him hard to free them.",
-					"At half his health he sentences everyone at once, and attacks faster."),
+					"After his tail goes round he is open for a moment (gold sparks): hit him then. Keep away and his tail reaches you anyway.",
+					"Below two thirds of his health he sentences everyone at once, his claw strikes twice or follows with the tail, and the coil joins in.",
+					"Below a third, the Verdict: he calls three colours, then strikes them in that order. Block the white, leave the red, jump the purple (twice)."),
 			"There standeth Minos horribly, and snarls; examines the transgressions at the entrance; judges, and sends "
 					+ "according as he girds him.",
 			"Inferno V");
@@ -40,7 +42,10 @@ public final class Codex {
 					"Red cone: all three maws at once, in front of him. Get behind him.",
 					"Red puddles: his filth. Keep off them: they slow and sicken you.",
 					"Purple ring: his howl. It can't be blocked: be out of its reach or be stunned.",
-					"At half his health he rears up and slams the ground (a red ring), then charges along red lines. Step aside."),
+					"Red line: he charges along it (and he will, if you keep away). Step aside: a charge into nothing leaves him skidding, open.",
+					"Below two thirds of his health his heads strike in strings: two quick red snaps, then the white bite. Roll through the snaps "
+							+ "but keep stamina for the bite: parry it, or roll through it and he overreaches, open.",
+					"Below a third the mire rises: his filth lasts twice as long, his charges leave a trail of it, and every blow he lands heals him."),
 			"Cerberus, a monster fierce and strange, with three gullets doglike barketh over the people that are there submerged.",
 			"Inferno VI");
 
@@ -53,7 +58,11 @@ public final class Codex {
 					"White flash: his fist. Block it and he reels.",
 					"Red line: he hurls himself along it. Step aside.",
 					"Purple ring: \"Pape Satàn\", a shriek that can't be blocked. Get out of the ring before it sounds.",
-					"At half his health the Mint opens: great coins roll across the lair along red lines. Get off the lines."),
+					"When his lunge lands on nobody he's stuck a moment, open (gold sparks): punish it with a heavy blow.",
+					"Below two thirds of his health the Mint opens (great coins roll along red lines) and his hide turns to gold: light blows glance off. "
+							+ "Crack it with three heavy blows (hold attack), a finisher or a Blood Art, and he's bare and open.",
+					"Below a third, the Scramble: he flings his hoard across the lair and waddles after it. Each pile he scoops up heals him "
+							+ "and gilds him again: stand on the piles first to scatter them."),
 			"\"Pape Satàn, Pape Satàn aleppe!\" thus Plutus with his clucking voice began.",
 			"Inferno VII");
 
@@ -66,7 +75,10 @@ public final class Codex {
 					"Purple ring: his oar sweeps the deck. It can't be blocked: jump it.",
 					"Red ring: a wave washes over the deck's outer part. Get in close to him.",
 					"Red circle: he reaches for you and throws you into the Styx. Keep moving; if you're thrown, swim clear of the bubbles.",
-					"At half his health the sullen's hands burst up through the deck in red circles.",
+					"An oar that strikes only planks sticks there a moment: hit him while it's stuck.",
+					"Below two thirds of his health the sullen's hands burst up through the deck (red circles), and the water moves both ways: "
+							+ "a red ring at the edge is the wave (get IN close), a red disc round him is the backwash (get OUT).",
+					"Below a third, the Tide: every blow he strikes is followed by a wave or a backwash. Watch which.",
 					"Beat him and his ferry is yours: board it to cross to the Walls of Dis. At the other watchtowers the beacons call it too."),
 			"\"Phlegyas, Phlegyas, thou criest out in vain for this once,\" my Lord said; \"longer thou shalt not have us than in passing o'er the mire.\"",
 			"Inferno VIII");
@@ -80,8 +92,10 @@ public final class Codex {
 					"Purple circle under a Fury: her shriek. It can't be blocked: get out from under her.",
 					"Red line: her serpent hair cracks like a whip. Step aside.",
 					"Red circles: tears of blood rain where you stand. Move.",
-					"At half their life Medusa rises over the battlements. While her eyes glow, don't look at her: the screen greys as "
-							+ "you start to turn to stone. Look away and you're fine."),
+					"Talons that strike only ground leave that Fury crouched there, open: hit her.",
+					"Below two thirds of their life Medusa rises over the battlements. While her eyes glow, don't look at her: the screen greys as "
+							+ "you start to turn to stone. Look away and you're fine. The sisters strike in turns now: a dive, then another's lash or tears.",
+					"Below a third, two sisters dive at once, a beat apart: parry the first, then the second."),
 			"\"Let Medusa come, so we will make him stone,\" they all were saying, looking down.",
 			"Inferno IX");
 
@@ -94,7 +108,11 @@ public final class Codex {
 					"Red circles on the tombs: they blast fire in patterns (every other one, round the ring, or all but one). "
 							+ "Stand by a tomb that isn't marked.",
 					"Purple ring round his tomb: the air blasts outward. It can't be blocked: stay out of the ring.",
-					"At half his health the tombs fire twice for every command."),
+					"An Exile that catches nobody leaves his fire low a moment: hit him then.",
+					"Below two thirds of his health the tombs fire twice for every command, a new pattern chases you round the ring, and his "
+							+ "Disdain can come through the pyres.",
+					"Below a third he sees what will be, not what is: his Disdain and his Prophecy (red circles) land where you're GOING. "
+							+ "Stop, or change direction, as they come."),
 			"He rose upright with his breast and with his front, as if he had Hell in great disdain.",
 			"Inferno X");
 
@@ -107,7 +125,9 @@ public final class Codex {
 					"Red line: he paws the ground and charges along it. Step aside. If he runs into rock he stuns himself.",
 					"Red circle round him: he stamps. Get away from him.",
 					"Purple ring round him: he whirls with his fists out. It can't be blocked: jump it or keep out of the ring.",
-					"At half his health he charges twice in a row."),
+					"Roll through his charge just as it reaches you and he overshoots and stumbles: hit him. Ariadne's Thread makes him lose his way after every charge.",
+					"Below two thirds of his health he charges twice in a row, and the horns come with the hoof.",
+					"Below a third he can't stop: he charges again and again until the rock, the Thread or a roll stops him. Those are your openings."),
 			"And when he saw us, he bit himself, like one whom anger inwardly consumes.",
 			"Inferno XII");
 
@@ -121,7 +141,10 @@ public final class Codex {
 							+ "blow pops a copy.",
 					"Red ring round the edge of the lair: his coils squeeze. Get to the middle.",
 					"Red line: he swoops low across the lair. Step aside.",
-					"At half his health venom drips where you stand (red circles). Keep moving.",
+					"He flies, so arrows hurt him fully. After each blow he sinks low, within reach.",
+					"Below two thirds of his health venom drips where you stand (red circles), and his sting may be a feint: a purple glitter "
+							+ "on his face means the first flash is false. Wait, and parry the second.",
+					"Below a third he lies: he bows as if beaten, then rises laughing. Most of his stings are feints from then on.",
 					"Beat him and right-click him at the brink: he flies you down over the first ditches to the fourth ridge of Malebolge, and back up."),
 			"Behold the monster with the pointed tail, who crosses mountains, and breaks walls and weapons; behold the one who all the world doth stink!",
 			"Inferno XVII");
@@ -138,8 +161,11 @@ public final class Codex {
 					"Red circles round each of you: molten iron pours there. Move.",
 					"Red line: his chain flies along it and drags whoever it catches to his feet. Step off the line.",
 					"He calls smiths out of the fire: kill them before they surround you.",
-					"At half his health he drives his hammer into the floor: the seams of the floor (red lines through the middle) burst "
-							+ "between his blows."),
+					"Hammerfall jars his bad leg where he lands: hit him then.",
+					"Below two thirds of his health the seams of the floor (red lines through the middle) burst between his blows, his hammer "
+							+ "keeps a rhythm (strike, strike, Hammerfall), and he stokes himself red-hot at his anvil: blows barely mark him until a "
+							+ "Blood Art (R) or a parry quenches him, which leaves him steaming and open.",
+					"Below a third the heat never leaves: a quench holds only a while. Save your Blood Art for it."),
 			"Then let him weary out the others, one by one, at the black forge of Mongibello.",
 			"Inferno XIV");
 
@@ -153,8 +179,10 @@ public final class Codex {
 					"A red circle on you: it throws the live coal, which bursts there. Get out of it.",
 					"A red ring round it, everywhere but close beside it: the Gloria. Run IN, close to it, before it blazes.",
 					"It calls down the Angelic Guard: kill them.",
-					"At half its strength all six wings flare. From then on a purple ring means the turning heavens: a beam sweeps "
-							+ "round the floor. Jump it as it passes."),
+					"A Gloria that burns nobody leaves it veiled and open to those beside it.",
+					"Below two thirds of its strength all six wings flare. From then on a purple ring means the turning heavens: a beam sweeps "
+							+ "round the floor. Jump it as it passes. Its blows come in pairs that ask opposite things (block, then run in).",
+					"Below a third the last question is the parry: its wings strike in threes, and only a parry opens it. Other blows barely mark it until one does."),
 			"Above it stood the seraphim: each one had six wings; with twain he covered his face, and with twain he covered his "
 					+ "feet, and with twain he did fly.",
 			"Isaiah VI");
@@ -216,7 +244,7 @@ public final class Codex {
 							+ "or roll. Red: a lunge along a line, or a dive onto the circle following you (roll out late: he's stuck in the ice).",
 					"His POSTURE (the bar under his health) wears down with every blow, parry and dodged blow; broken, he kneels and "
 							+ "takes half as much again. At half his health he snaps: wings folded and humming means DON'T strike (he answers); "
-							+ "a pop means he is behind you, so turn and parry the ring.",
+							+ "a pop means he is behind you, so turn and parry the ring. He starts with honest blows only; the feints come once he has lost a fifth of his health.",
 					"The Emperor. He can't be hurt anywhere but where he opens up. Red: a hand slams down; once it lands, hit the "
 							+ "glowing hand, and jump the purple ring that runs out from it. White flash: a face bites, or a hand sweeps "
 							+ "across the ice; parry on the ring and it stays down, glowing, for longer, and takes double damage.",
@@ -231,6 +259,7 @@ public final class Codex {
 							+ "anything else does half. His hellfire burns through iron and weaker armour (no toughness): wear diamond, "
 							+ "netherite or blood armour. Every blow he lands makes him angrier and the next harder, so block, parry and "
 							+ "roll; a parry or a broken posture calms him. Left alone he heals, but never past the last notch of his bar.",
+					"His first fatal blow leaves him slumped on the ice, every face open: someone must strike the last blow on a face or a hand before he rises.",
 					"The wingbeat reaches all of Cocytus: if you feel it far from the pit, a lit brazier keeps you warm."),
 			"The Emperor of the kingdom dolorous from his mid-breast forth issued from the ice.",
 			"Inferno XXXIV");

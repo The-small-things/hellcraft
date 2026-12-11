@@ -189,7 +189,14 @@ public final class Guide {
 				"None blocks the way down. First win against each: " + c.guardianHearts + " Blood Hearts, a Soul Anchor and enchanted books.",
 				"Beat one and its lair keeps a lift for you: stand in the soul fire in the middle for 3 seconds to go down to the next circle "
 						+ "(Minos, Cerberus, Plutus, Farinata and the Minotaur).",
-				"Each guardian says something about Lucifer as it falls: the Codex's page on the Emperor fills in."));
+				"Each guardian says something about Lucifer as it falls: the Codex's page on the Emperor fills in.",
+				"",
+				"Every fight has three acts. In the first, one blow at a time. Below two thirds of its health it adds new blows to the old "
+						+ "ones and strikes in strings (the last blow of a string is the dangerous one). Below a third, its last stand, it changes "
+						+ "the rules its own way: it says how.",
+				"Gold sparks mean it's open (after a parry, or a big blow that missed): your blows land harder, a heavy blow or a Blood Art hardest.",
+				"Keeping away won't wear it down: it closes the gap, and it heals when nobody hurts it.",
+				"Its first fatal blow leaves it kneeling: strike the finishing blow before it rises."));
 		pages.add(page("THE CIRCLES' ENCHANTMENTS",
 				"Five enchantments only Hell gives, each found as a book in one circle. Put them on at an anvil.",
 				"Windstep (boots, faster walking): the lovers of Lust drop it.",

@@ -43,7 +43,12 @@ import java.util.UUID;
  *     <li><b>The Frenzy</b> (a purple ring round him): he whirls with his fists out. It can't be blocked: jump it, or
  *     keep out of the ring.</li>
  * </ul>
- * At half his health he bites his own arm in his rage and bellows; from then on he charges twice in a row.
+ * The exam (docs/BOSS_DESIGN.md) is the arena and the tool in hand: bait his charge into the rock (or carry Ariadne's
+ * Thread, and he loses his way at the end of every charge), then punish the stun. Act I: one blow at a time; keep away
+ * and he charges. Roll through a charge as it reaches you and he overshoots and stumbles, open. Act II (two thirds of his
+ * health): he bites his own arm in his rage and bellows; he charges twice in a row, and the horns come with the hoof
+ * (gore, then stomp). Act III (a third): <b>he can't stop</b>: he charges again and again until the rock, the Thread or a
+ * roll stops him, and those are the only openings left.
  */
 final class MinotaurFight extends GuardianFight {
 	private static final double GORE_REACH = 6.5;
@@ -58,11 +63,14 @@ final class MinotaurFight extends GuardianFight {
 	private static final double FRENZY_INNER = 1.5;
 	private static final double FRENZY_OUTER = 6.5;
 	private static final float FRENZY_DAMAGE = 9.0f;
+	/** Act III: charges in a row before he runs out of fury (the rock, the Thread or a roll stops him sooner). */
+	private static final int ENDLESS = 4;
 	/** Close enough to gore: he stops walking. */
 	private static final double CLOSE = 4.5;
 
-	private int cycle;
 	private boolean enraged;
+	/** A roll took him past its mark this charge (onDodged). */
+	private boolean overshot;
 	private int lockedUntil;
 	private int staggerUntil = -1;
 	private Vec3 chargeDir;
@@ -127,12 +135,19 @@ final class MinotaurFight extends GuardianFight {
 			return 20;
 		}
 		String attack;
-		if (nearest.distanceTo(body) > 9) {
+		boolean close = nearest.distanceTo(body) <= 9;
+		if (!close) {
 			// out of reach: he charges at them
 			attack = "charge";
+			lastAttack = attack;
+		} else if (!enraged) {
+			attack = pick("gore", 4, "stomp", 2, "frenzy", 2, "charge", 1);
 		} else {
-			String[] order = enraged ? new String[]{"gore", "stomp", "charge", "frenzy", "gore", "charge"} : new String[]{"gore", "stomp", "gore", "frenzy", "charge"};
-			attack = order[cycle++ % order.length];
+			attack = pick("gore", 3, "stomp", 2, "frenzy", 2, "charge", desperate() ? 4 : 2);
+			if (attack.equals("gore") && level.getRandom().nextBoolean()) {
+				// the horns, then the hoof
+				chain(MinotaurAnim.GORE.ticks + 2, "stomp");
+			}
 		}
 		int cooldown = perform(attack, body, nearest);
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
@@ -141,7 +156,40 @@ final class MinotaurFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "The Minotaur strikes faster, and charges three times in a row: keep stepping off the red lines.";
+		return "He can't stop: he charges again and again until the rock, Ariadne's Thread or a roll at the last moment stops him. Those are your openings now.";
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "charge";
+	}
+
+	@Override
+	protected void onDodged(Mob body, ServerPlayer player) {
+		if (chargeUntil >= 0 && !overshot && player.distanceTo(body) < 4.0) {
+			// rolled through him as he reached you: he overshoots, and stumbles a few strides on
+			overshot = true;
+			chargeUntil = Math.min(chargeUntil, tick + 4);
+			schedule(5, () -> {
+				Mob b = body();
+				if (b instanceof MinotaurEntity m && staggerUntil < 0) {
+					stagger(m, null);
+				}
+			});
+			Dialogue.status(player, Component.literal("Olé! He overshot you: hit him while he stumbles!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		}
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		chargeUntil = -1;
+		minotaur(body).play(MinotaurAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "*He sinks to one knee, bellowing, lost in his own wood*";
 	}
 
 	@Override
@@ -153,7 +201,7 @@ final class MinotaurFight extends GuardianFight {
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "gore" -> gore(body, target);
-			case "charge" -> charge(body, target, desperate() ? 2 : enraged ? 1 : 0);
+			case "charge" -> charge(body, target, desperate() ? ENDLESS : enraged ? 1 : 0);
 			case "stomp" -> stomp(body);
 			case "frenzy" -> frenzy(body);
 			default -> -1;
@@ -208,12 +256,13 @@ final class MinotaurFight extends GuardianFight {
 			chargeDir = new Vec3(Math.cos(angle), 0, Math.sin(angle));
 			chargeUntil = tick + 20;
 			trampled.clear();
+			overshot = false;
 		});
 		if (again > 0) {
 			// in his fury he turns at the end of it and comes again (in his last stand, twice)
 			schedule(go + 26, () -> {
 				LivingEntity next = nearest(body, targets());
-				if (next != null && staggerUntil < 0) {
+				if (next != null && staggerUntil < 0 && !kneeling()) {
 					charge(body, next, again - 1);
 				}
 			});
@@ -271,7 +320,7 @@ final class MinotaurFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		MinotaurEntity minotaur = minotaur(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(minotaur);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -348,6 +397,7 @@ final class MinotaurFight extends GuardianFight {
 	/** At half his health: he bites his own arm in his rage, then bellows. */
 	private void rage(MinotaurEntity minotaur) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		stop(minotaur);
 		chargeUntil = -1;
@@ -357,7 +407,7 @@ final class MinotaurFight extends GuardianFight {
 		delayNextAttack(MinotaurAnim.PHASE.ticks + 10);
 		lockedUntil = tick + MinotaurAnim.PHASE.ticks;
 		say("*He bit himself, like one whom anger inwardly consumes*");
-		tip("The Minotaur is furious: from now on he charges twice in a row.");
+		tip("The Minotaur is furious: he charges twice in a row now. Lead him into the rock, or roll through him as he reaches you.");
 		schedule(MinotaurAnim.PHASE.at("roar"), () -> level.playSound(null, minotaur.blockPosition(), HellSounds.MINOTAUR_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f));
 	}
 
@@ -374,9 +424,14 @@ final class MinotaurFight extends GuardianFight {
 		staggerUntil = tick + MinotaurAnim.STAGGER.ticks;
 		lockedUntil = staggerUntil;
 		setBase(minotaur, Attributes.ARMOR, 0.0);
-		delayNextAttack(MinotaurAnim.STAGGER.ticks + 15);
+		setNextAttack(MinotaurAnim.STAGGER.ticks + 15);
 		minotaur.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MinotaurAnim.STAGGER.ticks, 9, false, false));
 		BossFx.send(level, ParticleTypes.CRIT, minotaur.getX(), minotaur.getY() + 3, minotaur.getZ(), 40, 1.5, 1.0, 1.5, 0.4);
+		breakChain();
+		if (by == null) {
+			// stunned by the rock or the Thread (a parry opens him in GuardianFight)
+			open(minotaur, MinotaurAnim.STAGGER.ticks);
+		}
 		if (by != null) {
 			Dialogue.status(by, Component.literal("Parried! The Minotaur reels: hit him now!").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
 		} else {

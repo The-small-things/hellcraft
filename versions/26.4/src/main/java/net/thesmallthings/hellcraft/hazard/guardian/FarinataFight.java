@@ -39,8 +39,12 @@ import java.util.List;
  *     <li><b>Exile</b> (a purple ring round him): the air round his tomb blasts outward. It can't be blocked: keep out
  *     of the ring.</li>
  * </ul>
- * At half his health he rises higher out of the fire and bellows at the city that exiled him; from then on the tombs
- * fire twice for every command.
+ * The exam (docs/BOSS_DESIGN.md) is memory, then reaction: learn the tombs' patterns, then find the gap he hides in them.
+ * Act I: one command at a time, three patterns; an Exile that catches nobody leaves his fire low a moment, open. Act II
+ * (two thirds of his health): he rises higher out of the fire and bellows at the city that exiled him; the tombs fire
+ * twice for every command, a fourth pattern chases you round the ring, and the pyres can come with Disdain running at you
+ * through them. Act III (a third): <b>he sees what will be, not what is</b> (Inferno X: the damned know the future, not
+ * the present): his Disdain and his new Prophecy strike where you are going, not where you are. Stop, or turn.
  */
 final class FarinataFight extends GuardianFight {
 	private static final int TOMBS = 8;
@@ -53,9 +57,14 @@ final class FarinataFight extends GuardianFight {
 	private static final double EXILE_INNER = 2.5;
 	private static final double EXILE_OUTER = 8.5;
 	private static final float EXILE_DAMAGE = 8.0f;
+	/** Act III's Prophecy: its circles, their warning, and how far back his foresight looks (ticks). */
+	private static final double PROPHECY_RADIUS = 2.8;
+	private static final int PROPHECY_WARN = 14;
+	private static final int TRAIL = 6;
 
-	private int cycle;
 	private int pattern;
+	/** Where each soul stood TRAIL ticks ago (for foresee()). */
+	private final java.util.Map<java.util.UUID, java.util.ArrayDeque<Vec3>> trail = new java.util.HashMap<>();
 	private boolean enraged;
 	private int lockedUntil;
 	private int staggerUntil = -1;
@@ -80,7 +89,7 @@ final class FarinataFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("disdain", "pyres", "exile");
+		return List.of("disdain", "pyres", "exile", "prophecy");
 	}
 
 	@Override
@@ -159,8 +168,17 @@ final class FarinataFight extends GuardianFight {
 	@Override
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		LivingEntity nearest = nearest(body, targets);
-		String[] order = enraged ? new String[]{"disdain", "pyres", "exile", "pyres", "disdain", "pyres"} : new String[]{"disdain", "pyres", "disdain", "exile", "pyres"};
-		String attack = order[cycle++ % order.length];
+		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
+		String attack;
+		if (!enraged) {
+			attack = pick("disdain", 3, "pyres", 3, "exile", reach <= EXILE_OUTER + 2 ? 2 : 0);
+		} else {
+			attack = pick("disdain", 3, "pyres", 3, "exile", reach <= EXILE_OUTER + 2 ? 2 : 0, "prophecy", desperate() ? 3 : 0);
+			if (attack.equals("pyres") && level.getRandom().nextBoolean()) {
+				// the tombs blast, and his disdain runs at you through them
+				chain(FarinataAnim.COMMAND.ticks + 8, "disdain");
+			}
+		}
 		int cooldown = perform(attack, body, nearest == null ? targets.get(0) : nearest);
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
 	}
@@ -168,7 +186,7 @@ final class FarinataFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "Farinata commands faster, and his tombs blast three rounds instead of two: keep crossing between the red circles.";
+		return "He sees what will be, not what is: his Disdain and his Prophecy strike where you're GOING. Stop, or change direction, as they come. The tombs blast three rounds now.";
 	}
 
 	@Override
@@ -182,6 +200,7 @@ final class FarinataFight extends GuardianFight {
 			case "disdain" -> disdain(body, target);
 			case "pyres" -> pyres(body);
 			case "exile" -> exile(body);
+			case "prophecy" -> prophecy(body);
 			default -> -1;
 		};
 	}
@@ -191,11 +210,21 @@ final class FarinataFight extends GuardianFight {
 	/** Disdain: a white line. Block it and he sinks back into his tomb. */
 	private int disdain(Mob body, LivingEntity target) {
 		FarinataEntity farinata = farinata(body);
-		face(body, target);
-		double angle = Danger.facing(body);
-		Vec3 c = body.position();
 		int flash = FarinataAnim.DISDAIN.at("flash");
 		int hit = FarinataAnim.DISDAIN.at("hit");
+		Vec3 c = body.position();
+		double angle;
+		if (desperate()) {
+			// he sees where you will be when it lands
+			Vec3 will = foresee(target, hit);
+			angle = Math.atan2(will.z - c.z, will.x - c.x);
+			body.setYRot((float) Math.toDegrees(angle) - 90.0f);
+			body.setYHeadRot(body.getYRot());
+			body.yBodyRot = body.getYRot();
+		} else {
+			face(body, target);
+			angle = Danger.facing(body);
+		}
 		lockedUntil = tick + FarinataAnim.DISDAIN.ticks;
 		farinata.play(FarinataAnim.DISDAIN);
 		say(level.getRandom().nextBoolean() ? "Thy people learned not that art well!" : "I scattered thy fathers twice!");
@@ -226,7 +255,7 @@ final class FarinataFight extends GuardianFight {
 		lockedUntil = tick + FarinataAnim.COMMAND.ticks;
 		farinata.play(FarinataAnim.COMMAND);
 		tip("The tombs round him will blast where the red circles are: keep clear of them!");
-		List<int[]> waves = pattern(pattern++ % 3);
+		List<int[]> waves = pattern(pattern++ % (enraged ? 4 : 3));
 		int t = fire;
 		for (int round = 0; round < (desperate() ? 3 : enraged ? 2 : 1); round++) {
 			for (int[] wave : waves) {
@@ -251,6 +280,15 @@ final class FarinataFight extends GuardianFight {
 				int start = level.getRandom().nextInt(TOMBS);
 				for (int i = 0; i < TOMBS; i += 2) {
 					waves.add(new int[]{(start + i) % TOMBS, (start + i + 1) % TOMBS});
+				}
+			}
+			case 3 -> {
+				// act II: the fire chases round the ring, three at a time, the way the nearest soul would run
+				int start = level.getRandom().nextInt(TOMBS);
+				int dir = level.getRandom().nextBoolean() ? 1 : TOMBS - 1;
+				for (int i = 0; i < TOMBS; i++) {
+					int k = (start + i * dir) % TOMBS;
+					waves.add(new int[]{k, (k + dir) % TOMBS, (k + 2 * dir) % TOMBS});
 				}
 			}
 			default -> {
@@ -311,13 +349,90 @@ final class FarinataFight extends GuardianFight {
 			farinata.warn(BossEntity.Warning.NONE);
 			level.playSound(null, body.blockPosition(), HellSounds.BOSS_BOOM.value(), SoundSource.HOSTILE, 2.5f, 0.9f);
 			BossFx.send(level, ParticleTypes.EXPLOSION, c.x, c.y + 1, c.z, 6, 3, 0.5, 3, 0);
+			boolean struck = false;
 			for (LivingEntity e : inRing(c, EXILE_INNER, EXILE_OUTER)) {
+				struck = true;
 				if (e.hurtServer(level, Danger.unblockable(level, body), EXILE_DAMAGE)) {
 					fling(e, c, 1.6, 0.6);
 				}
 			}
+			if (!struck && !chaining()) {
+				// the blast spent his fire: a moment low in his tomb
+				farinata.play(FarinataAnim.STAGGER);
+				lockedUntil = tick + FarinataAnim.STAGGER.ticks;
+				delayNextAttack(FarinataAnim.STAGGER.ticks);
+				open(body, FarinataAnim.STAGGER.ticks - 8);
+			}
 		});
 		return FarinataAnim.EXILE.ticks + 25;
+	}
+
+	/**
+	 * Act III, Prophecy: red circles where each soul will be when they fall, not where it is. Stop, or turn: running on in
+	 * a straight line runs into it.
+	 */
+	private int prophecy(Mob body) {
+		FarinataEntity farinata = farinata(body);
+		int fire = FarinataAnim.COMMAND.at("fire") + PROPHECY_WARN;
+		lockedUntil = tick + FarinataAnim.COMMAND.ticks;
+		farinata.play(FarinataAnim.COMMAND);
+		say("I see thee... where thou wilt be. Not where thou art.");
+		tip("Prophecy: Farinata sees where you're going, not where you are. The red circles land ahead of you: stop or turn.");
+		List<Vec3> marks = new ArrayList<>();
+		for (LivingEntity t : targets()) {
+			marks.add(foresee(t, fire));
+		}
+		for (Vec3 m : marks) {
+			Danger.circle(level, Danger.Colour.RED, m, PROPHECY_RADIUS, fire);
+		}
+		schedule(fire, () -> {
+			for (Vec3 m : marks) {
+				level.playSound(null, BlockPos.containing(m), HellSounds.FARINATA_FLAME.value(), SoundSource.HOSTILE, 2.0f, 0.8f);
+				BossFx.send(level, ParticleTypes.FLAME, m.x, m.y + 0.5, m.z, 50, 1.2, 1.0, 1.2, 0.08);
+				for (LivingEntity e : victims(m, PROPHECY_RADIUS + 0.3)) {
+					if (e.hurtServer(level, Danger.unblockable(level, body), PYRE_DAMAGE)) {
+						e.igniteForSeconds(4);
+					}
+				}
+			}
+		});
+		return fire + 25;
+	}
+
+	/** Where this soul will be in this many ticks, if it goes on as it is going (from where it was a few ticks ago). */
+	private Vec3 foresee(LivingEntity e, int ticks) {
+		java.util.ArrayDeque<Vec3> seen = trail.get(e.getUUID());
+		Vec3 per = seen == null || seen.size() < 2 ? Vec3.ZERO : e.position().subtract(seen.peekFirst()).scale(1.0 / (seen.size() - 1));
+		Vec3 will = e.position().add(per.x * ticks, 0, per.z * ticks);
+		// never past the lair's edge
+		double dx = will.x - (lair.getX() + 0.5);
+		double dz = will.z - (lair.getZ() + 0.5);
+		double r = Math.hypot(dx, dz);
+		if (r > ARENA - 2) {
+			will = new Vec3(lair.getX() + 0.5 + dx / r * (ARENA - 2), will.y, lair.getZ() + 0.5 + dz / r * (ARENA - 2));
+		}
+		return new Vec3(will.x, groundY(will.x, will.z), will.z);
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "disdain";
+	}
+
+	@Override
+	protected double gapRange() {
+		return RING + 3;
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		farinata(body).play(FarinataAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "Strike, then. I will not bow my head to thee.";
 	}
 
 	// ------------------------------------------------------------------ every tick
@@ -325,8 +440,16 @@ final class FarinataFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		FarinataEntity farinata = farinata(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(farinata);
+		}
+		// where each soul has been these last few ticks (his prophecy reads where it is going)
+		for (LivingEntity e : targets()) {
+			java.util.ArrayDeque<Vec3> seen = trail.computeIfAbsent(e.getUUID(), id -> new java.util.ArrayDeque<>());
+			seen.addLast(e.position());
+			while (seen.size() > TRAIL + 1) {
+				seen.removeFirst();
+			}
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
 			staggerUntil = -1;
@@ -346,6 +469,7 @@ final class FarinataFight extends GuardianFight {
 
 	private void rage(FarinataEntity farinata) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		farinata.warn(BossEntity.Warning.NONE);
 		farinata.play(FarinataAnim.PHASE);
@@ -353,7 +477,7 @@ final class FarinataFight extends GuardianFight {
 		delayNextAttack(FarinataAnim.PHASE.ticks + 10);
 		lockedUntil = tick + FarinataAnim.PHASE.ticks;
 		say("Florence! Thou shalt not have me twice!");
-		tip("Farinata is furious: the tombs round him fire twice for every command now.");
+		tip("Farinata is furious: the tombs fire twice for every command now, and the fire can chase you round the ring.");
 		schedule(FarinataAnim.PHASE.at("roar"), () -> level.playSound(null, farinata.blockPosition(), HellSounds.FARINATA_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f));
 	}
 

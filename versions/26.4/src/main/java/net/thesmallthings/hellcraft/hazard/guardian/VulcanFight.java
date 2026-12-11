@@ -45,8 +45,13 @@ import java.util.List;
  *     <li><b>The Chains</b> (a red line): he flings his chain along it; whoever it catches is dragged to his feet.</li>
  *     <li><b>Forge-born</b>: his smiths step out of the fire. Kill them.</li>
  * </ul>
- * At half his health he drives his hammer into the floor: from then on the seams of the floor (red lines through the
- * middle) erupt between his blows.
+ * The exam (docs/BOSS_DESIGN.md) is the smith's rhythm and the Blood Art: by the journey you meet him after Lucifer, with
+ * Hell weapons in hand (only they cut him fully). Act I: one blow at a time; Hammerfall carries him to anyone keeping
+ * away and jars him where he lands, open. Act II (two thirds of his health): he drives his hammer into the floor and the
+ * seams erupt between his blows; his hammer keeps a rhythm (strike, strike, then Hammerfall, the dangerous one); and he
+ * <b>stokes himself red-hot</b> at his anvil: blows do little against the heat until a Blood Art (or a parry) quenches
+ * him, which leaves him steaming and open. Act III (a third): <b>the heat never leaves</b>: he stays red-hot, and a
+ * quench holds only for a while, so the fight turns on when you spend your Blood Art.
  */
 final class VulcanFight extends GuardianFight {
 	private static final double STRIKE_REACH = 7.0;
@@ -64,11 +69,19 @@ final class VulcanFight extends GuardianFight {
 	private static final double SEAM_WIDTH = 1.0;
 	private static final int SEAM_WARN = 30;
 	private static final float SEAM_DAMAGE = 9.0f;
+	/** Red-hot: what a blow does through the heat, ticks between stokes, and how long a quench holds in his last stand. */
+	private static final float HEAT_TAKES = 0.5f;
+	private static final int STOKE_EVERY = 500;
+	private static final int QUENCH_HOLDS = 240;
 	/** Close enough to strike: he stops walking. */
 	private static final double CLOSE = 5.0;
 
-	private int cycle;
 	private boolean enraged;
+	/** Red-hot from his anvil (act II): blows do HEAT_TAKES until a Blood Art or a parry quenches him. */
+	private boolean heated;
+	private int nextStoke = -1;
+	private int quenchedUntil = -1;
+	private int heatTold = -1000;
 	private int lockedUntil;
 	private int staggerUntil = -1;
 	private int nextSeams = -1;
@@ -92,7 +105,7 @@ final class VulcanFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("strike", "hammerfall", "molten", "chains", "forgeborn", "seams");
+		return List.of("strike", "hammerfall", "molten", "chains", "forgeborn", "seams", "stoke");
 	}
 
 	@Override
@@ -152,11 +165,19 @@ final class VulcanFight extends GuardianFight {
 		String attack;
 		if (nearest.distanceTo(body) > 10) {
 			// out of reach: he comes down on them, or drags them in
-			attack = cycle++ % 2 == 0 ? "hammerfall" : "chains";
+			attack = pick("hammerfall", 1, "chains", 1);
+		} else if (enraged && !heated && tick >= nextStoke) {
+			attack = "stoke";
+			lastAttack = attack;
+		} else if (!enraged) {
+			attack = pick("strike", 4, "hammerfall", 2, "molten", 2, "chains", 1, "forgeborn", 1);
 		} else {
-			String[] order = enraged ? new String[]{"strike", "molten", "hammerfall", "strike", "chains", "forgeborn"}
-					: new String[]{"strike", "hammerfall", "strike", "molten", "chains", "forgeborn"};
-			attack = order[cycle++ % order.length];
+			attack = pick("strike", 4, "hammerfall", 2, "molten", 2, "chains", 1, "forgeborn", 1);
+			if (attack.equals("strike")) {
+				// the smith's rhythm: clang, clang, BOOM
+				chain(VulcanAnim.STRIKE.ticks + 2, "strike");
+				chain(VulcanAnim.STRIKE.ticks + 4, "hammerfall");
+			}
 		}
 		int cooldown = perform(attack, body, nearest);
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
@@ -165,7 +186,88 @@ final class VulcanFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "Vulcan hammers faster, and the forge's seams burst more often: watch the floor for their lines.";
+		return "The heat never leaves: Vulcan stays red-hot. A Blood Art (or a parry) quenches him only for a while, so save your charge for his openings. The seams burst more often.";
+	}
+
+	// ------------------------------------------------------------------ red-hot (act II) and the quench
+
+	/** He rings his anvil and the forge's heat goes into him: red-hot until a Blood Art or a parry quenches it. */
+	private int stoke(Mob body) {
+		VulcanEntity vulcan = vulcan(body);
+		stop(body);
+		int ring = VulcanAnim.SUMMON.at("ring");
+		lockedUntil = tick + VulcanAnim.SUMMON.ticks;
+		vulcan.play(VulcanAnim.SUMMON);
+		say("Fire of the forge, into me!");
+		schedule(ring, () -> {
+			Mob b = body();
+			if (b instanceof VulcanEntity v) {
+				heat(v);
+			}
+		});
+		return VulcanAnim.SUMMON.ticks + 15;
+	}
+
+	private void heat(VulcanEntity vulcan) {
+		heated = true;
+		level.playSound(null, vulcan.blockPosition(), HellSounds.VULCAN_SLAM.value(), SoundSource.HOSTILE, 3.0f, 0.7f);
+		BossFx.send(level, ParticleTypes.LAVA, vulcan.getX(), vulcan.getY() + 1.5, vulcan.getZ(), 40, 1.2, 1.2, 1.2, 0);
+		tip("Vulcan is red-hot: your blows barely mark him. Quench him with a Blood Art (R, when your blood is full) or a parry, then strike.");
+	}
+
+	/** A Blood Art or a parry quenches him: steam, a stagger, and an opening. */
+	private void quench(Mob body, @org.jetbrains.annotations.Nullable ServerPlayer by) {
+		heated = false;
+		nextStoke = tick + STOKE_EVERY;
+		quenchedUntil = desperate() ? tick + QUENCH_HOLDS : -1;
+		breakChain();
+		stop(body);
+		level.playSound(null, body.blockPosition(), net.minecraft.sounds.SoundEvents.LAVA_EXTINGUISH, SoundSource.HOSTILE, 3.0f, 0.7f);
+		BossFx.send(level, ParticleTypes.CLOUD, body.getX(), body.getY() + 2, body.getZ(), 80, 1.5, 1.5, 1.5, 0.1);
+		vulcan(body).play(VulcanAnim.STAGGER);
+		staggerUntil = tick + VulcanAnim.STAGGER.ticks;
+		lockedUntil = staggerUntil;
+		setBase(body, Attributes.ARMOR, 0.0);
+		delayNextAttack(VulcanAnim.STAGGER.ticks + 20);
+		open(body, VulcanAnim.STAGGER.ticks + 20);
+		say("Ssss... my fire!");
+		if (by != null) {
+			Dialogue.status(by, Component.literal("Quenched! Vulcan steams and staggers: hit him now.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		}
+	}
+
+	@Override
+	protected float taken(ServerPlayer player, boolean heavy, float amount) {
+		if (!heated) {
+			return amount;
+		}
+		Mob body = body();
+		if (net.thesmallthings.hellcraft.blood.HellWeapons.unleashing() && body != null) {
+			quench(body, player);
+			return amount;
+		}
+		if (tick - heatTold > 100) {
+			heatTold = tick;
+			Dialogue.status(player, Component.literal("He's red-hot: quench him with a Blood Art or a parry.").withStyle(ChatFormatting.GOLD));
+		}
+		return amount * HEAT_TAKES;
+	}
+
+	@Override
+	protected String gapCloser() {
+		return level.getRandom().nextBoolean() ? "hammerfall" : "chains";
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		heated = false;
+		vulcan(body).play(VulcanAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "*The hammer slips from his hand and rings on the floor*";
 	}
 
 	@Override
@@ -182,6 +284,7 @@ final class VulcanFight extends GuardianFight {
 			case "chains" -> chains(body, target);
 			case "forgeborn" -> forgeborn(body);
 			case "seams" -> seams(body);
+			case "stoke" -> stoke(body);
 			default -> -1;
 		};
 	}
@@ -247,6 +350,10 @@ final class VulcanFight extends GuardianFight {
 				}
 			}
 			shockwave(b, mark, WAVE_RADIUS, WAVE_DAMAGE, ParticleTypes.FLAME);
+			if (!chaining()) {
+				// the landing jars his bad leg: a moment to punish
+				open(b, VulcanAnim.HAMMERFALL.ticks - land + 10);
+			}
 		});
 		return VulcanAnim.HAMMERFALL.ticks + 30;
 	}
@@ -408,8 +515,17 @@ final class VulcanFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		VulcanEntity vulcan = vulcan(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			rage(vulcan);
+		}
+		if (desperate() && !heated && quenchedUntil >= 0 && tick >= quenchedUntil) {
+			// act III: the heat comes back on its own
+			quenchedUntil = -1;
+			heat(vulcan);
+		}
+		if (heated && tick % 5 == 0) {
+			BossFx.send(level, ParticleTypes.FLAME, body.getX(), body.getY() + body.getBbHeight() * 0.5, body.getZ(), 6, body.getBbWidth() * 0.4,
+					body.getBbHeight() * 0.3, body.getBbWidth() * 0.4, 0.02);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
 			staggerUntil = -1;
@@ -436,6 +552,8 @@ final class VulcanFight extends GuardianFight {
 	/** At half his health: he drives his hammer into the floor and roars; the seams of the floor wake. */
 	private void rage(VulcanEntity vulcan) {
 		enraged = true;
+		breakChain();
+		nextStoke = tick + VulcanAnim.PHASE.ticks + 40;
 		phaseTwo();
 		stop(vulcan);
 		vulcan.warn(BossEntity.Warning.NONE);
@@ -452,13 +570,18 @@ final class VulcanFight extends GuardianFight {
 		});
 		schedule(VulcanAnim.PHASE.at("roar"), () -> {
 			level.playSound(null, vulcan.blockPosition(), HellSounds.VULCAN_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.82f);
-			tip("Vulcan is furious: from now on the seams of the floor burst between his blows. Watch for red lines.");
+			tip("Vulcan is furious: the seams of the floor burst between his blows (watch for red lines), and he'll stoke himself red-hot at his anvil.");
 		});
 	}
 
 	@Override
 	protected void onParried(Mob body, ServerPlayer by) {
 		VulcanEntity vulcan = vulcan(body);
+		if (heated) {
+			// a parry quenches him too
+			quench(body, by);
+			return;
+		}
 		stop(vulcan);
 		vulcan.warn(BossEntity.Warning.NONE);
 		vulcan.play(VulcanAnim.STAGGER);

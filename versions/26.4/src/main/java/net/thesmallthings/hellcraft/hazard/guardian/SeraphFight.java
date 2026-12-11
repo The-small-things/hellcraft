@@ -44,8 +44,12 @@ import java.util.List;
  *     <li><b>The Gloria</b> (a red ring round it): it unveils its face, and everything not close beside it burns. Run IN.</li>
  *     <li><b>The Angelic Guard</b>: angels come down to test you. Kill them.</li>
  * </ul>
- * At half its strength all six wings flare: from then on <b>the turning heavens</b> (a purple ring) sweep round the floor
- * between its blows; jump the beam as it passes.
+ * The exam (docs/BOSS_DESIGN.md) is the last one, and it reviews them all. Act I: one blow at a time; keep away and the
+ * coal finds you; a Gloria that burns nobody leaves it veiled and open. Act II (two thirds of its strength): all six
+ * wings flare, <b>the turning heavens</b> (a purple ring) sweep round the floor between its blows (jump the beam), and
+ * its blows come in pairs that ask opposite things (the wing-blow, then the Gloria: block, then run IN). Act III (a
+ * third): <b>the last question is the parry</b>: its wings strike in strings of three, and nothing but a parry opens
+ * it: other blows barely mark it until one does.
  */
 final class SeraphFight extends GuardianFight {
 	private static final double WING_REACH = 8.0;
@@ -62,11 +66,13 @@ final class SeraphFight extends GuardianFight {
 	private static final double TURN_INNER = 3.0;
 	private static final double TURN_OUTER = 22.0;
 	private static final float TURN_DAMAGE = 8.0f;
+	/** Its last stand: what a blow does unless a parry has opened it. */
+	private static final float CLOSED_TAKES = 0.3f;
 	/** Close enough to strike with its wings: it stops drifting. */
 	private static final double CLOSE = 5.5;
 
-	private int cycle;
 	private boolean enraged;
+	private int closedTold = -1000;
 	private int lockedUntil;
 	private int staggerUntil = -1;
 	private int nextTurn = -1;
@@ -148,11 +154,21 @@ final class SeraphFight extends GuardianFight {
 		String attack;
 		if (nearest.distanceTo(body) > 11) {
 			// out of reach of its wings: fire and the coal find them
-			attack = cycle++ % 2 == 0 ? "coal" : "fire";
+			attack = pick("coal", 1, "fire", 1);
+		} else if (desperate() && level.getRandom().nextInt(3) > 0) {
+			// the last question: three wing-blows, the third the hardest
+			attack = "wings";
+			lastAttack = attack;
+			chain(SeraphAnim.WINGS.ticks - 4, "wings");
+			chain(SeraphAnim.WINGS.ticks - 2, "wings");
+		} else if (!enraged) {
+			attack = pick("wings", 4, "fire", 2, "coal", 2, "gloria", 2, "host", 1);
 		} else {
-			String[] order = enraged ? new String[]{"wings", "gloria", "coal", "wings", "fire", "host"}
-					: new String[]{"wings", "fire", "wings", "coal", "gloria", "host"};
-			attack = order[cycle++ % order.length];
+			attack = pick("wings", 4, "fire", 2, "coal", 2, "gloria", 1, "host", 1);
+			if (attack.equals("wings") && level.getRandom().nextBoolean()) {
+				// opposite questions back to back: block the wing-blow, then run IN for the Gloria
+				chain(SeraphAnim.WINGS.ticks + 2, "gloria");
+			}
 		}
 		int cooldown = perform(attack, body, nearest);
 		return enraged ? Math.max(cooldown * 3 / 4, 25) : cooldown;
@@ -161,7 +177,35 @@ final class SeraphFight extends GuardianFight {
 
 	@Override
 	protected String lastStandTip() {
-		return "The Seraph burns faster, and the heavens turn more often. Only Hell weapons wound it fully.";
+		return "The last question is the parry: its wings strike in threes, and only a parry opens it. Other blows barely mark it until one does. The heavens turn more often.";
+	}
+
+	@Override
+	protected float taken(ServerPlayer player, boolean heavy, float amount) {
+		if (!desperate() || isOpen()) {
+			return amount;
+		}
+		if (tick - closedTold > 120) {
+			closedTold = tick;
+			Dialogue.status(player, Component.literal("It barely marks the Seraph now: parry a wing-blow (white) to open it.").withStyle(ChatFormatting.AQUA));
+		}
+		return amount * CLOSED_TAKES;
+	}
+
+	@Override
+	protected String gapCloser() {
+		return "coal";
+	}
+
+	@Override
+	protected void kneel(Mob body) {
+		super.kneel(body);
+		seraph(body).play(SeraphAnim.STAGGER);
+	}
+
+	@Override
+	protected String finishLine() {
+		return "Well answered. One blow more, and you have passed.";
 	}
 
 	@Override
@@ -309,10 +353,16 @@ final class SeraphFight extends GuardianFight {
 			level.playSound(null, body.blockPosition(), HellSounds.SERAPH_BLAZE.value(), SoundSource.HOSTILE, 2.0f, 0.88f);
 			ringParticles(ParticleTypes.END_ROD, c, 10, 40);
 			ringParticles(ParticleTypes.FLAME, c, 18, 60);
+			boolean struck = false;
 			for (LivingEntity e : inRing(c, GLORIA_SAFE, GLORIA_REACH)) {
+				struck = true;
 				if (e.hurtServer(level, b != null ? Danger.unblockable(level, b) : level.damageSources().inFire(), GLORIA_DAMAGE)) {
 					e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
 				}
+			}
+			if (!struck && b != null && !chaining() && !desperate()) {
+				// everyone came in close: it veils its face again, open to those beside it
+				open(b, SeraphAnim.GLORIA.ticks - blaze + 16);
 			}
 		});
 		return SeraphAnim.GLORIA.ticks + 24;
@@ -369,7 +419,7 @@ final class SeraphFight extends GuardianFight {
 	@Override
 	protected void everyTick(Mob body) {
 		SeraphEntity seraph = seraph(body);
-		if (!enraged && body.getHealth() <= body.getMaxHealth() / 2) {
+		if (!enraged && pastActTwo(body)) {
 			flare(seraph);
 		}
 		if (staggerUntil >= 0 && tick >= staggerUntil) {
@@ -397,6 +447,7 @@ final class SeraphFight extends GuardianFight {
 	/** At half its strength: all six wings flare and the ring of fire spins; the heavens begin to turn. */
 	private void flare(SeraphEntity seraph) {
 		enraged = true;
+		breakChain();
 		phaseTwo();
 		stop(seraph);
 		seraph.warn(BossEntity.Warning.NONE);

@@ -174,8 +174,16 @@ public class HellConfig {
 	public boolean bossNotches = true;
 	/** The most damage one blow can do to a boss (no skipping a fight with one mace drop). 0 = no cap. */
 	public double bossHitCap = 30.0;
-	/** Below a quarter of their health the guardians make a last stand: faster, each with a blow of its own (GuardianFight.lastStand). */
+	/**
+	 * Below a third of their health the guardians make a last stand (act III of their fight): faster, and each changes the
+	 * rules of its fight its own way (docs/BOSS_DESIGN.md).
+	 */
 	public boolean bossLastStand = true;
+	/**
+	 * The guardians' finishing blow: the first fatal blow leaves a guardian kneeling on its last sliver of health for a few
+	 * seconds, and any fighter's blow then finishes it (a style feat). Nobody strikes, and it rises with a little health back.
+	 */
+	public boolean bossFinishingBlow = true;
 	/**
 	 * How fast the guardians fight, 0.2 to 1.0 (1.0: as made). Lower gives more time to read each blow: every
 	 * wind-up, warning, parry window and pause between attacks lasts 1/bossTempo as long, and their animations slow to

@@ -63,6 +63,15 @@ public final class GuardianManager {
 			}
 			return true;
 		});
+		// the finishing blow: a guardian's first fatal blow leaves it kneeling instead (GuardianFight.allowDeath)
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			for (GuardianFight f : FIGHTS) {
+				if (!f.allowDeath(entity, source)) {
+					return false;
+				}
+			}
+			return true;
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			for (GuardianFight f : new ArrayList<>(FIGHTS)) {
 				f.afterDamage(entity, source, taken, blocked);
@@ -242,6 +251,14 @@ public final class GuardianManager {
 		}
 		start(level, g, lair, true, unbound);
 		return g.title + (unbound ? " Unbound" : "") + " awakens at " + lair(level, g, lair).toShortString() + ".";
+	}
+
+	/** A fighter's blow at a guardian: harder while it is open (GuardianFight.open; from BossRules.adjust). */
+	public static float bossDamageTaken(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.entity.player.Player attacker, float amount) {
+		for (GuardianFight f : FIGHTS) {
+			amount = f.damageTaken(victim, attacker, amount);
+		}
+		return amount;
 	}
 
 	/** A blow passed through this player's dodge roll: style, if they're in a guardian's fight. */
