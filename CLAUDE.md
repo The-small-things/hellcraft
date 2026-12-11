@@ -119,7 +119,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `HellSounds.X.value()` (holders for armour materials, `Equippable` and `Ambience` moods); none of the mod's code plays a vanilla
   sound event any more. Lucifer's three tracks are `music/duel|enraged|true_form.ogg` (`music/BossMusic`). Each guardian has two, `music/<id>_1` and `<id>_2`, played by `music/BossTheme` (to `audience()`, looping, the biome's music stopped): `_1` when it wakes, `_2` from `GuardianFight.phaseTwo()`, which every fight calls where it turns `enraged` at half health; the smoke test checks the `Boss music: <id>_1 (<n> s)` log line. The worldgen
   generators take the music and ambience from hellsounds.py. To add a sound: an entry in hellsounds.py, generate it with the MCP
-  (sfx node, `eleven_text_to_sound_v3`), save the take as `cache/<event>/<n>.flac`, add its id to manifest.txt, re-run. Pitches at
+  (sfx node, `eleven_text_to_sound_v3`), save the take as `cache/<event>/<n>.flac` (or `.mp3`), add its id to manifest.txt, re-run (takes missing from the cache keep their .ogg, so only the new ones need fetching; dropped takes' files are removed). 2026-12-11: 191 events swapped to the owner's picks from two alternate takes each (one take per swapped event; full-quality sources in project files `audio-options/picked-full/`). Pitches at
   call sites stay near 1.0: the clips are made for their use, unlike the pitched vanilla sounds they replaced.
 - `HELLCRAFT_SHOWCASE=all HELLCRAFT_TESTS=ShowcaseTest bash tools/dev/clienttest.sh` takes the showcase pictures (or name groups:
   `hell,court,bosses,realms`; `HELLCRAFT_TESTS` runs only the listed test classes, without touching the manifest in git): no HUD,

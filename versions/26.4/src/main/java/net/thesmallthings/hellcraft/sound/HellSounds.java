@@ -228,79 +228,79 @@ public final class HellSounds {
 	public static final Holder<SoundEvent> MOOD_COCYTUS = event("mood.cocytus");
 
 	// ambient
-	/** Loop: Restless droning crowd of wailing voices far away with insect buzz, dark ambience. */
+	/** Loop: Endless far-off wailing crowd and buzzing swarm, droning and anxious ambience. */
 	public static final Holder<SoundEvent> AMBIENT_VESTIBULE_BED = event("ambient.vestibule.bed");
 	/** Loop: Still grey hollow wind with faint sighing voices, melancholy ambience. */
 	public static final Holder<SoundEvent> AMBIENT_LIMBO_BED = event("ambient.limbo.bed");
 	/** Loop: Endless howling storm wind, constant gusting gale. */
 	public static final Holder<SoundEvent> AMBIENT_LUST_BED = event("ambient.lust.bed");
-	/** Loop: Constant cold heavy rain falling on mud and puddles. */
+	/** Loop: Steady heavy rain on mud and puddles. */
 	public static final Holder<SoundEvent> AMBIENT_GLUTTONY_BED = event("ambient.gluttony.bed");
-	/** Loop: Muffled murky water ambience heard from just below the surface, low bubbling drone. */
+	/** Loop: Underwater murky ambience, low muffled bubbling. */
 	public static final Holder<SoundEvent> AMBIENT_STYX_BED = event("ambient.styx.bed");
 	/** Loop: Freezing wind blowing over a vast frozen lake, thin icy whistle. */
 	public static final Holder<SoundEvent> AMBIENT_COCYTUS_BED = event("ambient.cocytus.bed");
-	/** Loop: Deep icy gale roaring slowly like vast wings beating far away, frozen ambience. */
+	/** Loop: Frozen gale pulsing slowly like distant colossal wings, deep and cold. */
 	public static final Holder<SoundEvent> AMBIENT_JUDECCA_BED = event("ambient.judecca.bed");
-	/** A crowd crying out in confusion far away, then fading. */
+	/** Distant crowd shouting then quieting. */
 	public static final Holder<SoundEvent> AMBIENT_VESTIBULE_DETAIL = event("ambient.vestibule.detail");
-	/** Single faint sorrowful sigh carried on wind. */
+	/** Single ghostly sigh fading into wind. */
 	public static final Holder<SoundEvent> AMBIENT_LIMBO_DETAIL = event("ambient.limbo.detail");
 	/** Wind carrying a fading lover's moan, swirling past. */
 	public static final Holder<SoundEvent> AMBIENT_LUST_DETAIL = event("ambient.lust.detail");
-	/** Something wallowing and slurping in deep mud. */
+	/** Something heavy shifting in deep mud, wet slurp. */
 	public static final Holder<SoundEvent> AMBIENT_GLUTTONY_DETAIL = event("ambient.gluttony.detail");
-	/** Heavy stone weight scraping and grinding as it is pushed. */
+	/** Great stone weight grinding slowly across rock. */
 	public static final Holder<SoundEvent> AMBIENT_GREED_DETAIL = event("ambient.greed.detail");
-	/** Large bubble rising and bursting from a swamp, wet gloop. */
+	/** Large marsh bubble rising and popping, gloopy. */
 	public static final Holder<SoundEvent> AMBIENT_STYX_DETAIL = event("ambient.styx.detail");
-	/** Tomb lid rattling as flames roar beneath it. */
+	/** Stone lid rattling over roaring fire. */
 	public static final Holder<SoundEvent> AMBIENT_HERESY_DETAIL = event("ambient.heresy.detail");
-	/** Boiling river surging and hissing. */
+	/** Boiling liquid surging and splashing. */
 	public static final Holder<SoundEvent> AMBIENT_PHLEGETHON_DETAIL = event("ambient.phlegethon.detail");
-	/** Branches creaking and a faint pained groan from a tree. */
+	/** Twisted tree creaking with a faint pained moan. */
 	public static final Holder<SoundEvent> AMBIENT_SUICIDES_DETAIL = event("ambient.suicides.detail");
-	/** Flakes of fire falling and hissing on hot sand. */
+	/** Fire flakes drifting down and hissing on hot sand. */
 	public static final Holder<SoundEvent> AMBIENT_SANDS_DETAIL = event("ambient.sands.detail");
-	/** Whip crack and a pained cry echoing in a stone ditch. */
+	/** Whip lash and a pained cry echoing in a stone trench. */
 	public static final Holder<SoundEvent> AMBIENT_MALEBOLGE_DETAIL = event("ambient.malebolge.detail");
 	/** Thick boiling pitch bubbling and stretching. */
 	public static final Holder<SoundEvent> AMBIENT_PITCH_DETAIL = event("ambient.pitch.detail");
-	/** Giant chains straining and clanking far away, huge slow groan. */
+	/** Enormous chains straining with a distant giant groan. */
 	public static final Holder<SoundEvent> AMBIENT_GIANTS_DETAIL = event("ambient.giants.detail");
-	/** Ice cracking sharply across a frozen lake, echoing. */
+	/** Ice cracking across a frozen lake, long echoing snap. */
 	public static final Holder<SoundEvent> AMBIENT_COCYTUS_DETAIL = event("ambient.cocytus.detail");
-	/** Deep slow wingbeat far away, a vast whoomp under ice. */
+	/** Colossal slow wingbeat far below the ice, deep whoomp. */
 	public static final Holder<SoundEvent> AMBIENT_JUDECCA_DETAIL = event("ambient.judecca.detail");
-	/** Distant giant hammer striking an anvil in a cavern, echoing clang. */
+	/** Distant hammer on an anvil, echoing clang. */
 	public static final Holder<SoundEvent> AMBIENT_FORGE_DETAIL = event("ambient.forge.detail");
-	/** Soft heavenly choir note with crystal shimmer. */
+	/** Soft sustained choir note. */
 	public static final Holder<SoundEvent> AMBIENT_PARADISO_DETAIL = event("ambient.paradiso.detail");
-	/** Deep unsettling low rumble and distant groan in a cavern. */
+	/** Low rumble in a deep cave, distant groan. */
 	public static final Holder<SoundEvent> AMBIENT_HELL_MOOD = event("ambient.hell.mood");
-	/** Loop: Dark cavern ambience with low rumbling and distant fire roar. */
+	/** Loop: Dark burning cavern drone, deep rumble and distant roaring flames. */
 	public static final Holder<SoundEvent> AMBIENT_EMBER_LOOP = event("ambient.ember.loop");
-	/** Embers crackling and a distant rock falling. */
+	/** Embers popping and small rocks falling. */
 	public static final Holder<SoundEvent> AMBIENT_EMBER_ADDITIONS = event("ambient.ember.additions");
-	/** Loop: Hollow wind among stone tombs with low burning crackle, eerie ambience. */
+	/** Loop: Wind blowing among stone graves with soft fire crackle. */
 	public static final Holder<SoundEvent> AMBIENT_TOMBS_LOOP = event("ambient.tombs.loop");
-	/** Faint wail from a burning tomb. */
+	/** Distant wail from a burning tomb. */
 	public static final Holder<SoundEvent> AMBIENT_TOMBS_ADDITIONS = event("ambient.tombs.additions");
-	/** Loop: Thick river of boiling liquid flowing and bubbling, low roar. */
+	/** Loop: Thick boiling liquid flowing and bubbling. */
 	public static final Holder<SoundEvent> AMBIENT_BLOOD_LOOP = event("ambient.blood.loop");
-	/** Thick bubble popping in boiling liquid. */
+	/** Bubble popping in thick liquid. */
 	public static final Holder<SoundEvent> AMBIENT_BLOOD_ADDITIONS = event("ambient.blood.additions");
-	/** Loop: Creaking dead wood forest in a dry wind, eerie ambience. */
+	/** Loop: Haunted dead forest, creaking twisted wood and dry wind. */
 	public static final Holder<SoundEvent> AMBIENT_THICKET_LOOP = event("ambient.thicket.loop");
-	/** Twisted branch creaking with a soft groan. */
+	/** Twisted branch creaking with a faint moan. */
 	public static final Holder<SoundEvent> AMBIENT_THICKET_ADDITIONS = event("ambient.thicket.additions");
-	/** Loop: Hot dry wind over ash and stone, low rumbling, desolate ambience. */
+	/** Loop: Hot wind over dry rock, low rumble. */
 	public static final Holder<SoundEvent> AMBIENT_ASH_LOOP = event("ambient.ash.loop");
-	/** Ash and gravel sliding down a slope. */
+	/** Ash and loose stones trickling downhill. */
 	public static final Holder<SoundEvent> AMBIENT_ASH_ADDITIONS = event("ambient.ash.additions");
 	/** Loop: Vast underground forge, deep roaring furnaces, rumbling machinery and distant hammering. */
 	public static final Holder<SoundEvent> AMBIENT_FORGE_LOOP = event("ambient.forge.loop");
-	/** Molten metal pouring and hissing far away. */
+	/** Distant river of molten iron pouring and sizzling. */
 	public static final Holder<SoundEvent> AMBIENT_FORGE_ADDITIONS = event("ambient.forge.additions");
 
 	// entity
@@ -554,15 +554,15 @@ public final class HellSounds {
 	public static final Holder<SoundEvent> EMPEROR_WINGBEAT = event("emperor.wingbeat");
 
 	// wingbeat
-	/** Colossal wings beating far away, deep slow whoomp. */
+	/** Vast wings beating far away, slow deep whoomp. */
 	public static final Holder<SoundEvent> WINGBEAT_FLAP = event("wingbeat.flap");
-	/** Distant deep rumble like thunder under ice. */
+	/** Deep rumble rolling under ice, like distant thunder. */
 	public static final Holder<SoundEvent> WINGBEAT_RUMBLE = event("wingbeat.rumble");
 
 	// impact
-	/** Heavy ground impact, deep boom with dust. */
+	/** Ground impact, deep boom and dust burst. */
 	public static final Holder<SoundEvent> IMPACT_BOOM = event("impact.boom");
-	/** Crushing ground smash, heavy crunch of stone. */
+	/** Concrete smashed, heavy crunch. */
 	public static final Holder<SoundEvent> IMPACT_SMASH = event("impact.smash");
 	/** Burst of air from an impact, sharp windy blast. */
 	public static final Holder<SoundEvent> IMPACT_BURST = event("impact.burst");

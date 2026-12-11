@@ -3,10 +3,13 @@
 
     python3 tools/audio/build_sounds.py
 
-Reads tools/audio/cache/<event>/<n>.flac (sound effects) and tools/audio/cache/music/<name>.mp3 (music). The cache is not
-in git: the .ogg files it makes are. tools/audio/manifest.txt has the ElevenLabs generation ids of every take, so a lost
-cache can be fetched again from the ElevenLabs flow without paying twice. Writes:
-  assets/hellcraft/sounds/sfx/<event with dots as folders>_<n>.ogg   mono, Vorbis q3, silence trimmed, peak -1 dB
+Reads tools/audio/cache/<event>/<n>.flac or <n>.mp3 (sound effects) and tools/audio/cache/music/<name>.mp3 (music). The
+cache is not in git: the .ogg files it makes are. tools/audio/manifest.txt has the ElevenLabs generation ids of every take,
+so a lost cache can be fetched again from the ElevenLabs flow without paying twice. A take or track missing from the cache
+whose .ogg is already in the mod is kept as it is (so a few sounds can be swapped without fetching them all); only one
+missing from both stops the build. Writes:
+  assets/hellcraft/sounds/sfx/<event with dots as folders>_<n>.ogg   mono, Vorbis q3, peak -1 dB, then the silence
+      before and after trimmed (below -40 dB of that peak, so a quiet take loses its lead-in as well as a loud one)
       (loops, `loop` in the spec: crossfaded end into start so they repeat without a seam, quieter)
   assets/hellcraft/sounds/music/<name>.ogg                          stereo, Vorbis q0 (about 64 kbit/s), faded in and out
       (the guardians' fights have two each, music/<guardian>_1.ogg and _2.ogg, played by music/BossTheme by phase;
@@ -44,9 +47,9 @@ LUCIFER = {"lucifer.duel": "duel", "lucifer.enraged": "enraged", "lucifer.true_f
 
 
 def decode(path, channels):
-    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "s16le", "-ac", str(channels), "-ar", str(RATE), "-"],
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", str(channels), "-ar", str(RATE), "-"],
                          check=True, capture_output=True).stdout
-    a = np.frombuffer(out, np.int16).astype(np.float64) / 32768.0
+    a = np.frombuffer(out, "<f4").astype(np.float64)
     return a.reshape(-1, channels)
 
 
@@ -128,15 +131,24 @@ def main():
         prompt, seconds, takes, subtitle = spec[:4]
         loop = len(spec) > 4 and spec[4]
         entries = []
+        stem = os.path.join(SOUNDS, "sfx", *name.split("."))
         for n in range(1, takes + 1):
-            src = os.path.join(CACHE, name, f"{n}.flac")
-            if not os.path.exists(src):
-                missing.append(src)
-                continue
-            a = decode(src, 1)
-            a = rms(seamless(a), -22.0) if loop else peak(trim(a), -1.0)
             rel = "sfx/" + name.replace(".", "/") + f"_{n}"
-            encode(a, os.path.join(SOUNDS, rel + ".ogg"), 3)
+            out = os.path.join(SOUNDS, rel + ".ogg")
+            src = next((s for s in (os.path.join(CACHE, name, f"{n}.{ext}") for ext in ("flac", "mp3")) if os.path.exists(s)), None)
+            if src:
+                a = decode(src, 1)
+                a = rms(seamless(a), -22.0) if loop else peak(trim(peak(a, -1.0), -41.0), -1.0)
+                encode(a, out, 3)
+            elif not os.path.exists(out):
+                missing.append(os.path.join(CACHE, name, f"{n}.flac"))
+                continue
+        n = takes + 1
+        while os.path.exists(f"{stem}_{n}.ogg"):  # takes dropped from the spec
+            os.remove(f"{stem}_{n}.ogg")
+            n += 1
+        for n in range(1, takes + 1):
+            rel = "sfx/" + name.replace(".", "/") + f"_{n}"
             volume = VOLUME.get(name, 0.5 if name.endswith(".bed") else 0.6 if name.endswith(".detail") else None)
             entries.append({"name": "hellcraft:" + rel, **({"volume": volume} if volume else {})})
         entry = {}
@@ -151,16 +163,18 @@ def main():
 
     for name, (prompt, seconds) in MUSIC.items():
         src = os.path.join(CACHE, "music", name + ".mp3")
-        if not os.path.exists(src):
+        file = LUCIFER.get(name, name)
+        out = os.path.join(SOUNDS, "music", file + ".ogg")
+        if os.path.exists(src):
+            a = trim(decode(src, 2), -60.0)
+            fin, fout = int(0.5 * RATE), int(4.0 * RATE)
+            a[:fin] *= ramp(fin)
+            a[-fout:] *= ramp(fout, False)
+            a = rms(a, -18.0)
+            encode(a, out, 0)
+        elif not os.path.exists(out):
             missing.append(src)
             continue
-        a = trim(decode(src, 2), -60.0)
-        fin, fout = int(0.5 * RATE), int(4.0 * RATE)
-        a[:fin] *= ramp(fin)
-        a[-fout:] *= ramp(fout, False)
-        a = rms(a, -18.0)
-        file = LUCIFER.get(name, name)
-        encode(a, os.path.join(SOUNDS, "music", file + ".ogg"), 0)
         event = name if name in LUCIFER else "music." + name
         sounds[event] = {"sounds": [{"name": "hellcraft:music/" + file, "stream": True}]}
 
