@@ -1539,5 +1539,9 @@ for _egg, (_shell, _spots, _outline) in SPAWN_EGGS.items():
     spawn_egg(_egg, _shell, _spots, _outline)
 
 
+# A plain white texture for Hellcraft's coloured world effects drawn through the entity layer while a shader pack is on
+# (client/render/FxQuads): the layer tints its texture by each vertex's colour.
+png(os.path.join(OUT, "misc", "fx_white.png"), [[(255, 255, 255, 255)] * 16 for _ in range(16)])
+
 if __name__ == "__main__":
     print("Wrote textures to", os.path.normpath(OUT))

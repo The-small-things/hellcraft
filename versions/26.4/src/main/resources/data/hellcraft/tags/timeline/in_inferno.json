@@ -2,6 +2,7 @@
   "values": [
     "hellcraft:villager_schedule",
     "minecraft:day",
+    "hellcraft:hell_light",
     "minecraft:moon",
     "minecraft:early_game"
   ]

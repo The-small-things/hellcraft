@@ -1076,7 +1076,8 @@ DIMENSION_TYPE26 = {
         # piglin_safe: true
         "minecraft:gameplay/piglins_zombify": False,
         "minecraft:gameplay/nether_portal_spawns_piglin": True,
-        "minecraft:visual/ambient_light_color": "#0a0a0a",
+        # a little light even where no sky or torch reaches (vanilla's overworld is pure black: #000000; 3.6 had #0a0a0a)
+        "minecraft:visual/ambient_light_color": "#181214",
         "minecraft:visual/cloud_color": "#ccffffff",
         "minecraft:visual/cloud_height": 192.33,
         "minecraft:visual/fog_color": "#c0d8ff",
@@ -1116,7 +1117,24 @@ VILLAGER_SCHEDULE26 = {
             {"ticks": 8400, "value": "minecraft:play"}]},
     },
 }
-IN_INFERNO26 = {"values": ["hellcraft:villager_schedule", "minecraft:day", "minecraft:moon", "minecraft:early_game"]}
+# Hell's light (3.7, "not so dark, it's always night"): the clock stands at 13400, where vanilla's day timeline has
+# already dimmed the sky light to its night floor (factor 0.24, tinted moonlight blue), so the Inferno was as dark as a
+# moonless night, and darker still under shader packs. This timeline, after minecraft:day, keeps vanilla's curve but
+# raises the night's floor to 0.42 (the maximum of the two, so a world whose clock runs still gets a full day) and turns
+# the night's tint to an ember glow. Light levels, and so monster spawning, are untouched: only how bright the light looks.
+HELL_LIGHT26 = {
+    "clock": "minecraft:overworld",
+    "period_ticks": 24000,
+    "tracks": {
+        "minecraft:visual/sky_light_factor": {"modifier": "maximum", "keyframes": [
+            {"ticks": 0, "value": 0.42}, {"ticks": 12000, "value": 0.42}]},
+        "minecraft:visual/sky_light_color": {"keyframes": [
+            {"ticks": 730, "value": "#ffffff"}, {"ticks": 11270, "value": "#ffffff"},
+            {"ticks": 13140, "value": "#f0b49a"}, {"ticks": 22860, "value": "#f0b49a"}]},
+    },
+}
+IN_INFERNO26 = {"values": ["hellcraft:villager_schedule", "minecraft:day", "hellcraft:hell_light", "minecraft:moon",
+                           "minecraft:early_game"]}
 
 # Biome tags that became environment attributes in 26.x
 TAGS26_DROPPED = {"without_patrol_spawns", "increased_fire_burnout", "snow_golem_melts",
@@ -1149,6 +1167,7 @@ def main26():
     write(os.path.join(hc, "worldgen", "noise_settings", "inferno.json"), noise_settings26())
     write(os.path.join(hc, "dimension_type", "inferno.json"), DIMENSION_TYPE26)
     write(os.path.join(hc, "timeline", "villager_schedule.json"), VILLAGER_SCHEDULE26)
+    write(os.path.join(hc, "timeline", "hell_light.json"), HELL_LIGHT26)
     write(os.path.join(hc, "world_clock", "villager_day.json"), VILLAGER_CLOCK26)
     write(os.path.join(hc, "tags", "timeline", "in_inferno.json"), IN_INFERNO26)
     write(os.path.join(hc, "worldgen", "world_preset", "inferno.json"), {"dimensions": {

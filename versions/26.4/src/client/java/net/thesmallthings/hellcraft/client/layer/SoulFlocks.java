@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
+import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
 
@@ -75,7 +75,7 @@ public final class SoulFlocks {
 		if (specks.isEmpty()) {
 			return;
 		}
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), context.poseStack(), (pose, buffer) -> {
 			for (float[] q : specks) {
 				vertex(buffer, pose, q, 0);
 				vertex(buffer, pose, q, 1);

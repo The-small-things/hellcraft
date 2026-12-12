@@ -1,0 +1,39 @@
+{
+  "clock": "minecraft:overworld",
+  "period_ticks": 24000,
+  "tracks": {
+    "minecraft:visual/sky_light_factor": {
+      "modifier": "maximum",
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": 0.42
+        },
+        {
+          "ticks": 12000,
+          "value": 0.42
+        }
+      ]
+    },
+    "minecraft:visual/sky_light_color": {
+      "keyframes": [
+        {
+          "ticks": 730,
+          "value": "#ffffff"
+        },
+        {
+          "ticks": 11270,
+          "value": "#ffffff"
+        },
+        {
+          "ticks": 13140,
+          "value": "#f0b49a"
+        },
+        {
+          "ticks": 22860,
+          "value": "#f0b49a"
+        }
+      ]
+    }
+  }
+}

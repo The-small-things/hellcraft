@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
+import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.world.GreatForge;
 
 /**
@@ -33,7 +33,7 @@ public final class HeatColumn {
 		float ox = (float) (0.5 - cam.x);
 		float oz = (float) (0.5 - cam.z);
 		float flicker = (float) (0.85 + 0.15 * Math.sin(t * 0.37) * Math.sin(t * 0.11 + 1.3));
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), context.poseStack(), (pose, buffer) -> {
 			float y0 = (float) (BOTTOM - cam.y);
 			float y1 = (float) (TOP - cam.y);
 			// the shaft: a hot core inside a duller sheath

@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.client.mixin.BossOverlayAccessor;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
+import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.client.render.boss.AnimatedBossModel;
 import net.thesmallthings.hellcraft.client.render.boss.AnimatedBossRenderState;
 import net.thesmallthings.hellcraft.client.render.boss.AnimatedBossRenderer;
@@ -143,7 +144,7 @@ public final class Colossus {
 				quads.add(q);
 			}
 		});
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (p, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), context.poseStack(), (p, buffer) -> {
 			for (float[] q : quads) {
 				int r = shade(22, q[12], fade, 70);
 				int g = shade(22, q[12], fade, 72);

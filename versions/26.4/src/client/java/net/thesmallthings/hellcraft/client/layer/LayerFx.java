@@ -6,12 +6,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.cutscene.CutscenePlayer;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
+import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Sullen;
 import net.thesmallthings.hellcraft.world.WindStreams;
@@ -125,7 +125,7 @@ public final class LayerFx {
 		if (quads.isEmpty()) {
 			return;
 		}
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), context.poseStack(), (pose, buffer) -> {
 			for (float[] q : quads) {
 				// both windings, so the ribbon shows from either side
 				vertex(buffer, pose, q, 0);
@@ -147,7 +147,7 @@ public final class LayerFx {
 	 */
 	private static void disGlow(LevelSubmitContext context, Vec3 cam) {
 		double centre = Math.atan2(-cam.z, -cam.x);
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), context.poseStack(), (pose, buffer) -> {
 			// the wash
 			glowQuad(buffer, pose, centre, 0, 160, 90, -10, 22, 255, 70, 20, 80);
 			// the towers, each flickering on its own

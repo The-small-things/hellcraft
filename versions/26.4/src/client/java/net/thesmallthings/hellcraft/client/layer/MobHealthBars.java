@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -15,6 +14,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.client.combat.anim.Settings;
+import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.monster.Mimic;
 import net.thesmallthings.hellcraft.entity.npc.Angel;
@@ -192,7 +192,7 @@ public final class MobHealthBars {
 			return;
 		}
 		PoseStack poseStack = context.poseStack();
-		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), poseStack, (pose, buffer) -> {
 			for (float[] q : quads) {
 				quad(buffer, pose, q);
 			}

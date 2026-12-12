@@ -93,6 +93,8 @@ Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](ht
 
 **Joining a server:** your Hellcraft must be the same version as the server's. If it isn't, or you don't have it, the server tells you which version to install.
 
+**Shader packs (3.7):** Hellcraft works with [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) for 26.4 (Fabric) and LabPBR shader packs such as Complementary. Its blocks, items, armour and creatures ship normal and specular maps, so metal shines, slag and soul fire glow and blood looks wet; the Wood's thorns sway like grass, and the boss danger marks and Hell's columns of light draw through a layer packs light. If the pack doesn't turn on, set Options, Video Settings, Graphics API to OpenGL and restart. Tested headless with Iris 1.12.4 and Complementary Reimagined r5.10.1 (`ShaderTest`); not yet on a real graphics card.
+
 **Distant Horizons (3.2):** Hellcraft works with [Distant Horizons](https://modrinth.com/mod/distanthorizons) for 26.4 (Fabric), which draws the far terrain beyond your view distance. Put its jar in your mods folder beside Hellcraft's; the server doesn't need it. The first time you look out over the funnel it takes a few minutes to build the distant circles, then you can see Hell to the horizon. Tested in CI (`lod-26.4`: a client at view distance 8 above Lust sees the funnel to the horizon after four minutes). Voxy hasn't been tried.
 
 **Single player:** go to **Singleplayer → Create New World → World tab** and click **World Type** until it says **Inferno**. On the **Game** tab, turn on **Allow Commands** if you want the test commands below.

@@ -121,6 +121,10 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   generators take the music and ambience from hellsounds.py. To add a sound: an entry in hellsounds.py, generate it with the MCP
   (sfx node, `eleven_text_to_sound_v3`), save the take as `cache/<event>/<n>.flac`, add its id to manifest.txt, re-run. Pitches at
   call sites stay near 1.0: the clips are made for their use, unlike the pitched vanilla sounds they replaced.
+- `tools/gen_pbr.py` (after gen_textures.py and gen_bosses.py): LabPBR `<name>_n.png` and `<name>_s.png` beside every block, item,
+  armour and creature texture, for shader packs (Iris loads them by itself): height from brightness, materials per pixel within a
+  texture's profile (`PROFILES` by path: hot rock, iron, gold, blood, plant, infernal steel and brass, creatures; emission from the
+  `_glow` texture). Deterministic. The unit test `PbrMapsTest` fails when a texture has no maps: re-run it after any art change.
 - `HELLCRAFT_SHOWCASE=all HELLCRAFT_TESTS=ShowcaseTest bash tools/dev/clienttest.sh` takes the showcase pictures (or name groups:
   `hell,court,bosses,realms`; `HELLCRAFT_TESTS` runs only the listed test classes, without touching the manifest in git): no HUD,
   view distance 16, 1920x1080 (`showcase_*`: the regions, the damned, the guardians fighting in their lairs, the realms). Without
@@ -448,6 +452,18 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `holiday/HolidayLayer` (a RenderLayer added by every Hell renderer with `HolidayLayer.of(this, context, name)` plus `extract` in
   extractRenderState for the per-monster pick: poses the parent model, walks root and head bones, places the accessory at the fit).
   `HolidayTest` films every holiday (`holiday_*`); the smoke test runs `/hellcraft holiday test`.
+- Shader packs (3.7, 2026-12-12; Iris 1.12.4 + Sodium 0.9.4 exist for 26.4): client `compat/Shaders.active()` (Iris's API by
+  reflection); `render/FxQuads.submit` draws every flat coloured world effect (danger marks, light and heat columns, LayerFx,
+  Colossus, soul flocks, mob health bars) as vanilla debug quads without a pack and through `RenderTypes.eyes(fx_white)` (the
+  emissive entity layer packs light) with one, since Iris draws debug quads with a pack's "basic" program; never submit
+  `debugQuads()` directly. `compat/mixin/IrisBlockIdsMixin` (`hellcraft.iris.mixins.json`, @Pseudo, optional) gives Hellcraft's
+  blocks the pack's id of a vanilla look-alike (`compat/ShaderLookAlikes`: thorns as short grass so they wave, slag and brimstone as
+  magma, the brazier as a campfire, Blood Ore as redstone ore, the anvil and bell as theirs); thorns are in `#minecraft:saplings`
+  too. Hell's light: the timeline `hellcraft:hell_light` (gen_worldgen `HELL_LIGHT26`, after `minecraft:day`) raises the night's
+  sky-light factor to 0.42 with an ember tint, and the dimension's ambient light is `#181214` (looks only, light levels unchanged).
+  `ShaderTest` (opt-in: `HELLCRAFT_EXTRA_MODS=<folder with iris and sodium jars> HELLCRAFT_SHADERPACK=<pack zip>`) films blocks
+  and marks with the pack off and on (`shader_*`); run it with `SDL_VIDEO_FORCE_EGL=1` (Xvfb's GLX has no visual the game accepts; EGL gives Mesa's
+  software OpenGL 4.5, which Iris needs; apt `mesa-utils libgl1-mesa-dri libglx-mesa0`).
 - `world/`: worldgen glue and landmarks: Gate of Hell, Virgil's Rests (`Shrines`, sites in `ShrineSites`), the
   Spines, Purgatory, the Great Forge, Paradiso and Heaven, the Hall of the Damned, the white room, villages.
   `InfernoGeometry` is the one source of the map's shape (bands, roads, ramps, rivers, walls); `Navigation` (the

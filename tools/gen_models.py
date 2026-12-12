@@ -570,6 +570,10 @@ def blocks():
                                               "hellcraft:brimstone_vent", "hellcraft:judgement_bell"]),
                         ("needs_iron_tool", ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore"])):
         write(os.path.join(DATA, "..", "minecraft", "tags", "block", tag + ".json"), {"replace": False, "values": values})
+    # the Wood's thorns count as a sapling (block and item), the plant tag shader packs that read tags wave by; packs that
+    # only list vanilla ids get the same through client/compat/ShaderLookAlikes (they borrow short grass's id)
+    for kind in ("block", "item"):
+        write(os.path.join(DATA, "..", "minecraft", "tags", kind, "saplings.json"), {"replace": False, "values": ["hellcraft:thorns"]})
 
 
 def face_uv(frm, to, face):

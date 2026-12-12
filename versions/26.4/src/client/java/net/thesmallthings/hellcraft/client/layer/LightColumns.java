@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
+import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 
@@ -29,7 +29,7 @@ public final class LightColumns {
 		}
 		Vec3 cam = context.levelState().cameraRenderState.pos;
 		double t = mc.level.getGameTime() + context.levelState().worldPartialTicks;
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
+		FxQuads.submit(context.submitNodeCollector(), context.poseStack(), (pose, buffer) -> {
 			for (Sphere s : ParadisoGeometry.SPHERES) {
 				double[] d = ParadisoGeometry.departure(s);
 				if (d == null) {

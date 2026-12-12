@@ -27,7 +27,8 @@
 			"net.thesmallthings.hellcraft.gametest.JudgementTest",
 			"net.thesmallthings.hellcraft.gametest.SecretsTest",
 			"net.thesmallthings.hellcraft.gametest.ShowcaseTest",
-			"net.thesmallthings.hellcraft.gametest.LodTest"
+			"net.thesmallthings.hellcraft.gametest.LodTest",
+			"net.thesmallthings.hellcraft.gametest.ShaderTest"
 		]
 	},
 	"mixins": [
