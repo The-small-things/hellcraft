@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -32,6 +33,7 @@ import net.thesmallthings.hellcraft.world.VulcanForges;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Wakes the circle guardians when someone walks into a lair, runs their fights, and builds the lairs
@@ -74,7 +76,7 @@ public final class GuardianManager {
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			for (GuardianFight f : new ArrayList<>(FIGHTS)) {
-				f.afterDamage(entity, source, taken, blocked);
+				f.afterDamage(entity, source, base, taken, blocked);
 			}
 		});
 		// no towers or walls in a lair while its guardian is awake
@@ -312,6 +314,97 @@ public final class GuardianManager {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Ends the rest of a beaten boss at once ("all", a guardian's id, or "lucifer"): each of its lairs can wake again the
+	 * moment a fighter walks in, instead of after guardianRespawnMinutes (or Lucifer's luciferCooldownMinutes). A fight
+	 * going on is left alone. For /hellcraft boss respawn.
+	 */
+	public static String respawn(MinecraftServer server, String which) {
+		HellState state = HellState.get(server);
+		long now = server.overworld().getGameTime();
+		boolean all = which.equalsIgnoreCase("all");
+		Guardian only = all ? null : Guardian.byId(which.toLowerCase(java.util.Locale.ROOT));
+		boolean lucifer = all || which.equalsIgnoreCase("lucifer");
+		if (!all && only == null && !lucifer) {
+			return "Unknown boss \"" + which + "\". Try: all, lucifer, " + java.util.Arrays.stream(Guardian.values()).map(Guardian::id)
+					.collect(java.util.stream.Collectors.joining(", ")) + ".";
+		}
+		List<String> woken = new ArrayList<>();
+		for (Guardian g : Guardian.values()) {
+			if (!all && g != only) {
+				continue;
+			}
+			int lairs = 0;
+			for (java.util.Iterator<Map.Entry<String, Long>> it = state.guardianNext.entrySet().iterator(); it.hasNext(); ) {
+				Map.Entry<String, Long> e = it.next();
+				if (e.getKey().startsWith(g.id() + "#")) {
+					it.remove();
+					lairs++;
+				}
+			}
+			if (lairs > 0) {
+				woken.add(g.title + (lairs > 1 ? " (" + lairs + " lairs)" : ""));
+			}
+		}
+		if (lucifer && state.luciferNextSpawn > now) {
+			woken.add("Lucifer");
+		}
+		if (lucifer) {
+			state.luciferNextSpawn = 0;
+		}
+		state.setDirty();
+		HellcraftMod.LOGGER.info("Boss respawn ({}): {}", which, woken.isEmpty() ? "none were resting" : String.join(", ", woken));
+		if (woken.isEmpty()) {
+			return (all ? "No boss" : only != null ? only.title : "Lucifer") + " was resting: "
+					+ (all ? "every one" : "it") + " can already be fought.";
+		}
+		return "Back now, ready to wake when someone walks into the lair: " + String.join(", ", woken) + ".";
+	}
+
+	/**
+	 * /hellcraft boss parrytest <guardian>: a stand-in player beside the awake guardian parries a 10-damage blow, just after
+	 * striking it (its hurt cooldown running), and the counter must still take a boss-sized share of its health.
+	 */
+	public static String parryTest(Guardian g) {
+		GuardianFight f = first(g);
+		Mob body = f == null ? null : f.body();
+		if (body == null) {
+			return g.title + " is not awake.";
+		}
+		net.fabricmc.fabric.api.entity.FakePlayer fake = net.fabricmc.fabric.api.entity.FakePlayer.get(f.level);
+		fake.setPos(body.getX(), body.getY(), body.getZ());
+		float expected = net.thesmallthings.hellcraft.combat.Guard.counterDamage(fake, body, 10.0f);
+		body.setInvulnerableTime(20);
+		float before = body.getHealth();
+		net.thesmallthings.hellcraft.combat.Guard.counter(fake, body, 10.0f);
+		float lost = before - body.getHealth();
+		boolean ok = lost >= expected * 0.5f && expected >= body.getMaxHealth() * HellConfig.get().parryBossHealthShare;
+		return "Parry test " + (ok ? "OK" : "FAILED") + ": " + g.title + " lost " + Math.round(lost) + " of " + Math.round(before)
+				+ " (counter " + Math.round(expected) + " before its rules)";
+	}
+
+	/** How long each resting boss still sleeps, for /hellcraft boss list. */
+	public static String resting(MinecraftServer server) {
+		HellState state = HellState.get(server);
+		StringBuilder out = new StringBuilder();
+		for (Guardian g : Guardian.values()) {
+			ServerLevel level = g.inNether() ? GreatForge.nether(server) : g.inParadiso() ? Paradiso.level(server) : server.overworld();
+			long now = level == null ? server.overworld().getGameTime() : level.getGameTime();
+			for (Map.Entry<String, Long> e : new java.util.TreeMap<>(state.guardianNext).entrySet()) {
+				if (e.getKey().startsWith(g.id() + "#") && e.getValue() > now) {
+					String lair = e.getKey().substring(g.id().length() + 1);
+					out.append(out.isEmpty() ? "" : "\n").append(g.title).append(", lair ").append(Integer.parseInt(lair) + 1).append(": ")
+							.append(Math.max(1, (e.getValue() - now + 1199) / 1200)).append(" min");
+				}
+			}
+		}
+		long now = server.overworld().getGameTime();
+		if (state.luciferNextSpawn > now) {
+			out.append(out.isEmpty() ? "" : "\n").append("Lucifer: ").append(Math.max(1, (state.luciferNextSpawn - now + 1199) / 1200)).append(" min");
+		}
+		return out.isEmpty() ? "No boss is resting." : "Resting (use /hellcraft boss respawn <boss|all> to bring them back now):\n" + out;
 	}
 
 	/** True while this guardian sleeps in lair k after being beaten there. */

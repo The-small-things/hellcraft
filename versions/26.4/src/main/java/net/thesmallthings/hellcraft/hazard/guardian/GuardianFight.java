@@ -844,7 +844,7 @@ public abstract class GuardianFight {
 		}
 	}
 
-	void afterDamage(LivingEntity entity, DamageSource source, float dealt, boolean blocked) {
+	void afterDamage(LivingEntity entity, DamageSource source, float base, float dealt, boolean blocked) {
 		// a fighter hurt in the lair by anything but another player loses style; a shield block earns it
 		StyleMeter hurt = styles.get(entity.getUUID());
 		if (hurt != null && inArena(entity) && !(source.getEntity() instanceof Player)) {
@@ -854,13 +854,16 @@ public abstract class GuardianFight {
 				if (tick <= parryUntil && source.getEntity().getUUID().equals(bodyId) && entity instanceof ServerPlayer player && body() != null) {
 					parryUntil = -1;
 					Cue.PARRY.play(level, player.getX(), player.getEyeY(), player.getZ(), 1.4f, 0.9f);
-					// a parry strikes back (once a tick: a weapon's parry has already countered), and calms its wrath
-					Guard.counter(player, body(), 0);
-					BossBalance.calm(body());
 					// a parry pays more than letting the blow pass: the string it began is broken, and it is open
 					breakChain();
 					onParried(body(), player);
 					open(body(), PARRY_OPENING);
+					// then it strikes back, into the opening (once a tick: a weapon's parry has already countered), and calms its wrath
+					Mob struck = body();
+					if (struck != null) {
+						Guard.counter(player, struck, base);
+						BossBalance.calm(struck);
+					}
 				}
 			} else if (dealt > 0) {
 				hurt.onHurt(dealt / Math.max(1.0f, entity.getMaxHealth()));

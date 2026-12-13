@@ -1018,7 +1018,7 @@ public final class LuciferFight {
 		}
 	}
 
-	void afterDamage(LivingEntity entity, DamageSource source, float dealt, boolean blocked) {
+	void afterDamage(LivingEntity entity, DamageSource source, float base, float dealt, boolean blocked) {
 		// a fighter hurt in the pit by anything but another player loses style; a shield block earns it
 		StyleMeter hurt = styles.get(entity.getUUID());
 		if (hurt != null && !(source.getEntity() instanceof Player) && LuciferArena.inside(entity.getX(), entity.getZ())) {
@@ -1031,11 +1031,15 @@ public final class LuciferFight {
 					if (s != null && source.getEntity() == s) {
 						if (entity instanceof ServerPlayer player) {
 							// a parry strikes back (once a tick: a weapon's parry has already countered)
-							net.thesmallthings.hellcraft.combat.Guard.counter(player, s, 0);
+							net.thesmallthings.hellcraft.combat.Guard.counter(player, s, base);
 						}
 						BossBalance.calm(s);
 						seraphAttacks.parried(s);
 					} else if (m != null && source.getEntity() == m) {
+						if (entity instanceof ServerPlayer player) {
+							// the Emperor too: the parried hand takes it as through an open weak point
+							net.thesmallthings.hellcraft.combat.Guard.counter(player, m, base);
+						}
 						BossBalance.calm(m);
 						emperorAttacks.parried(m);
 					}

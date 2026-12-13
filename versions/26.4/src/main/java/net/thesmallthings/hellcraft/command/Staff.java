@@ -155,7 +155,7 @@ public final class Staff {
 		for (Rank r : Rank.values()) {
 			out.append("\n").append(r.name().toLowerCase(Locale.ROOT)).append(": ");
 			StringBuilder words = new StringBuilder();
-			for (String w : List.of("perf", "whois", "protect", "hall", "bounty", "where", "goto", "arena", "sethearts", "giveheart", "config", "bots", "reset", "strip")) {
+			for (String w : List.of("perf", "whois", "protect", "hall", "bounty", "where", "goto", "arena", "boss", "sethearts", "giveheart", "config", "bots", "reset", "strip")) {
 				if (rankOf(w) == r) {
 					words.append(words.isEmpty() ? "" : ", ").append(w);
 				}

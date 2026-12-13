@@ -77,7 +77,7 @@ public final class LuciferManager {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> fight == null || fight.allowDamage(entity));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (fight != null) {
-				fight.afterDamage(entity, source, taken, blocked);
+				fight.afterDamage(entity, source, base, taken, blocked);
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> fight == null || fight.allowDeath(entity, source));

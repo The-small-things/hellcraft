@@ -165,6 +165,18 @@ public final class HellCommands {
 								.then(Commands.literal("attack")
 										.then(Commands.argument("attack", StringArgument.word())
 												.executes(ctx -> guardian(ctx, g -> GuardianManager.attack(g, StringArgument.getString(ctx, "attack"))))))))
+				// a beaten boss sleeps guardianRespawnMinutes (Lucifer luciferCooldownMinutes): this ends the wait at once
+				.then(Commands.literal("boss")
+						.then(Commands.literal("list").executes(ctx -> reply(ctx.getSource(), GuardianManager.resting(ctx.getSource().getServer()))))
+						.then(Commands.literal("parrytest")
+								.then(Commands.argument("name", StringArgument.word())
+										.executes(ctx -> guardian(ctx, GuardianManager::parryTest))))
+						.then(Commands.literal("respawn")
+								.then(Commands.argument("boss", StringArgument.word())
+										.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(java.util.stream.Stream.concat(
+												java.util.stream.Stream.of("all", "lucifer"), Arrays.stream(Guardian.values()).map(Guardian::id)), builder)))
+										.executes(ctx -> reply(ctx.getSource(), GuardianManager.respawn(ctx.getSource().getServer(),
+												StringArgument.getString(ctx, "boss")))))))
 				.then(Commands.literal("givearmour")
 						.then(Commands.argument("player", EntityArgument.player())
 								.executes(ctx -> {

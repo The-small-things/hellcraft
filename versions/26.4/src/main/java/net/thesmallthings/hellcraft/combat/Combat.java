@@ -119,6 +119,12 @@ public final class Combat {
 				|| !(target.level() instanceof ServerLevel level)) {
 			return;
 		}
+		// a shorter hurt cooldown than vanilla's half second, so a combo's quicker blows land (playerHitCooldownTicks):
+		// vanilla refuses a blow while invulnerableTime > 10, and sets it to 20 on a hit
+		int cooldown = HellConfig.get().playerHitCooldownTicks;
+		if (target.getInvulnerableTime() > 10 + cooldown) {
+			target.setInvulnerableTime(10 + cooldown);
+		}
 		float strength = Math.max(0.5f, Math.min(2.0f, taken / 7.0f));
 		feel(attacker, taken >= 12 || Swing.landingHeavy() ? FeelPayload.Kind.HEAVY_HIT : FeelPayload.Kind.HIT, strength);
 		double x = target.getX();

@@ -16,7 +16,7 @@ public class HellConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static HellConfig instance = new HellConfig();
 	/** Bumped when default balance values change; see {@link #migrate()}. */
-	private static final int CURRENT_VERSION = 7;
+	private static final int CURRENT_VERSION = 8;
 
 	/** Which defaults this file was written with (0: before versioning). Don't edit. */
 	public int configVersion;
@@ -231,14 +231,28 @@ public class HellConfig {
 	public double guardStaminaPerDamage = 4.0;
 	/** A guard raised within this many ticks before a blow is a parry: nothing gets through and the attacker reels. */
 	public int parryTicks = 6;
+	/** The same against another player's blow: a tighter window, since players strike faster and less plainly. */
+	public int parryTicksPlayers = 3;
+	/**
+	 * Ticks after a player's blow lands during which the one struck can't be hurt again (vanilla: 10, half a second, which
+	 * swallowed the quicker blows of a combo). Applies to every blow a player strikes in melee; 10 is vanilla's.
+	 */
+	public int playerHitCooldownTicks = 4;
 	/** Ticks a parried monster is staggered for. */
 	public int parryStaggerTicks = 30;
 	/** A parry strikes back: this share of your own attack damage (the weapon in hand)... */
-	public double parryCounterShare = 0.75;
+	public double parryCounterShare = 1.0;
 	/** ...plus this share of the blow you turned... */
-	public double parryReflectShare = 0.25;
+	public double parryReflectShare = 0.5;
 	/** ...never more than this (half of it against a player). 0 turns the counter off. */
-	public double parryCounterMax = 20.0;
+	public double parryCounterMax = 30.0;
+	/**
+	 * Against a boss the counter also takes this share of the boss's own health (Minos 300: 6 more), so parrying a boss
+	 * matters as much as its size; it lands harder still while the parry has opened the boss (gold sparks).
+	 */
+	public double parryBossHealthShare = 0.02;
+	/** A counter on a boss is never more than this (bossHitCap still applies after the boss's own rules). */
+	public double parryBossMax = 30.0;
 	/** Ticks a broken guard leaves your weapon unusable for. */
 	public int guardBreakTicks = 30;
 	/** Stamina a charged heavy attack costs. */
@@ -554,10 +568,14 @@ public class HellConfig {
 		guardBlock = Math.max(0.0, Math.min(1.0, guardBlock));
 		guardStaminaPerDamage = Math.max(0.0, guardStaminaPerDamage);
 		parryTicks = Math.max(0, parryTicks);
+		parryTicksPlayers = Math.max(0, parryTicksPlayers);
+		playerHitCooldownTicks = Math.max(0, Math.min(10, playerHitCooldownTicks));
 		parryStaggerTicks = Math.max(0, parryStaggerTicks);
 		parryCounterShare = Math.max(0, parryCounterShare);
 		parryReflectShare = Math.max(0, parryReflectShare);
 		parryCounterMax = Math.max(0, parryCounterMax);
+		parryBossHealthShare = Math.max(0, Math.min(0.2, parryBossHealthShare));
+		parryBossMax = Math.max(0, parryBossMax);
 		guardBreakTicks = Math.max(0, guardBreakTicks);
 		heavyCost = Math.max(0, heavyCost);
 		bossHeartScaling = Math.max(0.0, bossHeartScaling);
@@ -619,6 +637,12 @@ public class HellConfig {
 			luciferHealth = moved(luciferHealth, 600, 900);
 			luciferDamage = moved(luciferDamage, 0.9, 1.0);
 			bossTempo = moved(bossTempo, 0.6, 0.7);
+		}
+		if (configVersion < 8) {
+			// Morhaf: parries should hit harder, bosses too
+			parryCounterShare = moved(parryCounterShare, 0.75, 1.0);
+			parryReflectShare = moved(parryReflectShare, 0.25, 0.5);
+			parryCounterMax = moved(parryCounterMax, 20.0, 30.0);
 		}
 		if (configVersion < CURRENT_VERSION) {
 			HellcraftMod.LOGGER.info("Hellcraft config updated from version {} to {}", configVersion, CURRENT_VERSION);

@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.blood.HellWeapons;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
 import net.thesmallthings.hellcraft.hazard.BossRules;
 import net.thesmallthings.hellcraft.hazard.Cue;
@@ -161,7 +162,9 @@ public final class Guard {
 		long since = now - raised;
 		Long before = BEFORE.get(player.getUUID());
 		boolean fresh = before == null || raised - before >= PARRY_LOCK;
-		if (fresh && since <= config.parryTicks) {
+		// another player's blow is parried in a tighter window than a monster's
+		int window = attacker instanceof Player ? Math.min(config.parryTicks, config.parryTicksPlayers) : config.parryTicks;
+		if (fresh && since <= window) {
 			parried(player, level, attacker, damage);
 			wholeId = player.getId();
 			wholeAt = now;
@@ -211,13 +214,17 @@ public final class Guard {
 	/**
 	 * A parry strikes back (a weapon's guard raised in time, or a boss's blow blocked on its white flash): parryCounterShare
 	 * of the player's own attack damage plus parryReflectShare of the blow turned, at most parryCounterMax (half against a
-	 * player), dealt as the player's attack, so it counts for spoils, style and a boss's posture. Only within reach: a
-	 * blow from afar isn't answered.
+	 * player), dealt as the player's attack, so it counts for spoils, style and a boss's posture. A boss also loses
+	 * parryBossHealthShare of its own health (at most parryBossMax, then its own rules: openings, forged bodies, bossHitCap),
+	 * and the counter lands even if the boss was struck a moment before (its hurt cooldown would have swallowed it); the
+	 * Emperor takes it as through an open weak point. Only within reach: a blow from afar isn't answered, though a boss's
+	 * long arm is.
 	 */
 	public static void counter(ServerPlayer player, LivingEntity attacker, float blow) {
 		HellConfig config = HellConfig.get();
-		if (countering || attacker == player || !attacker.isAlive() || config.parryCounterMax <= 0
-				|| attacker.distanceTo(player) > player.entityInteractionRange() + attacker.getBbWidth() + 2.0) {
+		boolean boss = BossRules.fromBoss(attacker);
+		double reach = player.entityInteractionRange() + attacker.getBbWidth() + (boss ? 8.0 : 2.0);
+		if (countering || attacker == player || !attacker.isAlive() || config.parryCounterMax <= 0 || attacker.distanceTo(player) > reach) {
 			return;
 		}
 		ServerLevel level = player.level();
@@ -226,22 +233,48 @@ public final class Guard {
 		if (last != null && last == now) {
 			return;
 		}
-		double max = attacker instanceof Player ? config.parryCounterMax / 2 : config.parryCounterMax;
-		float amount = (float) Math.min(max, player.getAttributeValue(Attributes.ATTACK_DAMAGE) * config.parryCounterShare
-				+ Math.max(0, blow) * config.parryReflectShare);
+		float amount = counterDamage(player, attacker, blow);
 		if (amount <= 0) {
 			return;
 		}
 		countering = true;
 		try {
-			if (attacker.hurtServer(level, level.damageSources().playerAttack(player), amount)) {
-				level.sendParticles(ParticleTypes.SWEEP_ATTACK, attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.6, attacker.getZ(), 1, 0, 0, 0, 0);
-				level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.6, attacker.getZ(),
+			if (boss) {
+				// a parry is its own blow: the boss's hurt cooldown from the player's last swing mustn't eat it, nor the counter eat the next swing
+				attacker.setInvulnerableTime(0);
+			}
+			boolean hurt = attacker instanceof EmperorEntity emperor
+					? emperor.hurtThrough(level, level.damageSources().playerAttack(player), amount)
+					: attacker.hurtServer(level, level.damageSources().playerAttack(player), amount);
+			if (boss) {
+				attacker.setInvulnerableTime(0);
+			}
+			if (hurt) {
+				double y = attacker.getY() + Math.min(attacker.getBbHeight() * 0.6, 3.0);
+				level.sendParticles(ParticleTypes.SWEEP_ATTACK, attacker.getX(), y, attacker.getZ(), boss ? 3 : 1, boss ? 0.6 : 0, 0.3, boss ? 0.6 : 0, 0);
+				level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, attacker.getX(), y, attacker.getZ(),
 						Math.max(1, Math.round(amount / 2)), 0.3, 0.3, 0.3, 0.1);
+				if (boss) {
+					level.sendParticles(ParticleTypes.CRIT, attacker.getX(), y, attacker.getZ(), 20, 0.8, 0.8, 0.8, 0.5);
+				}
 			}
 		} finally {
 			countering = false;
 		}
+	}
+
+	/** How hard a parry strikes back at this attacker, before the attacker's own rules (see counter). */
+	public static float counterDamage(Player player, LivingEntity attacker, float blow) {
+		HellConfig config = HellConfig.get();
+		double amount = player.getAttributeValue(Attributes.ATTACK_DAMAGE) * config.parryCounterShare + Math.max(0, blow) * config.parryReflectShare;
+		if (attacker instanceof Player) {
+			return (float) Math.min(config.parryCounterMax / 2, amount);
+		}
+		if (BossRules.fromBoss(attacker)) {
+			amount += attacker.getMaxHealth() * config.parryBossHealthShare;
+			return (float) Math.min(config.parryBossMax, amount);
+		}
+		return (float) Math.min(config.parryCounterMax, amount);
 	}
 
 	/**

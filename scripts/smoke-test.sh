@@ -169,7 +169,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$item"
   echo "$item" | grep -qi "unknown or incomplete command" && { echo "/hellcraft giveitem is not registered"; exit 1; }
   cfg=$(docker exec "$NAME" cat /data/config/hellcraft.json)
-  for want in '"configVersion": 7' '"lessonSeconds": 120' '"tipSeconds": 30' '"bossHeartScaling": 0.5' '"monsterCapMultiplier": 1.0' '"mobHealthPerDepth": 0.03' '"fragmentChanceBase": 0.05' '"pveDeathsCostHearts": false' '"bindCostHearts": 0'; do
+  for want in '"configVersion": 8' '"parryCounterShare": 1.0' '"parryTicksPlayers": 3' '"playerHitCooldownTicks": 4' '"lessonSeconds": 120' '"tipSeconds": 30' '"bossHeartScaling": 0.5' '"monsterCapMultiplier": 1.0' '"mobHealthPerDepth": 0.03' '"fragmentChanceBase": 0.05' '"pveDeathsCostHearts": false' '"bindCostHearts": 0'; do
     echo "$cfg" | grep -qF "$want" || { echo "$cfg"; echo "Config was not migrated: missing $want"; exit 1; }
   done
   ghost=$(rcon "ghost" || true)
@@ -642,6 +642,15 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   rcon "hellcraft guardian minos summon"
   # past his entrance (he can't be hurt while he rises)
   sleep 12
+  # a parry strikes a boss back, a boss-sized share, even just after he was struck (Guard.counter); a spell may shield him, so try thrice
+  parried=""
+  for try in 1 2 3; do
+    parried=$(rcon "hellcraft boss parrytest minos" || true)
+    echo "$parried"
+    echo "$parried" | grep -q "Parry test OK" && break
+    sleep 2
+  done
+  echo "$parried" | grep -q "Parry test OK" || { echo "A parry doesn't strike Minos back: $parried"; exit 1; }
   rcon "damage @e[tag=hellcraft_guardian_body,limit=1] 100000 minecraft:generic" || true
   sleep 2
   docker logs "$NAME" > "$LOG" 2>&1 || true
@@ -653,6 +662,16 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   sleep 6
   docker logs "$NAME" > "$LOG" 2>&1 || true
   [ "$(grep -c "Guardian slain: minos" "$LOG")" -ge 2 ] || { echo "The finishing blow didn't end Minos"; exit 1; }
+  # /hellcraft boss respawn: a beaten guardian needn't sleep guardianRespawnMinutes
+  rest=$(rcon "hellcraft boss list" || true)
+  echo "$rest"
+  echo "$rest" | grep -q "Minos, lair" || { echo "/hellcraft boss list doesn't show Minos resting: $rest"; exit 1; }
+  back=$(rcon "hellcraft boss respawn minos" || true)
+  echo "$back"
+  echo "$back" | grep -q "Back now.*Minos" || { echo "/hellcraft boss respawn didn't wake Minos: $back"; exit 1; }
+  rest=$(rcon "hellcraft boss list" || true)
+  echo "$rest" | grep -q "Minos, lair" && { echo "Minos still rests after /hellcraft boss respawn: $rest"; exit 1; }
+  rcon "hellcraft boss respawn all" | grep -q "can already be fought\|Back now" || { echo "/hellcraft boss respawn all failed"; exit 1; }
   # the Chronicle (net/News): the server's news kept with the world, guardians slain among it; Discord webhooks recognised
   chron=$(rcon "chronicle" || true)
   echo "$chron"
@@ -841,7 +860,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   adv=$(grep -oE 'Hellcraft advancements: [0-9]+' "$LOG" | tail -1 | grep -oE '[0-9]+$' || echo 0)
   [ "${adv:-0}" -ge 45 ] || { echo "Only ${adv:-0} Dante's Journey advancements loaded"; fail=1; }
   grep -qE "Hellcraft recipes: 14; take Blood Hearts: 3; take Blood Fragments: 13(\s|\r|$)" "$LOG" || { grep "Hellcraft recipes" "$LOG"; echo "Real blood items don't fit the recipes"; fail=1; }
-  grep -q "Hellcraft config updated from version 0 to 7" "$LOG" || { echo "Config migration was not logged"; fail=1; }
+  grep -q "Hellcraft config updated from version 0 to 8" "$LOG" || { echo "Config migration was not logged"; fail=1; }
   [ "$(grep -c "Virgil's Rest (limbo_" "$LOG")" -ge 3 ] || { echo "The Virgil's Rests were not logged"; fail=1; }
   grep -q "The Great Forge of Dis at" "$LOG" || { echo "The Great Forge of Dis was not built"; fail=1; }
   grep -qE "Vulcan's forge [0-9]+ at .*\(generated\)" "$LOG" || { grep "Vulcan's forge" "$LOG"; echo "Vulcan's forge out in the Nether was not generated with its ground"; fail=1; }

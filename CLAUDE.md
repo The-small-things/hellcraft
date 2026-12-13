@@ -386,7 +386,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
 - 3.7 tuning (2026-12-07): `blood/FarmDecay` (a hostile mob's fragment chance divided by the killer's recent kills, everywhere and per
   24-block spot, ebbing over `farmMemoryMinutes`; `farmIndirectShare` for world kills; in memory; `/hellcraft farm [test]`, smoke test);
   `Guard.counter` (a parry strikes back: `parryCounterShare` of attack damage + `parryReflectShare` of the blow, at most `parryCounterMax`,
-  half on players; once a tick, never re-entrant; also from the boss parry windows in `GuardianFight`/`LuciferFight`; CombatTest checks it);
+  half on players; once a tick, never re-entrant; also from the boss parry windows in `GuardianFight`/`LuciferFight`; CombatTest checks it; since 2026-12-13 1.0/0.5/30, bosses also `parryBossHealthShare` of max health up to `parryBossMax` (`Guard.counterDamage`), the boss's hurt cooldown reset around it, the Emperor through `hurtThrough`, the fights pass vanilla's `base` blow and open before countering; `/hellcraft boss parrytest <guardian>`, smoke test; `parryTicksPlayers` 3 against players' blows; `Combat.struck` cuts the hurt cooldown after any player melee blow to `playerHitCooldownTicks` (4, vanilla 10) so combos land; config version 8);
   the Emperor's weak points ride his bones (`tools/art/hitboxes.py` "emperor" bakes `EmperorShape`, no BossParts: `EmperorEntity.bone`,
   `EmperorWeakPoint.follow`, `BossEntity.partOffset`; a part may name `cubes`), and `Swing.fightsBack`/`SwingControl.somethingToFight`
   count weak points and BossParts; the Seraph Wings' rush throws a ring of wind and trails off the wingtips (`Relics.windBurst`/`windTrail`).
@@ -561,7 +561,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   sent; the client test `MapTest` screenshots them all as `nav_*`), `render/` (entity models and renderers:
   `TestRigModel` + `TestRigAnimation` show the pattern bosses will follow: jointed parts animated by
   `AnimationDefinition` keyframes).
-- `command/HellCommands`: `/hellcraft ...` admin and test commands (many smoke-test hooks live here).
+- `command/HellCommands`: `/hellcraft ...` admin and test commands (many smoke-test hooks live here). `/hellcraft boss respawn <boss|all>` / `boss list` (`GuardianManager.respawn`/`resting`: clears `HellState.guardianNext` per lair and `luciferNextSpawn`).
 - `config/HellConfig`: every tunable; `/hellcraft config <key> [value]` reads and sets them live.
 
 ## State at handover (2.0.3, released)
