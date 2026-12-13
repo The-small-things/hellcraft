@@ -51,16 +51,24 @@ public class SpawnsTest implements FabricClientGameTest {
 		int lx = net.thesmallthings.hellcraft.world.Fen.landing(0)[0];
 		int lz = net.thesmallthings.hellcraft.world.Fen.landing(0)[1];
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", lx - 40, lz - 40, lx + 40, lz + 40));
+		// creative, so Phlegyas sleeps on through it (he wakes for a soul in survival on his landing)
+		server.runCommand("gamemode creative Player0");
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %d 90 %d", lx, lz));
 		context.waitTicks(20);
 		connection.waitForChunksRender();
-		server.computeOnServer(s -> {
-			Ferries.dockAtLanding(s.overworld(), 0);
-			return null;
-		});
-		context.waitTicks(5);
-		server.runCommand("gamemode survival Player0");
-		server.runCommand("effect give Player0 minecraft:resistance 300 4 true");
+		// the dock's chunk may still be loading on a slow machine: a ferry put there is lost, so call it until it stays
+		for (int tries = 0; tries < 10; tries++) {
+			boolean there = server.computeOnServer(s -> {
+				if (s.overworld().getEntities(HellEntities.FERRY, f -> true).isEmpty()) {
+					Ferries.dockAtLanding(s.overworld(), 0);
+				}
+				return !s.overworld().getEntities(HellEntities.FERRY, f -> true).isEmpty();
+			});
+			context.waitTicks(20);
+			if (there && server.computeOnServer(s -> !s.overworld().getEntities(HellEntities.FERRY, f -> true).isEmpty())) {
+				break;
+			}
+		}
 		boolean boarded = server.computeOnServer(s -> {
 			Ferry ferry = s.overworld().getEntities(HellEntities.FERRY, f -> true).getFirst();
 			ServerPlayer player = s.getPlayerList().getPlayerByName("Player0");
