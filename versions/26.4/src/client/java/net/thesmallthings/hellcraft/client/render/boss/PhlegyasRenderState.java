@@ -10,6 +10,8 @@ public class PhlegyasRenderState extends LivingEntityRenderState {
 	public BossEntity.Warning warning = BossEntity.Warning.NONE;
 	/** How fast each animation plays (BossEntity.speedOf). */
 	public final float[] speeds = new float[states.length];
+	/** Milliseconds since it was struck, while it flinches (Flinch); -1 otherwise. */
+	public long flinch = -1;
 
 	public PhlegyasRenderState() {
 		for (int i = 0; i < states.length; i++) {

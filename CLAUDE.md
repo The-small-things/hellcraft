@@ -413,6 +413,21 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   bypass-invulnerability damage; config `bossFinishingBlow`; `StyleMeter.onFinishingBlow`; log `Guardian <id> kneels for the finishing blow`,
   smoke test). Lucifer: `LuciferFight.allowDeath` breaks the Emperor's posture and he kneels for one blow (`emperorKnelt`, heals to 8% after
   `EmperorAnim.SLUMP`); `SeraphAttacks.choose` keeps the Fallen Seraph honest (no feints) above `HONEST_UNTIL` 0.8.
+- Quieter, faster, livelier bosses (3.7, 2026-12-13, the playtest): `hazard/BossChatter` (per fight: `say` is a remark, at most one per
+  `bossChatterSeconds` and none within 8 s of a declaration, dropped not queued; `declare` always speaks: entrance, turns, last stand, fall,
+  Minos's verdicts; `tip` once a fight per text; in `GuardianFight` and `LuciferFight`; `/hellcraft chatter test`, smoke test). The client's
+  `DialogueHud` drops speech waiting over 10 s and keeps at most one older line per speaker behind its newest (`MAX_WAITING` 4). Lucifer: the
+  Emperor's gaps 10/6/3 and chains from full health (`EmperorAttacks.tick`), the Fallen Seraph closer and quicker (`KEEP`, `GLIDE`), 12/3 tick
+  gaps (enraged 7/1), longer strings, honest only above 0.9. **Faces:** `tools/art/face_rig.py` regroups each boss's brow, jaw and ear cubes
+  into `face_*` bones (`FACES`), adds eyelids (a cube of the face's own skin set inside the head over each glowing painted eye, slid forward
+  to close) and keys every animation by its kind (blink, knit, roar, wince, daze, die; keys marked with colour 6 so a re-run replaces them;
+  old jaws only get keys in animations that never moved them). `tools/art/expressive.py` scales each animation's rotations from rest
+  (`FACTORS`, eased in and out) and adds a follow-through key after a blow's moment; originals kept in the .bbmodel's `hellcraft_expressive`
+  (not Antaeus, intros, the Emperor's blows or combined animations). Order: remake script -> attack_anims.py -> expressive.py -> face_rig.py
+  -> gen_bosses.py -> gen_holidays.py. `tools/art/face_preview.py <model> --anim <a> --times ...` draws only the head offline. gen_bosses
+  builds any animation over 6,000 characters in its own method (the Furies' grew past Java's 64 KB initialiser). Client `render/boss/Flinch`
+  plays each boss's own `hurt` animation over whatever it does while its red flash lasts (`AnimatedBossRenderer.flinch(index)`, and the four
+  custom models).
 - 3.1: the Journal as an open book (client `nav/JournalScreen`: contents on the left page in sections with a ribbon on the
   open page, the page on the right, Back/Next and arrow keys; every page has item pictures, `nav/JournalIcons`, by Guide title
   or Codex id: an icon in the contents and a plate of them under the title) and the Map of Hell on parchment (`MapPainter`

@@ -474,7 +474,7 @@ final class PhlegyasFight extends GuardianFight {
 		shield(phlegyas, PhlegyasAnim.PHASE.ticks);
 		delayNextAttack(PhlegyasAnim.PHASE.ticks + 10);
 		lockedUntil = tick + PhlegyasAnim.PHASE.ticks;
-		say("Dis! DIS! Thy gates shall never open for these!");
+		declare("Dis! DIS! Thy gates shall never open for these!");
 		tip("Phlegyas is furious: the sullen's hands burst up through the deck in red circles, and the water moves both ways now. Wave: get in close. Backwash: get out.");
 		schedule(PhlegyasAnim.PHASE.at("roar"), () -> level.playSound(null, phlegyas.blockPosition(), HellSounds.PHLEGYAS_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f));
 		schedule(PhlegyasAnim.PHASE.at("slam"), () -> {

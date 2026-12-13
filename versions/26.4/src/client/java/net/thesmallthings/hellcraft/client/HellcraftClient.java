@@ -108,6 +108,11 @@ import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
 import net.thesmallthings.hellcraft.entity.boss.FallenSeraphEntity;
 import net.thesmallthings.hellcraft.entity.boss.MedusaEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.CyclopsAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.FallenSeraphAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.FarinataAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.FuryAnim;
+import net.thesmallthings.hellcraft.entity.boss.gen.GeryonAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.MedusaAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.MinotaurAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.SeraphAnim;
@@ -276,38 +281,40 @@ public class HellcraftClient implements ClientModInitializer {
 		// Lower Hell's guardians (AnimatedBoss: one renderer for all), Medusa, the tamed Geryon and Antaeus
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("fury"), FuryMesh::createLayer);
 		renderer(HellEntities.FURY, context -> new AnimatedBossRenderer<>(context, "fury", FuryAnimations.all(), -1, 0.7f, 1.0f,
-				0.5f, "body", "torso", "head"));
+				0.5f, "body", "torso", "head").flinch(FuryAnim.HURT.ordinal()));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("medusa"), MedusaMesh::createLayer);
 		renderer(HellEntities.MEDUSA, context -> {
 			AnimatedBossRenderer<MedusaEntity> r = new AnimatedBossRenderer<>(context, "medusa", MedusaAnimations.all(), -1, MedusaEntity.SCALE / 2, 0.0f,
 					0.6f, "bust", "head");
 			// her open eyes show only while she gazes
 			r.getModel().onlyDuring(MedusaAnim.GAZE.ordinal(), "bust", "head", "eyes");
+			r.flinch(MedusaAnim.HURT.ordinal());
 			return r;
 		});
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("farinata"), FarinataMesh::createLayer);
 		renderer(HellEntities.FARINATA, context -> new AnimatedBossRenderer<>(context, "farinata", FarinataAnimations.all(), -1,
-				0.9f, 1.0f, 0.6f, "body", "torso", "head"));
+				0.9f, 1.0f, 0.6f, "body", "torso", "head").flinch(FarinataAnim.HURT.ordinal()));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("cyclops"), CyclopsMesh::createLayer);
 		renderer(HellEntities.CYCLOPS, context -> {
 			AnimatedBossRenderer<CyclopsEntity> r = new AnimatedBossRenderer<>(context, "cyclops", CyclopsAnimations.all(), CyclopsAnim.WALK.ordinal(),
 					0.65f, 1.6f, 0.5f, "hips", "torso", "head");
 			// the boulder shows only while he throws it
 			r.getModel().hideable("hips", "torso", "boulder");
+			r.flinch(CyclopsAnim.HURT.ordinal());
 			return r;
 		});
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("vulcan"), VulcanMesh::createLayer);
 		renderer(HellEntities.VULCAN, context -> new AnimatedBossRenderer<>(context, "vulcan", VulcanAnimations.all(),
-				VulcanAnim.WALK.ordinal(), 0.8f, 2.2f, 0.5f, "hips", "torso", "head"));
+				VulcanAnim.WALK.ordinal(), 0.8f, 2.2f, 0.5f, "hips", "torso", "head").flinch(VulcanAnim.HURT.ordinal()));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("seraph"), SeraphMesh::createLayer);
 		renderer(HellEntities.SERAPH, context -> new AnimatedBossRenderer<>(context, "seraph", SeraphAnimations.all(),
-				SeraphAnim.WALK.ordinal(), 1.0f, 2.0f, 0.5f, "root", "body", "chest", "head"));
+				SeraphAnim.WALK.ordinal(), 1.0f, 2.0f, 0.5f, "root", "body", "chest", "head").flinch(SeraphAnim.HURT.ordinal()));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("minotaur"), MinotaurMesh::createLayer);
 		renderer(HellEntities.MINOTAUR, context -> new AnimatedBossRenderer<>(context, "minotaur", MinotaurAnimations.all(),
-				MinotaurAnim.WALK.ordinal(), 0.7f, 2.0f, 0.5f, "hips", "torso", "head"));
+				MinotaurAnim.WALK.ordinal(), 0.7f, 2.0f, 0.5f, "hips", "torso", "head").flinch(MinotaurAnim.HURT.ordinal()));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("geryon"), GeryonMesh::createLayer);
 		renderer(HellEntities.GERYON, context -> new AnimatedBossRenderer<>(context, "geryon", GeryonAnimations.all(), -1, 1.0f,
-				2.0f, 0.4f, "root", "chest", "neck", "head"));
+				2.0f, 0.4f, "root", "chest", "neck", "head").flinch(GeryonAnim.HURT.ordinal()));
 		renderer(HellEntities.GERYON_CARRIER, context -> new AnimatedBossRenderer<>(context, "geryon", GeryonAnimations.all(), -1,
 				1.0f, 2.0f, 0.0f));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("antaeus"), AntaeusMesh::createLayer);
@@ -322,7 +329,7 @@ public class HellcraftClient implements ClientModInitializer {
 		// Lucifer: the Fallen Seraph, and the Emperor (his eyes shut while he sleeps; seen from far across the pit)
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("fallen_seraph"), FallenSeraphMesh::createLayer);
 		renderer(HellEntities.FALLEN_SERAPH, context -> new AnimatedBossRenderer<>(context, "fallen_seraph",
-				FallenSeraphAnimations.all(), -1, FallenSeraphEntity.SCALE / 2, 0.8f, 0.5f, "root", "body", "torso", "head").minLight(15));
+				FallenSeraphAnimations.all(), -1, FallenSeraphEntity.SCALE / 2, 0.8f, 0.5f, "root", "body", "torso", "head").minLight(15).flinch(FallenSeraphAnim.HURT.ordinal()));
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("emperor"), EmperorMesh::createLayer);
 		renderer(HellEntities.EMPEROR, context -> {
 			AnimatedBossRenderer<EmperorEntity> r = new AnimatedBossRenderer<>(context, "emperor", EmperorAnimations.all(), -1, EmperorEntity.SCALE / 2,
@@ -333,6 +340,7 @@ public class HellcraftClient implements ClientModInitializer {
 				}
 			};
 			r.getModel().hideable("root", "upper", "neck", "head", "eyes");
+			r.flinch(EmperorAnim.HURT.ordinal());
 			return r.minLight(12);
 		});
 		renderer(HellEntities.EMPEROR_WEAK_POINT, NoopRenderer::new);

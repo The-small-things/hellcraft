@@ -55,6 +55,7 @@ public class PhlegyasRenderer extends MobRenderer<PhlegyasEntity, PhlegyasRender
 		}
 		state.warning = phlegyas.warning();
 		state.hasRedOverlay = phlegyas.hurtTime > 0;
+		state.flinch = Flinch.since(phlegyas, partialTick);
 	}
 
 	@Override

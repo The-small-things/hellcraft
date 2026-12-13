@@ -406,7 +406,7 @@ final class MinotaurFight extends GuardianFight {
 		shield(minotaur, MinotaurAnim.PHASE.ticks);
 		delayNextAttack(MinotaurAnim.PHASE.ticks + 10);
 		lockedUntil = tick + MinotaurAnim.PHASE.ticks;
-		say("*He bit himself, like one whom anger inwardly consumes*");
+		declare("*He bit himself, like one whom anger inwardly consumes*");
 		tip("The Minotaur is furious: he charges twice in a row now. Lead him into the rock, or roll through him as he reaches you.");
 		schedule(MinotaurAnim.PHASE.at("roar"), () -> level.playSound(null, minotaur.blockPosition(), HellSounds.MINOTAUR_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f));
 	}

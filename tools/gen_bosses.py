@@ -227,9 +227,10 @@ public final class {self.java}Mesh {{
                     chains.append(f"\t\t\t.addAnimation(\"{bone}\", new AnimationChannel(AnimationChannel.Targets.{target},\n"
                                   + ",\n".join(frames) + "))")
             looping = ".looping()" if loop else ""
-            if self.name in RIGS:
-                # a rig's animations are baked to a key every tick: too much for one class initialiser (Java allows a
-                # method 64 KB), so each is built in a method of its own
+            if self.name in RIGS or sum(len(c) for c in chains) > 6000:
+                # a rig's animations are baked to a key every tick, and a boss's long ones (the Furies' snakes, the faces of
+                # tools/art/face_rig.py) add up: too much for one class initialiser (Java allows a method 64 KB), so each
+                # big one is built in a method of its own
                 method = "build" + camel(name)
                 defs.append(f"\tpublic static final AnimationDefinition {const} = {method}();\n\n"
                             f"\tprivate static AnimationDefinition {method}() {{\n"

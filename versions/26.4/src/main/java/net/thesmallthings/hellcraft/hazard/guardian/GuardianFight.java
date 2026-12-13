@@ -515,7 +515,7 @@ public abstract class GuardianFight {
 			}
 			Dialogue.headline(p, kind.title, kind.color, kind.subtitle);
 		}
-		say(introLine());
+		declare(introLine());
 		if (unbound) {
 			BossFx.send(level, ParticleTypes.CRIMSON_SPORE, body.getX(), body.getY() + 1, body.getZ(), 200, 2, 2, 2, 0.02);
 			bar.setName(Component.literal(kind.title.toUpperCase(java.util.Locale.ROOT) + " UNBOUND — " + kind.subtitle).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
@@ -616,7 +616,7 @@ public abstract class GuardianFight {
 		}
 		emptyTicks = anyone || debug ? 0 : emptyTicks + 1;
 		if (emptyTicks > GIVE_UP_TICKS) {
-			say(kind.title + " went back to sleep (everyone left the lair).");
+			declare(kind.title + " went back to sleep (everyone left the lair).");
 			end(false);
 			return;
 		}
@@ -719,7 +719,7 @@ public abstract class GuardianFight {
 		kneel(body);
 		level.playSound(null, body.blockPosition(), HellSounds.BOSS_FALL.value(), SoundSource.HOSTILE, 2.5f, 0.75f);
 		BossFx.send(level, ParticleTypes.SOUL, body.getX(), body.getY() + body.getBbHeight() * 0.5, body.getZ(), 60, 1.0, 1.0, 1.0, 0.05);
-		say(finishLine());
+		declare(finishLine());
 		for (ServerPlayer p : audience()) {
 			Dialogue.headline(p, "FINISH IT", ChatFormatting.GOLD, kind.title + " is on its knees: strike the last blow!");
 		}
@@ -914,7 +914,7 @@ public abstract class GuardianFight {
 		breakChain();
 		int delay = onLastStand(body);
 		Runnable announce = () -> {
-			say(lastStandLine());
+			declare(lastStandLine());
 			for (ServerPlayer p : audience()) {
 				Dialogue.notice(p, Component.literal("Last stand! " + lastStandTip()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 			}
@@ -1007,10 +1007,10 @@ public abstract class GuardianFight {
 				Dialogue.notice(p, Component.literal(finisher.getGameProfile().name() + " struck the finishing blow.").withStyle(ChatFormatting.GOLD));
 			}
 		}
-		say(deathLine());
+		declare(deathLine());
 		String rumour = net.thesmallthings.hellcraft.codex.Codex.rumour(kind.id());
 		if (rumour != null) {
-			say(rumour);
+			declare(rumour);
 		}
 		BossFx.send(level, BloodAltar.BLOOD, entity.getX(), entity.getY() + 1, entity.getZ(), 80, 1.0, 1.0, 1.0, 0.0);
 		// the spoils are personal, and follow each fighter's style: see spoils()
@@ -1335,15 +1335,36 @@ public abstract class GuardianFight {
 		}
 	}
 
-	/** The guardian speaks (in the dialogue box of everyone near the lair). */
+	/** Keeps the guardian from talking over itself (hazard/BossChatter). */
+	protected final net.thesmallthings.hellcraft.hazard.BossChatter chatter = new net.thesmallthings.hellcraft.hazard.BossChatter();
+
+	/**
+	 * A passing remark with a blow (in the dialogue box of everyone near the lair): only now and then (config
+	 * bossChatterSeconds), never queued behind another line; dropped otherwise.
+	 */
 	protected void say(String line) {
+		if (chatter.remark(level.getServer().getTickCount())) {
+			speak(line);
+		}
+	}
+
+	/** A line that always comes: its entrance, a turn of the fight, its fall, or one a mechanic needs read. */
+	protected void declare(String line) {
+		chatter.declared(level.getServer().getTickCount());
+		speak(line);
+	}
+
+	private void speak(String line) {
 		for (ServerPlayer p : audience()) {
 			Dialogue.say(p, kind.title, kind.color, line);
 		}
 	}
 
-	/** A quick word (the message box's status line) to everyone in the lair. */
+	/** A quick word (the message box's status line) to everyone in the lair: each one once a fight (teach, then test). */
 	protected void tip(String text) {
+		if (!chatter.firstTime(text)) {
+			return;
+		}
 		for (ServerPlayer p : audience()) {
 			Dialogue.status(p, Component.literal(text).withStyle(ChatFormatting.AQUA));
 		}

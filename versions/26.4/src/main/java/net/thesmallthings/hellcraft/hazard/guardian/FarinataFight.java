@@ -476,7 +476,7 @@ final class FarinataFight extends GuardianFight {
 		shield(farinata, FarinataAnim.PHASE.ticks);
 		delayNextAttack(FarinataAnim.PHASE.ticks + 10);
 		lockedUntil = tick + FarinataAnim.PHASE.ticks;
-		say("Florence! Thou shalt not have me twice!");
+		declare("Florence! Thou shalt not have me twice!");
 		tip("Farinata is furious: the tombs fire twice for every command now, and the fire can chase you round the ring.");
 		schedule(FarinataAnim.PHASE.at("roar"), () -> level.playSound(null, farinata.blockPosition(), HellSounds.FARINATA_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f));
 	}

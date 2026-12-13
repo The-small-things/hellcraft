@@ -53,6 +53,12 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 		}
 	}
 
+	/** It flinches with this animation (its "hurt") when struck. */
+	public AnimatedBossRenderer<T> flinch(int hurt) {
+		getModel().flinch(hurt);
+		return this;
+	}
+
 	/** Draws it at least this lit (block light 0 to 15). */
 	public AnimatedBossRenderer<T> minLight(int light) {
 		this.minLight = light;
@@ -85,6 +91,7 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 		state.acting = boss.acting();
 		state.partHidden = boss.partHidden();
 		state.hasRedOverlay = boss.hurtTime > 0;
+		state.flinch = Flinch.since(boss, partialTick);
 	}
 
 	@Override

@@ -71,8 +71,8 @@ final class SeraphAttacks {
 	private static final double CRESCENT_LENGTH = 22.0;
 	private static final double CRESCENT_HALF = 0.9;
 	/** How far from his prey he likes to hover, and how fast he glides (blocks a fight tick). */
-	private static final double KEEP = 3.5;
-	private static final double GLIDE = 0.26;
+	private static final double KEEP = 2.8;
+	private static final double GLIDE = 0.38;
 	/** Prey nearer than this gets his close strings; further, his far ones. */
 	private static final double NEAR = 7.0;
 	/** His posture (points: about a blow's damage each), and the shares a parry and a slipped blow wear down. */
@@ -85,8 +85,8 @@ final class SeraphAttacks {
 	private static final float OPEN = 1.25f;
 	/** How long he stays down once broken (fight ticks). */
 	private static final int BROKEN_FOR = 80;
-	/** Above this share of his health he sizes you up with honest blows only: no feints, no lunge-and-slash (teach, then test). */
-	private static final float HONEST_UNTIL = 0.8f;
+	/** Above this share of his health he sizes you up with honest blows only: no feints (teach, then test). */
+	private static final float HONEST_UNTIL = 0.9f;
 	/** How often the stars come down on their own (fight ticks), before and after he snaps. */
 	private static final int STARS_EVERY = 800;
 	private static final int STARS_EVERY_ENRAGED = 600;
@@ -95,7 +95,7 @@ final class SeraphAttacks {
 	private final LuciferFight fight;
 	private final ServerLevel level;
 	final Posture posture;
-	private int cooldown = 40;
+	private int cooldown = 20;
 	/** Until this fight tick he is busy with a blow (no gliding, no new blow). */
 	private int busyUntil;
 	/** Bumped whenever a blow is cut short (his posture broke, he answered a counter): blows scheduled before it don't land. */
@@ -146,12 +146,14 @@ final class SeraphAttacks {
 		Attack attack = string.poll();
 		int length = perform(attack, seraph, target);
 		double faster = Math.max(0.6, 1.0 - 0.12 * fight.tier());
-		int gap = string.isEmpty() ? (fight.enraged() ? 16 : 28) : (fight.enraged() ? 6 : 10);
+		// relentless (the 2026-12-13 playtest: "not aggressive enough"): a short breath between strings, hardly any inside one,
+		// and the next blow of a string cuts into the last one's recovery
+		int gap = string.isEmpty() ? (fight.enraged() ? 7 : 12) : (fight.enraged() ? 1 : 3);
 		if (fight.seraphDesperate()) {
-			// his last quarter: hardly a breath between strings
-			gap = gap * 2 / 3;
+			// his last quarter: no breath at all between strings
+			gap = gap / 2;
 		}
-		cooldown = length + (int) Math.round(gap * faster);
+		cooldown = (string.isEmpty() ? length : length * 4 / 5) + (int) Math.round(gap * faster);
 	}
 
 	/**
@@ -162,7 +164,7 @@ final class SeraphAttacks {
 	private void choose(double distance, float health) {
 		List<Attack[]> pool = new ArrayList<>();
 		boolean rage = fight.enraged();
-		// a duellist sizes you up first (docs/BOSS_DESIGN.md): honest blows only, until he has lost a fifth of his health
+		// a duellist sizes you up first (docs/BOSS_DESIGN.md): honest blows only, until he has lost a tenth of his health
 		boolean honest = !rage && health > HONEST_UNTIL;
 		if (fight.tick() >= nextStars) {
 			nextStars = fight.tick() + (fight.seraphDesperate() ? STARS_EVERY_DESPERATE : rage ? STARS_EVERY_ENRAGED : STARS_EVERY);
@@ -175,8 +177,12 @@ final class SeraphAttacks {
 			if (!honest) {
 				pool.add(new Attack[]{Attack.FEINT});
 				pool.add(new Attack[]{Attack.FEINT, Attack.SLASH});
+				pool.add(new Attack[]{Attack.SLASH, Attack.FLURRY});
+				pool.add(new Attack[]{Attack.FLURRY, Attack.SWEEP});
+				pool.add(new Attack[]{Attack.SLASH, Attack.SLASH, Attack.FEINT, Attack.SLASH});
 			} else {
 				pool.add(new Attack[]{Attack.SLASH, Attack.SLASH});
+				pool.add(new Attack[]{Attack.SLASH, Attack.SLASH, Attack.SLASH});
 			}
 			if (distance < 4.5) {
 				pool.add(new Attack[]{Attack.SLASH, Attack.SWEEP});
@@ -191,8 +197,10 @@ final class SeraphAttacks {
 			pool.add(new Attack[]{Attack.LUNGE});
 			pool.add(new Attack[]{Attack.DIVE});
 			pool.add(new Attack[]{Attack.CRESCENT});
+			pool.add(new Attack[]{Attack.LUNGE, Attack.SLASH});
 			if (!honest) {
-				pool.add(new Attack[]{Attack.LUNGE, Attack.SLASH});
+				pool.add(new Attack[]{Attack.LUNGE, Attack.FLURRY});
+				pool.add(new Attack[]{Attack.CRESCENT, Attack.LUNGE, Attack.SLASH});
 			}
 			if (rage) {
 				pool.add(new Attack[]{Attack.BLINK});

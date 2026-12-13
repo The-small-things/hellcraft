@@ -55,6 +55,7 @@ public class CerberusRenderer extends MobRenderer<CerberusEntity, CerberusRender
 		state.warning = cerberus.warning();
 		state.acting = cerberus.acting();
 		state.hasRedOverlay = cerberus.hurtTime > 0;
+		state.flinch = Flinch.since(cerberus, partialTick);
 	}
 
 	@Override

@@ -13,6 +13,8 @@ public class AnimatedBossRenderState extends LivingEntityRenderState {
 	public boolean partHidden;
 	/** How fast each animation plays (BossEntity.speedOf). */
 	public final float[] speeds;
+	/** Milliseconds since it was struck, while it flinches (Flinch); -1 otherwise. */
+	public long flinch = -1;
 
 	public AnimatedBossRenderState(int animations) {
 		states = new AnimationState[animations];

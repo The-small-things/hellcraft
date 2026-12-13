@@ -81,7 +81,7 @@ public final class FuryMesh {
 				PartPose.offsetAndRotation(-0.5F, 13F, 0F, -0.4887F, 0F, 0F));
 		PartDefinition p_hand_r = p_forearm_r.addOrReplaceChild("hand_r", CubeListBuilder.create().texOffs(476, 45).mirror(false).addBox(-2F, -1F, -1.5F, 4F, 4F, 3F).texOffs(290, 45).mirror(false).addBox(-0.5F, 3F, -1.7F, 1F, 8F, 1F).texOffs(294, 45).mirror(false).addBox(-0.5F, 3F, -0.5F, 1F, 8F, 1F).texOffs(298, 45).mirror(false).addBox(-0.5F, 3F, 0.7F, 1F, 8F, 1F),
 				PartPose.offset(0F, 13F, 0F));
-		PartDefinition p_head = p_torso.addOrReplaceChild("head", CubeListBuilder.create().texOffs(188, 56).mirror(false).addBox(-6F, -12F, -8F, 12F, 2F, 3F).texOffs(162, 45).mirror(false).addBox(-2.5F, -3F, -2.5F, 5F, 5F, 5F).texOffs(180, 56).mirror(false).addBox(-1F, -10F, -8.5F, 2F, 4F, 2F).texOffs(170, 27).mirror(false).addBox(-6.5F, -16F, -6.5F, 13F, 4F, 12F, new CubeDeformation(0.3F)).texOffs(24, 0).mirror(false).addBox(-6F, -15F, -7F, 12F, 13F, 12F),
+		PartDefinition p_head = p_torso.addOrReplaceChild("head", CubeListBuilder.create().texOffs(162, 45).mirror(false).addBox(-2.5F, -3F, -2.5F, 5F, 5F, 5F).texOffs(180, 56).mirror(false).addBox(-1F, -10F, -8.5F, 2F, 4F, 2F).texOffs(170, 27).mirror(false).addBox(-6.5F, -16F, -6.5F, 13F, 4F, 12F, new CubeDeformation(0.3F)).texOffs(24, 0).mirror(false).addBox(-6F, -15F, -7F, 12F, 13F, 12F),
 				PartPose.offset(0F, -19F, -1F));
 		PartDefinition p_jaw = p_head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(308, 27).mirror(false).addBox(-5F, 0F, -6F, 10F, 4F, 8F),
 				PartPose.offsetAndRotation(0F, -3F, -1F, 0.2443F, 0F, 0F));
@@ -133,6 +133,12 @@ public final class FuryMesh {
 				PartPose.offsetAndRotation(0F, -7F, 0F, -0.4363F, 0F, 0F));
 		PartDefinition p_snake_7_head = p_snake_7_b.addOrReplaceChild("snake_7_head", CubeListBuilder.create().texOffs(428, 45).mirror(false).addBox(-2F, -3F, -3F, 4F, 3F, 5F),
 				PartPose.offsetAndRotation(0F, -6F, 0F, 1.0472F, 0F, 0F));
+		PartDefinition p_face_brow = p_head.addOrReplaceChild("face_brow", CubeListBuilder.create().texOffs(188, 56).mirror(false).addBox(-6F, -1F, -1.5F, 12F, 2F, 3F),
+				PartPose.offset(0F, -11F, -6.5F));
+		PartDefinition p_face_lid_l = p_head.addOrReplaceChild("face_lid_l", CubeListBuilder.create().texOffs(36, 11).mirror(false).addBox(-2.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(-2.5F, -11F, -7F));
+		PartDefinition p_face_lid_r = p_head.addOrReplaceChild("face_lid_r", CubeListBuilder.create().texOffs(41, 11).mirror(false).addBox(-2.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(2.5F, -11F, -7F));
 		PartDefinition p_wing_l = p_torso.addOrReplaceChild("wing_l", CubeListBuilder.create().texOffs(0, 56).mirror(false).addBox(0F, -1F, -1F, 22F, 3F, 3F).texOffs(160, 0).mirror(false).addBox(0F, 1F, 0F, 22F, 21F, 1F),
 				PartPose.offsetAndRotation(4F, -16F, 5F, 0F, -0.384F, -0.4189F));
 		PartDefinition p_wing_tip_l = p_wing_l.addOrReplaceChild("wing_tip_l", CubeListBuilder.create().texOffs(160, 56).mirror(false).addBox(18F, -3F, -1F, 3F, 4F, 2F).texOffs(218, 56).mirror(false).addBox(0F, -1F, -1F, 20F, 2F, 2F).texOffs(328, 0).mirror(false).addBox(0F, 0F, 0F, 20F, 19F, 1F),

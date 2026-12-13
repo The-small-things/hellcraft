@@ -176,7 +176,7 @@ final class EmperorAttacks {
 	void tick(EmperorEntity emperor, List<LivingEntity> targets) {
 		if (!halved && emperor.getHealth() <= emperor.getMaxHealth() * 0.5f) {
 			halved = true;
-			fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.EMPEROR_HALF));
+			fight.declare(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.EMPEROR_HALF));
 			fight.tip("He weeps now too: red circles of frozen tears. Keep hitting his hands and faces when they're down.");
 		}
 		posture.setFighters(targets.size());
@@ -207,14 +207,20 @@ final class EmperorAttacks {
 			return;
 		}
 		Attack attack = string.isEmpty() ? choose(emperor) : string.poll();
-		if (string.isEmpty() && halved && (attack == Attack.SLAM || attack == Attack.SWAT) && level.getRandom().nextFloat() < (fight.emperorDesperate() ? 0.85f : 0.5f)) {
-			// after half health he strings blows together: the other hand, or a bite
-			string.add(level.getRandom().nextBoolean() ? Attack.SWAT : Attack.BITE);
+		float chain = fight.emperorDesperate() ? 0.9f : halved ? 0.65f : 0.3f;
+		if (string.isEmpty() && (attack == Attack.SLAM || attack == Attack.SWAT || attack == Attack.BITE) && level.getRandom().nextFloat() < chain) {
+			// he strings blows together (more and more as he weakens): the other hand, or a face
+			string.add(switch (attack) {
+				case BITE -> level.getRandom().nextBoolean() ? Attack.SWAT : Attack.SLAM;
+				default -> level.getRandom().nextBoolean() ? Attack.SWAT : Attack.BITE;
+			});
 		}
 		int length = strike(attack, emperor, prey);
 		double faster = Math.max(0.6, 1.0 - 0.12 * fight.tier());
-		cooldown = (int) Math.round((string.isEmpty() ? (fight.emperorDesperate() ? 9 : halved ? 14 : 22) : 2) * faster);
-		busyUntil = fight.tick() + (string.isEmpty() ? length : Math.max(20, length * 5 / 6));
+		// the 2026-12-13 playtest: too long between blows. A short breath after a string, none inside one, and the next blow
+		// of a string starts as the last one's recovery begins
+		cooldown = (int) Math.round((string.isEmpty() ? (fight.emperorDesperate() ? 3 : halved ? 6 : 10) : 0) * faster);
+		busyUntil = fight.tick() + (string.isEmpty() ? length * 9 / 10 : Math.max(14, length * 2 / 3));
 		// the next blow goes to someone else as often as not
 		prey = level.getRandom().nextBoolean() ? null : prey;
 	}

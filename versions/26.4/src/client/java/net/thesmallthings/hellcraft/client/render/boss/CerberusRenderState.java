@@ -10,6 +10,8 @@ public class CerberusRenderState extends LivingEntityRenderState {
 	public BossEntity.Warning warning = BossEntity.Warning.NONE;
 	/** How fast each animation plays (BossEntity.speedOf). */
 	public final float[] speeds = new float[states.length];
+	/** Milliseconds since it was struck, while it flinches (Flinch); -1 otherwise. */
+	public long flinch = -1;
 	public boolean acting;
 
 	public CerberusRenderState() {

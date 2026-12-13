@@ -36,7 +36,10 @@ public final class DamnedAnimations {
 					new Keyframe(2F, KeyframeAnimations.degreeVec(0F, 0F, 5F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(4F, KeyframeAnimations.degreeVec(-4F, 0F, 3F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition RUN = AnimationDefinition.Builder.withLength(0.8F).looping()
+	public static final AnimationDefinition RUN = buildRun();
+
+	private static AnimationDefinition buildRun() {
+		return AnimationDefinition.Builder.withLength(0.8F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(16F, -6F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.2F, KeyframeAnimations.degreeVec(20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -104,7 +107,11 @@ public final class DamnedAnimations {
 					new Keyframe(0.6F, KeyframeAnimations.posVec(0F, 2F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.8F, KeyframeAnimations.posVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition LEAD = AnimationDefinition.Builder.withLength(0.8F).looping()
+	}
+	public static final AnimationDefinition LEAD = buildLead();
+
+	private static AnimationDefinition buildLead() {
+		return AnimationDefinition.Builder.withLength(0.8F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(12F, -4F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.2F, KeyframeAnimations.degreeVec(15F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -166,7 +173,11 @@ public final class DamnedAnimations {
 					new Keyframe(0.6F, KeyframeAnimations.posVec(0F, 2F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.8F, KeyframeAnimations.posVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition WRITHE = AnimationDefinition.Builder.withLength(1.6F).looping()
+	}
+	public static final AnimationDefinition WRITHE = buildWrithe();
+
+	private static AnimationDefinition buildWrithe() {
+		return AnimationDefinition.Builder.withLength(1.6F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(8F, -25F, 8F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.4F, KeyframeAnimations.degreeVec(12F, 0F, -10F), AnimationChannel.Interpolations.CATMULLROM),
@@ -224,7 +235,11 @@ public final class DamnedAnimations {
 					new Keyframe(0.8F, KeyframeAnimations.degreeVec(40F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(1.6F, KeyframeAnimations.degreeVec(25F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition TUMBLE = AnimationDefinition.Builder.withLength(2.4F).looping()
+	}
+	public static final AnimationDefinition TUMBLE = buildTumble();
+
+	private static AnimationDefinition buildTumble() {
+		return AnimationDefinition.Builder.withLength(2.4F).looping()
 			.addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(-25F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.6F, KeyframeAnimations.degreeVec(10F, 0F, 15F), AnimationChannel.Interpolations.CATMULLROM),
@@ -286,7 +301,11 @@ public final class DamnedAnimations {
 					new Keyframe(1.8F, KeyframeAnimations.degreeVec(-270F, 20F, 0F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(2.4F, KeyframeAnimations.degreeVec(-360F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
-	public static final AnimationDefinition WALLOW = AnimationDefinition.Builder.withLength(3F).looping()
+	}
+	public static final AnimationDefinition WALLOW = buildWallow();
+
+	private static AnimationDefinition buildWallow() {
+		return AnimationDefinition.Builder.withLength(3F).looping()
 			.addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(30F, -15F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.75F, KeyframeAnimations.degreeVec(20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -348,7 +367,11 @@ public final class DamnedAnimations {
 					new Keyframe(1.5F, KeyframeAnimations.posVec(0F, -21F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(3F, KeyframeAnimations.posVec(0F, -20F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition PUSH = AnimationDefinition.Builder.withLength(3F).looping()
+	}
+	public static final AnimationDefinition PUSH = buildPush();
+
+	private static AnimationDefinition buildPush() {
+		return AnimationDefinition.Builder.withLength(3F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(50F, 0F, 2F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(1.5F, KeyframeAnimations.degreeVec(46F, 0F, -2F), AnimationChannel.Interpolations.CATMULLROM),
@@ -407,6 +430,7 @@ public final class DamnedAnimations {
 					new Keyframe(2F, KeyframeAnimations.degreeVec(240F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(3F, KeyframeAnimations.degreeVec(360F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
+	}
 	public static final AnimationDefinition BRAWL = AnimationDefinition.Builder.withLength(1F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(8F, 20F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -453,7 +477,10 @@ public final class DamnedAnimations {
 			.addAnimation("right_shin", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition BURN = AnimationDefinition.Builder.withLength(0.8F).looping()
+	public static final AnimationDefinition BURN = buildBurn();
+
+	private static AnimationDefinition buildBurn() {
+		return AnimationDefinition.Builder.withLength(0.8F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(6F, -14F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.2F, KeyframeAnimations.degreeVec(10F, 0F, 6F), AnimationChannel.Interpolations.CATMULLROM),
@@ -521,6 +548,7 @@ public final class DamnedAnimations {
 					new Keyframe(0.6F, KeyframeAnimations.posVec(0F, 3F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.8F, KeyframeAnimations.posVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
+	}
 	public static final AnimationDefinition BOB = AnimationDefinition.Builder.withLength(2.4F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(-4F, 0F, 8F), AnimationChannel.Interpolations.CATMULLROM),

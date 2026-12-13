@@ -56,6 +56,7 @@ public class PlutusRenderer extends MobRenderer<PlutusEntity, PlutusRenderState,
 		state.warning = plutus.warning();
 		state.acting = plutus.acting();
 		state.hasRedOverlay = plutus.hurtTime > 0;
+		state.flinch = Flinch.since(plutus, partialTick);
 	}
 
 	@Override

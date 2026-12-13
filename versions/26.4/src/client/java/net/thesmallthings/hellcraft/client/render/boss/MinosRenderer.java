@@ -55,6 +55,7 @@ public class MinosRenderer extends MobRenderer<MinosEntity, MinosRenderState, Mi
 		}
 		state.warning = minos.warning();
 		state.hasRedOverlay = minos.hurtTime > 0;
+		state.flinch = Flinch.since(minos, partialTick);
 	}
 
 	@Override
