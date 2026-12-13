@@ -80,7 +80,8 @@ public final class LayerMonsters {
 			return;
 		}
 		for (ServerPlayer p : level.players()) {
-			if (p.isSpectator() || p.isCreative()) {
+			// (creative players see them too: they leave them be, and a builder can tell they're there)
+			if (p.isSpectator()) {
 				continue;
 			}
 			Zone zone = InfernoGeometry.zoneAt(p.getX(), p.getZ());

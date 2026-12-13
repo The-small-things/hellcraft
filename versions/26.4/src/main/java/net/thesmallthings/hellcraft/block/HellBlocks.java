@@ -30,7 +30,7 @@ public final class HellBlocks {
 					.noLootTable());
 
 	/**
-	 * The Wood of the Suicides' black thorns: slow anything inside, tear a player who doesn't sneak (ThornsBlock). They drop
+	 * The Wood of the Suicides' black thorns: tear a player who doesn't sneak (ThornsBlock). They drop
 	 * themselves (HellItems.THORNS, loot table from tools/gen_loot.py); breaking one in the Wood makes a tree scream.
 	 */
 	public static final Block THORNS = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("thorns")), ThornsBlock::new,

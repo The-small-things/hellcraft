@@ -98,13 +98,17 @@ public final class Ferries {
 	/** Where the ferry from Phlegyas's landing k sets its riders down: inside the Walls of Dis, off the Furies' lair. */
 	public static Vec3 landingLand(int k) {
 		int[] c = Fen.landing(k);
-		double a = Math.atan2(c[1], c[0]) + LAND_TURN;
 		double inside = InfernoGeometry.DIS_WALL_RADIUS - InfernoGeometry.DIS_WALL_HALF_THICKNESS - 10;
+		double a = Math.atan2(c[1], c[0]) + LAND_SIDE / inside;
 		return new Vec3(Math.cos(a) * inside + 0.5, 0, Math.sin(a) * inside + 0.5);
 	}
 
-	/** How far round from the landing's diagonal the riders are set down (radians): well clear of the Furies' lair. */
-	private static final double LAND_TURN = 0.06;
+	/**
+	 * How far to one side of the landing's diagonal the riders are set down (blocks): clear of the Furies' lair (which
+	 * stands some 70 blocks further in) and close to where the ferry stops. This was an angle, 0.06 radians, which the wider
+	 * circles of 3.7 turned into 200 blocks: the riders were set down in ground not yet loaded, at the bottom of the world.
+	 */
+	private static final double LAND_SIDE = 16;
 
 	/** On the water beside road k, just short of the Walls of Dis. */
 	private static Vec3 roadAcross(int k) {

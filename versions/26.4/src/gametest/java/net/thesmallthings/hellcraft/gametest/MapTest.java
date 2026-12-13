@@ -367,13 +367,21 @@ public class MapTest implements FabricClientGameTest {
 		context.takeScreenshot("ferry_ride");
 		// set down just inside the Walls of Dis, across from the landing
 		net.minecraft.world.phys.Vec3 land = net.thesmallthings.hellcraft.world.Ferries.landingLand(0);
-		context.waitFor(client -> !client.player.isPassenger() && Math.hypot(client.player.getX() - land.x, client.player.getZ() - land.z) < 6, 1200);
+		context.waitFor(client -> !client.player.isPassenger() && Math.hypot(client.player.getX() - land.x, client.player.getZ() - land.z) < 26, 1200);
 		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 		server.runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 90 5");
 		context.waitTicks(10);
 		connection.waitForChunksRender();
 		context.waitTicks(20);
 		context.takeScreenshot("ferry_arrived");
+		// on the ground, not under the world (it once set riders down in unloaded ground, at its bottom)
+		boolean grounded = server.computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayerByName("Player0");
+			return p.getY() >= s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 1.5;
+		});
+		if (!grounded) {
+			throw new AssertionError("the ferry set its rider down below the ground");
+		}
 		server.runCommand("effect clear Player0");
 		server.runCommand("gamemode spectator Player0");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", lx - 40, lz - 40, lx + 40, lz + 40));

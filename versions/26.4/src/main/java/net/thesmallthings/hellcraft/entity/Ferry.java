@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.entity;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -201,16 +203,48 @@ public class Ferry extends Entity implements Carrier {
 
 	/** Sets its passengers down on the road inside the gate. */
 	private void setDown() {
+		Vec3 ground = landing();
 		for (Entity e : getPassengers()) {
 			e.stopRiding();
-			int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(land.x), (int) Math.floor(land.z));
-			e.teleportTo(land.x, y, land.z);
+			e.teleportTo(ground.x, ground.y, ground.z);
 			e.resetFallDistance();
 			if (e instanceof ServerPlayer p) {
 				Dialogue.status(p, Component.literal("Inside the Walls of Dis: Heresy lies ahead.").withStyle(ChatFormatting.RED));
 			}
 		}
 		level().playSound(null, blockPosition(), HellSounds.FERRY_DOCK.value(), SoundSource.NEUTRAL, 1.5f, 0.88f);
+	}
+
+	/**
+	 * Where its riders step ashore: on the ground at {@code land}, or the nearest open ground round it (not on a roof or a
+	 * wall top: the first column within 24 blocks no more than 3 above the land as Hell is shaped there). Each chunk is
+	 * loaded (generated if need be) before it is looked at: the ferry outruns the world's generation, and an unloaded
+	 * chunk's height is the bottom of the world, where riders were once set down to fall into the void. If no ground is
+	 * found, they stay by the ferry.
+	 */
+	Vec3 landing() {
+		Vec3 fallback = null;
+		for (int ring = 0; ring <= 24; ring += 2) {
+			int steps = ring == 0 ? 1 : 16;
+			for (int i = 0; i < steps; i++) {
+				double a = i * Math.PI * 2 / steps;
+				int x = (int) Math.floor(land.x + Math.cos(a) * ring);
+				int z = (int) Math.floor(land.z + Math.sin(a) * ring);
+				level().getChunk(x >> 4, z >> 4);
+				int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				if (y <= level().getMinY() + 1 || !level().getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) {
+					continue;
+				}
+				Vec3 at = new Vec3(x + 0.5, y, z + 0.5);
+				if (y <= InfernoGeometry.baseHeight(x + 0.5, z + 0.5) + 3) {
+					return at;
+				}
+				if (fallback == null) {
+					fallback = at;
+				}
+			}
+		}
+		return fallback != null ? fallback : position().add(0, 1.2, 0);
 	}
 
 	private static float yawToward(Vec3 from, Vec3 to) {

@@ -16,6 +16,7 @@
 			"net.thesmallthings.hellcraft.gametest.CombatTest",
 			"net.thesmallthings.hellcraft.gametest.MotionTest",
 			"net.thesmallthings.hellcraft.gametest.MapTest",
+			"net.thesmallthings.hellcraft.gametest.SpawnsTest",
 			"net.thesmallthings.hellcraft.gametest.WaymarkTest",
 			"net.thesmallthings.hellcraft.gametest.LimboTest",
 			"net.thesmallthings.hellcraft.gametest.SoundTest",

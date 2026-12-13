@@ -24,8 +24,8 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 
 /**
  * The Wood of the Suicides' undergrowth (Inferno XIII: "no fruit, but thorns with poison"): a tangle of black thorns
- * that holds back anything pushing through it. A player who walks or runs through it is torn (a heart every half
- * second); one who sneaks through only slows. The noise of pushing through counts toward the trees' scream, and breaking
+ * that tears at anything pushing through it without slowing it. A player who walks or runs through it is torn (a heart
+ * every half second); one who sneaks through is spared. The noise of pushing through counts toward the trees' scream, and breaking
  * one in the Wood makes a tree scream at once (LowerRules). It drops itself (HellItems.THORNS), to plant as a trap.
  */
 public class ThornsBlock extends VegetationBlock {
@@ -52,7 +52,7 @@ public class ThornsBlock extends VegetationBlock {
 		if (!(entity instanceof LivingEntity)) {
 			return;
 		}
-		entity.makeStuckInBlock(state, new Vec3(0.6, 0.75, 0.6));
+		// no slowdown (the 3.7 playtest: wading through the Wood felt like mud); the thorns only prick
 		if (level instanceof ServerLevel server && entity instanceof ServerPlayer player && !player.isShiftKeyDown()
 				&& !player.isCreative() && !player.isSpectator()) {
 			Vec3 moved = player.getKnownMovement();

@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.entity.boss.gen.HarpyAnim;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The harpies (the Wood of the Suicides' monster, tools/art/harpy.py): called by the trees' scream when someone
@@ -31,6 +32,14 @@ public class Harpy extends SoulMonster {
 	private int nextStoop = 30;
 	private int stooping;
 	private int idleTicks;
+	/**
+	 * Where a harpy of the Wood roosts (LowerMonsters brings them out among the trees): it wheels over the canopy there and
+	 * leaves alone whoever sneaks or keeps away, until it is hurt or the trees scream (null: it hunts).
+	 */
+	@Nullable
+	private Vec3 roost;
+	/** How close a roosting harpy lets a soul come, walking, before it stoops on it. */
+	private static final double NOTICE = 12;
 
 	public Harpy(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
@@ -57,6 +66,23 @@ public class Harpy extends SoulMonster {
 		super.customServerAiStep(level);
 		LivingEntity target = getTarget();
 		Vec3 v = getDeltaMovement();
+		if (roost != null) {
+			if (getLastHurtByMob() != null) {
+				roost = null;
+			} else if (target instanceof Player p && (p.isShiftKeyDown() || distanceToSqr(p) > NOTICE * NOTICE)) {
+				setTarget(null);
+				target = null;
+			}
+		}
+		if (roost != null && (target == null || !target.isAlive())) {
+			// wheeling over the canopy, crying now and then
+			double a = tickCount * 0.04 + getId();
+			Vec3 want = roost.add(Math.cos(a) * 7, Math.sin(tickCount * 0.05) * 1.5, Math.sin(a) * 7);
+			setDeltaMovement(want.subtract(position()).scale(0.04).add(v.scale(0.6)));
+			setYRot((float) Math.toDegrees(Math.atan2(-getDeltaMovement().x, getDeltaMovement().z)));
+			yBodyRot = getYRot();
+			return;
+		}
 		if (target == null || !target.isAlive()) {
 			// back up to the roosts, and away
 			setDeltaMovement(v.x * 0.9, 0.12, v.z * 0.9);
@@ -98,6 +124,22 @@ public class Harpy extends SoulMonster {
 			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), this);
 		}
 		return hit;
+	}
+
+	/** Roosts over the canopy here (see {@link #roost}). */
+	public void roost(Vec3 at) {
+		roost = at;
+	}
+
+	public boolean roosting() {
+		return roost != null;
+	}
+
+	/** The trees scream: it leaves its roost and hunts the soul who woke them. */
+	public void rouse(LivingEntity prey) {
+		roost = null;
+		setTarget(prey);
+		shriek();
 	}
 
 	/** Comes out of the trees with a lament (when the trees scream). */

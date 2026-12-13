@@ -17,15 +17,18 @@ import net.thesmallthings.hellcraft.entity.monster.Heretic;
 import net.thesmallthings.hellcraft.net.MapSync;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.Shrines;
 import net.thesmallthings.hellcraft.world.Zone;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Lower Hell's own monsters, brought out near the souls passing through: a centaur on each bank beside every ford of
- * the river of blood (they keep their posts), the heretics who climb out of the burning tombs, and the harpies the
- * Wood's trees call when they scream (LowerRules calls these two). layerMonsters turns them all off.
+ * the river of blood (they keep their posts), the heretics who climb out of the ground of Heresy and its burning tombs,
+ * and the harpies that roost over the Wood and come when its trees scream (LowerRules calls those two). layerMonsters
+ * turns them all off.
  */
 public final class LowerMonsters {
 	private LowerMonsters() {
@@ -84,6 +87,7 @@ public final class LowerMonsters {
 		if (!HellWorldgen.isInferno(level) || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
 		}
+		roam(level);
 		for (Post post : posts()) {
 			ServerPlayer near = null;
 			for (ServerPlayer p : level.players()) {
@@ -120,9 +124,80 @@ public final class LowerMonsters {
 		level.addFreshEntity(centaur);
 	}
 
+	/** How many roaming heretics, and roosting harpies, may be about one soul (within ROAM_RANGE). */
+	private static final int HERETICS_ROAMING = 3;
+	private static final int HARPIES_ROOSTING = 2;
+	private static final double ROAM_RANGE = 48;
+
+	/**
+	 * Every five seconds, now and then: a heretic climbs out of the ground of Heresy, and a harpy settles over the Wood of
+	 * the Suicides, near each soul in those circles (they came before only when a tomb blasted beside you, or the trees
+	 * screamed, and playtesters never met them). Creative players see them too, so a builder can tell they're there.
+	 */
+	private static void roam(ServerLevel level) {
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator()) {
+				continue;
+			}
+			Zone zone = InfernoGeometry.zoneAt(p.getX(), p.getZ());
+			AABB round = p.getBoundingBox().inflate(ROAM_RANGE);
+			if (zone == Zone.HERESY && level.getRandom().nextFloat() < 0.4f
+					&& level.getEntitiesOfClass(Heretic.class, round).size() < HERETICS_ROAMING) {
+				BlockPos at = roamSpot(level, p, zone);
+				if (at != null) {
+					Heretic heretic = HellEntities.HERETIC.create(level, EntitySpawnReason.NATURAL);
+					if (heretic != null) {
+						heretic.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+						if (level.noCollision(heretic)) {
+							level.addFreshEntity(heretic);
+							heretic.rise();
+							MapSync.unlockCodex(p, "heretic");
+						}
+					}
+				}
+			}
+			if (zone == Zone.WOOD_OF_SUICIDES && level.getRandom().nextFloat() < 0.3f
+					&& level.getEntitiesOfClass(Harpy.class, round, Harpy::roosting).size() < HARPIES_ROOSTING) {
+				BlockPos at = roamSpot(level, p, zone);
+				if (at != null) {
+					Harpy harpy = HellEntities.HARPY.create(level, EntitySpawnReason.NATURAL);
+					if (harpy != null) {
+						Vec3 roost = new Vec3(at.getX() + 0.5, at.getY() + 10 + level.getRandom().nextInt(4), at.getZ() + 0.5);
+						harpy.snapTo(roost.x, roost.y, roost.z, level.getRandom().nextFloat() * 360, 0);
+						harpy.roost(roost);
+						level.addFreshEntity(harpy);
+						MapSync.unlockCodex(p, "harpy");
+					}
+				}
+			}
+		}
+	}
+
+	/** Ground in this circle 20 to 36 blocks from the soul, loaded, off the roads and out of the Rests; null if none found. */
+	@Nullable
+	private static BlockPos roamSpot(ServerLevel level, ServerPlayer p, Zone zone) {
+		for (int tries = 0; tries < 6; tries++) {
+			double a = level.getRandom().nextDouble() * Math.PI * 2;
+			double d = 20 + level.getRandom().nextDouble() * 16;
+			int x = (int) Math.floor(p.getX() + Math.cos(a) * d);
+			int z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
+			if (InfernoGeometry.zoneAt(x, z) != zone || InfernoGeometry.onRoad(x, z) || !level.isLoaded(new BlockPos(x, 0, z))) {
+				continue;
+			}
+			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			BlockPos at = new BlockPos(x, y, z);
+			if (y <= level.getMinY() + 1 || Shrines.near(level, at) || !level.getFluidState(at.below()).isEmpty()
+					|| !level.getFluidState(at).isEmpty()) {
+				continue;
+			}
+			return at;
+		}
+		return null;
+	}
+
 	/** A heretic climbs out of a tomb that just blasted (now and then, and not too many at once). */
 	public static void heretic(ServerLevel level, Vec3 tomb, ServerPlayer witness) {
-		if (!HellConfig.get().layerMonsters || level.getDifficulty() == Difficulty.PEACEFUL || level.getRandom().nextFloat() > 0.12f) {
+		if (!HellConfig.get().layerMonsters || level.getDifficulty() == Difficulty.PEACEFUL || level.getRandom().nextFloat() > 0.25f) {
 			return;
 		}
 		if (level.getEntitiesOfClass(Heretic.class, new AABB(BlockPos.containing(tomb)).inflate(32)).size() >= HERETICS_NEAR) {
@@ -142,6 +217,10 @@ public final class LowerMonsters {
 	public static void harpies(ServerLevel level, ServerPlayer prey, int count) {
 		if (!HellConfig.get().layerMonsters || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return;
+		}
+		// the harpies roosting nearby answer first
+		for (Harpy roosting : level.getEntitiesOfClass(Harpy.class, prey.getBoundingBox().inflate(ROAM_RANGE), Harpy::roosting)) {
+			roosting.rouse(prey);
 		}
 		for (int i = 0; i < count; i++) {
 			Harpy harpy = HellEntities.HARPY.create(level, EntitySpawnReason.EVENT);
