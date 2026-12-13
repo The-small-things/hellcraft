@@ -41,10 +41,7 @@ public final class Ferries {
 			return;
 		}
 		for (int k = 0; k < Fen.towers(); k++) {
-			if (ACTIVE[k] != null && ACTIVE[k].isRemoved()) {
-				ACTIVE[k] = null;
-			}
-			if (ACTIVE[k] != null || !Fen.beaconsLit(level, k)) {
+			if (busy(level, k) || !Fen.beaconsLit(level, k)) {
 				continue;
 			}
 			if (k == 0 && (GuardianManager.awake(Guardian.PHLEGYAS, 0) || !GuardianManager.resting(level, Guardian.PHLEGYAS, 0))) {
@@ -53,6 +50,19 @@ public final class Ferries {
 			}
 			call(level, k);
 		}
+	}
+
+	/**
+	 * Whether ferry k is out. One left over from a world that has since been closed counts as gone (the game keeps running
+	 * when a single-player world is left and another opened, and a world's entities aren't marked removed when it stops):
+	 * before, it blocked that ferry for good, so a beaten Phlegyas left no ferry and the beacons called none.
+	 */
+	private static boolean busy(ServerLevel level, int k) {
+		Ferry f = ACTIVE[k];
+		if (f != null && (f.isRemoved() || f.level() != level)) {
+			ACTIVE[k] = null;
+		}
+		return ACTIVE[k] != null;
 	}
 
 	/** Calls the ferry to tower k's dock; it comes in out of the fog. */
@@ -87,7 +97,7 @@ public final class Ferries {
 		double x = c[0] + 0.5 - Math.cos(a) * (Fen.LANDING + 4);
 		double z = c[1] + 0.5 - Math.sin(a) * (Fen.LANDING + 4);
 		Vec3 dock = new Vec3(x, water(), z);
-		if (ACTIVE[k] != null && !ACTIVE[k].isRemoved()) {
+		if (busy(level, k)) {
 			return;
 		}
 		double wall = InfernoGeometry.outerRadius(Zone.WALLS_OF_DIS);
