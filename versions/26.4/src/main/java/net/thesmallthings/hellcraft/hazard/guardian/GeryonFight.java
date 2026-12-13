@@ -356,6 +356,10 @@ final class GeryonFight extends GuardianFight {
 				}
 			}
 			List<LivingEntity> targets = targets();
+			if (targets.isEmpty()) {
+				// everyone left the arena (or died) while the copies rose: they fade without diving
+				return;
+			}
 			for (int i = 0; i < divers.size(); i++) {
 				Mob m = divers.get(i);
 				LivingEntity t = targets.get(i % targets.size());
