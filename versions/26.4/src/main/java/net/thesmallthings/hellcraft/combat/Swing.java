@@ -65,9 +65,13 @@ public final class Swing {
 	 * Ticks the attack key must stay down for a press to become the heavy move. The client waits that long before it swings
 	 * a held press (client/combat/SwingControl): let go sooner it is a light move, held this long the heavy, with no light blow first.
 	 */
-	public static final int CHARGE_AT = 6;
-	/** At most this many ticks of a heavy's wind-up may be left out when it begins (none now: kept for the payload's sake). */
-	public static final int HEAVY_SKIP = 2;
+	public static final int CHARGE_AT = 5;
+	/**
+	 * At most this many ticks of a heavy's wind-up may already have played when the server hears of it: the client starts the
+	 * heavy's wind-up the moment the key goes down and only tells the server once the press is held long enough to be the heavy,
+	 * so the blow lands a wind-up after the press, not a wind-up after that.
+	 */
+	public static final int HEAVY_SKIP = 6;
 	/**
 	 * At most this many ticks of the network's one-way delay are made up: the blow lands when the swinger's own animation
 	 * shows it, not that much later.

@@ -142,6 +142,7 @@ public class HellcraftMod implements ModInitializer {
 		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(MobEmpowerment::onLoad));
 		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(Spine::onLoad));
 		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(Shrines::onLoad));
+		ServerEntityEvents.ENTITY_LOAD.register(Replay.load(net.thesmallthings.hellcraft.util.Inscriptions::onLoad));
 		ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server -> {
 			Perf.beginTick();
 			Perf.time("CircleHazards", CircleHazards::tick, server);

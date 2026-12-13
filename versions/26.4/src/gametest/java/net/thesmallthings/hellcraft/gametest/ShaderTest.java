@@ -78,6 +78,23 @@ public class ShaderTest implements FabricClientGameTest {
 			run(world, String.format(Locale.ROOT, "tp Player0 %d %d %d 180 10", x, y + 3, z + 14));
 			context.waitTicks(40);
 			context.takeScreenshot("shader_on_back");
+			// Hell's dusk and the inscriptions against the sky (util/Inscriptions): the words must read light on the bright sky
+			// (they came out black under some packs). The left one is carved the way the mod does; the right one is the old style
+			// (no panel, a shadow), for comparison.
+			int iy = y + 1;
+			world.getServer().runOnServer(server -> net.thesmallthings.hellcraft.util.Inscriptions.carve(server.overworld(),
+					new net.minecraft.core.BlockPos(x - 2, iy, z + 6), java.util.List.of(net.minecraft.network.chat.Component.literal("VIRGIL'S REST"),
+							net.minecraft.network.chat.Component.literal("Rest here; the altar heals you"))));
+			run(world, String.format(Locale.ROOT, "summon minecraft:text_display %d %.1f %d {billboard:\"vertical\",background:0,shadow:1b,"
+					+ "brightness:{sky:15,block:15},line_width:240,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
+					+ "translation:[0f,0f,0f],scale:[1.25f,1.25f,1.25f]},text:{text:\"OLD STYLE\",color:\"#FF5040\",extra:[{text:\"\\nno panel, shadow\","
+					+ "color:\"#E8DCC8\"}]}}", x + 2, iy + 1.9 + 0.0, z + 6));
+			run(world, String.format(Locale.ROOT, "tp Player0 %d %d %d 0 -25", x, y, z + 1));
+			context.waitTicks(60);
+			context.takeScreenshot("shader_on_sky");
+			run(world, String.format(Locale.ROOT, "tp Player0 %d %d %d 0 -5", x, y + 2, z - 30));
+			context.waitTicks(60);
+			context.takeScreenshot("shader_on_dusk");
 		}
 	}
 

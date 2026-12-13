@@ -310,8 +310,8 @@ def forge():
             "loop": "hellcraft:ambient.%s.loop" % ours,
             "additions": {"sound": "hellcraft:ambient.%s.additions" % ours, "tick_chance": 0.0111},
             "mood": {"sound": "hellcraft:ambient.hell.mood", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}
-        attrs["minecraft:audio/background_music"] = {"default": {"sound": "hellcraft:music.forge", "min_delay": 3600,
-                                                                 "max_delay": 9600}}
+        attrs["minecraft:audio/background_music"] = {"default": {"sound": "hellcraft:music.forge", "min_delay": 600,
+                                                                 "max_delay": 2400}}
         attrs["minecraft:visual/ambient_particles"] = {"argument": [{"particle": {"type": particle[0]}, "probability": particle[1]}],
                                                        "modifier": "append"}
 
@@ -357,8 +357,8 @@ def purgatory():
             "minecraft:visual/sky_color": "#1c2a5c",
             "minecraft:visual/fog_color": "#33426e",
             "minecraft:visual/water_fog_color": "#0e2a40",
-            "minecraft:audio/background_music": {"default": {"sound": "hellcraft:music.purgatory", "min_delay": 3600,
-                                                             "max_delay": 18000}},
+            "minecraft:audio/background_music": {"default": {"sound": "hellcraft:music.purgatory", "min_delay": 600,
+                                                             "max_delay": 3000}},
             "minecraft:visual/ambient_particles": {"argument": [{"particle": {"type": "minecraft:white_ash"}, "probability": 0.002}],
                                                    "modifier": "append"},
             "minecraft:gameplay/natural_mob_spawns": {"argument": {"spawn_costs": {}, "spawns_by_category": {
@@ -446,7 +446,7 @@ def paradiso():
             "minecraft:visual/fog_color": fog,
             "minecraft:visual/water_fog_color": "#8ab4e8",
             "minecraft:audio/background_music": {"default": {"sound": "hellcraft:music." + SPHERE_MUSIC.get(sphere, "paradiso"),
-                                                             "min_delay": 3000, "max_delay": 9000,
+                                                             "min_delay": 600, "max_delay": 2400,
                                                              "replace_current_music": True}},
             "minecraft:gameplay/natural_mob_spawns": {"argument": {"spawn_costs": {}, "spawns_by_category": {}}, "modifier": "overlay"},
         }

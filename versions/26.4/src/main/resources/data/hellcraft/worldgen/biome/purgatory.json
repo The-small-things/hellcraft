@@ -6,8 +6,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "hellcraft:music.purgatory",
-        "min_delay": 3600,
-        "max_delay": 18000
+        "min_delay": 600,
+        "max_delay": 3000
       }
     },
     "minecraft:visual/ambient_particles": {

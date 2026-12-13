@@ -2,6 +2,790 @@
   "clock": "minecraft:overworld",
   "period_ticks": 24000,
   "tracks": {
+    "minecraft:visual/sun_angle": {
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": 282.37
+        },
+        {
+          "ticks": 250,
+          "value": 286.24
+        },
+        {
+          "ticks": 500,
+          "value": 290.05
+        },
+        {
+          "ticks": 750,
+          "value": 293.82
+        },
+        {
+          "ticks": 1000,
+          "value": 297.55
+        },
+        {
+          "ticks": 1250,
+          "value": 301.22
+        },
+        {
+          "ticks": 1500,
+          "value": 304.84
+        },
+        {
+          "ticks": 1750,
+          "value": 308.4
+        },
+        {
+          "ticks": 2000,
+          "value": 311.91
+        },
+        {
+          "ticks": 2250,
+          "value": 315.37
+        },
+        {
+          "ticks": 2500,
+          "value": 318.77
+        },
+        {
+          "ticks": 2750,
+          "value": 322.11
+        },
+        {
+          "ticks": 3000,
+          "value": 325.4
+        },
+        {
+          "ticks": 3250,
+          "value": 328.62
+        },
+        {
+          "ticks": 3500,
+          "value": 331.79
+        },
+        {
+          "ticks": 3750,
+          "value": 334.9
+        },
+        {
+          "ticks": 4000,
+          "value": 337.94
+        },
+        {
+          "ticks": 4250,
+          "value": 340.92
+        },
+        {
+          "ticks": 4500,
+          "value": 343.84
+        },
+        {
+          "ticks": 4750,
+          "value": 346.7
+        },
+        {
+          "ticks": 5000,
+          "value": 349.49
+        },
+        {
+          "ticks": 5250,
+          "value": 352.21
+        },
+        {
+          "ticks": 5500,
+          "value": 354.87
+        },
+        {
+          "ticks": 5750,
+          "value": 357.47
+        },
+        {
+          "ticks": 6000,
+          "value": 360.0
+        },
+        {
+          "ticks": 6000,
+          "value": 0.0
+        },
+        {
+          "ticks": 6250,
+          "value": 2.53
+        },
+        {
+          "ticks": 6500,
+          "value": 5.13
+        },
+        {
+          "ticks": 6750,
+          "value": 7.79
+        },
+        {
+          "ticks": 7000,
+          "value": 10.51
+        },
+        {
+          "ticks": 7250,
+          "value": 13.3
+        },
+        {
+          "ticks": 7500,
+          "value": 16.16
+        },
+        {
+          "ticks": 7750,
+          "value": 19.08
+        },
+        {
+          "ticks": 8000,
+          "value": 22.06
+        },
+        {
+          "ticks": 8250,
+          "value": 25.1
+        },
+        {
+          "ticks": 8500,
+          "value": 28.21
+        },
+        {
+          "ticks": 8750,
+          "value": 31.38
+        },
+        {
+          "ticks": 9000,
+          "value": 34.6
+        },
+        {
+          "ticks": 9250,
+          "value": 37.89
+        },
+        {
+          "ticks": 9500,
+          "value": 41.23
+        },
+        {
+          "ticks": 9750,
+          "value": 44.63
+        },
+        {
+          "ticks": 10000,
+          "value": 48.09
+        },
+        {
+          "ticks": 10250,
+          "value": 51.6
+        },
+        {
+          "ticks": 10500,
+          "value": 55.16
+        },
+        {
+          "ticks": 10750,
+          "value": 58.78
+        },
+        {
+          "ticks": 11000,
+          "value": 62.45
+        },
+        {
+          "ticks": 11250,
+          "value": 66.18
+        },
+        {
+          "ticks": 11500,
+          "value": 69.95
+        },
+        {
+          "ticks": 11750,
+          "value": 73.76
+        },
+        {
+          "ticks": 12000,
+          "value": 74.0
+        },
+        {
+          "ticks": 12250,
+          "value": 74.0
+        },
+        {
+          "ticks": 12500,
+          "value": 74.0
+        },
+        {
+          "ticks": 12750,
+          "value": 74.0
+        },
+        {
+          "ticks": 13000,
+          "value": 74.0
+        },
+        {
+          "ticks": 13250,
+          "value": 74.0
+        },
+        {
+          "ticks": 13500,
+          "value": 74.0
+        },
+        {
+          "ticks": 13750,
+          "value": 74.0
+        },
+        {
+          "ticks": 14000,
+          "value": 74.0
+        },
+        {
+          "ticks": 14250,
+          "value": 74.0
+        },
+        {
+          "ticks": 14500,
+          "value": 74.0
+        },
+        {
+          "ticks": 14750,
+          "value": 74.0
+        },
+        {
+          "ticks": 15000,
+          "value": 74.0
+        },
+        {
+          "ticks": 15250,
+          "value": 74.0
+        },
+        {
+          "ticks": 15500,
+          "value": 74.0
+        },
+        {
+          "ticks": 15750,
+          "value": 74.0
+        },
+        {
+          "ticks": 16000,
+          "value": 74.0
+        },
+        {
+          "ticks": 16250,
+          "value": 74.0
+        },
+        {
+          "ticks": 16500,
+          "value": 74.0
+        },
+        {
+          "ticks": 16750,
+          "value": 74.0
+        },
+        {
+          "ticks": 17000,
+          "value": 74.0
+        },
+        {
+          "ticks": 17250,
+          "value": 74.0
+        },
+        {
+          "ticks": 17500,
+          "value": 74.0
+        },
+        {
+          "ticks": 17750,
+          "value": 74.0
+        },
+        {
+          "ticks": 18000,
+          "value": 74.0
+        },
+        {
+          "ticks": 18250,
+          "value": 74.0
+        },
+        {
+          "ticks": 18500,
+          "value": 74.0
+        },
+        {
+          "ticks": 18750,
+          "value": 74.0
+        },
+        {
+          "ticks": 19000,
+          "value": 74.0
+        },
+        {
+          "ticks": 19250,
+          "value": 74.0
+        },
+        {
+          "ticks": 19500,
+          "value": 74.0
+        },
+        {
+          "ticks": 19750,
+          "value": 74.0
+        },
+        {
+          "ticks": 20000,
+          "value": 74.0
+        },
+        {
+          "ticks": 20250,
+          "value": 74.0
+        },
+        {
+          "ticks": 20500,
+          "value": 74.0
+        },
+        {
+          "ticks": 20750,
+          "value": 74.0
+        },
+        {
+          "ticks": 21000,
+          "value": 74.0
+        },
+        {
+          "ticks": 21250,
+          "value": 74.0
+        },
+        {
+          "ticks": 21500,
+          "value": 74.0
+        },
+        {
+          "ticks": 21750,
+          "value": 74.0
+        },
+        {
+          "ticks": 22000,
+          "value": 74.0
+        },
+        {
+          "ticks": 22250,
+          "value": 74.0
+        },
+        {
+          "ticks": 22500,
+          "value": 74.0
+        },
+        {
+          "ticks": 22750,
+          "value": 262.4
+        },
+        {
+          "ticks": 23000,
+          "value": 266.48
+        },
+        {
+          "ticks": 23250,
+          "value": 270.51
+        },
+        {
+          "ticks": 23500,
+          "value": 274.51
+        },
+        {
+          "ticks": 23750,
+          "value": 278.46
+        }
+      ]
+    },
+    "minecraft:visual/moon_angle": {
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": 462.37
+        },
+        {
+          "ticks": 250,
+          "value": 466.24
+        },
+        {
+          "ticks": 500,
+          "value": 470.05
+        },
+        {
+          "ticks": 750,
+          "value": 473.82
+        },
+        {
+          "ticks": 1000,
+          "value": 477.55
+        },
+        {
+          "ticks": 1250,
+          "value": 481.22
+        },
+        {
+          "ticks": 1500,
+          "value": 484.84
+        },
+        {
+          "ticks": 1750,
+          "value": 488.4
+        },
+        {
+          "ticks": 2000,
+          "value": 491.91
+        },
+        {
+          "ticks": 2250,
+          "value": 495.37
+        },
+        {
+          "ticks": 2500,
+          "value": 498.77
+        },
+        {
+          "ticks": 2750,
+          "value": 502.11
+        },
+        {
+          "ticks": 3000,
+          "value": 505.4
+        },
+        {
+          "ticks": 3250,
+          "value": 508.62
+        },
+        {
+          "ticks": 3500,
+          "value": 511.79
+        },
+        {
+          "ticks": 3750,
+          "value": 514.9
+        },
+        {
+          "ticks": 4000,
+          "value": 517.94
+        },
+        {
+          "ticks": 4250,
+          "value": 520.92
+        },
+        {
+          "ticks": 4500,
+          "value": 523.84
+        },
+        {
+          "ticks": 4750,
+          "value": 526.7
+        },
+        {
+          "ticks": 5000,
+          "value": 529.49
+        },
+        {
+          "ticks": 5250,
+          "value": 532.21
+        },
+        {
+          "ticks": 5500,
+          "value": 534.87
+        },
+        {
+          "ticks": 5750,
+          "value": 537.47
+        },
+        {
+          "ticks": 6000,
+          "value": 540.0
+        },
+        {
+          "ticks": 6000,
+          "value": 180.0
+        },
+        {
+          "ticks": 6250,
+          "value": 182.53
+        },
+        {
+          "ticks": 6500,
+          "value": 185.13
+        },
+        {
+          "ticks": 6750,
+          "value": 187.79
+        },
+        {
+          "ticks": 7000,
+          "value": 190.51
+        },
+        {
+          "ticks": 7250,
+          "value": 193.3
+        },
+        {
+          "ticks": 7500,
+          "value": 196.16
+        },
+        {
+          "ticks": 7750,
+          "value": 199.08
+        },
+        {
+          "ticks": 8000,
+          "value": 202.06
+        },
+        {
+          "ticks": 8250,
+          "value": 205.1
+        },
+        {
+          "ticks": 8500,
+          "value": 208.21
+        },
+        {
+          "ticks": 8750,
+          "value": 211.38
+        },
+        {
+          "ticks": 9000,
+          "value": 214.6
+        },
+        {
+          "ticks": 9250,
+          "value": 217.89
+        },
+        {
+          "ticks": 9500,
+          "value": 221.23
+        },
+        {
+          "ticks": 9750,
+          "value": 224.63
+        },
+        {
+          "ticks": 10000,
+          "value": 228.09
+        },
+        {
+          "ticks": 10250,
+          "value": 231.6
+        },
+        {
+          "ticks": 10500,
+          "value": 235.16
+        },
+        {
+          "ticks": 10750,
+          "value": 238.78
+        },
+        {
+          "ticks": 11000,
+          "value": 242.45
+        },
+        {
+          "ticks": 11250,
+          "value": 246.18
+        },
+        {
+          "ticks": 11500,
+          "value": 249.95
+        },
+        {
+          "ticks": 11750,
+          "value": 253.76
+        },
+        {
+          "ticks": 12000,
+          "value": 254.0
+        },
+        {
+          "ticks": 12250,
+          "value": 254.0
+        },
+        {
+          "ticks": 12500,
+          "value": 254.0
+        },
+        {
+          "ticks": 12750,
+          "value": 254.0
+        },
+        {
+          "ticks": 13000,
+          "value": 254.0
+        },
+        {
+          "ticks": 13250,
+          "value": 254.0
+        },
+        {
+          "ticks": 13500,
+          "value": 254.0
+        },
+        {
+          "ticks": 13750,
+          "value": 254.0
+        },
+        {
+          "ticks": 14000,
+          "value": 254.0
+        },
+        {
+          "ticks": 14250,
+          "value": 254.0
+        },
+        {
+          "ticks": 14500,
+          "value": 254.0
+        },
+        {
+          "ticks": 14750,
+          "value": 254.0
+        },
+        {
+          "ticks": 15000,
+          "value": 254.0
+        },
+        {
+          "ticks": 15250,
+          "value": 254.0
+        },
+        {
+          "ticks": 15500,
+          "value": 254.0
+        },
+        {
+          "ticks": 15750,
+          "value": 254.0
+        },
+        {
+          "ticks": 16000,
+          "value": 254.0
+        },
+        {
+          "ticks": 16250,
+          "value": 254.0
+        },
+        {
+          "ticks": 16500,
+          "value": 254.0
+        },
+        {
+          "ticks": 16750,
+          "value": 254.0
+        },
+        {
+          "ticks": 17000,
+          "value": 254.0
+        },
+        {
+          "ticks": 17250,
+          "value": 254.0
+        },
+        {
+          "ticks": 17500,
+          "value": 254.0
+        },
+        {
+          "ticks": 17750,
+          "value": 254.0
+        },
+        {
+          "ticks": 18000,
+          "value": 254.0
+        },
+        {
+          "ticks": 18250,
+          "value": 254.0
+        },
+        {
+          "ticks": 18500,
+          "value": 254.0
+        },
+        {
+          "ticks": 18750,
+          "value": 254.0
+        },
+        {
+          "ticks": 19000,
+          "value": 254.0
+        },
+        {
+          "ticks": 19250,
+          "value": 254.0
+        },
+        {
+          "ticks": 19500,
+          "value": 254.0
+        },
+        {
+          "ticks": 19750,
+          "value": 254.0
+        },
+        {
+          "ticks": 20000,
+          "value": 254.0
+        },
+        {
+          "ticks": 20250,
+          "value": 254.0
+        },
+        {
+          "ticks": 20500,
+          "value": 254.0
+        },
+        {
+          "ticks": 20750,
+          "value": 254.0
+        },
+        {
+          "ticks": 21000,
+          "value": 254.0
+        },
+        {
+          "ticks": 21250,
+          "value": 254.0
+        },
+        {
+          "ticks": 21500,
+          "value": 254.0
+        },
+        {
+          "ticks": 21750,
+          "value": 254.0
+        },
+        {
+          "ticks": 22000,
+          "value": 254.0
+        },
+        {
+          "ticks": 22250,
+          "value": 254.0
+        },
+        {
+          "ticks": 22500,
+          "value": 254.0
+        },
+        {
+          "ticks": 22750,
+          "value": 442.4
+        },
+        {
+          "ticks": 23000,
+          "value": 446.48
+        },
+        {
+          "ticks": 23250,
+          "value": 450.51
+        },
+        {
+          "ticks": 23500,
+          "value": 454.51
+        },
+        {
+          "ticks": 23750,
+          "value": 458.46
+        }
+      ]
+    },
     "minecraft:visual/sky_light_factor": {
       "modifier": "maximum",
       "keyframes": [

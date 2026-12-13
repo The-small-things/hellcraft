@@ -242,8 +242,9 @@ from hellsounds import BIOME_MUSIC, NETHER_AMBIENCE  # noqa: E402
 HELL_MOOD = {"sound": "hellcraft:ambient.hell.mood", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}
 
 
-def HELL_MUSIC(track, lo=3600, hi=9600):
-    """A region's own track every 3 to 8 minutes (the tracks are under two minutes)."""
+def HELL_MUSIC(track, lo=600, hi=2400):
+    """A region's own track again after half a minute to two minutes of quiet (the tracks are under two minutes). It was
+    3 to 8 minutes, which with vanilla's timing left Hell silent most of the time ("the music won't play")."""
     return {"sound": "hellcraft:music." + track, "min_delay": lo, "max_delay": hi}
 
 
@@ -1067,7 +1068,7 @@ DIMENSION_TYPE26 = {
     "ambient_light": DIMENSION_TYPE["ambient_light"],
     "attributes": {
         "minecraft:audio/ambient_sounds": {"mood": HELL_MOOD},
-        "minecraft:audio/background_music": {"default": HELL_MUSIC("dark_wood", 12000, 24000)},
+        "minecraft:audio/background_music": {"default": HELL_MUSIC("dark_wood", 1200, 4800)},
         # bed_works: false -- beds explode, as in the Nether
         "minecraft:gameplay/bed_rule": NIGHTMARE_BED,
         "minecraft:gameplay/straw_bed_rule": NIGHTMARE_BED,
@@ -1122,10 +1123,49 @@ VILLAGER_SCHEDULE26 = {
 # moonless night, and darker still under shader packs. This timeline, after minecraft:day, keeps vanilla's curve but
 # raises the night's floor to 0.42 (the maximum of the two, so a world whose clock runs still gets a full day) and turns
 # the night's tint to an ember glow. Light levels, and so monster spawning, are untouched: only how bright the light looks.
+# Shader packs (Iris) ignore that factor: they light the world by where the sun is, and at 13400 vanilla's sun stands 10
+# degrees under the horizon, so every pack drew a moonless night. So the sun is held low over the horizon instead
+# (HELL_SUN degrees from noon, 90 = on the horizon), from the moment vanilla's would sink past it until dawn: packs draw a
+# red, low-sun dusk with real light. The clock itself stays at 13400, so sky light levels, monster spawning and burning
+# are as before; vanilla's own look doesn't use the sun's angle for light, only to draw it.
+HELL_SUN = 74.0
+
+
+def _bezier_ease(x, x1=0.362, y1=0.241, x2=0.638, y2=0.759):
+    """vanilla's cubic_bezier ease (the day timeline's sun_angle): y for x along the curve."""
+    def at(t, a, b):
+        return 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if at(mid, x1, x2) < x:
+            lo = mid
+        else:
+            hi = mid
+    return at((lo + hi) / 2, y1, y2)
+
+
+def _held_angles(offset):
+    """Keyframes for the sun (offset 0) or moon (180): vanilla's eased turn, held at HELL_SUN (+ offset) through the night."""
+    keys = []
+    for t in range(0, 24000, 250):
+        sun = 360.0 * _bezier_ease(((t - 6000) % 24000) / 24000.0)
+        if HELL_SUN <= sun < 262.0:
+            sun = HELL_SUN
+        keys.append({"ticks": t, "value": round(sun + offset, 2)})
+    # noon: the turn starts again from 0 (vanilla keeps two keyframes on tick 6000 for the jump)
+    i = next(k for k, key in enumerate(keys) if key["ticks"] == 6000)
+    keys.insert(i, {"ticks": 6000, "value": 360.0 + offset})
+    keys[i + 1]["value"] = 0.0 + offset
+    return keys
+
+
 HELL_LIGHT26 = {
     "clock": "minecraft:overworld",
     "period_ticks": 24000,
     "tracks": {
+        "minecraft:visual/sun_angle": {"keyframes": _held_angles(0.0)},
+        "minecraft:visual/moon_angle": {"keyframes": _held_angles(180.0)},
         "minecraft:visual/sky_light_factor": {"modifier": "maximum", "keyframes": [
             {"ticks": 0, "value": 0.42}, {"ticks": 12000, "value": 0.42}]},
         "minecraft:visual/sky_light_color": {"keyframes": [

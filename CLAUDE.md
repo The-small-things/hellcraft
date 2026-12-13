@@ -121,6 +121,10 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   generators take the music and ambience from hellsounds.py. To add a sound: an entry in hellsounds.py, generate it with the MCP
   (sfx node, `eleven_text_to_sound_v3`), save the take as `cache/<event>/<n>.flac`, add its id to manifest.txt, re-run. Pitches at
   call sites stay near 1.0: the clips are made for their use, unlike the pitched vanilla sounds they replaced.
+- Music timing: Hell's biome tracks come back after 30 s to 2 minutes of quiet (`HELL_MUSIC` 600-2400 ticks; Purgatory, Paradiso and
+  the Forge likewise in gen_realms; the dimension's default 1200-4800). `SoundTest` stands a minute in the Vestibule and Limbo on a
+  dedicated server, logs the channels in use (`SOUNDTEST`), and checks music, client and server-played sounds get a channel; locally
+  `ALSOFT_CONF` with `drivers = wave` gives the headless client a sound device that records what it plays.
 - `tools/gen_pbr.py` (after gen_textures.py and gen_bosses.py): LabPBR `<name>_n.png` and `<name>_s.png` beside every block, item,
   armour and creature texture, for shader packs (Iris loads them by itself): height from brightness, materials per pixel within a
   texture's profile (`PROFILES` by path: hot rock, iron, gold, blood, plant, infernal steel and brass, creatures; emission from the
@@ -177,7 +181,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   arenas with `InfernoGeometry.nearLair`); eight Rests per circle (`ShrineSites`: four between the roads, not in
   Malebolge); the travel menu has pages; the style
   panel (`StyleMeter` sends `net/StylePayload`, client `StylePanel` draws it; games without the mod keep the boss bar);
-  `hazard/guardian/LairLifts` (a beaten guardian's lair keeps a soul-fire lift to the next circle, REVAMP Q2;
+  `hazard/guardian/LairLifts` (a beaten guardian's lair keeps a soul-fire lift to the next circle, REVAMP Q2; Plutus's sets you on the deck of Phlegyas's landing on the same diagonal, `ferrymansDeck`;
   `/hellcraft lifts test`); `Codex.RUMOURS` (each guardian of Hell says something about Lucifer as it falls, and the
   `emperor` Codex page fills in, REVAMP L1); `ForgeOfDis.chainLifts` (the Foundry pillars' chain-lifts); the relics as real items (`HellItems.relic`).
 - 3.1: the title screen (client `title/HellTitle` with `mixin/TitleScreenMixin` (logo, splash, version) and
@@ -307,8 +311,9 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   chain, the blow lands at the `hit` tick (counted from when the client began it: half the ping, `catchUp`, at most `MAX_CATCH_UP`) on everything in the arc: what is aimed at first, then only what `fightsBack`, with line of
   sight; each through vanilla's `player.attack` under a transient damage modifier, `mixin/PlayerMixin` giving full strength and no
   vanilla sweep while `landing`), client `combat/SwingControl` (from `mixin/MinecraftMixin` at the head of `startAttack`: a press
-  waits until the key comes up (the next light move) or has been held `CHARGE_AT` ticks (the heavy, begun up to `HEAVY_SKIP` ticks into
-  its wind-up), so no light move starts first; mid-move it queues; at the `hit` tick `HitFeel.predict` gives the hit-stop at once, a block under the
+  plays the heavy's wind-up at once (`previewing`, on this client only) and is told apart when the key comes up (the light move, from
+  that pose) or has been held `CHARGE_AT` 5 ticks (the heavy carries on; `SwingPayload.skip` = the ticks already shown, up to `HEAVY_SKIP`,
+  so the blow lands a wind-up after the press), so no light move starts first; mid-move it queues; at the `hit` tick `HitFeel.predict` gives the hit-stop at once, a block under the
   crosshair with nothing to fight is left to vanilla; `continueAttack` is cancelled mid-swing) and `mixin/ItemInHandLayerMixin` (the
   rig's `item` bone turns the weapon in the hand). In player_moves.py the swings are shapes (`diagonal`, `backhand`, `thrust`,
   `overhead`) given timing and heft per weapon; `hold(point, blade)` gives an arm and its weapon's turn for an exact blade direction;
@@ -421,7 +426,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   client `nav/ClientWaymarks` holds them and which is followed, `MapOfHellScreen` places them (right-click, a panel with
   widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft waymarks test`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
-- No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft inscriptions test` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
+- No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen; since 3.7 they sit on a faint dark plate (`PLATE`) with no shadow, so they read on a bright sky and under shader packs, and `onLoad` restyles older ones (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft inscriptions test` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
 - Open roads and the wind your way (3.7, 2026-12-07): `world/RoadClearance` clears everything over the roads' paving and trees
   and growth `PADDING` 3 either side, on a chunk's first load after generation (noted in `CHUNK_LOAD`, cleared next tick, since
   neighbours' features can reach in after the road is paved); `keep` spares the walls' bands, the Noble Castle and the Rests;
@@ -461,6 +466,9 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   magma, the brazier as a campfire, Blood Ore as redstone ore, the anvil and bell as theirs); thorns are in `#minecraft:saplings`
   too. Hell's light: the timeline `hellcraft:hell_light` (gen_worldgen `HELL_LIGHT26`, after `minecraft:day`) raises the night's
   sky-light factor to 0.42 with an ember tint, and the dimension's ambient light is `#181214` (looks only, light levels unchanged).
+  Packs light the world by the sun (Iris reads the `sun_angle` attribute), so hell_light also holds `sun_angle`/`moon_angle` at
+  `HELL_SUN` 74 (16 degrees over the horizon) from tick 11800 to dawn: packs draw a bright low-sun dusk while the clock, light levels,
+  spawning and burning stay at 13400; `compat/mixin/IrisWorldTimeMixin` tells packs that read `worldTime` it is 11750 in the Inferno.
   `ShaderTest` (opt-in: `HELLCRAFT_EXTRA_MODS=<folder with iris and sodium jars> HELLCRAFT_SHADERPACK=<pack zip>`) films blocks
   and marks with the pack off and on (`shader_*`); run it with `SDL_VIDEO_FORCE_EGL=1` (Xvfb's GLX has no visual the game accepts; EGL gives Mesa's
   software OpenGL 4.5, which Iris needs; apt `mesa-utils libgl1-mesa-dri libglx-mesa0`).

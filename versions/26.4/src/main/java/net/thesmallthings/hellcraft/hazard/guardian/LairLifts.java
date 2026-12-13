@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
@@ -27,8 +28,8 @@ import java.util.UUID;
 /**
  * The guardians' lifts (REVAMP Q2: beating a boss opens a shortcut down that cliff; the roads and ramps stay open).
  * Once you have beaten a guardian, a column of soul fire in the middle of each of its lairs takes you down to the next
- * circle: stand in it for three seconds. Minos's goes down to Gluttony, Cerberus's to Greed, Plutus's to the Styx (onto the
- * nearest road's causeway), Farinata's past the river of blood to the Wood of the Suicides, the Minotaur's to the
+ * circle: stand in it for three seconds. Minos's goes down to Gluttony, Cerberus's to Greed, Plutus's to the Styx (onto the deck of
+ * Phlegyas's landing on the same diagonal, so it leads to the next guardian's arena like the others), Farinata's past the river of blood to the Wood of the Suicides, the Minotaur's to the
  * Burning Sands. The others have their own way on (Phlegyas's ferry, Geryon's flight, the Furies keep the gate).
  */
 public final class LairLifts {
@@ -73,6 +74,9 @@ public final class LairLifts {
 		Zone zone = destination(g);
 		BlockPos lair = g.lairColumn(k);
 		double angle = Math.atan2(lair.getZ(), lair.getX());
+		if (g == Guardian.PLUTUS) {
+			return ferrymansDeck(angle);
+		}
 		double r = (InfernoGeometry.outerRadius(zone) + innerRadius(zone)) / 2;
 		double x = Math.cos(angle) * r;
 		double z = Math.sin(angle) * r;
@@ -87,6 +91,28 @@ public final class LairLifts {
 			z = Math.sin(best) * r;
 		}
 		return new double[]{x, z};
+	}
+
+	/**
+	 * The Styx is water all across, so Plutus's lift sets you on the deck of Phlegyas's landing nearest its angle (every
+	 * diagonal has one, out on the water): the way down leads straight to the Ferryman's arena, as Minos's leads to
+	 * Cerberus's. The spot is on the deck's outer side, between the pool he stands in and the jetty to the shore.
+	 */
+	static double[] ferrymansDeck(double angle) {
+		int best = 0;
+		double bestGap = Double.MAX_VALUE;
+		for (int j = 0; j < Guardian.PHLEGYAS.lairs(); j++) {
+			int[] c = Fen.landing(j);
+			double gap = InfernoGeometry.angularDistance(Math.atan2(c[1], c[0]), angle);
+			if (gap < bestGap) {
+				bestGap = gap;
+				best = j;
+			}
+		}
+		int[] c = Fen.landing(best);
+		double a = Math.atan2(c[1], c[0]);
+		double out = (Fen.POOL + Fen.LANDING) / 2 + 2;
+		return new double[]{c[0] + 0.5 + Math.cos(a) * out, c[1] + 0.5 + Math.sin(a) * out};
 	}
 
 	private static double innerRadius(Zone zone) {
@@ -199,7 +225,8 @@ public final class LairLifts {
 			for (int k = 0; k < g.lairs(); k++) {
 				double[] at = landing(g, k);
 				Zone lands = InfernoGeometry.zoneAt(at[0], at[1]);
-				boolean dry = InfernoGeometry.fluidAt(at[0], at[1]) == InfernoGeometry.Fluid.NONE;
+				boolean dry = InfernoGeometry.fluidAt(at[0], at[1]) == InfernoGeometry.Fluid.NONE
+						|| g == Guardian.PLUTUS && Fen.landingAt(at[0], at[1]) == Fen.Landing.DECK;
 				if (lands == zone && dry) {
 					good++;
 				} else {

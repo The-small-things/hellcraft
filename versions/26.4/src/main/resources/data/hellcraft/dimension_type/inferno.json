@@ -12,8 +12,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "hellcraft:music.dark_wood",
-        "min_delay": 12000,
-        "max_delay": 24000
+        "min_delay": 1200,
+        "max_delay": 4800
       }
     },
     "minecraft:gameplay/bed_rule": {

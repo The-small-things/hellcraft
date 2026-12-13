@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -145,6 +146,25 @@ public final class Inscriptions {
 		return "Inscriptions OK (" + at.toShortString() + ": written twice, " + replaced + ")";
 	}
 
+	/**
+	 * A faint dark plate behind the letters and no drop shadow. With only a shadow (as before) the words read on dark
+	 * ground but vanished against a bright sky, and under some shader packs the shadow was drawn over the letters, so
+	 * they came out black. Behind a plate the light letters read on any sky, with or without a pack.
+	 */
+	public static final int PLATE = 0x6A140A08;
+
+	private static void style(TextDisplayAccess t) {
+		t.hellcraft$setBackgroundColor(PLATE);
+		t.hellcraft$setFlags((byte) 0);
+	}
+
+	/** An inscription loaded from an older world takes the current style (ServerEntityEvents.ENTITY_LOAD). */
+	public static void onLoad(Entity entity, ServerLevel level) {
+		if (entity instanceof Display.TextDisplay words && words.entityTags().contains(TAG)) {
+			style((TextDisplayAccess) words);
+		}
+	}
+
 	@Nullable
 	private static Display.TextDisplay make(ServerLevel level, Component text, Display.BillboardConstraints billboard, float scale) {
 		Display.TextDisplay words = EntityTypes.TEXT_DISPLAY.create(level, EntitySpawnReason.STRUCTURE);
@@ -155,9 +175,7 @@ public final class Inscriptions {
 		TextDisplayAccess t = (TextDisplayAccess) words;
 		t.hellcraft$setText(text);
 		t.hellcraft$setLineWidth(LINE_WIDTH);
-		// no panel behind the letters (alpha 0), only their shadow: they read as words, not a screen
-		t.hellcraft$setBackgroundColor(0);
-		t.hellcraft$setFlags((byte) 1);
+		style(t);
 		DisplayAccess d = (DisplayAccess) words;
 		d.hellcraft$setBillboardConstraints(billboard);
 		// they glow: readable at night, in the Wood's shade and in the Forge's smoke

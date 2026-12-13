@@ -6,8 +6,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "hellcraft:music.lust",
-        "min_delay": 3600,
-        "max_delay": 9600
+        "min_delay": 600,
+        "max_delay": 2400
       }
     },
     "minecraft:audio/ambient_sounds": {

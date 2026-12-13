@@ -6,8 +6,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "hellcraft:music.paradiso",
-        "min_delay": 3000,
-        "max_delay": 9000,
+        "min_delay": 600,
+        "max_delay": 2400,
         "replace_current_music": true
       }
     },

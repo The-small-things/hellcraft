@@ -68,6 +68,11 @@ public final class SwingControl {
 	@Nullable
 	private static Moveset primedSet;
 	private static float primedBlend;
+	/**
+	 * The heavy's wind-up already playing (only here) while a held press is told apart, so a held press moves at once: let
+	 * go, the light move takes over from that pose; held on, the heavy carries on from where its wind-up got to.
+	 */
+	private static boolean previewing;
 	private static int primedHeld;
 	/** Ticks a heavy move left behind by a press still has to run: the server takes no heavy until it ends. */
 	private static int heavyLeft;
@@ -112,6 +117,7 @@ public final class SwingControl {
 		last = null;
 		pressed = false;
 		primed = null;
+		previewing = false;
 		heavyLeft = 0;
 		sinceLast = 1000;
 		spent = false;
@@ -123,6 +129,7 @@ public final class SwingControl {
 	public static void cancel() {
 		pressed = false;
 		primed = null;
+		stopPreview();
 		if (current != null) {
 			// past its blow, the server keeps the move until its combo window (cut in the wind-up, it lets it go at once)
 			fresh = time >= current.hitTick() ? Math.max(0, Mth.ceil((current.window() - 2 - time) / pace)) : 0;
@@ -198,6 +205,10 @@ public final class SwingControl {
 		primedHeld = held;
 		if (held >= Swing.CHARGE_AT && heavyLeft <= 0) {
 			heavy(mc, moves);
+		} else if (heavyLeft <= 0) {
+			// the heavy's wind-up starts now: the press shows at once, whatever it turns out to be
+			previewing = true;
+			PlayerAnimator.of(player).play(moves.heavy.anim(), moves.pace(player), Float.NaN, 2.0f, 4.0f, held * moves.pace(player));
 		}
 	}
 
@@ -207,7 +218,36 @@ public final class SwingControl {
 		}
 		spent = true;
 		primed = null;
+		if (previewing) {
+			// its wind-up has run since the press: it goes on from there, and the server counts its clock from then too
+			previewing = false;
+			Moveset.Move move = moves.heavy;
+			LocalPlayer player = mc.player;
+			set = moves;
+			current = move;
+			weapon = player.getMainHandItem();
+			pace = moves.pace(player);
+			int skip = Math.min(primedHeld, Math.min(Swing.HEAVY_SKIP, Math.max(0, move.swingTick() - 1)));
+			time = skip * pace;
+			ClientPlayNetworking.send(new SwingPayload(move.anim().ordinal(), skip));
+			player.resetAttackStrengthTicker();
+			if (mc.gameMode != null) {
+				mc.gameMode.stopDestroyBlock();
+			}
+			return;
+		}
 		begin(mc, moves, moves.heavy, 3.0f);
+	}
+
+	/** A held press that came to nothing: the heavy's wind-up it showed fades away. */
+	private static void stopPreview() {
+		if (previewing) {
+			previewing = false;
+			LocalPlayer player = Minecraft.getInstance().player;
+			if (player != null) {
+				PlayerAnimator.of(player).cut(3.0f);
+			}
+		}
 	}
 
 	private static boolean canHeavy(LocalPlayer player) {
@@ -215,6 +255,7 @@ public final class SwingControl {
 	}
 
 	private static void begin(Minecraft mc, Moveset moves, Moveset.Move move, float blendIn) {
+		previewing = false;
 		LocalPlayer player = mc.player;
 		set = moves;
 		current = move;
@@ -265,6 +306,7 @@ public final class SwingControl {
 			Moveset moves = player == null ? null : Moveset.of(player.getMainHandItem());
 			if (moves != primedSet || !player.isAlive() || player.isUsingItem() || RollControl.busy() || !Combat.rules(true).on()) {
 				primed = null;
+				stopPreview();
 				return;
 			}
 			if (!down) {
