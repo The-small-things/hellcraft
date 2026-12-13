@@ -521,7 +521,7 @@ final class CerberusFight extends GuardianFight {
 		Vec3 c = cerberus.position();
 		int roar = CerberusAnim.PHASE.at("roar");
 		int slam = CerberusAnim.PHASE.at("slam");
-		say("*He rears up out of the mire, and all three throats roar at once*");
+		declare("*He rears up out of the mire, and all three throats roar at once*");
 		tip("Cerberus is furious: his heads strike in strings now, two snaps and then the big bite. Save stamina for the last one.");
 		schedule(roar, () -> {
 			level.playSound(null, cerberus.blockPosition(), HellSounds.CERBERUS_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.85f);

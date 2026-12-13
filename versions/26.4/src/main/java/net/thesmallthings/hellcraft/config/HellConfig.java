@@ -190,6 +190,12 @@ public class HellConfig {
 	 * match. Their walking speed doesn't change.
 	 */
 	public double bossTempo = 0.7;
+	/**
+	 * How chatty bosses are mid-fight: at most one of a boss's passing remarks (the lines that come with a blow) every this
+	 * many seconds. Its entrance, its turns (half health, last stand), its fall and the lines a mechanic needs always come.
+	 * 0: only those.
+	 */
+	public int bossChatterSeconds = 30;
 	// --- Style ranks (hazard/StyleMeter, hazard/RankBonus): what a high rank is worth while you hold it in a boss fight
 	/** From S up, every style rank makes the fighter a little faster, quicker to swing and longer in reach. Off: ranks only score. */
 	public boolean styleRankBonuses = true;
@@ -556,6 +562,7 @@ public class HellConfig {
 		heavyCost = Math.max(0, heavyCost);
 		bossHeartScaling = Math.max(0.0, bossHeartScaling);
 		bossTempo = Math.max(0.2, Math.min(1.0, bossTempo));
+		bossChatterSeconds = Math.max(0, Math.min(600, bossChatterSeconds));
 		luciferDamage = Math.max(0.0, luciferDamage);
 		luciferMortalWeapons = Math.max(0.0, Math.min(1.0, luciferMortalWeapons));
 		luciferArmourPierce = Math.max(0.0, luciferArmourPierce);

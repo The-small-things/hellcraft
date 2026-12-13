@@ -41,5 +41,7 @@ public class CerberusModel extends EntityModel<CerberusRenderState> {
 				animations[anim.ordinal()].apply(state.states[anim.ordinal()], state.ageInTicks, state.speeds[anim.ordinal()]);
 			}
 		}
+		// struck: a flinch over whatever it is doing
+		Flinch.apply(animations[CerberusAnim.HURT.ordinal()], state.flinch);
 	}
 }

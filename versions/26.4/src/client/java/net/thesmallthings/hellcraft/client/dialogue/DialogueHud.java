@@ -42,7 +42,7 @@ public final class DialogueHud implements HudElement {
 	/** The widest the box's text runs, in GUI pixels. */
 	private static final int MAX_WIDTH = 220;
 	/** Most lines waiting; past it the least important, oldest goes. */
-	private static final int MAX_WAITING = 6;
+	private static final int MAX_WAITING = 4;
 	private static final float LETTERS_PER_TICK = 3f;
 	private static final int FADE_IN = 3;
 	private static final int FADE_OUT = 6;
@@ -92,13 +92,17 @@ public final class DialogueHud implements HudElement {
 			};
 		}
 
-		/** Ticks it may wait before it's no longer worth showing (a queue of a character's lines can take a minute to clear). */
+		/**
+		 * Ticks it may wait before it's no longer worth showing. A character's line belongs to the moment it was said (a
+		 * boss's line read twenty seconds after the blow it came with is noise), so speech goes stale in ten seconds; a
+		 * tip or notice keeps a little longer, never minutes.
+		 */
 		int patience() {
 			return switch (kind) {
-				case HEADLINE -> 400;
-				case SPEECH -> 1200;
-				case TIP -> 1800;
-				default -> 1800;
+				case HEADLINE -> 200;
+				case SPEECH -> 200;
+				case TIP -> 400;
+				default -> 300;
 			};
 		}
 
@@ -169,6 +173,24 @@ public final class DialogueHud implements HudElement {
 				if (waiting.key().equals(key)) {
 					return;
 				}
+			}
+		}
+		if (line.kind == Kind.SPEECH && !line.speaker.isEmpty()) {
+			// a character keeps at most one older line waiting behind its newest: what it says now is what's worth reading
+			// (a speech of a few lines in a row still comes whole)
+			Line older = null;
+			int waiting = 0;
+			for (Line w : WAITING) {
+				if (w.kind == Kind.SPEECH && w.speaker.equals(line.speaker)) {
+					waiting++;
+					if (older == null) {
+						older = w;
+					}
+				}
+			}
+			if (waiting >= 2) {
+				WAITING.remove(older);
+				remember("(superseded) " + older.text.getString());
 			}
 		}
 		WAITING.add(line);

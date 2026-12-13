@@ -110,7 +110,10 @@ public final class MalacodaAnimations {
 					new Keyframe(1.2F, KeyframeAnimations.degreeVec(4F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(1.6F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition LAUGH = AnimationDefinition.Builder.withLength(2.4F)
+	public static final AnimationDefinition LAUGH = buildLaugh();
+
+	private static AnimationDefinition buildLaugh() {
+		return AnimationDefinition.Builder.withLength(2.4F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.3F, KeyframeAnimations.degreeVec(-10F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -336,6 +339,7 @@ public final class MalacodaAnimations {
 					new Keyframe(2.35F, KeyframeAnimations.posVec(0F, 1.55F, -1.754F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(2.4F, KeyframeAnimations.posVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
+	}
 	public static final AnimationDefinition HURT = AnimationDefinition.Builder.withLength(0.3F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -346,7 +350,10 @@ public final class MalacodaAnimations {
 					new Keyframe(0.1F, KeyframeAnimations.degreeVec(20F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.3F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1.4F)
+	public static final AnimationDefinition DEATH = buildDeath();
+
+	private static AnimationDefinition buildDeath() {
+		return AnimationDefinition.Builder.withLength(1.4F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.6F, KeyframeAnimations.degreeVec(70F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -504,6 +511,7 @@ public final class MalacodaAnimations {
 					new Keyframe(1.35F, KeyframeAnimations.posVec(0F, -12.614F, 20.622F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(1.4F, KeyframeAnimations.posVec(0F, -12.568F, 20.892F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
+	}
 
 	public static AnimationDefinition of(MalacodaAnim anim) {
 		return switch (anim) {

@@ -34,7 +34,10 @@ public final class AntaeusAnimations {
 					new Keyframe(2.5F, KeyframeAnimations.degreeVec(-4F, 0F, -4F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(5F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition LOWER = AnimationDefinition.Builder.withLength(4F)
+	public static final AnimationDefinition LOWER = buildLower();
+
+	private static AnimationDefinition buildLower() {
+		return AnimationDefinition.Builder.withLength(4F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(0.25F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
@@ -113,6 +116,7 @@ public final class AntaeusAnimations {
 					new Keyframe(3.75F, KeyframeAnimations.posVec(0F, -3.366F, 0.962F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(4F, KeyframeAnimations.posVec(0F, -3.366F, 0.962F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
+	}
 	public static final AnimationDefinition LOW = AnimationDefinition.Builder.withLength(2F).looping()
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(73.9F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
@@ -158,7 +162,10 @@ public final class AntaeusAnimations {
 					new Keyframe(1.75F, KeyframeAnimations.posVec(0F, -3.366F, 0.962F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(2F, KeyframeAnimations.posVec(0F, -3.366F, 0.962F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
-	public static final AnimationDefinition RAISE = AnimationDefinition.Builder.withLength(3F)
+	public static final AnimationDefinition RAISE = buildRaise();
+
+	private static AnimationDefinition buildRaise() {
+		return AnimationDefinition.Builder.withLength(3F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(73.9F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(0.25F, KeyframeAnimations.degreeVec(73.9F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
@@ -221,6 +228,7 @@ public final class AntaeusAnimations {
 					new Keyframe(2.75F, KeyframeAnimations.posVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(3F, KeyframeAnimations.posVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
+	}
 
 	public static AnimationDefinition of(AntaeusAnim anim) {
 		return switch (anim) {

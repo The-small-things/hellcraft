@@ -26,7 +26,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "art"))
 import holiday  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "versions", "26.3")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "versions", "26.4")
 ART = os.path.join(ROOT, "art")
 OUT = os.path.join(ROOT, "src", "client", "java", "net", "thesmallthings", "hellcraft", "client", "render", "gen", "HolidayFits.java")
 PREVIEW = os.path.join(ROOT, "build", "art-preview")

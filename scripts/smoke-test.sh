@@ -514,6 +514,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   dialogue=$(rcon "hellcraft dialogue test")
   echo "$dialogue"
   echo "$dialogue" | grep -q "Dialogue OK" || { echo "The dialogue test failed"; exit 1; }
+  # bosses don't talk over themselves: passing remarks are spaced out and dropped, never queued
+  chatter=$(rcon "hellcraft chatter test")
+  echo "$chatter"
+  echo "$chatter" | grep -q "Boss chatter OK" || { echo "The boss chatter test failed"; exit 1; }
   # Minos's judgement: made-up souls are judged by what they've done (the enchanter is a Heretic, six turns of the tail)
   judge=$(rcon "hellcraft judge test")
   echo "$judge"

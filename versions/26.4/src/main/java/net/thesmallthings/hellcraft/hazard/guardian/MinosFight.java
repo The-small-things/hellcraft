@@ -198,7 +198,7 @@ final class MinosFight extends GuardianFight {
 				default -> "RED";
 			});
 		}
-		say("Hear thy verdict: " + call + "!");
+		declare("Hear thy verdict: " + call + "!");
 		for (ServerPlayer p : audience()) {
 			Dialogue.status(p, Component.literal("Verdict: " + call.toString().replace("... ", ", ") + ". Block the white, leave the red, jump the purple.")
 					.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
@@ -498,7 +498,7 @@ final class MinosFight extends GuardianFight {
 		judgingUntil = tick + length + 30;
 		minos.warn(BossEntity.Warning.NONE);
 		shield(minos, length + 10);
-		say(souls.size() == 1 ? "Stand, " + souls.get(0).getGameProfile().name() + ". Confess thyself, and be judged." : "Stand, all of you. Be judged.");
+		declare(souls.size() == 1 ? "Stand, " + souls.get(0).getGameProfile().name() + ". Confess thyself, and be judged." : "Stand, all of you. Be judged.");
 		tip("Minos is judging: his tail wraps round him once for every circle. He can't be hurt until he has spoken.");
 		for (int k = 1; k <= turns; k++) {
 			int number = k;
@@ -597,7 +597,7 @@ final class MinosFight extends GuardianFight {
 		shield(minos, MinosAnim.PHASE.ticks);
 		delayNextAttack(MinosAnim.PHASE.ticks + 10);
 		lockedUntil = tick + MinosAnim.PHASE.ticks;
-		say("ENOUGH! I have judged a thousand thousand souls. I will judge you ALL!");
+		declare("ENOUGH! I have judged a thousand thousand souls. I will judge you ALL!");
 		tip("Minos is furious: he sentences everyone at once now, his claw strikes twice or follows with the tail, and his tail lunges to coil you.");
 		schedule(MinosAnim.PHASE.at("roar"), () -> {
 			level.playSound(null, minos.blockPosition(), HellSounds.MINOS_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.88f);

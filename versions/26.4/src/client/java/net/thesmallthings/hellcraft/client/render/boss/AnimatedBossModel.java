@@ -50,6 +50,15 @@ public class AnimatedBossModel extends EntityModel<AnimatedBossRenderState> {
 		return this;
 	}
 
+	/** The animation laid over the rest when it is struck (Flinch), or -1. */
+	private int hurt = -1;
+
+	/** Flinches with animation `anim` when struck. */
+	public AnimatedBossModel flinch(int anim) {
+		this.hurt = anim;
+		return this;
+	}
+
 	/** A part hidden while the boss says so (the Emperor's eyes while he sleeps), or null. */
 	@Nullable
 	private ModelPart hideablePart;
@@ -84,6 +93,9 @@ public class AnimatedBossModel extends EntityModel<AnimatedBossRenderState> {
 			if (i != walk) {
 				animations[i].apply(state.states[i], state.ageInTicks, state.speeds[i]);
 			}
+		}
+		if (hurt >= 0) {
+			Flinch.apply(animations[hurt], state.flinch);
 		}
 	}
 }

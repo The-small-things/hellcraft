@@ -68,7 +68,10 @@ public final class MalebrancheAnimations {
 					new Keyframe(0.4F, KeyframeAnimations.degreeVec(-5F, -12F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.8F, KeyframeAnimations.degreeVec(-5F, 12F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition ATTACK = AnimationDefinition.Builder.withLength(1F)
+	public static final AnimationDefinition ATTACK = buildAttack();
+
+	private static AnimationDefinition buildAttack() {
+		return AnimationDefinition.Builder.withLength(1F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.35F, KeyframeAnimations.degreeVec(-12F, -20F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -169,6 +172,7 @@ public final class MalebrancheAnimations {
 					new Keyframe(0.95F, KeyframeAnimations.degreeVec(5.156F, 0F, 0F), AnimationChannel.Interpolations.LINEAR),
 					new Keyframe(1F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.LINEAR)))
 			.build();
+	}
 	public static final AnimationDefinition HURT = AnimationDefinition.Builder.withLength(0.3F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -179,7 +183,10 @@ public final class MalebrancheAnimations {
 					new Keyframe(0.1F, KeyframeAnimations.degreeVec(25F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.3F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
-	public static final AnimationDefinition JEER = AnimationDefinition.Builder.withLength(1.4F)
+	public static final AnimationDefinition JEER = buildJeer();
+
+	private static AnimationDefinition buildJeer() {
+		return AnimationDefinition.Builder.withLength(1.4F)
 			.addAnimation("head", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(0.3F, KeyframeAnimations.degreeVec(-30F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),
@@ -328,6 +335,7 @@ public final class MalebrancheAnimations {
 					new Keyframe(1.1F, KeyframeAnimations.degreeVec(0F, -35F, 30F), AnimationChannel.Interpolations.CATMULLROM),
 					new Keyframe(1.4F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM)))
 			.build();
+	}
 	public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1.2F)
 			.addAnimation("body", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 					new Keyframe(0F, KeyframeAnimations.degreeVec(0F, 0F, 0F), AnimationChannel.Interpolations.CATMULLROM),

@@ -525,7 +525,7 @@ final class FuriesFight extends GuardianFight {
 		}
 		shield(body, FuryAnim.PHASE.ticks);
 		delayNextAttack(FuryAnim.PHASE.ticks + 30);
-		say("Venga Medusa! Sì 'l farem di smalto!");
+		declare("Venga Medusa! Sì 'l farem di smalto!");
 		tip("The Furies call Medusa. When her eyes open, LOOK AWAY from her: whoever looks turns to stone.");
 		schedule(FuryAnim.PHASE.at("call"), () -> callMedusa(body));
 	}

@@ -275,16 +275,31 @@ public final class LuciferFight {
 		parryUntil = tick + ticks;
 	}
 
+	/** Keeps him from talking over himself (hazard/BossChatter). */
+	private final net.thesmallthings.hellcraft.hazard.BossChatter chatter = new net.thesmallthings.hellcraft.hazard.BossChatter();
+
+	/** A passing remark with a blow: only now and then (config bossChatterSeconds), dropped otherwise, never queued. */
 	void say(String line) {
+		if (chatter.remark(level.getServer().getTickCount())) {
+			LuciferDialogue.say(audience(), line);
+		}
+	}
+
+	/** A line that always comes: his entrance, a turn of the fight, his fall. */
+	void declare(String line) {
+		chatter.declared(level.getServer().getTickCount());
 		LuciferDialogue.say(audience(), line);
 	}
 
 	private void sayLater(int delay, String line) {
-		schedule(delay, () -> say(line));
+		schedule(delay, () -> declare(line));
 	}
 
-	/** A plain tip for everyone in the pit. */
+	/** A plain tip for everyone in the pit, once a fight each. */
 	void tip(String text) {
+		if (!chatter.firstTime(text)) {
+			return;
+		}
 		for (ServerPlayer p : audience()) {
 			Dialogue.notice(p, Component.literal(text).withStyle(ChatFormatting.AQUA));
 		}
@@ -636,7 +651,7 @@ public final class LuciferFight {
 				}
 				if (!seraphDesperateTold && seraphDesperate()) {
 					seraphDesperateTold = true;
-					say("I was the brightest of them all! I will NOT fall twice!");
+					declare("I was the brightest of them all! I will NOT fall twice!");
 					tip("Last stand: the Morning Star barely pauses between strings now, and the stars fall more often. Parry and roll; don't trade blows.");
 				}
 				seraphAttacks.tick(seraph, targets());
@@ -671,7 +686,7 @@ public final class LuciferFight {
 				wardUp = sealed;
 				if (!emperorDesperateTold && emperorDesperate()) {
 					emperorDesperateTold = true;
-					say("Stay, then! Stay in the ice with me FOREVER!");
+					declare("Stay, then! Stay in the ice with me FOREVER!");
 					tip("Last stand: the Emperor barely pauses now and strings nearly every blow. Keep hitting his open hands and faces.");
 				}
 				emperorAttacks.tick(emperor, targets());
@@ -1089,7 +1104,7 @@ public final class LuciferFight {
 				// the climax: he slumps onto the ice, every face open, and someone must strike the last blow
 				emperorKnelt = true;
 				emperorAttacks.posture.breakNow(emperor);
-				say("No... NO... not by these... not by THESE...");
+				declare("No... NO... not by these... not by THESE...");
 				for (ServerPlayer p : fighters()) {
 					Dialogue.headline(p, "FINISH HIM", ChatFormatting.GOLD, "Lucifer is down on the ice: strike one of his faces or hands!");
 				}
@@ -1129,7 +1144,7 @@ public final class LuciferFight {
 			styles.get(source.getEntity().getUUID()).onCleanup();
 		}
 		if (entity instanceof ServerPlayer player && LuciferArena.inside(player.getX(), player.getZ()) && fighting(phase)) {
-			sayLater(10, LuciferDialogue.pick(level.getRandom(), LuciferDialogue.PLAYER_DEATH));
+			schedule(10, () -> say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.PLAYER_DEATH)));
 		}
 	}
 
@@ -1524,7 +1539,7 @@ public final class LuciferFight {
 		updateBarName("LUCIFER — Sealed in the Ice");
 		BossFx.send(level, ParticleTypes.SNOWFLAKE, emperor.getX(), emperor.getY() + 12, emperor.getZ(), 400, 6, 8, 6, 0.1);
 		level.playSound(null, emperor.blockPosition().above(12), HellSounds.EMPEROR_ROAR.value(), SoundSource.HOSTILE, 4.0f, 0.75f);
-		say(wardsRaised == 1 ? "Judas! Brutus! Cassius! Up, my faithful, and DEFEND your lord!" : "Again! Out of my mouths, betrayers, and betray THEM!");
+		declare(wardsRaised == 1 ? "Judas! Brutus! Cassius! Up, my faithful, and DEFEND your lord!" : "Again! Out of my mouths, betrayers, and betray THEM!");
 		LuciferDialogue.nameCard(audience(), "JUDAS · BRUTUS · CASSIUS", "the traitors he chews", ChatFormatting.GRAY);
 		tip("Lucifer spat out the three traitors and the ice seals him: he can't be hurt until Judas, Brutus and Cassius are dead. "
 				+ "Kill them (they glow) while you dodge his blows.");
@@ -1539,7 +1554,7 @@ public final class LuciferFight {
 		updateBarName("LUCIFER — The Three-Faced Emperor");
 		BossFx.send(level, ParticleTypes.SNOWFLAKE, emperor.getX(), emperor.getY() + 10, emperor.getZ(), 300, 6, 6, 6, 0.3);
 		level.playSound(null, emperor.blockPosition().above(10), HellSounds.EMPEROR_ICE_BREAK.value(), SoundSource.HOSTILE, 4.0f, 0.9f);
-		say("Faithless... even now!");
+		declare("Faithless... even now!");
 		tip("The traitors are dead and the ice has broken: Lucifer can be hurt again.");
 	}
 

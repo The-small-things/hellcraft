@@ -571,7 +571,7 @@ final class PlutusFight extends GuardianFight {
 		shield(plutus, PlutusAnim.PHASE.ticks);
 		delayNextAttack(PlutusAnim.PHASE.ticks + 10);
 		lockedUntil = tick + PlutusAnim.PHASE.ticks;
-		say("THIEVES! You'd take what is MINE? Then take ALL of it!");
+		declare("THIEVES! You'd take what is MINE? Then take ALL of it!");
 		tip("Plutus is furious: great coins roll along red lines (get off them), and his hide is turning to gold.");
 		schedule(PlutusAnim.PHASE.at("roar"), () -> level.playSound(null, plutus.blockPosition(), HellSounds.PLUTUS_ROAR.value(), SoundSource.HOSTILE, 4.0f, 0.82f));
 		schedule(PlutusAnim.PHASE.at("mint"), () -> {

@@ -67,12 +67,20 @@ public final class PlutusMesh {
 				PartPose.offsetAndRotation(17.7265F, -38F, -21.1257F, 0F, 4.8869F, 0F));
 		p_head.addOrReplaceChild("crown_coin_8_r", CubeListBuilder.create().texOffs(424, 699).mirror(false).addBox(-6F, -6F, -1F, 12F, 12F, 2F),
 				PartPose.offsetAndRotation(11.5702F, -38F, -31.7888F, 0F, 5.5851F, 0F));
-		p_head.addOrReplaceChild("ear_l_r", CubeListBuilder.create().texOffs(88, 699).mirror(false).addBox(-4F, -18F, -3F, 8F, 18F, 6F),
-				PartPose.offsetAndRotation(12F, -32F, -13F, 0.2094F, 0F, 0.2443F));
-		p_head.addOrReplaceChild("ear_r_r", CubeListBuilder.create().texOffs(116, 699).mirror(false).addBox(-4F, -18F, -3F, 8F, 18F, 6F),
-				PartPose.offsetAndRotation(-12F, -32F, -13F, 0.2094F, 0F, -0.2443F));
 		PartDefinition p_jaw = p_head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(220, 665).mirror(false).addBox(-9F, 2F, -22F, 18F, 8F, 24F),
 				PartPose.offset(0F, -4F, -36F));
+		PartDefinition p_face_ear_l = p_head.addOrReplaceChild("face_ear_l", CubeListBuilder.create(),
+				PartPose.offset(12F, -32F, -13F));
+		p_face_ear_l.addOrReplaceChild("ear_l_r", CubeListBuilder.create().texOffs(88, 699).mirror(false).addBox(-4F, -18F, -3F, 8F, 18F, 6F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.2094F, 0F, 0.2443F));
+		PartDefinition p_face_ear_r = p_head.addOrReplaceChild("face_ear_r", CubeListBuilder.create(),
+				PartPose.offset(-12F, -32F, -13F));
+		p_face_ear_r.addOrReplaceChild("ear_r_r", CubeListBuilder.create().texOffs(116, 699).mirror(false).addBox(-4F, -18F, -3F, 8F, 18F, 6F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.2094F, 0F, -0.2443F));
+		PartDefinition p_face_lid_l = p_head.addOrReplaceChild("face_lid_l", CubeListBuilder.create().texOffs(225, 337).mirror(false).addBox(-2.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(-11.5F, -24F, -34F));
+		PartDefinition p_face_lid_r = p_head.addOrReplaceChild("face_lid_r", CubeListBuilder.create().texOffs(248, 337).mirror(false).addBox(-2.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(11.5F, -24F, -34F));
 		PartDefinition p_leg_l = p_body.addOrReplaceChild("leg_l", CubeListBuilder.create().texOffs(332, 488).mirror(false).addBox(-12F, -4F, -13F, 24F, 22F, 26F),
 				PartPose.offset(18F, 10F, 0F));
 		PartDefinition p_shin_l = p_leg_l.addOrReplaceChild("shin_l", CubeListBuilder.create().texOffs(480, 699).mirror(false).addBox(-4F, 14F, -21F, 8F, 4F, 2F).texOffs(216, 626).mirror(false).addBox(-9F, -2F, -10F, 18F, 18F, 20F).texOffs(0, 626).mirror(false).addBox(-11F, 15F, -20F, 22F, 7F, 32F),

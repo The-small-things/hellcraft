@@ -208,7 +208,7 @@ final class GeryonFight extends GuardianFight {
 		delayNextAttack(FALSE_BOW + 20);
 		lockedUntil = tick + FALSE_BOW;
 		staggerUntil = tick + FALSE_BOW;
-		say("I yield... I yield. I will carry thee down, as I carried the poet...");
+		declare("I yield... I yield. I will carry thee down, as I carried the poet...");
 		schedule(FALSE_BOW - 20, () -> {
 			level.playSound(null, geryon.blockPosition(), HellSounds.GERYON_ILLUSION.value(), SoundSource.HOSTILE, 3.0f, 0.7f);
 			geryon.play(GeryonAnim.PHASE);
@@ -275,7 +275,7 @@ final class GeryonFight extends GuardianFight {
 		schedule(flash, () -> geryon.warn(BossEntity.Warning.WHITE));
 		schedule(hit, () -> {
 			geryon.warn(BossEntity.Warning.NONE);
-			say("Ha! Not yet.");
+			declare("Ha! Not yet.");
 			level.playSound(null, body.blockPosition(), HellSounds.GERYON_ILLUSION.value(), SoundSource.HOSTILE, 2.0f, 1.5f);
 		});
 		// the true sting, a beat later
@@ -523,7 +523,7 @@ final class GeryonFight extends GuardianFight {
 		shield(geryon, GeryonAnim.PHASE.ticks);
 		delayNextAttack(GeryonAnim.PHASE.ticks + 10);
 		lockedUntil = tick + GeryonAnim.PHASE.ticks;
-		say("Enough of courtesy! See my true colours!");
+		declare("Enough of courtesy! See my true colours!");
 		tip("Geryon is furious: venom drips where you stand (red circles), and his stings can be feints now: a purple glitter on his face means wait for the second flash.");
 		schedule(GeryonAnim.PHASE.at("roar"), () -> level.playSound(null, geryon.blockPosition(), HellSounds.GERYON_ROAR.value(), SoundSource.HOSTILE, 3.0f, 0.95f));
 	}

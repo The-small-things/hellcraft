@@ -59,12 +59,8 @@ public final class CerberusMesh {
 				PartPose.offsetAndRotation(19F, -26F, -56F, -0.2094F, -0.5236F, 0F));
 		PartDefinition p_neck2_left = p_neck_left.addOrReplaceChild("neck2_left", CubeListBuilder.create().texOffs(0, 230).mirror(false).addBox(-11F, -11F, -32F, 22F, 22F, 36F),
 				PartPose.offsetAndRotation(0F, 0F, -34F, 0.1396F, 0F, 0F));
-		PartDefinition p_head_left = p_neck2_left.addOrReplaceChild("head_left", CubeListBuilder.create().texOffs(0, 605).mirror(false).addBox(-14F, -14F, -28F, 28F, 6F, 6F).texOffs(184, 288).mirror(false).addBox(-14F, -14F, -26F, 28F, 24F, 30F).texOffs(336, 486).mirror(false).addBox(-9F, -6F, -44F, 18F, 14F, 20F),
+		PartDefinition p_head_left = p_neck2_left.addOrReplaceChild("head_left", CubeListBuilder.create().texOffs(184, 288).mirror(false).addBox(-14F, -14F, -26F, 28F, 24F, 30F).texOffs(336, 486).mirror(false).addBox(-9F, -6F, -44F, 18F, 14F, 20F),
 				PartPose.offsetAndRotation(0F, 0F, -32F, 0.2094F, 0F, 0F));
-		p_head_left.addOrReplaceChild("ear_left_l_r", CubeListBuilder.create().texOffs(208, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
-				PartPose.offsetAndRotation(10F, -12F, -4F, 0.3491F, 0F, 0.4887F));
-		p_head_left.addOrReplaceChild("ear_left_r_r", CubeListBuilder.create().texOffs(228, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
-				PartPose.offsetAndRotation(-10F, -12F, -4F, 0.3491F, 0F, -0.4887F));
 		PartDefinition p_jaw_left = p_head_left.addOrReplaceChild("jaw_left", CubeListBuilder.create().texOffs(272, 560).mirror(false).addBox(-7F, 8F, -28F, 14F, 8F, 18F).texOffs(68, 398).mirror(false).addBox(-8F, 0F, -34F, 16F, 8F, 36F),
 				PartPose.offset(0F, 8F, -8F));
 		p_jaw_left.addOrReplaceChild("beard_left_strand0_r", CubeListBuilder.create().texOffs(328, 590).mirror(false).addBox(-1.5F, -1.5F, -5F, 3F, 3F, 10F),
@@ -73,16 +69,24 @@ public final class CerberusMesh {
 				PartPose.offsetAndRotation(0F, 17.5F, -23F, -1.2925F, 0F, 0F));
 		p_jaw_left.addOrReplaceChild("beard_left_strand2_r", CubeListBuilder.create().texOffs(354, 590).mirror(false).addBox(-1.5F, -1.5F, -5F, 3F, 3F, 10F),
 				PartPose.offsetAndRotation(-4.4F, 18F, -25F, -1.3078F, -0.3805F, 0F));
+		PartDefinition p_face_brow_left = p_head_left.addOrReplaceChild("face_brow_left", CubeListBuilder.create().texOffs(0, 605).mirror(false).addBox(-14F, -3F, -3F, 28F, 6F, 6F),
+				PartPose.offset(0F, -11F, -25F));
+		PartDefinition p_face_ear_left_l = p_head_left.addOrReplaceChild("face_ear_left_l", CubeListBuilder.create(),
+				PartPose.offset(10F, -12F, -4F));
+		p_face_ear_left_l.addOrReplaceChild("ear_left_l_r", CubeListBuilder.create().texOffs(208, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.3491F, 0F, 0.4887F));
+		PartDefinition p_face_ear_left_r = p_head_left.addOrReplaceChild("face_ear_left_r", CubeListBuilder.create(),
+				PartPose.offset(-10F, -12F, -4F));
+		p_face_ear_left_r.addOrReplaceChild("ear_left_r_r", CubeListBuilder.create().texOffs(228, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.3491F, 0F, -0.4887F));
+		PartDefinition p_face_lid_head_left_r = p_head_left.addOrReplaceChild("face_lid_head_left_r", CubeListBuilder.create().texOffs(233, 317).mirror(false).addBox(14.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(-8.5F, -10F, -26F));
 		PartDefinition p_neck_mid = p_body.addOrReplaceChild("neck_mid", CubeListBuilder.create().texOffs(0, 166).mirror(false).addBox(-12F, -12F, -34F, 24F, 24F, 40F).texOffs(236, 444).mirror(false).addBox(-14F, -12F, -14F, 28F, 28F, 14F, new CubeDeformation(0.3F)),
 				PartPose.offsetAndRotation(0F, -28F, -60F, -0.3491F, 0F, 0F));
 		PartDefinition p_neck2_mid = p_neck_mid.addOrReplaceChild("neck2_mid", CubeListBuilder.create().texOffs(116, 230).mirror(false).addBox(-11F, -11F, -32F, 22F, 22F, 36F),
 				PartPose.offsetAndRotation(0F, 0F, -34F, 0.1396F, 0F, 0F));
-		PartDefinition p_head_mid = p_neck2_mid.addOrReplaceChild("head_mid", CubeListBuilder.create().texOffs(68, 605).mirror(false).addBox(-14F, -14F, -28F, 28F, 6F, 6F).texOffs(300, 288).mirror(false).addBox(-14F, -14F, -26F, 28F, 24F, 30F).texOffs(412, 486).mirror(false).addBox(-9F, -6F, -44F, 18F, 14F, 20F),
+		PartDefinition p_head_mid = p_neck2_mid.addOrReplaceChild("head_mid", CubeListBuilder.create().texOffs(300, 288).mirror(false).addBox(-14F, -14F, -26F, 28F, 24F, 30F).texOffs(412, 486).mirror(false).addBox(-9F, -6F, -44F, 18F, 14F, 20F),
 				PartPose.offsetAndRotation(0F, 0F, -32F, 0.2094F, 0F, 0F));
-		p_head_mid.addOrReplaceChild("ear_mid_l_r", CubeListBuilder.create().texOffs(248, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
-				PartPose.offsetAndRotation(10F, -12F, -4F, 0.3491F, 0F, 0.4887F));
-		p_head_mid.addOrReplaceChild("ear_mid_r_r", CubeListBuilder.create().texOffs(268, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
-				PartPose.offsetAndRotation(-10F, -12F, -4F, 0.3491F, 0F, -0.4887F));
 		PartDefinition p_jaw_mid = p_head_mid.addOrReplaceChild("jaw_mid", CubeListBuilder.create().texOffs(336, 560).mirror(false).addBox(-7F, 8F, -28F, 14F, 8F, 18F).texOffs(172, 398).mirror(false).addBox(-8F, 0F, -34F, 16F, 8F, 36F),
 				PartPose.offset(0F, 8F, -8F));
 		p_jaw_mid.addOrReplaceChild("beard_mid_strand0_r", CubeListBuilder.create().texOffs(380, 590).mirror(false).addBox(-1.5F, -1.5F, -5F, 3F, 3F, 10F),
@@ -91,16 +95,26 @@ public final class CerberusMesh {
 				PartPose.offsetAndRotation(0F, 17.5F, -23F, -1.2925F, 0F, 0F));
 		p_jaw_mid.addOrReplaceChild("beard_mid_strand2_r", CubeListBuilder.create().texOffs(406, 590).mirror(false).addBox(-1.5F, -1.5F, -5F, 3F, 3F, 10F),
 				PartPose.offsetAndRotation(-4.4F, 18F, -25F, -1.3078F, -0.3805F, 0F));
+		PartDefinition p_face_brow_mid = p_head_mid.addOrReplaceChild("face_brow_mid", CubeListBuilder.create().texOffs(68, 605).mirror(false).addBox(-14F, -3F, -3F, 28F, 6F, 6F),
+				PartPose.offset(0F, -11F, -25F));
+		PartDefinition p_face_ear_mid_l = p_head_mid.addOrReplaceChild("face_ear_mid_l", CubeListBuilder.create(),
+				PartPose.offset(10F, -12F, -4F));
+		p_face_ear_mid_l.addOrReplaceChild("ear_mid_l_r", CubeListBuilder.create().texOffs(248, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.3491F, 0F, 0.4887F));
+		PartDefinition p_face_ear_mid_r = p_head_mid.addOrReplaceChild("face_ear_mid_r", CubeListBuilder.create(),
+				PartPose.offset(-10F, -12F, -4F));
+		p_face_ear_mid_r.addOrReplaceChild("ear_mid_r_r", CubeListBuilder.create().texOffs(268, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.3491F, 0F, -0.4887F));
+		PartDefinition p_face_lid_head_mid_l = p_head_mid.addOrReplaceChild("face_lid_head_mid_l", CubeListBuilder.create().texOffs(332, 317).mirror(false).addBox(-2.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(-8.5F, -10F, -26F));
+		PartDefinition p_face_lid_head_mid_r = p_head_mid.addOrReplaceChild("face_lid_head_mid_r", CubeListBuilder.create().texOffs(349, 317).mirror(false).addBox(-2.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(8.5F, -10F, -26F));
 		PartDefinition p_neck_right = p_body.addOrReplaceChild("neck_right", CubeListBuilder.create().texOffs(128, 166).mirror(false).addBox(-12F, -12F, -34F, 24F, 24F, 40F).texOffs(320, 444).mirror(false).addBox(-14F, -12F, -14F, 28F, 28F, 14F, new CubeDeformation(0.3F)),
 				PartPose.offsetAndRotation(-19F, -26F, -56F, -0.5934F, 0.5585F, 0F));
 		PartDefinition p_neck2_right = p_neck_right.addOrReplaceChild("neck2_right", CubeListBuilder.create().texOffs(232, 230).mirror(false).addBox(-11F, -11F, -32F, 22F, 22F, 36F),
 				PartPose.offsetAndRotation(0F, 0F, -34F, 0.1396F, 0F, 0F));
-		PartDefinition p_head_right = p_neck2_right.addOrReplaceChild("head_right", CubeListBuilder.create().texOffs(136, 605).mirror(false).addBox(-14F, -14F, -28F, 28F, 6F, 6F).texOffs(0, 344).mirror(false).addBox(-14F, -14F, -26F, 28F, 24F, 30F).texOffs(0, 526).mirror(false).addBox(-9F, -6F, -44F, 18F, 14F, 20F),
+		PartDefinition p_head_right = p_neck2_right.addOrReplaceChild("head_right", CubeListBuilder.create().texOffs(0, 344).mirror(false).addBox(-14F, -14F, -26F, 28F, 24F, 30F).texOffs(0, 526).mirror(false).addBox(-9F, -6F, -44F, 18F, 14F, 20F),
 				PartPose.offsetAndRotation(0F, 0F, -32F, 0.2094F, 0F, 0F));
-		p_head_right.addOrReplaceChild("ear_right_l_r", CubeListBuilder.create().texOffs(288, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
-				PartPose.offsetAndRotation(10F, -12F, -4F, 0.3491F, 0F, 0.4887F));
-		p_head_right.addOrReplaceChild("ear_right_r_r", CubeListBuilder.create().texOffs(308, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
-				PartPose.offsetAndRotation(-10F, -12F, -4F, 0.3491F, 0F, -0.4887F));
 		PartDefinition p_jaw_right = p_head_right.addOrReplaceChild("jaw_right", CubeListBuilder.create().texOffs(400, 560).mirror(false).addBox(-7F, 8F, -28F, 14F, 8F, 18F).texOffs(276, 398).mirror(false).addBox(-8F, 0F, -34F, 16F, 8F, 36F),
 				PartPose.offset(0F, 8F, -8F));
 		p_jaw_right.addOrReplaceChild("beard_right_strand0_r", CubeListBuilder.create().texOffs(432, 590).mirror(false).addBox(-1.5F, -1.5F, -5F, 3F, 3F, 10F),
@@ -109,6 +123,18 @@ public final class CerberusMesh {
 				PartPose.offsetAndRotation(0F, 17.5F, -23F, -1.2925F, 0F, 0F));
 		p_jaw_right.addOrReplaceChild("beard_right_strand2_r", CubeListBuilder.create().texOffs(458, 590).mirror(false).addBox(-1.5F, -1.5F, -5F, 3F, 3F, 10F),
 				PartPose.offsetAndRotation(-4.4F, 18F, -25F, -1.3078F, -0.3805F, 0F));
+		PartDefinition p_face_brow_right = p_head_right.addOrReplaceChild("face_brow_right", CubeListBuilder.create().texOffs(136, 605).mirror(false).addBox(-14F, -3F, -3F, 28F, 6F, 6F),
+				PartPose.offset(0F, -11F, -25F));
+		PartDefinition p_face_ear_right_l = p_head_right.addOrReplaceChild("face_ear_right_l", CubeListBuilder.create(),
+				PartPose.offset(10F, -12F, -4F));
+		p_face_ear_right_l.addOrReplaceChild("ear_right_l_r", CubeListBuilder.create().texOffs(288, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.3491F, 0F, 0.4887F));
+		PartDefinition p_face_ear_right_r = p_head_right.addOrReplaceChild("face_ear_right_r", CubeListBuilder.create(),
+				PartPose.offset(-10F, -12F, -4F));
+		p_face_ear_right_r.addOrReplaceChild("ear_right_r_r", CubeListBuilder.create().texOffs(308, 590).mirror(false).addBox(-3F, -10F, -2F, 6F, 10F, 4F),
+				PartPose.offsetAndRotation(0F, 0F, 0F, 0.3491F, 0F, -0.4887F));
+		PartDefinition p_face_lid_head_right_l = p_head_right.addOrReplaceChild("face_lid_head_right_l", CubeListBuilder.create().texOffs(49, 373).mirror(false).addBox(14.5F, 0F, 0.6F, 5F, 4F, 1F),
+				PartPose.offset(-8.5F, -10F, -26F));
 		PartDefinition p_tail_1 = p_body.addOrReplaceChild("tail_1", CubeListBuilder.create().texOffs(404, 444).mirror(false).addBox(-8F, -8F, -2F, 16F, 16F, 26F),
 				PartPose.offsetAndRotation(0F, -20F, 52F, -0.4189F, 0F, 0F));
 		PartDefinition p_tail_2 = p_tail_1.addOrReplaceChild("tail_2", CubeListBuilder.create().texOffs(108, 486).mirror(false).addBox(-7F, -7F, -2F, 14F, 14F, 26F),

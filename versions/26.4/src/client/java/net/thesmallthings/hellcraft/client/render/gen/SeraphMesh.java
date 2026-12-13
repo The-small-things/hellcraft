@@ -53,7 +53,7 @@ public final class SeraphMesh {
 				PartPose.offsetAndRotation(0F, -20.4F, -8.8F, 0.0888F, 0F, 3.1416F));
 		PartDefinition p_chest = p_body.addOrReplaceChild("chest", CubeListBuilder.create().texOffs(748, 56).mirror(false).addBox(-9F, -14F, 5.2F, 18F, 12F, 2F).texOffs(816, 0).mirror(false).addBox(-9F, -13F, -6F, 18F, 10F, 12F).texOffs(408, 78).mirror(false).addBox(-4F, -17.2F, -4.2F, 8F, 2F, 8F).texOffs(636, 56).mirror(false).addBox(-8F, -1.2F, -5.8F, 16F, 2F, 12F).texOffs(692, 56).mirror(false).addBox(-7.6F, -3.2F, -6F, 16F, 2F, 12F).texOffs(916, 78).mirror(false).addBox(0.6F, -12F, -7F, 8F, 4F, 2F).texOffs(224, 78).mirror(false).addBox(-3F, -21F, -3F, 6F, 6F, 6F).texOffs(936, 78).mirror(false).addBox(-8.6F, -12F, -7F, 8F, 4F, 2F).texOffs(572, 56).mirror(false).addBox(-11F, -16F, -5F, 22F, 4F, 10F).texOffs(280, 56).mirror(false).addBox(-7F, -5F, -5.2F, 14F, 8F, 10F),
 				PartPose.offset(0F, -24F, 0F));
-		PartDefinition p_head = p_chest.addOrReplaceChild("head", CubeListBuilder.create().texOffs(132, 92).mirror(false).addBox(-5F, -10.8F, -5.3F, 10F, 2F, 2F).texOffs(156, 92).mirror(false).addBox(-2F, -2F, -5.4F, 4F, 2F, 2F).texOffs(104, 92).mirror(false).addBox(-6.2F, -12.6F, -5.9F, 12F, 2F, 2F).texOffs(80, 56).mirror(false).addBox(-5F, -13F, -4.8F, 10F, 10F, 10F).texOffs(996, 56).mirror(false).addBox(-4.6F, -13F, 4.4F, 10F, 12F, 2F).texOffs(396, 56).mirror(false).addBox(-6.4F, -15.2F, -5.4F, 12F, 4F, 12F).texOffs(168, 78).mirror(false).addBox(-4F, -4.4F, -5F, 8F, 4F, 8F),
+		PartDefinition p_head = p_chest.addOrReplaceChild("head", CubeListBuilder.create().texOffs(104, 92).mirror(false).addBox(-6.2F, -12.6F, -5.9F, 12F, 2F, 2F).texOffs(80, 56).mirror(false).addBox(-5F, -13F, -4.8F, 10F, 10F, 10F).texOffs(996, 56).mirror(false).addBox(-4.6F, -13F, 4.4F, 10F, 12F, 2F).texOffs(396, 56).mirror(false).addBox(-6.4F, -15.2F, -5.4F, 12F, 4F, 12F).texOffs(168, 78).mirror(false).addBox(-4F, -4.4F, -5F, 8F, 4F, 8F),
 				PartPose.offset(0F, -20F, 0F));
 		p_head.addOrReplaceChild("hair_nape_r", CubeListBuilder.create().texOffs(360, 56).mirror(false).addBox(-2F, -16F, -1F, 4F, 16F, 2F),
 				PartPose.offsetAndRotation(0F, -13.2F, 5.2F, -0.1185F, 0F, 3.1416F));
@@ -121,6 +121,14 @@ public final class SeraphMesh {
 				PartPose.offsetAndRotation(-2.8093F, 14.1233F, 1F, 0F, 0F, -2.2895F));
 		p_halo.addOrReplaceChild("halo_flame7_r", CubeListBuilder.create().texOffs(24, 92).mirror(false).addBox(-1F, -4F, -1F, 2F, 4F, 2F),
 				PartPose.offsetAndRotation(-11.9732F, 8.0002F, 1F, 0F, 0F, -1.5041F));
+		PartDefinition p_face_brow = p_head.addOrReplaceChild("face_brow", CubeListBuilder.create().texOffs(132, 92).mirror(false).addBox(-5F, -1F, -1F, 10F, 2F, 2F),
+				PartPose.offset(0F, -9.8F, -4.3F));
+		PartDefinition p_face_jaw = p_head.addOrReplaceChild("face_jaw", CubeListBuilder.create().texOffs(156, 92).mirror(false).addBox(-2F, 0F, -2F, 4F, 2F, 2F),
+				PartPose.offset(0F, -2F, -3.4F));
+		PartDefinition p_face_lid_r = p_head.addOrReplaceChild("face_lid_r", CubeListBuilder.create().texOffs(88, 65).mirror(false).addBox(-3F, 0F, 0.6F, 6F, 4F, 1F),
+				PartPose.offset(3F, -10F, -4.8F));
+		PartDefinition p_face_lid_l = p_head.addOrReplaceChild("face_lid_l", CubeListBuilder.create().texOffs(94, 65).mirror(false).addBox(-3F, 0F, 0.6F, 6F, 4F, 1F),
+				PartPose.offset(-3F, -10F, -4.8F));
 		PartDefinition p_right_arm = p_chest.addOrReplaceChild("right_arm", CubeListBuilder.create(),
 				PartPose.offset(-14F, -18F, 0F));
 		p_right_arm.addOrReplaceChild("right_pauldron0_r", CubeListBuilder.create().texOffs(860, 56).mirror(false).addBox(-4.4F, -0.8F, -5.2F, 8F, 4F, 10F),

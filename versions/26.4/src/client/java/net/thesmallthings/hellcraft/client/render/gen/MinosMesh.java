@@ -201,10 +201,6 @@ public final class MinosMesh {
 				PartPose.offsetAndRotation(0F, 6F, -7F, 0.4887F, 0F, -0.1745F));
 		PartDefinition p_head = p_torso.addOrReplaceChild("head", CubeListBuilder.create().texOffs(466, 874).mirror(false).addBox(6.5F, -23F, -33F, 6F, 4F, 4F).texOffs(486, 874).mirror(false).addBox(-12.5F, -23F, -33F, 6F, 4F, 4F).texOffs(74, 693).mirror(false).addBox(-15F, -44F, -32F, 30F, 6F, 28F, new CubeDeformation(1F)).texOffs(0, 886).mirror(false).addBox(-1F, -57F, -34F, 2F, 3F, 2F).texOffs(8, 886).mirror(false).addBox(-9F, -53F, -34F, 2F, 3F, 2F).texOffs(16, 886).mirror(false).addBox(7F, -53F, -34F, 2F, 3F, 2F).texOffs(24, 886).mirror(false).addBox(-16F, -53F, -25F, 2F, 3F, 2F).texOffs(32, 886).mirror(false).addBox(14F, -53F, -25F, 2F, 3F, 2F).texOffs(40, 886).mirror(false).addBox(-16F, -53F, -11F, 2F, 3F, 2F).texOffs(48, 886).mirror(false).addBox(14F, -53F, -11F, 2F, 3F, 2F).texOffs(56, 886).mirror(false).addBox(-1F, -53F, -4F, 2F, 3F, 2F).texOffs(260, 859).mirror(false).addBox(-2F, -54F, -35F, 4F, 10F, 4F).texOffs(228, 874).mirror(false).addBox(-10F, -50F, -35F, 4F, 6F, 4F).texOffs(244, 874).mirror(false).addBox(6F, -50F, -35F, 4F, 6F, 4F).texOffs(260, 874).mirror(false).addBox(-17F, -50F, -26F, 4F, 6F, 4F).texOffs(276, 874).mirror(false).addBox(13F, -50F, -26F, 4F, 6F, 4F).texOffs(292, 874).mirror(false).addBox(-17F, -50F, -12F, 4F, 6F, 4F).texOffs(308, 874).mirror(false).addBox(13F, -50F, -12F, 4F, 6F, 4F).texOffs(324, 874).mirror(false).addBox(-2F, -50F, -5F, 4F, 6F, 4F).texOffs(0, 693).mirror(false).addBox(-15F, -40F, -7F, 30F, 28F, 7F, new CubeDeformation(0.4F)).texOffs(434, 874).mirror(false).addBox(-6F, -15.5F, -35.5F, 12F, 4F, 4F).texOffs(204, 874).mirror(false).addBox(-3F, -19F, -36.5F, 6F, 4F, 6F).texOffs(102, 302).mirror(false).addBox(-14F, -40F, -31F, 28F, 24F, 26F),
 				PartPose.offset(0F, -32F, -8F));
-		p_head.addOrReplaceChild("brow_l_r", CubeListBuilder.create().texOffs(362, 874).mirror(false).addBox(-0.5F, -2F, -2F, 14F, 4F, 4F),
-				PartPose.offsetAndRotation(1F, -29.5F, -32F, 0F, 0F, -0.1571F));
-		p_head.addOrReplaceChild("brow_r_r", CubeListBuilder.create().texOffs(398, 874).mirror(false).addBox(-13.5F, -2F, -2F, 14F, 4F, 4F),
-				PartPose.offsetAndRotation(-1F, -29.5F, -32F, 0F, 0F, 0.1571F));
 		p_head.addOrReplaceChild("ear_l_r", CubeListBuilder.create().texOffs(428, 840).mirror(false).addBox(-0.5F, -5F, -3F, 2F, 10F, 6F),
 				PartPose.offsetAndRotation(14F, -27F, -18F, 0F, -0.3142F, 0F));
 		p_head.addOrReplaceChild("ear_r_r", CubeListBuilder.create().texOffs(444, 840).mirror(false).addBox(-1.5F, -5F, -3F, 2F, 10F, 6F),
@@ -257,6 +253,18 @@ public final class MinosMesh {
 				PartPose.offsetAndRotation(4.5F, 20F, -0.3F, -1.4528F, 1.8925F, 0F));
 		p_beard_tip.addOrReplaceChild("beard_fork_r_r", CubeListBuilder.create().texOffs(156, 816).mirror(false).addBox(-3F, -2F, -9F, 6F, 4F, 18F),
 				PartPose.offsetAndRotation(-4.5F, 20F, -0.3F, -1.4528F, -1.8925F, 0F));
+		PartDefinition p_face_brow_l = p_head.addOrReplaceChild("face_brow_l", CubeListBuilder.create(),
+				PartPose.offset(7.5F, -29.5F, -32F));
+		p_face_brow_l.addOrReplaceChild("brow_l_r", CubeListBuilder.create().texOffs(362, 874).mirror(false).addBox(-0.5F, -2F, -2F, 14F, 4F, 4F),
+				PartPose.offsetAndRotation(-6.5F, 0F, 0F, 0F, 0F, -0.1571F));
+		PartDefinition p_face_brow_r = p_head.addOrReplaceChild("face_brow_r", CubeListBuilder.create(),
+				PartPose.offset(-7.5F, -29.5F, -32F));
+		p_face_brow_r.addOrReplaceChild("brow_r_r", CubeListBuilder.create().texOffs(398, 874).mirror(false).addBox(-13.5F, -2F, -2F, 14F, 4F, 4F),
+				PartPose.offsetAndRotation(6.5F, 0F, 0F, 0F, 0F, 0.1571F));
+		PartDefinition p_face_lid_l = p_head.addOrReplaceChild("face_lid_l", CubeListBuilder.create().texOffs(132, 336).mirror(false).addBox(-3F, 0F, 0.6F, 6F, 4F, 1F),
+				PartPose.offset(-6F, -27F, -31F));
+		PartDefinition p_face_lid_r = p_head.addOrReplaceChild("face_lid_r", CubeListBuilder.create().texOffs(144, 336).mirror(false).addBox(-3F, 0F, 0.6F, 6F, 4F, 1F),
+				PartPose.offset(6F, -27F, -31F));
 		PartDefinition p_mantle = p_torso.addOrReplaceChild("mantle", CubeListBuilder.create().texOffs(0, 79).mirror(false).addBox(-27F, 0F, -1F, 54F, 54F, 6F),
 				PartPose.offsetAndRotation(0F, -36F, 11F, -0.1047F, 0F, 0F));
 		PartDefinition p_mantle_hem = p_mantle.addOrReplaceChild("mantle_hem", CubeListBuilder.create().texOffs(202, 538).mirror(false).addBox(-29F, -2F, -3F, 58F, 34F, 6F).texOffs(0, 728).mirror(false).addBox(-27F, 0F, -4.5F, 54F, 30F, 2F),

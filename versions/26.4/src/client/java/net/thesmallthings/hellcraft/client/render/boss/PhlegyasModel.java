@@ -32,5 +32,7 @@ public class PhlegyasModel extends EntityModel<PhlegyasRenderState> {
 		for (PhlegyasAnim anim : PhlegyasAnim.values()) {
 			animations[anim.ordinal()].apply(state.states[anim.ordinal()], state.ageInTicks, state.speeds[anim.ordinal()]);
 		}
+		// struck: a flinch over whatever it is doing
+		Flinch.apply(animations[PhlegyasAnim.HURT.ordinal()], state.flinch);
 	}
 }

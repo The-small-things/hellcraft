@@ -456,7 +456,7 @@ final class SeraphFight extends GuardianFight {
 		delayNextAttack(SeraphAnim.PHASE.ticks + 10);
 		lockedUntil = tick + SeraphAnim.PHASE.ticks;
 		nextTurn = tick + SeraphAnim.PHASE.ticks + 60;
-		say("You have climbed far. Now see the heavens turn.");
+		declare("You have climbed far. Now see the heavens turn.");
 		schedule(SeraphAnim.PHASE.at("flare"), () -> {
 			level.playSound(null, seraph.blockPosition(), HellSounds.SERAPH_UNVEIL.value(), SoundSource.HOSTILE, 3.0f, 1.1f);
 			BossFx.send(level, ParticleTypes.END_ROD, seraph.getX(), seraph.getY() + 4, seraph.getZ(), 200, 4, 3, 4, 0.1);

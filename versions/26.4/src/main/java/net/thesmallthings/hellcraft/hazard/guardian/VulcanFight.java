@@ -562,7 +562,7 @@ final class VulcanFight extends GuardianFight {
 		delayNextAttack(VulcanAnim.PHASE.ticks + 10);
 		lockedUntil = tick + VulcanAnim.PHASE.ticks;
 		nextSeams = tick + VulcanAnim.PHASE.ticks + 60;
-		say("ENOUGH! The forge itself will burn you!");
+		declare("ENOUGH! The forge itself will burn you!");
 		schedule(VulcanAnim.PHASE.at("plunge"), () -> {
 			level.playSound(null, vulcan.blockPosition(), HellSounds.VULCAN_SLAM.value(), SoundSource.HOSTILE, 3.0f, 0.82f);
 			BossFx.send(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MAGMA_BLOCK.defaultBlockState()), vulcan.getX(), vulcan.getY() + 0.3,
