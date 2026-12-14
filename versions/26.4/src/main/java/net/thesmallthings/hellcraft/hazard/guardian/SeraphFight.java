@@ -13,6 +13,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.blood.HellState;
+import net.thesmallthings.hellcraft.blood.Hearts;
+import net.thesmallthings.hellcraft.blood.Judgement;
 import net.thesmallthings.hellcraft.blood.Relics;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
@@ -22,7 +26,9 @@ import net.thesmallthings.hellcraft.entity.boss.SeraphEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.SeraphAnim;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.Danger;
+import net.thesmallthings.hellcraft.hazard.StyleMeter;
 import net.thesmallthings.hellcraft.net.Dialogue;
+import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Journey;
 import net.thesmallthings.hellcraft.world.Heaven;
@@ -487,6 +493,53 @@ final class SeraphFight extends GuardianFight {
 		Journey.award(player, "journey/seraph");
 		Dialogue.notice(player, Component.literal("The Seraph gave you a Halo. The column of light from the Primum Mobile now lifts you "
 				+ "to the Empyrean and the Celestial Rose.").withStyle(ChatFormatting.GOLD));
+	}
+
+	/**
+	 * The Seraph's wings (3.7: no longer Saturn's gift): one pair each time it falls, to the fighter with the best style
+	 * rank, if that is at least {@code seraphWingsRank} (S), and never twice to the same soul. The rest are told why not.
+	 */
+	@Override
+	protected void onVictors(List<ServerPlayer> fighters) {
+		Judgement.Grade least = Relics.wingsRank();
+		List<Relics.Contender> contenders = new ArrayList<>();
+		for (ServerPlayer p : fighters) {
+			StyleMeter style = styleOf(p);
+			contenders.add(new Relics.Contender(p.getGameProfile().name(), Hearts.soul(p).seraphWings,
+					style == null ? Judgement.Grade.D : style.grade(), style == null ? 0.0f : style.average()));
+		}
+		int pick = Relics.wingsTo(contenders, least);
+		ServerPlayer winner = pick < 0 ? null : fighters.get(pick);
+		if (winner != null) {
+			HellState.Soul soul = Hearts.soul(winner);
+			soul.seraphWings = true;
+			HellState.get(level.getServer()).setDirty();
+			Relics.give(winner, Relics.Relic.SERAPH_WINGS);
+			Journey.award(winner, "journey/seraph_wings");
+			Dialogue.notice(winner, Component.literal("The Seraph gave you its wings for the best fight against it ("
+					+ contenders.get(pick).grade().title + "): elytra that never break, with a rush of wind when you sneak while gliding.")
+					.withStyle(ChatFormatting.AQUA));
+			News.announce(level.getServer(), Component.literal(winner.getGameProfile().name() + " was given Seraph Wings.")
+					.withStyle(ChatFormatting.AQUA));
+			HellcraftMod.LOGGER.info("Seraph Wings given to {}", winner.getGameProfile().name());
+		}
+		for (int i = 0; i < fighters.size(); i++) {
+			if (i == pick) {
+				continue;
+			}
+			Relics.Contender c = contenders.get(i);
+			String why;
+			if (c.hasWings()) {
+				why = "The Seraph has given you its wings before: it gives each soul one pair.";
+			} else if (!c.grade().atLeast(least)) {
+				why = "No wings this time: the Seraph gives one pair, to the best fighter ranked " + least.name() + " or better. You were "
+						+ c.grade().name() + ". Parry, dodge and don't get hit to rank higher.";
+			} else {
+				why = "No wings this time: the Seraph gave its one pair to " + winner.getGameProfile().name()
+						+ ", who ranked higher. Fight it again when it wakes.";
+			}
+			Dialogue.notice(fighters.get(i), Component.literal(why).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	private static void stop(Mob body) {

@@ -743,7 +743,7 @@ In each sphere you arrive on a small isle under a canopy, cross a bridge to its 
 | IX. The Primum Mobile | prismarine, a crystal arena | face **the Seraph** |
 | The Empyrean | the Celestial Rose | ring Beatrice's bell |
 
-The lights only show for players still doing the trial; walk into one to take it. Each trial passed heals you and gives 3 levels and a Blood Fragment. **Saturn's** gives **Seraph Wings** (white-feathered elytra that never wear out; sneak while gliding for a rush of wind every 10 s; a pale-blue line over the food bar shows the wings filling back up after a rush and flashes when they're ready, 3.7).
+The lights only show for players still doing the trial; walk into one to take it. Each trial passed heals you and gives 3 levels and a Blood Fragment. (Saturn's gave Seraph Wings before 3.7; now only the Seraph does, below.)
 
 **The Seraph.** On the Primum Mobile's crystal floor the Seraph comes down out of the light (a short cutscene): a burning angel with six wings, two veiling its face, two its feet and two to fly. It is your last examiner, on a real, animated body, in the danger language:
 - **The Wing-blow** (white flash): its great wings sweep forward. Block them as they land and it sinks, reeling.
@@ -756,6 +756,8 @@ The lights only show for players still doing the trial; walk into one to take it
 - **Below a third the last question is the parry:** its wings strike in threes, and only a parry opens it; other blows barely mark it until one does.
 
 It doesn't die: beaten, it bows and rises into the light. Everyone who fought it gets a **Halo** (a gold circlet worn as a helmet: Regeneration while you are nearly at full health) and the guardian spoils, and the column to the Empyrean opens for them. It returns after 30 minutes for anyone else.
+
+**Seraph Wings (since 3.7, rare).** Each time the Seraph falls it gives **one** pair of wings, to the fighter with the best style rank, and only if that rank is **S or better** (`seraphWingsRank`). Ties go to the higher average style. Each soul is given them once; after that the Seraph passes them to the next best. Everyone else is told why they didn't get them. The wings are white-feathered elytra that never wear out: sneak while gliding for a rush of wind every 10 s (a pale-blue line over the food bar shows the wings filling back up). **No rush while you're in combat with another player** (`seraphWingsRushInCombat`, off): they still glide, but they're no free escape from a fight. Like anything else, they can be lost or taken when you die. Advancement: *Six Wings*. `/hellcraft wings test` checks who gets them.
 
 **The Celestial Rose.** The Empyrean's great island holds a bowl of white tiers, bands of grass and petals and rods of light, with Beatrice's bell in the middle. Ring it for **Beatrice's Rose** (once each): right-click the rose to be fully healed and cleansed, once an hour.
 

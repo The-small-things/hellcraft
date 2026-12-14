@@ -1,0 +1,25 @@
+{
+  "parent": "hellcraft:journey/seraph",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "hellcraft:seraph_wings"
+    },
+    "title": {
+      "text": "Six Wings"
+    },
+    "description": {
+      "text": "Fight the Seraph best of all, ranked S or better, and be given its wings"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -159,6 +159,8 @@ def main():
       icon("minecraft:glowstone"), at_biomes(*["hellcraft:paradiso_" + s for s in spheres]), frame="goal")
     w("seraph", "paradiso", "The Seraph Falls", "Face the Seraph in the Primum Mobile and win",
       icon("hellcraft:halo"), deed(), frame="challenge")
+    w("seraph_wings", "seraph", "Six Wings", "Fight the Seraph best of all, ranked S or better, and be given its wings",
+      icon("hellcraft:seraph_wings"), deed(), frame="challenge")
     w("empyrean", "paradiso", "The Love That Moves the Sun", "Reach the Empyrean, above the ninth sphere",
       icon("minecraft:end_rod"), at_biomes("hellcraft:paradiso_empyrean"))
     w("beatrice", "empyrean", "Beatrice", "Ring the bell at the Celestial Rose",

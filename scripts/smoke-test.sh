@@ -518,6 +518,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   chatter=$(rcon "hellcraft chatter test")
   echo "$chatter"
   echo "$chatter" | grep -q "Boss chatter OK" || { echo "The boss chatter test failed"; exit 1; }
+  # Seraph Wings: one pair per Seraph kill, to the best fighter ranked S or better, once per soul
+  wings=$(rcon "hellcraft wings test")
+  echo "$wings"
+  echo "$wings" | grep -q "Wings test OK" || { echo "The Seraph Wings test failed"; exit 1; }
   # Minos's judgement: made-up souls are judged by what they've done (the enchanter is a Heretic, six turns of the tail)
   judge=$(rcon "hellcraft judge test")
   echo "$judge"

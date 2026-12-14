@@ -59,6 +59,18 @@ public final class Judgement {
 			return grade;
 		}
 
+		/** A rank by its letter or its title ("S" or "savage"), or the fallback. */
+		public static Grade named(String name, Grade fallback) {
+			if (name != null) {
+				for (Grade g : values()) {
+					if (g.name().equalsIgnoreCase(name.trim()) || g.title.equalsIgnoreCase(name.trim())) {
+						return g;
+					}
+				}
+			}
+			return fallback;
+		}
+
 		/** The rank above, or this one at the top. */
 		public Grade next() {
 			return this == top() ? this : values()[ordinal() + 1];

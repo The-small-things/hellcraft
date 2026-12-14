@@ -523,6 +523,8 @@ public final class HellCommands {
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), Fairness.selfTest()))))
 				.then(Commands.literal("dialogue")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), Dialogue.selfTest(ctx.getSource().getPlayer())))))
+				.then(Commands.literal("wings")
+						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.blood.Relics.wingsTest()))))
 				.then(Commands.literal("chatter")
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.hazard.BossChatter.selfTest()))))
 				.then(Commands.literal("ferry")

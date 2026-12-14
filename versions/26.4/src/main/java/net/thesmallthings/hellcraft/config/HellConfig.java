@@ -157,6 +157,13 @@ public class HellConfig {
 	public int guardianRepeatHearts = 1;
 	/** Minutes before a guardian you have slain gives you spoils again (in between it only bleeds a few fragments). */
 	public int guardianSpoilsCooldownMinutes = 180;
+	/**
+	 * Seraph Wings: the Seraph gives one pair each time it falls, to the fighter with the best style rank, and only for
+	 * this rank or better (D, C, B, A, S, SS, SSS, HELLISH). Each soul gets them once.
+	 */
+	public String seraphWingsRank = "S";
+	/** Whether the Seraph Wings' rush of wind works while its wearer is in combat with another player. */
+	public boolean seraphWingsRushInCombat = false;
 	/** Minutes before the Wither, the Warden or the Ender Dragon gives the same player Blood Hearts again. */
 	public int bossSpoilsCooldownMinutes = 180;
 	/** Minutes before a victory over Lucifer earns the same player spoils again (the first victory always does). */
@@ -550,6 +557,7 @@ public class HellConfig {
 		contractMaxHearts = Math.max(1, contractMaxHearts);
 		malebrancheHuntMinutes = Math.max(5, malebrancheHuntMinutes);
 		combatTagSeconds = Math.max(0, combatTagSeconds);
+		seraphWingsRank = net.thesmallthings.hellcraft.blood.Judgement.Grade.named(seraphWingsRank, net.thesmallthings.hellcraft.blood.Judgement.Grade.S).name();
 		mudSeconds = Math.max(1, mudSeconds);
 		hoarderGold = Math.max(1, hoarderGold);
 		hoarderGoldPerExtra = Math.max(1, hoarderGoldPerExtra);

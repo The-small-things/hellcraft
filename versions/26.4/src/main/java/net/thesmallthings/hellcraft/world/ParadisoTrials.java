@@ -15,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.thesmallthings.hellcraft.blood.BloodItems;
 import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.blood.Relics;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
 import net.thesmallthings.hellcraft.sound.HellSounds;
@@ -36,7 +35,8 @@ import java.util.UUID;
  * opens that sphere's column of light. Most are lights to gather, which only you can see until you take them (the Moon,
  * the Sun, the Fixed Stars; Mercury's against the clock; Venus's circling; Jupiter's in order; Saturn's one at the top
  * of Jacob's Ladder). Mars's is a bout with the Angelic Guard; the Primum Mobile's is the Seraph. Each gives a blessing
- * (healed, three levels, a Blood Fragment); Saturn's gives Seraph Wings.
+ * (healed, three levels, a Blood Fragment). (Saturn's gave Seraph Wings before 3.7; now only the Seraph gives them, see
+ * SeraphFight.onVictors.)
  */
 public final class ParadisoTrials {
 	private ParadisoTrials() {
@@ -238,7 +238,7 @@ public final class ParadisoTrials {
 
 	// -------------------------------------------------------------------------------------------- passing
 
-	/** Passes a sphere's trial for a player: its column opens, and a blessing (Saturn's: Seraph Wings). */
+	/** Passes a sphere's trial for a player: its column opens, and a blessing. */
 	public static void pass(ServerPlayer player, Sphere s) {
 		HellState.Soul soul = Hearts.soul(player);
 		if (Paradiso.passed(soul, s)) {
@@ -260,10 +260,10 @@ public final class ParadisoTrials {
 		Sphere next = s.last() ? null : ParadisoGeometry.SPHERES[s.ordinal() + 1];
 		Dialogue.headline(player, "Trial passed: " + s.title, ChatFormatting.GOLD, "Healed, 3 levels and a Blood Fragment."
 				+ (next == null ? "" : " The column of light now lifts you to " + next.title + "."));
-		if (s == Sphere.SATURN) {
-			Relics.give(player, Relics.Relic.SERAPH_WINGS);
-			Dialogue.notice(player, Component.literal("At the top of the ladder you were given Seraph Wings (an elytra that never "
-					+ "breaks).").withStyle(ChatFormatting.AQUA));
+		if (s == Sphere.SATURN && !soul.seraphWings) {
+			Dialogue.notice(player, Component.literal("At the top of the ladder a white feather drifts past and is gone. Seraph Wings "
+					+ "are the Seraph's to give, in the Primum Mobile: one pair each time it falls, to whoever fights it best (rank S or better).")
+					.withStyle(ChatFormatting.AQUA));
 		}
 	}
 
