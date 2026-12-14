@@ -230,7 +230,7 @@ public final class ParadisoTrials {
 		MARS_FIGHTERS.clear();
 	}
 
-	/** For /hellcraft paradiso test and the client test: is Mars's bout running, and how many of its angels are alive? */
+	/** For /hellcraft debug test paradiso and the client test: is Mars's bout running, and how many of its angels are alive? */
 	public static String marsStatus(ServerLevel level) {
 		int alive = level.getEntities(net.thesmallthings.hellcraft.entity.HellEntities.ANGEL, e -> e.isAlive() && e.entityTags().contains(MARS_TAG)).size();
 		return marsWave == 0 ? "Mars: no bout" : "Mars: wave " + marsWave + ", " + alive + " angels, " + MARS_FIGHTERS.size() + " fighting";

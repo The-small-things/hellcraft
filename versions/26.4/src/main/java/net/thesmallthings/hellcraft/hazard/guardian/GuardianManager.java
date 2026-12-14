@@ -364,7 +364,7 @@ public final class GuardianManager {
 	}
 
 	/**
-	 * /hellcraft boss parrytest <guardian>: a stand-in player beside the awake guardian parries a 10-damage blow, just after
+	 * /hellcraft debug parry <guardian>: a stand-in player beside the awake guardian parries a 10-damage blow, just after
 	 * striking it (its hurt cooldown running), and the counter must still take a boss-sized share of its health.
 	 */
 	public static String parryTest(Guardian g) {

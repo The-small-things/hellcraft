@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * /hellcraft arena &lt;boss&gt; [lair] [players]: takes players to the edge of a boss's arena, just outside it, facing in,
+ * /hellcraft goto arena &lt;boss&gt; [lair] [players]: takes players to the edge of a boss's arena, just outside it, facing in,
  * so a test starts when they step in (op only). The guardians of Hell go to the nearest of their four lairs (or the one
  * named, 1 to 4); Vulcan to the nearest of his forges (or the one named: 1 the Great Forge, 2 the nearest out in the Nether), the Seraph to the Primum Mobile (letting them that far into Paradiso), and
  * Lucifer to the rim of his pit.

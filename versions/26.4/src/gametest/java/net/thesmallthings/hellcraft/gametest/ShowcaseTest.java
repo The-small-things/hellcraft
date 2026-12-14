@@ -119,7 +119,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				int y = ParadisoGeometry.topY(sphere);
 				shot(context, server, connection, h, "paradiso_" + sphere.id, a[0] + (a[0] - c[0]) * 0.6, y + 22, a[1] + (a[1] - c[1]) * 0.6, c[0], y, c[1]);
 			}
-			server.runCommand("hellcraft paradiso host");
+			server.runCommand("hellcraft spawn host");
 			double[] ec = ParadisoGeometry.centre(Sphere.EMPYREAN);
 			int ey = ParadisoGeometry.topY(Sphere.EMPYREAN);
 			shot(context, server, connection, h, "rose", ec[0] + 44, ey + 16, ec[1] + 26, ec[0], ey + 8, ec[1]);

@@ -126,7 +126,7 @@ public final class AntaeusCleft {
 		return InfernoGeometry.wayDownAngle(10) + InfernoGeometry.WAY_DOWN_STEP / 2;
 	}
 
-	/** /hellcraft antaeus test: he is there, his stops are marked and level, and the cleft is open where his hand goes down. */
+	/** /hellcraft debug test antaeus: he is there, his stops are marked and level, and the cleft is open where his hand goes down. */
 	public static String selfTest(ServerLevel level) {
 		double[] place = HellState.get(level.getServer()).antaeus;
 		if (place == null) {

@@ -12,7 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.WaymarkEditPayload;
 import net.thesmallthings.hellcraft.net.WaymarksPayload;
@@ -197,14 +197,11 @@ public final class Waymarks {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("waymarks")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getServer());
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("waymarks").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getServer());
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
 	}
 }

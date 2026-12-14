@@ -177,7 +177,7 @@ public class JudgementTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %d %d %d -90 10", x, ground, z));
 		context.waitTicks(10);
 		connection.waitForChunksRender();
-		server.runCommand("execute as Player0 at @s run hellcraft champion gluttony vampiric splitting");
+		server.runCommand("execute as Player0 at @s run hellcraft spawn champion gluttony vampiric splitting");
 		context.waitTicks(60);
 		boolean shown = context.computeOnClient(client -> client.level.getEntitiesOfClass(LivingEntity.class, client.player.getBoundingBox().inflate(24),
 				e -> e.getType() == HellEntities.GLUTTON && e.isCurrentlyGlowing() && e.getCustomName() != null

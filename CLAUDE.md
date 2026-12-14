@@ -28,7 +28,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   command nodes need vanilla permission checks (`command/Perms`) and `StringArgument`/`SuggestionProviders.serverOnly`; worldgen data has
   no `minecraft:interpolated` (`upscale` with per-axis `cell_size`, gen_worldgen `upscale26`) and no `default_block` (material rules end with a
   fallback block); post effects use the `minecraft:core/screentriangle` vertex shader. Treachery uses 26.4's ice: `world/feature/CrevasseFeature`
-  (brittle ice over a drop, icicles under the lid, powder snow below; `/hellcraft crevasse test`), ice crystal patches, Frostbites in Cocytus and
+  (brittle ice over a drop, icicles under the lid, powder snow below; `/hellcraft debug test crevasse`), ice crystal patches, Frostbites in Cocytus and
   Judecca, packed-ice brick braziers and Lucifer's pillars, and `hazard/Frost` (falling icicles in the Emperor's icefall, the Freezing effect).
 
 ## Building and testing
@@ -148,7 +148,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `ForgeBiomeSource` (the preset's Nether: `hellcraft:forge` noise settings and biomes from `tools/gen_realms.py`) and by the
   features (`SlagCrustFeature`, `FoundryPillarFeature`, `ChainedIslandFeature`, `CyclopsCampFeature`: each builds only what
   falls in its own chunk, worked out from the geometry). `block/HellBlocks` (the mod's own blocks: `SlagCrustBlock`, its
-  art from gen_textures/gen_models), `world/ForgeOfDis` (region tips, `/hellcraft forge test`), `GreatForge` (the hall and its
+  art from gen_textures/gen_models), `world/ForgeOfDis` (region tips, `/hellcraft debug test forge`), `GreatForge` (the hall and its
   stairways), client `layer/HeatColumn` and the compass's Forge mode. Vulcan (`VulcanFight`, `entity/boss/VulcanEntity`) and
   the Cyclops (`entity/boss/CyclopsEntity`, a mini-boss that fights on its own clock) are real bodies from tools/art.
   `NetherTest` films it all (`forge_*`, `vulcan_fight_*`, `cyclops_*`).
@@ -173,16 +173,16 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   icefall throughout; roads with stairs and blended stone (`PilgrimRoadFeature.lookAt`); danger marks over snow; the Wood of the Suicides as a thicket
   (`world/feature/SuicideTreeFeature`, which keeps off the roads, and `block/ThornsBlock`, the `hellcraft:thorns` damage type; `LowerRules.woodTest`); the art
   painters in `tools/art/bbmodel.py` (value noise, tufted fur, metal sheen, `edge_shade` on every face).
-- Phase 8 additions: `blood/Loadout` (`/hellcraft loadout [players] [kit]`: journey kits `upper`, `lower`, `lucifer`,
+- Phase 8 additions: `blood/Loadout` (`/hellcraft give [players] kit [kit]`: journey kits `upper`, `lower`, `lucifer`,
   `paradiso` with about what a player has by then, hearts too, for fair boss tests; `full`/`blood`, everything);
-  `hazard/guardian/Arenas` (`/hellcraft arena <boss> [lair] [players]`, to the edge of any boss's arena); four lairs per
+  `hazard/guardian/Arenas` (`/hellcraft goto arena <boss> [lair] [players]`, to the edge of any boss's arena); four lairs per
   guardian of Hell (`InfernoGeometry.LAIRS_EACH`, `Guardian.lairColumn(k)`, one fight at a time in whichever is woken,
   `GuardianManager.awakeIn`; Phlegyas has a landing on every diagonal, out on the water, `Fen.landing(k)`; set-pieces keep out of
   arenas with `InfernoGeometry.nearLair`); eight Rests per circle (`ShrineSites`: four between the roads, not in
   Malebolge); the travel menu has pages; the style
   panel (`StyleMeter` sends `net/StylePayload`, client `StylePanel` draws it; games without the mod keep the boss bar);
   `hazard/guardian/LairLifts` (a beaten guardian's lair keeps a soul-fire lift to the next circle, REVAMP Q2; Plutus's sets you on the deck of Phlegyas's landing on the same diagonal, `ferrymansDeck`;
-  `/hellcraft lifts test`); `Codex.RUMOURS` (each guardian of Hell says something about Lucifer as it falls, and the
+  `/hellcraft debug test lifts`); `Codex.RUMOURS` (each guardian of Hell says something about Lucifer as it falls, and the
   `emperor` Codex page fills in, REVAMP L1); `ForgeOfDis.chainLifts` (the Foundry pillars' chain-lifts); the relics as real items (`HellItems.relic`).
 - 3.1: the title screen (client `title/HellTitle` with `mixin/TitleScreenMixin` (logo, splash, version) and
   `mixin/ScreenMixin` (red glow and embers over every menu's panorama); the logo is `gen_textures.py` `title_logo`, the
@@ -190,7 +190,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `assets/minecraft/textures/gui/title/background`; `TitleTest` screenshots it, `HELLCRAFT_PANORAMA=1` also films in-game
   panoramas, which came out as fog); boss blows erupt as their mark lands (client `danger/Impacts`, from `DangerMarks.tick`;
   camera shake via `CameraMixin`) and the fights' particles go through `hazard/BossFx.send` (doubled, forced visible);
-  `/hellcraft danger show` and `ImpactTest` (`impact_*`); Limbo without colour (client `layer/LimboGrey` picks one of five
+  `/hellcraft debug danger` and `ImpactTest` (`impact_*`); Limbo without colour (client `layer/LimboGrey` picks one of five
   `hellcraft:limbo_<n>` post effects from `tools/gen_post.py`, added by `mixin/GameRendererMixin`; `LimboTest`).
 - The damned (3.1): `entity/npc/Damned` (`hellcraft:damned`, body `tools/art/damned.py`: invulnerable, unpushable, not
   pickable, never saved, gone when nobody is within 72 blocks) suffers one `Damned.Punishment` per circle; the server names
@@ -198,25 +198,25 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `render/npc/DamnedModel` shows its props by punishment (Greed's weight, the Vestibule leader's banner, Malebolge's gilded
   hood and cloak). `hazard/Torments` brings them out near players every 2 s (`site` per punishment: off roads, lairs and
   Rests), caps cries at one per 3 s per player (`mayCry`, sound events `hellcraft:entity.damned.scream`/`sigh` in
-  `assets/hellcraft/sounds.json`), makes the castle's Shades sigh, and has `/hellcraft damned spawn|test`; config
+  `assets/hellcraft/sounds.json`), makes the castle's Shades sigh, and has `/hellcraft spawn damned <punishment>`, `/hellcraft debug test damned`; config
   `damnedSouls`. `DamnedTest` films every punishment (`damned_*`).
 - 3.1, Minos's judgement: `blood/Sins` works out each soul's worst sin from vanilla statistics (and `HellState.Soul`'s
   `tamedKilled`, `weakKills`), each count over an ordinary pilgrim's share, Limbo below 1; kept in `Soul.judged`/`judgedFact`.
   `MinosFight.judge` wraps his tail once per circle (`MinosAnim.JUDGE` from art/minos.bbmodel, event `count`) for souls
   walking in for the first time or judged differently; `Sins.tick` judges walk-ins while he sleeps; the title in the tab
   list is `mixin/ServerPlayerTabMixin` (`judgementTitles`), the Journal page comes with `MapSync.sendJournal`; `/judge`,
-  `/hellcraft judge [player|test]`. The champions of the circles: `hazard/Champions` (names and monster kinds per circle,
-  `Affix`, state kept in entity tags so it survives restarts, spoils to the top damager; `/hellcraft champion [circle]
-  [affixes] | list | test`). `JudgementTest` films both (`minos_judgement*`, `champion_*`).
+  `/hellcraft player <name> judge`, `/hellcraft debug test judge`. The champions of the circles: `hazard/Champions` (names and monster kinds per circle,
+  `Affix`, state kept in entity tags so it survives restarts, spoils to the top damager; `/hellcraft spawn champion [circle]
+  [affixes]`, `champions`, `debug test champion`). `JudgementTest` films both (`minos_judgement*`, `champion_*`).
 - 3.1: secret ways down (`world/SecretWays`: three per circle from Limbo to Malebolge, 27 sites worked out from geometry alone,
   each a `Kind` of landmark with its mouth and a landing cairn in the next circle at the same angle; the ground round a mouth is
   levelled in `InfernoGeometry.roughness`, and Heresy's tombs keep clear (`Tombs.allowed`); `feature/SecretWayFeature` builds
   them chunk by chunk (in every overworld biome, TOP step, after the roads); `world/SecretWayLift` carries whoever drops into a
   mouth or right-clicks it (a float, then down; no damage), remembers them in `HellState.Soul.secrets` and sends them
-  (`net/SecretsPayload`, client `nav/SecretMarks`: the Map of Hell's cyan rings, the Journal's count); `/hellcraft secrets
-  test|list|goto|find|forget`, `SecretWaysTest`). The Pilgrimage (`blood/Pilgrimage`: an optional one-life run from the Gate to
+  (`net/SecretsPayload`, client `nav/SecretMarks`: the Map of Hell's cyan rings, the Journal's count); `/hellcraft debug secrets
+  list|find|forget`, `goto secret`, `debug test secrets`, `SecretWaysTest`). The Pilgrimage (`blood/Pilgrimage`: an optional one-life run from the Gate to
   Purgatory, `Soul.pilgrimTicks`/`pilgrimDeepest`, `HellState.pilgrims` records, Blood Altar travel refused, `pilgrimageHardcore`
-  makes a fallen pilgrim a ghost; `/pilgrimage`, `/hellcraft pilgrimage test`; `net/PilgrimPayload`, client `PilgrimHud` at the
+  makes a fallen pilgrim a ghost; `/pilgrimage`, `/hellcraft debug test pilgrimage`; `net/PilgrimPayload`, client `PilgrimHud` at the
   top left) and `world/PilgrimStone` (the lectern that starts it, across the road from the Hall, with the fastest and the
   deepest-fallen pilgrims; `HallOfTheDamned.describe` lists them too); the Pilgrim's Shell (`HellItems.PILGRIM_SHELL`).
   `SecretsTest` films it all (`secret_*`, `pilgrimage_hud`).
@@ -225,7 +225,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   see it, turns to them, crouches and swings, is gone (no effects) within 20 blocks or after a minute or two; a faint glow:
   `net/OnlookersPayload` tells clients their ids, client `layer/OnlookerGlow` + `mixin/EntityRendererMixin` raise their block
   light to 9; private setters through `mixin/MannequinAccess`; tagged `hellcraft_onlooker`, kept only in memory, strays removed on load; config
-  `onlookers`, `onlookerMinutes`; `/hellcraft onlooker spawn|test`; `DamnedTest` films one, `onlooker_*`).
+  `onlookers`, `onlookerMinutes`; `/hellcraft spawn onlooker`, `/hellcraft debug test onlooker`; `DamnedTest` films one, `onlooker_*`).
 - 3.2 (beta): circle soundscapes (client `layer/Soundscape`: a bed for circles without a Nether loop, detail sounds for all,
   `hellcraft:ambient.<circle>.bed|detail` in `sounds.json` made from vanilla events, `LimboTest` checks them); the Unbound
   (`GuardianFight.unbound`: for souls who `slewLucifer`, health x1.5, `pace()` x1.25, `BossRules.UNBOUND_TAG` damage x1.3,
@@ -239,7 +239,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   or back to the arch (`passages`); `HellState.labyrinths` keeps `labyrinth_arch_k:y`; Ariadne's spool, a lodestone at its heart,
   gives `HellItems.ARIADNES_THREAD`, whose holder sees a red trail out (`trails`); `MinotaurFight` stuns him after every charge
   while a fighter carries it, +20% damage in
-  `BossRules`; hint bit 62; `WaymarkTest` films it, `labyrinth_*`); `blood/Lessons` (first steps: Virgil's one-at-a-time tips, each with a `due` check polled once a second, queued and spaced by `lessonSeconds`, kept in `HellState.Soul.lessons`/`playSeconds`; souls from before skip all but `feature` lessons; `/lessons`, `/hellcraft lessons reset|give|test`; config `lessons`); `world/Rooms` (the furniture of every room: 14 `Rooms.Kind`s on one 5x4 plan (a -2..2, b -1..2, the front middle always clear), weighted by wall in `pick` (good rooms, `good`: brewery, armoury, enchanting, treasury, 13% on the Gate, 40% on Dis), `furnish` places each plan cell at the one block nearest it (`Ctx.place`, so a frame at an angle doubles nothing), loot from `Loot` (mod tables) in a holder so the geometry runs without the mod loaded; `carpet`, `lantern`); `world/WallRooms` (both walls cut into bays every 10 blocks, built on approach into `HellState.wallRooms` (`gate:k`/`dis:k`): `layout` works out a bay's cells from geometry alone (a bay's frame follows the curve, its room kept inside the wall band; every 8th bay a watch tower, square to the world, 11x11, claiming its square from its neighbours), an axis-aligned 3x3 newel stair (`RING`, half a block a step, 4 blocks a turn) placed where most of its ring opens onto free floor, `stairStart` so each floor's level step is beside free floor; floors every `STOREY` 8 down from 7 under the wall's top; floors open over steps within 4 blocks below; a tower's walk doors cut wherever the wall band meets it, its top an open platform with a watch fire; the wall's top over every bay a walk with a parapet each side; `selfTest` checks every bay offline; `/hellcraft wallrooms build|test`, `WaymarkTest` films it, `wall_*`; the Gate's wall is `GATE_WALL_HALF_THICKNESS` 3.5 like Dis's); `world/Gatehouses` (two round towers per gate of the Gate of Hell and Dis, built on approach, `HellState.gatehouses` (keys `v2:` since the stair holes were widened: floors open over steps within 4 blocks below, `doorWindow` to match): a spiral stair round the inside, its pitch and start chosen in `tower` so it clears the ground door and the wall-walk door, a furnished room per floor (`furnish`); `/hellcraft gatehouse build|test`, `WaymarkTest` films it, `gatehouse_*`); Distant Horizons: `LodTest` (opt-in, `HELLCRAFT_LOD=1`)
+  `BossRules`; hint bit 62; `WaymarkTest` films it, `labyrinth_*`); `blood/Lessons` (first steps: Virgil's one-at-a-time tips, each with a `due` check polled once a second, queued and spaced by `lessonSeconds`, kept in `HellState.Soul.lessons`/`playSeconds`; souls from before skip all but `feature` lessons; `/lessons`, `/hellcraft debug lessons reset|give`, `debug test lessons`; config `lessons`); `world/Rooms` (the furniture of every room: 14 `Rooms.Kind`s on one 5x4 plan (a -2..2, b -1..2, the front middle always clear), weighted by wall in `pick` (good rooms, `good`: brewery, armoury, enchanting, treasury, 13% on the Gate, 40% on Dis), `furnish` places each plan cell at the one block nearest it (`Ctx.place`, so a frame at an angle doubles nothing), loot from `Loot` (mod tables) in a holder so the geometry runs without the mod loaded; `carpet`, `lantern`); `world/WallRooms` (both walls cut into bays every 10 blocks, built on approach into `HellState.wallRooms` (`gate:k`/`dis:k`): `layout` works out a bay's cells from geometry alone (a bay's frame follows the curve, its room kept inside the wall band; every 8th bay a watch tower, square to the world, 11x11, claiming its square from its neighbours), an axis-aligned 3x3 newel stair (`RING`, half a block a step, 4 blocks a turn) placed where most of its ring opens onto free floor, `stairStart` so each floor's level step is beside free floor; floors every `STOREY` 8 down from 7 under the wall's top; floors open over steps within 4 blocks below; a tower's walk doors cut wherever the wall band meets it, its top an open platform with a watch fire; the wall's top over every bay a walk with a parapet each side; `selfTest` checks every bay offline; `/hellcraft build wallrooms`, `debug test wallrooms`, `WaymarkTest` films it, `wall_*`; the Gate's wall is `GATE_WALL_HALF_THICKNESS` 3.5 like Dis's); `world/Gatehouses` (two round towers per gate of the Gate of Hell and Dis, built on approach, `HellState.gatehouses` (keys `v2:` since the stair holes were widened: floors open over steps within 4 blocks below, `doorWindow` to match): a spiral stair round the inside, its pitch and start chosen in `tower` so it clears the ground door and the wall-walk door, a furnished room per floor (`furnish`); `/hellcraft build gatehouse`, `debug test gatehouse`, `WaymarkTest` films it, `gatehouse_*`); Distant Horizons: `LodTest` (opt-in, `HELLCRAFT_LOD=1`)
   run by `.github/workflows/lod.yml` (by hand, or a commit message with `[lod]`), which downloads it from Modrinth and passes it in
   `HELLCRAFT_EXTRA_MODS` (`-Dfabric.addMods`, since Loom clears the run folder); it works (far terrain to the horizon after four
   minutes); DH hangs closing its databases when the headless game exits, so `LodTest` halts the game after two minutes; the
@@ -264,7 +264,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `net/WindPayload` on join; `WindStreamsTest`. Rest names: `ShrineSites.Site.place()`/`label()` (each Rest's own name: "Circle II — Lust, east road" or "..., southeast");
   `world/RestNames` (`/rest name [name]` while standing in a Rest, `/rest list`; each player's own, `HellState.Soul.restNames`, sent as
   `net/RestNamesPayload` to `ClientNav.restName`; shown in `TravelMenu` (the Rest's own name in the lore, a name tag in the bottom row
-  says how), the Map of Hell's tooltips, the Journal and /circle; `/hellcraft rests names test`; `MapTest.restNames` films `rest_*`).
+  says how), the Map of Hell's tooltips, the Journal and /circle; `/hellcraft debug test restnames`; `MapTest.restNames` films `rest_*`).
   3.4.1: found altars (`world/FoundAltars`: any Blood Altar outside the Rests and the Gate, ruined (`feature/AltarRuinFeature`) or built,
   is remembered per player on right-click (`BloodAltar.use`), `HellState.Soul.altars` "dim x y z" to name; travel destinations
   `altar:<key>`, checked to still stand (`stands`) and set down by `arrival` (a ruin's chest is at z+2); named with `/rest name` within
@@ -272,7 +272,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   Ruined altars are safe camps (`world/RuinedAltars`: each Inferno overworld chunk's surface looked over on `ServerChunkEvents.CHUNK_LOAD`
   for an altar with the ruin's corner pillars or brick floor (`isRuin`; on a chunk's edge it waits in `PENDING` for its neighbours);
   kept in memory per loaded chunk; `Shrines.inside` asks `inside` (`RADIUS` 10), so spawns, hazards and the damned keep off, and
-  `tick` throws monsters out; a broken altar stops protecting; `/hellcraft ruins test|list`; `MapTest` films `altar_ruin_safe`).
+  `tick` throws monsters out; a broken altar stops protecting; `/hellcraft debug test ruins`, `debug ruins`; `MapTest` films `altar_ruin_safe`).
   Hellcraft items' use: `BloodEvents.use` refuses an item on cooldown and starts one after a use (`cooldownTicks`: 10, a candle or
   the Bane 20; the altar's heart shortcuts 10): a right-click on a block reaches the server as a use on the block and again as a
   use in the air, which spent two; `HudTest.doubleUse` checks it. Armour looks: `gen_textures.py` `armour_worn(kind)` paints the worn layers per `ARMOUR_KINDS`
@@ -284,7 +284,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `purgatory_terrace_<k>`. `tools/art/render.py --hide <groups>` leaves out props the game hides.
 - 3.5 (beta), Hellcraft's combat (the plan and its state: `docs/COMBAT.md`; on unless `combatOverhaul` is off). Server, `combat/`:
   `Combat` (registration, the rules sent to clients as `net/CombatPayload`, `show` a move to watchers (`net/MovePayload`), `feel`
-  (`net/FeelPayload`), blood/chips/sparks on a player's blow, `/hellcraft combat test`), `Stamina` (in memory; `net/StaminaPayload`),
+  (`net/FeelPayload`), blood/chips/sparks on a player's blow, `/hellcraft debug test combat`), `Stamina` (in memory; `net/StaminaPayload`),
   `Dodge` (the roll: the Dash key's `net/DashPayload`; the client moves itself, the server takes stamina and decides which blows miss,
   `evading`; Sidestep now only improves it; `blood/LayerEnchants.dash` hands over when combat is on), `Guard` (a weapon's guard is
   vanilla's "using an item" started by `net/GuardPayload`, since Fabric's UseItemCallback only forwards SUCCESS, which swings the arm;
@@ -323,7 +323,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   the Reaper's `pulling` turn; the Tithe Axe's `shaking` slam, `Swing.shockwave`), client `combat/Trails` (a sweep particle as wide
   moves land; a hell weapon's blade traced in blood dust from the pose itself, `blade` and `toWorld` mirroring PlayerRig and the
   renderer), and each Blood Art shows a move (`HellWeapons.unleash`). **After the playtest:** the Blood Art key (`DashKey.BLOOD_ART`, R,
-  `net/ArtPayload`, `HellWeapons.art` without a guard; `/hellcraft charge <players>` fills it for tests); `BossRules.overhead` (a blow
+  `net/ArtPayload`, `HellWeapons.art` without a guard; `/hellcraft give <players> charge` fills it for tests); `BossRules.overhead` (a blow
   from close above counts as faced, for shields and weapon guards; `Lovers` judges a dive by `diveFrom` too); `StyleMeter` scores per
   move (`Swing.landingMove`, `Moveset.label`) and by named feats, each raising the flow multiplier (`raise`, x1 to x2, reset by a hit,
   ebbing; sent in `StylePayload.flow`, drawn by `StylePanel`), `onParry(timed)` (`Guard.turnedWhole` or the boss's parry window),
@@ -334,7 +334,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   blade blow; `epoch` cancels scheduled blows when he is cut short. His wing guard is replaced by `hazard/lucifer/Posture` (a second
   boss bar; `add`/`addShare`, `breakNow`, `brokenFor`; drains when left alone): `hurtBy` (heavy and finishers 1.5x, double while
   `openUntil`), `parried` (a third; a flurry's three parries break it), `dodged`; broken he takes `BROKEN` 1.5x and blows are
-  punishes (`LuciferFight.punishable`). `/hellcraft lucifer attack <name>` takes every attack; `LuciferManager.breakPosture` for tests;
+  punishes (`LuciferFight.punishable`). `/hellcraft boss lucifer attack <name>` takes every attack; `LuciferManager.breakPosture` for tests;
   `HELLCRAFT_BOSSES=lucifer` makes BossTest film only Lucifer's bodies. **The Emperor reworked:** `EmperorAttacks` adds
   `SWAT` (white wedge, a parried swat stuns the hand: `swatting`), `CLAP` (red circle in front, both hands open after) and a slam
   `shockwave` (purple ring, hurts the grounded); his own `Posture` (`hurtBy` from `LuciferFight.afterDamage` on hits through weak
@@ -384,9 +384,9 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   the resource manager), relief from the north and west neighbours, and heads while the player list key is held (`MobHeads`: the
   model's `head` part at rest, its front faces placed and drawn from the renderer's texture; `hud_minimap_heads`, `hud_minimap_close`).
 - 3.7 tuning (2026-12-07): `blood/FarmDecay` (a hostile mob's fragment chance divided by the killer's recent kills, everywhere and per
-  24-block spot, ebbing over `farmMemoryMinutes`; `farmIndirectShare` for world kills; in memory; `/hellcraft farm [test]`, smoke test);
+  24-block spot, ebbing over `farmMemoryMinutes`; `farmIndirectShare` for world kills; in memory; `/hellcraft debug farm`, `debug test farm`, smoke test);
   `Guard.counter` (a parry strikes back: `parryCounterShare` of attack damage + `parryReflectShare` of the blow, at most `parryCounterMax`,
-  half on players; once a tick, never re-entrant; also from the boss parry windows in `GuardianFight`/`LuciferFight`; CombatTest checks it; since 2026-12-13 1.0/0.5/30, bosses also `parryBossHealthShare` of max health up to `parryBossMax` (`Guard.counterDamage`), the boss's hurt cooldown reset around it, the Emperor through `hurtThrough`, the fights pass vanilla's `base` blow and open before countering; `/hellcraft boss parrytest <guardian>`, smoke test; `parryTicksPlayers` 3 against players' blows; `Combat.struck` cuts the hurt cooldown after any player melee blow to `playerHitCooldownTicks` (4, vanilla 10) so combos land; config version 8);
+  half on players; once a tick, never re-entrant; also from the boss parry windows in `GuardianFight`/`LuciferFight`; CombatTest checks it; since 2026-12-13 1.0/0.5/30, bosses also `parryBossHealthShare` of max health up to `parryBossMax` (`Guard.counterDamage`), the boss's hurt cooldown reset around it, the Emperor through `hurtThrough`, the fights pass vanilla's `base` blow and open before countering; `/hellcraft debug parry <guardian>`, smoke test; `parryTicksPlayers` 3 against players' blows; `Combat.struck` cuts the hurt cooldown after any player melee blow to `playerHitCooldownTicks` (4, vanilla 10) so combos land; config version 8);
   the Emperor's weak points ride his bones (`tools/art/hitboxes.py` "emperor" bakes `EmperorShape`, no BossParts: `EmperorEntity.bone`,
   `EmperorWeakPoint.follow`, `BossEntity.partOffset`; a part may name `cubes`), and `Swing.fightsBack`/`SwingControl.somethingToFight`
   count weak points and BossParts; the Seraph Wings' rush throws a ring of wind and trails off the wingtips (`Relics.windBurst`/`windTrail`).
@@ -402,7 +402,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `hazard/BossBalance` (wrath stacks per boss UUID: `landed` from the fights' afterDamage when the body's blow lands, `calm` on a parry or broken
   posture, `wrath()` multiplies in `BossRules.adjust`; `recover` heals to the top of the current tenth (`notchTop`) when nobody has hurt it for
   `RECOVER_AFTER`; `playerBlow` = `FORGED_TAG` bodies (Lucifer's forms, Vulcan, the Seraph) take `luciferMortalWeapons` from anything but a Hell
-  weapon, then `bossHitCap`; `hellfire` = Lucifer's blows x`pierce(toughness)`; `/hellcraft balance test`, smoke test). `GuardianFight`: `desperate()`
+  weapon, then `bossHitCap`; `hellfire` = Lucifer's blows x`pierce(toughness)`; `/hellcraft debug test balance`, smoke test). `GuardianFight`: `desperate()`
   below `LAST_STAND` 0.25 (`beginLastStand`, cooldowns x0.8, `lastStandTip`/`lastStandLine` per fight, `onLanded` hook: Cerberus heals). `LuciferFight`:
   health x `GuardianFight.crowd(partySize())` in `applyVeteranScaling`; traitor wards (`raiseWard` at 2/3 and 1/3, `warded()` blocks `allowDamage`,
   status `warded=`/`wards=`; smoke test damages him 400 and kills the traitors); `seraphDesperate`/`emperorDesperate`; `watchPerches`; no building in
@@ -420,7 +420,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `EmperorAnim.SLUMP`); `SeraphAttacks.choose` keeps the Fallen Seraph honest (no feints) above `HONEST_UNTIL` 0.8.
 - Quieter, faster, livelier bosses (3.7, 2026-12-13, the playtest): `hazard/BossChatter` (per fight: `say` is a remark, at most one per
   `bossChatterSeconds` and none within 8 s of a declaration, dropped not queued; `declare` always speaks: entrance, turns, last stand, fall,
-  Minos's verdicts; `tip` once a fight per text; in `GuardianFight` and `LuciferFight`; `/hellcraft chatter test`, smoke test). The client's
+  Minos's verdicts; `tip` once a fight per text; in `GuardianFight` and `LuciferFight`; `/hellcraft debug test chatter`, smoke test). The client's
   `DialogueHud` drops speech waiting over 10 s and keeps at most one older line per speaker behind its newest (`MAX_WAITING` 4). Lucifer: the
   Emperor's gaps 10/6/3 and chains from full health (`EmperorAttacks.tick`), the Fallen Seraph closer and quicker (`KEEP`, `GLIDE`), 12/3 tick
   gaps (enraged 7/1), longer strings, honest only above 0.9. **Faces:** `tools/art/face_rig.py` regroups each boss's brow, jaw and ear cubes
@@ -439,16 +439,16 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   grain and hillshade, a leather frame, circle names, a compass rose and scale bar) and waymarks (`world/Waymarks`: kept in `HellState.waymarks`,
   each player sent their own and the shared ones, `net/WaymarksPayload`; placed and changed with `net/WaymarkEditPayload`;
   client `nav/ClientWaymarks` holds them and which is followed, `MapOfHellScreen` places them (right-click, a panel with
-  widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft waymarks test`,
+  widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft debug test waymarks`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
-- No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen; since 3.7 they sit on a faint dark plate (`PLATE`) with no shadow, so they read on a bright sky and under shader packs, and `onLoad` restyles older ones (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft inscriptions test` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
+- No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen; since 3.7 they sit on a faint dark plate (`PLATE`) with no shadow, so they read on a bright sky and under shader packs, and `onLoad` restyles older ones (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft debug test inscriptions` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
 - Open roads and the wind your way (3.7, 2026-12-07): `world/RoadClearance` clears everything over the roads' paving and trees
   and growth `PADDING` 3 either side, on a chunk's first load after generation (noted in `CHUNK_LOAD`, cleared next tick, since
   neighbours' features can reach in after the road is paved); `keep` spares the walls' bands, the Noble Castle and the Rests;
-  `/hellcraft road test|clear` (smoke test). Set pieces keep `InfernoGeometry.ROAD_PADDING` (+ their size) off the road with
+  `/hellcraft debug test road`, `build roads` (smoke test). Set pieces keep `InfernoGeometry.ROAD_PADDING` (+ their size) off the road with
   `nearRoad`. Lust's wind: `WindStreams.VERSION` 2 (new worlds, `HellState.windVersion`) throws each stream's direction (in or
   out, either way round; `Plan.reversed`); `HellState.windEdits` holds an operator's streams (`/hellcraft wind` in `net/WindSync`:
-  list, near, reverse, from, to, bend, height, add, remove, reroll, reset, test), sent in `WindPayload` with the seed and version;
+  list, near, reverse, from, to, bend, height, add, remove, reroll, reset; `debug test wind`), sent in `WindPayload` with the seed and version;
   the ground's levelled pads stay the seed's own (`Layout.groundPads`).
 - Vulcan's forges and Vulcan's Anvil (3.7, 2026-12-09): a structure throughout the Nether, however far it goes (the owner's wish): one forge per
   `ForgeGeometry.FORGE_CELL` (448) cell, `vulcanForgeAt(i, j)` (none within `FORGE_KEEP_OUT` of the Great Forge), lair numbers `vulcanLair(i, j)`
@@ -457,7 +457,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `VULCAN_FORGE`) builds each chunk's part through `GreatForge.Mason` (`hall`, `vulcanAnvil`; `anvilWords` and `VulcanForges.words` are fixed
   inscriptions, put up by the anvil's chunk). `world/VulcanForges`: `centre(nether, k)`, `stands` (its unbreakable anvil is there), `ensure` (for
   commands: loads the chunks, builds it if the ground predates it; logs `Vulcan's forge k at ... (generated)`), `tick` builds forges on ground explored
-  before them; `check()` in the forge test; `/hellcraft forge vulcan` (the nearest). `GuardianManager` wakes Vulcan per lair like the guardians of
+  before them; `check()` in the forge test; `/hellcraft goto vulcan` (the nearest). `GuardianManager` wakes Vulcan per lair like the guardians of
   Hell (`summon`, `Arenas` and the commands' `lairFor`: from outside the Nether, lair 0); the forges are landmarks (`Protection`).
   `HellState.vulcanForges` only remembers the Great Forge's anvil (`great:anvil`). Vulcan's Anvil: `block/VulcanAnvilBlock`
   (`HellBlocks.VULCAN_ANVIL`, unbreakable, no item; model in gen_models `use_blocks`) and `blood/VulcanAnvil` (a 9x3 chest menu of buttons on the
@@ -467,11 +467,11 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   and the ring above you in the Nether). Style panel: `StyleMeter` resends every second; `HudLayout.register(..., fallback)` and
   `StylePanel.measureCompact` (rank and meter only) when the full plate finds no room; `place` also tries sideways from each height it passed.
 - Holidays (3.7, looks only): `holiday/Holiday` (the calendar: windows, Easter, each holiday's accessories, `selfTest`), `holiday/Holidays`
-  (the server's date or an operator's pin, `/hellcraft holiday <name>|auto|none|test`, `net/HolidayPayload` on join and on change, config
+  (the server's date or an operator's pin, `/hellcraft holiday <name>|auto|none`, `debug test holiday`, `net/HolidayPayload` on join and on change, config
   `holidayAccessories`, `holidayBosses`), client `holiday/ClientHoliday` (`/hellcraft-client holidays on|off`, `anim/Settings.holidays`) and
   `holiday/HolidayLayer` (a RenderLayer added by every Hell renderer with `HolidayLayer.of(this, context, name)` plus `extract` in
   extractRenderState for the per-monster pick: poses the parent model, walks root and head bones, places the accessory at the fit).
-  `HolidayTest` films every holiday (`holiday_*`); the smoke test runs `/hellcraft holiday test`.
+  `HolidayTest` films every holiday (`holiday_*`); the smoke test runs `/hellcraft debug test holiday`.
 - Shader packs (3.7, 2026-12-12; Iris 1.12.4 + Sodium 0.9.4 exist for 26.4): client `compat/Shaders.active()` (Iris's API by
   reflection); `render/FxQuads.submit` draws every flat coloured world effect (danger marks, light and heat columns, LayerFx,
   Colossus, soul flocks, mob health bars) as vanilla debug quads without a pack and through `RenderTypes.eyes(fx_white)` (the
@@ -514,7 +514,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   (`BossShape`: each part's centre per tick per animation, model frame, `toWorld` by body yaw). A part passes any hurt on to its
   boss (not the boss's own); `AttackEntityCallback` turns a player's attack on a part into one on the boss, and `Swing.targets`
   strikes the boss once through any of its boxes (`BossPart.body`). Cerberus (heads, necks, tail), Geryon (head, body, tail,
-  sting) and Minos (tail); `/hellcraft hitbox test` (smoke test). Add a boss: list its parts, re-run gen_bosses, override `shape()`.
+  sting) and Minos (tail); `/hellcraft debug test hitbox` (smoke test). Add a boss: list its parts, re-run gen_bosses, override `shape()`.
 - `hazard/Danger`: the danger language (red = get out, white = block now, a parry staggers, purple = can't be
   blocked); marks on the ground, sent to clients (`client/danger/DangerMarks` draws them), and the unblockable
   `hellcraft:judgement` damage type. `GuardianFight` gives real-bodied guardians an intro, a parry window
@@ -561,7 +561,16 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   sent; the client test `MapTest` screenshots them all as `nav_*`), `render/` (entity models and renderers:
   `TestRigModel` + `TestRigAnimation` show the pattern bosses will follow: jointed parts animated by
   `AnimationDefinition` keyframes).
-- `command/HellCommands`: `/hellcraft ...` admin and test commands (many smoke-test hooks live here). `/hellcraft boss respawn <boss|all>` / `boss list` (`GuardianManager.respawn`/`resting`: clears `HellState.guardianNext` per lair and `luciferNextSpawn`).
+- Commands (tidied 2026-12-14, Morhaf's approved map: no aliases for old names). Players: `/hearts`, `/withdraw`, `/circle`, `/guide`, `/judge`,
+  `/revive`, `/mercy`, `/ghost`, `/rest`, `/pilgrimage`, `/lessons`, `/lucifer reward`, `/company`, `/cc`, `/contract`, `/duel`, `/ward`, `/steed`,
+  `/side` (`/sides` gone), `/bazaar` (`sell|remove|buy`; `/stall` gone), `/chronicle` (`firsts`; `/firsts` gone). Staff: `/hellcraft` is grouped
+  by topic, each module hanging its nodes on the tree with `command/Tree` (`under(node, path...)`, `player(node)` for `player <name> ...`,
+  `test(name, check)` for `debug test <name>`, `build(name, ...)`); groups `player`, `give`, `revive`, `boss`, `spawn`, `goto`, `build`, the
+  world's words (`bounty`, `malebranche`, `holiday`, `wind`, `keys`, `hall`, `rests`, `champions`, `paradiso`, `whiteroom`, `wingbeat`), the
+  server's (`help`, `staff`, `config`, `reload`, `perf`, `where`, `protect`, `discord`) and `debug` (every self-check as `debug test <name>`,
+  `bots`, `danger`, `parry`, ...). `command/CommandHelp` is `/hellcraft help [topic]` (one line per command; a new top word needs a line,
+  `debug test commands` checks, smoke test); `command/Staff` sets each path's level (`DEFAULTS` by path of words, `commandLevels` in the config
+  the same way, e.g. `"player hearts"`) by rebuilding the tree. `command/HellCommands`: player commands and most of the staff tree. `/hellcraft boss respawn <boss|all>` / `boss list` (`GuardianManager.respawn`/`resting`: clears `HellState.guardianNext` per lair and `luciferNextSpawn`).
 - `config/HellConfig`: every tunable; `/hellcraft config <key> [value]` reads and sets them live.
 
 ## State at handover (2.0.3, released)

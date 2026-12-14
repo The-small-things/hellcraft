@@ -10,7 +10,7 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.util.Discord;
 import net.thesmallthings.hellcraft.util.Replay;
 
@@ -90,19 +90,16 @@ public final class News {
 				.executes(ctx -> show(ctx.getSource(), 1))
 				.then(Commands.argument("page", IntegerArgument.integer(1))
 						.executes(ctx -> show(ctx.getSource(), IntegerArgument.getInteger(ctx, "page")))));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("discord")
-						.then(Commands.literal("check").executes(ctx -> {
-							String result = Discord.selfTest();
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = Discord.test();
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("check").executes(ctx -> {
+				String result = Discord.selfTest();
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "discord"));
+		dispatcher.register(Tree.under(Commands.literal("discord").executes(ctx -> {
+				String result = Discord.test();
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug"));
 	}
 
 	private static int show(CommandSourceStack source, int page) {

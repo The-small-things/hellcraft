@@ -130,7 +130,7 @@ public record CrevasseFeature() implements Feature {
 	}
 
 	/**
-	 * /hellcraft crevasse test: in the chunks round the braziers east of the pit (the brazier test generates them), the
+	 * /hellcraft debug test crevasse: in the chunks round the braziers east of the pit (the brazier test generates them), the
 	 * crevasses found have a brittle lid over open air and powder snow at the bottom, and none opened by a brazier.
 	 */
 	public static String selfTest(net.minecraft.server.level.ServerLevel level) {

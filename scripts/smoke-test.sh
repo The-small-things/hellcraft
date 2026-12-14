@@ -142,7 +142,7 @@ rcon() {
 }
 
 rcon "hellcraft where"
-rcon "hellcraft givebane nobody" || true  # needs a player; checks the command is registered
+rcon "hellcraft give nobody bane" || true  # needs a player; checks the command is registered
 if [ "$MC_VERSION" != "1.21.1" ]; then
   help=$(rcon "revive")
   echo "$help"
@@ -159,15 +159,15 @@ if [ "$MC_VERSION" = "1.21.1" ] && [ -f "$CONFIG_DIR/hellcraft/music/duel.ogg" ]
 fi
 rcon "hellcraft goto judecca" || true  # needs a player; checks the command is registered
 if [ "$MC_VERSION" != "1.21.1" ]; then
-  weapon=$(rcon "hellcraft giveweapon nobody bloodletter" || true)
+  weapon=$(rcon "hellcraft give nobody weapon bloodletter" || true)
   echo "$weapon"
-  echo "$weapon" | grep -qi "unknown or incomplete command" && { echo "/hellcraft giveweapon is not registered"; exit 1; }
-  armour=$(rcon "hellcraft givearmour nobody" || true)
+  echo "$weapon" | grep -qi "unknown or incomplete command" && { echo "/hellcraft give ... weapon is not registered"; exit 1; }
+  armour=$(rcon "hellcraft give nobody armour" || true)
   echo "$armour"
-  echo "$armour" | grep -qi "unknown or incomplete command" && { echo "/hellcraft givearmour is not registered"; exit 1; }
-  item=$(rcon "hellcraft giveitem nobody vigil" || true)
+  echo "$armour" | grep -qi "unknown or incomplete command" && { echo "/hellcraft give ... armour is not registered"; exit 1; }
+  item=$(rcon "hellcraft give nobody item vigil" || true)
   echo "$item"
-  echo "$item" | grep -qi "unknown or incomplete command" && { echo "/hellcraft giveitem is not registered"; exit 1; }
+  echo "$item" | grep -qi "unknown or incomplete command" && { echo "/hellcraft give ... item is not registered"; exit 1; }
   cfg=$(docker exec "$NAME" cat /data/config/hellcraft.json)
   for want in '"configVersion": 8' '"parryCounterShare": 1.0' '"parryTicksPlayers": 3' '"playerHitCooldownTicks": 4' '"lessonSeconds": 120' '"tipSeconds": 30' '"bossHeartScaling": 0.5' '"monsterCapMultiplier": 1.0' '"mobHealthPerDepth": 0.03' '"fragmentChanceBase": 0.05' '"pveDeathsCostHearts": false' '"bindCostHearts": 0'; do
     echo "$cfg" | grep -qF "$want" || { echo "$cfg"; echo "Config was not migrated: missing $want"; exit 1; }
@@ -194,13 +194,13 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$perf"
   echo "$perf" | grep -q "Hellcraft tick: .* ms/tick on average over [0-9]* systems" || { echo "/hellcraft perf does not report tick times"; exit 1; }
   # load-test bots: fake players walking the circles, seen by Hellcraft's systems like real ones
-  rcon "hellcraft bots 4"
+  rcon "hellcraft debug bots 4"
   sleep 10
-  bots=$(rcon "hellcraft bots test" || true)
+  bots=$(rcon "hellcraft debug bots status" || true)
   echo "$bots"
   echo "$bots" | grep -q "Bots test: 4 walking, 4 seen by the overworld" || { echo "The load-test bots are not in the world"; exit 1; }
   rcon "hellcraft perf" || true
-  rcon "hellcraft bots stop"
+  rcon "hellcraft debug bots stop"
 fi
 if [ "$MC_VERSION" != "1.21.1" ]; then
   # the Emperor's Spines: bone walkways over Cocytus at all four points of the compass, bent off the straight
@@ -208,7 +208,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     read -r px pz <<< "$p"
     rcon "forceload add $(( px - 16 )) $(( pz - 16 )) $(( px + 16 )) $(( pz + 16 ))" > /dev/null
   done
-  spines=$(rcon "hellcraft spine test")
+  spines=$(rcon "hellcraft debug test spine")
   echo "$spines"
   echo "$spines" | grep -q "Spine test OK" || { echo "The Emperor's Spines are not where they should be"; exit 1; }
   rcon "summon minecraft:zombie 402 -12 0"
@@ -229,7 +229,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$guide" | grep -qi "unknown or incomplete command" && { echo "/guide is not registered"; exit 1; }
 
   # Virgil's Rests: build Limbo's eight (one beside each road, four between), then check the altar, the safe ring and every new loot table
-  rests=$(rcon "hellcraft shrine build limbo")
+  rests=$(rcon "hellcraft build rests limbo")
   echo "$rests"
   echo "$rests" | grep -q "Built 8 Virgil's Rest" || { echo "Limbo's Virgil's Rests were not built"; exit 1; }
   read -r _ _ rx ry rz <<< "$(echo "$rests" | grep -oE 'limbo_east at -?[0-9]+ -?[0-9]+ -?[0-9]+')"
@@ -253,19 +253,19 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "Sugar cane: $cane"
   echo "$cane" | grep -qiE "unknown|can't find|invalid" && { echo "The sugar cane feature is missing"; exit 1; }
   # the Seven P's: a throwaway soul climbs all seven terraces, and the eighth is refused
-  prest=$(rcon "hellcraft prestige test" || true)
+  prest=$(rcon "hellcraft debug test prestige" || true)
   echo "$prest"
   echo "$prest" | grep -q "7 P's burned" || { echo "The Seven P's do not climb"; exit 1; }
   echo "$prest" | grep -q "the eighth refused" || { echo "An eighth P was burned"; exit 1; }
   # the Hall of the Damned beside the spawn: five pillars, each with its top three in glowing words (written while
   # someone is near: the smoke test has nobody, so it checks the words themselves with the inscriptions test)
-  hall=$(rcon "hellcraft hall build" || true)
+  hall=$(rcon "hellcraft build hall" || true)
   echo "$hall"
   hpos=$(echo "$hall" | grep -oE -- '-?[0-9]+, -?[0-9]+, -?[0-9]+' | head -1 | tr -d ',')
   [ -n "$hpos" ] || { echo "The Hall of the Damned was not built"; exit 1; }
   read -r hx hy hz <<< "$hpos"
   rcon "forceload add $hx $hz" > /dev/null
-  words=$(rcon "hellcraft inscriptions test" || true)
+  words=$(rcon "hellcraft debug test inscriptions" || true)
   echo "$words"
   echo "$words" | grep -q "Inscriptions OK" || { echo "Hellcraft's inscriptions (the words in place of signs) don't work"; exit 1; }
   board=$(rcon "hellcraft hall" || true)
@@ -274,7 +274,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     echo "$board" | grep -q "$heading" || { echo "The Hall has no $heading board"; exit 1; }
   done
   # keeping the mighty in check: boss spoils once per cooldown, live settings, the bounty
-  spoils=$(rcon "hellcraft spoils test" || true)
+  spoils=$(rcon "hellcraft debug test spoils" || true)
   echo "$spoils"
   echo "$spoils" | grep -q "Spoils test: FIRST TOO_SOON AGAIN" || { echo "Boss spoils can be farmed"; exit 1; }
   echo "$spoils" | grep -q "Style test: D B S SSS HELLISH" || { echo "Style ranks are wrong"; exit 1; }
@@ -292,16 +292,16 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   bounty=$(rcon "hellcraft bounty now" || true)
   echo "$bounty"
   echo "$bounty" | grep -q "Nobody online has enough hearts" || { echo "The bounty marked somebody on an empty server"; exit 1; }
-  for cmd in "hellcraft inspect nobody" "hellcraft setbonus nobody 0" "hellcraft reset nobody" "hellcraft strip nobody"; do
+  for cmd in "hellcraft player nobody" "hellcraft player nobody bonus 0" "hellcraft player nobody reset" "hellcraft player nobody strip"; do
     out=$(rcon "$cmd" || true)
     echo "$cmd: $out"
     echo "$out" | grep -qi "unknown or incomplete command" && { echo "/$cmd is not registered"; exit 1; }
   done
   # the white room: a spare cell papered with white maps, then taken down again
-  white=$(rcon "hellcraft whiteroom test" || true)
+  white=$(rcon "hellcraft debug test whiteroom" || true)
   echo "$white"
   echo "$white" | grep -q "1806/1806 frames, lit=true, white map=true, frames left after release=0" || { echo "The white room is not right"; exit 1; }
-  for cmd in "hellcraft travel nobody gate" "hellcraft shrine visit nobody all" "hellcraft prestige nobody" "hellcraft whiteroom nobody" "hellcraft whiteroom release nobody"; do
+  for cmd in "hellcraft goto send nobody gate" "hellcraft player nobody unlock rests all" "hellcraft player nobody prestige" "hellcraft player nobody whiteroom" "hellcraft player nobody whiteroom release"; do
     out=$(rcon "$cmd" || true)
     echo "$cmd: $out"
     echo "$out" | grep -qi "unknown or incomplete command" && { echo "/$cmd is not registered"; exit 1; }
@@ -318,20 +318,20 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     echo "$out" | grep -qiE "unknown|can't find|invalid" && { echo "Nether feature hellcraft:$f is missing"; exit 1; }
   done
   # 3.7: the forge of Vulcan nearest the middle, a structure generated with the Nether (the forge test then checks Vulcan's Anvil in it)
-  vf=$(rcon "hellcraft forge vulcan")
+  vf=$(rcon "hellcraft goto vulcan")
   echo "$vf"
   echo "$vf" | grep -q "Vulcan's forge stands at" || { echo "No forge of Vulcan near the middle of the Nether"; exit 1; }
   # the Forge of Dis's own map (Phase 6): each region where ForgeGeometry puts it, crust on the Slag Sea's causeways
-  forge=$(rcon "hellcraft forge test")
+  forge=$(rcon "hellcraft debug test forge")
   echo "$forge"
   echo "$forge" | grep -q "Forge test OK" || { echo "The Forge of Dis is not laid out as it should be"; exit 1; }
   # a Cyclops on the mesa beside the Forge, against a dummy: each of his blows
-  out=$(rcon "execute in minecraft:the_nether positioned 0 70 30 run hellcraft cyclops summon")
+  out=$(rcon "execute in minecraft:the_nether positioned 0 70 30 run hellcraft spawn cyclops")
   echo "$out"
   echo "$out" | grep -q "A Cyclops stands" || { echo "No Cyclops could be summoned"; exit 1; }
   rcon "execute in minecraft:the_nether run summon minecraft:villager 4 70 30 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"smoke_dummy\"]}"
   for a in smash boulder quake; do
-    out=$(rcon "execute in minecraft:the_nether positioned 0 70 30 run hellcraft cyclops attack $a")
+    out=$(rcon "execute in minecraft:the_nether positioned 0 70 30 run hellcraft debug cyclops $a")
     echo "$out"
     echo "$out" | grep -q "The Cyclops uses $a" || { echo "The Cyclops could not use $a"; exit 1; }
     sleep 4
@@ -348,57 +348,57 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   gate=$(rcon "execute in hellcraft:purgatory if block 0 131 8 minecraft:end_gateway" || true)
   echo "The Ascent: $gate"
   echo "$gate" | grep -q "Test passed" || { echo "The Ascent is not on Purgatory's summit"; exit 1; }
-  paradiso=$(rcon "hellcraft paradiso test" || true)
+  paradiso=$(rcon "hellcraft debug test paradiso" || true)
   echo "$paradiso"
   echo "$paradiso" | grep -q "Paradiso test OK" || { echo "Paradiso is not laid out as it should be"; exit 1; }
-  angels=$(rcon "execute in hellcraft:paradiso positioned 49 66 0 run hellcraft paradiso angels" || true)
+  angels=$(rcon "execute in hellcraft:paradiso positioned 49 66 0 run hellcraft spawn angels" || true)
   echo "$angels"
   echo "$angels" | grep -qE "[1-9][0-9]* angels descend" || { echo "No angels came"; exit 1; }
   rcon "execute in hellcraft:paradiso run kill @e[tag=hellcraft_angel]" > /dev/null || true
   # the host: angels wheeling round every sphere, and the swarm round the Rose
-  host=$(rcon "hellcraft paradiso host" || true)
+  host=$(rcon "hellcraft spawn host" || true)
   echo "$host"
   echo "$host" | grep -qE "([6-9]|[1-9][0-9]+) angels join the host" || { echo "The heavens have no host of angels"; exit 1; }
   rcon "execute in hellcraft:paradiso run kill @e[type=hellcraft:angel]" > /dev/null || true
   # the guardians' lifts down to the next circle (REVAMP Q2)
-  lifts=$(rcon "hellcraft lifts test" || true)
+  lifts=$(rcon "hellcraft debug test lifts" || true)
   echo "$lifts"
   echo "$lifts" | grep -q "Lifts test OK" || { echo "A guardian's lift lands in the wrong place"; exit 1; }
   # Hellcraft's combat: stamina, the dodge roll's cost and safe ticks, the guard's facing, every move's timing
-  combat=$(rcon "hellcraft combat test" || true)
+  combat=$(rcon "hellcraft debug test combat" || true)
   echo "$combat"
   echo "$combat" | grep -q "Combat self-test OK" || { echo "The combat self-test failed"; exit 1; }
   # farming blood thins it: a casual hunt keeps most of its fragment chance, a mob farm almost none
-  farm=$(rcon "hellcraft farm test" || true)
+  farm=$(rcon "hellcraft debug test farm" || true)
   echo "$farm"
   echo "$farm" | grep -q "Farm decay test OK" || { echo "The blood farming decay is wrong"; exit 1; }
   # the boss rules (2026-12-11): notches, hellfire through iron, wrath, the hit cap, Lucifer's party health
-  balance=$(rcon "hellcraft balance test" || true)
+  balance=$(rcon "hellcraft debug test balance" || true)
   echo "$balance"
   echo "$balance" | grep -q "Boss balance test OK" || { echo "The boss balance rules are wrong"; exit 1; }
   # bosses' hit boxes beyond their main one (Cerberus's heads, Geryon's and Minos's tails): they follow the model and pass blows on
-  hitbox=$(rcon "hellcraft hitbox test" || true)
+  hitbox=$(rcon "hellcraft debug test hitbox" || true)
   echo "$hitbox"
   echo "$hitbox" | grep -q "Boss hit box test OK" || { echo "The bosses' hit boxes are wrong"; exit 1; }
   # the secret ways down: sites off the roads, lairs and Rests, each landing in the next circle; the first one built
-  secrets=$(rcon "hellcraft secrets test" || true)
+  secrets=$(rcon "hellcraft debug test secrets" || true)
   echo "$secrets"
   echo "$secrets" | grep -q "Secrets test OK" || { echo "The secret ways down are wrong or not built"; exit 1; }
   # the Pilgrimage: set out, reach a circle, die (the Stone remembers), set out again and finish; the hardcore rule
-  pilgrim=$(rcon "hellcraft pilgrimage test" || true)
+  pilgrim=$(rcon "hellcraft debug test pilgrimage" || true)
   echo "$pilgrim"
   echo "$pilgrim" | grep -q "Pilgrimage test OK" || { echo "The Pilgrimage does not keep its rules"; exit 1; }
   # the arena teleport (an op command: no players here, so it can only fail to find one)
-  arena=$(rcon "hellcraft arena minos 2 @a" || true)
+  arena=$(rcon "hellcraft goto arena minos 2 @a" || true)
   echo "$arena"
-  echo "$arena" | grep -qi "unknown or incomplete command\|incorrect argument" && { echo "/hellcraft arena is not registered"; exit 1; }
+  echo "$arena" | grep -qi "unknown or incomplete command\|incorrect argument" && { echo "/hellcraft goto arena is not registered"; exit 1; }
   # the testing loadout (an op command, for single player with cheats and servers alike)
-  kit=$(rcon "hellcraft loadout nobody" || true)
+  kit=$(rcon "hellcraft give nobody kit" || true)
   echo "$kit"
-  echo "$kit" | grep -qi "unknown or incomplete command" && { echo "/hellcraft loadout is not registered"; exit 1; }
+  echo "$kit" | grep -qi "unknown or incomplete command" && { echo "/hellcraft give ... kit is not registered"; exit 1; }
   # the relics are real items (3.0): an unknown one fails to parse; a known one finds no player to give it to
   for r in halo seraph_wings beatrices_rose; do
-    out=$(rcon "hellcraft giveitem nobody $r" || true)
+    out=$(rcon "hellcraft give nobody item $r" || true)
     echo "$out" | grep -qi "unknown item" && { echo "Relic $r is unknown"; exit 1; }
     out=$(rcon "give @a hellcraft:$r" || true)
     echo "$out" | grep -qi "unknown item" && { echo "hellcraft:$r is not a registered item"; exit 1; }
@@ -407,56 +407,66 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   stronghold=$(rcon "locate structure minecraft:stronghold" || true)
   echo "$stronghold"
   echo "$stronghold" | grep -qi "nearest" && { echo "There is a stronghold in the Inferno"; exit 1; }
-  list=$(rcon "hellcraft shrine list")
-  echo "$list" | grep -q "heresy_east" || { echo "/hellcraft shrine list does not list the Rests"; exit 1; }
+  list=$(rcon "hellcraft rests")
+  echo "$list" | grep -q "heresy_east" || { echo "/hellcraft rests does not list the Rests"; exit 1; }
 fi
 
 if [ "$MC_VERSION" != "1.21.1" ]; then
-  layers=$(rcon "hellcraft maplayers test")
+  layers=$(rcon "hellcraft debug test maplayers")
   echo "$layers" | grep -q "golden apple; stall|1|-2|A/B|c" || { echo "The Map of Hell's layers are wrong: $layers"; exit 1; }
-  altarscreen=$(rcon "hellcraft altarscreen test")
+  altarscreen=$(rcon "hellcraft debug test altarscreen")
   echo "$altarscreen"
   echo "$altarscreen" | grep -q "gate group=The Gate of Hell; rest group=.*; fields=9; on=true" || { echo "The Blood Altar screen's places are wrong"; exit 1; }
-  blocks=$(rcon "hellcraft blocks test")
+  blocks=$(rcon "hellcraft debug test blocks")
   echo "$blocks"
   echo "$blocks" | grep -q "brazier fed=true guards near=true far=false gone=false; snare=true; bell=0 again=-1; vent=9; items=true" || { echo "The new blocks are wrong"; exit 1; }
-  prot=$(rcon "hellcraft protect test")
+  prot=$(rcon "hellcraft debug test protect")
   echo "$prot"
   echo "$prot" | grep -q "gate=true gate deep=false dis=true lair=true castle=true wilds=false" || { echo "Landmark protection is wrong"; exit 1; }
   staff=$(rcon "hellcraft staff")
-  echo "$staff" | grep -q "moderator: perf, whois, protect, hall, bounty, where" || { echo "Staff levels are wrong: $staff"; exit 1; }
+  echo "$staff" | grep -q "moderator: player, bounty, hall, help, staff, perf, where, protect" || { echo "Staff levels are wrong: $staff"; exit 1; }
+  echo "$staff" | grep -q "admin: player hearts, player bonus, player prestige, player reset, player strip, revive, give, malebranche, keys, config, reload, discord, debug bots" \
+    || { echo "Admin staff levels are wrong: $staff"; exit 1; }
+  # the command tree: every /hellcraft word has a help line, and /hellcraft help lists the topics
+  cmds=$(rcon "hellcraft debug test commands")
+  echo "$cmds"
+  echo "$cmds" | grep -q "Commands test OK" || { echo "The /hellcraft commands and their help disagree: $cmds"; exit 1; }
+  help=$(rcon "hellcraft help")
+  echo "$help" | grep -q "bosses" || { echo "/hellcraft help does not list the topics: $help"; exit 1; }
+  help=$(rcon "hellcraft help debug")
+  echo "$help" | grep -q "Self-checks: .*wallrooms" || { echo "/hellcraft help debug does not list the self-checks: $help"; exit 1; }
   # a Blood Crypt built deep under Lust: its altar, spawner, chests and Blood Ore
-  crypt=$(rcon "hellcraft crypt test")
+  crypt=$(rcon "hellcraft debug test crypt")
   echo "$crypt"
   echo "$crypt" | grep -q "altar=true spawners=1 chests=3 ores=true; blood ore item=true" || { echo "The Blood Crypt or Blood Ore is wrong"; exit 1; }
   # fair play: no PvP in the Dark Wood, the Shore and Limbo; killing a soul with under half your hearts takes nothing
-  fair=$(rcon "hellcraft fairness test")
+  fair=$(rcon "hellcraft debug test fairness")
   echo "$fair"
   echo "$fair" | grep -q "dark_wood=true limbo=true lust=false; 10 vs 25 bullying=true, 15 vs 25 bullying=false; repeat first=false again=true later=false; lost at 15=1 at 16=2 at 1=1; gain at 15=0 at 16=4; giant 10 vs 15=true 10 vs 14=false" || { echo "The fairness rules are wrong"; exit 1; }
   # Limbo's Noble Castle: its walls stand, and its nine shades are home
   rcon "forceload add $(( $(sc 2760) - 56 )) -56 $(( $(sc 2760) + 56 )) 56" > /dev/null
   sleep 3
-  castle=$(rcon "hellcraft castle test")
+  castle=$(rcon "hellcraft debug test castle")
   echo "$castle"
   echo "$castle" | grep -q "standing=true; shades=9/9; Shades test: 9 shades, misplaced: none" || { echo "The Noble Castle or its shades are missing"; exit 1; }
   rcon "forceload remove $(( $(sc 2760) - 56 )) -56 $(( $(sc 2760) + 56 )) 56" > /dev/null
   # the upper circles' rules: Lust's wind streams, Gluttony's mud, Greed's hoarders, Wrath's sullen
-  layers=$(rcon "hellcraft layers test")
+  layers=$(rcon "hellcraft debug test layers")
   echo "$layers"
   echo "$layers" | grep -q "mud soft=true roots soft=false stone soft=false; 72 wind streams (this world's own), in Lust=true; sullen spots on a line across the Styx=true" \
     || { echo "The layer rules are wrong"; exit 1; }
   echo "$layers" | grep -q "4 ingots draw 0, 20 draw 1, a stack of blocks (576) draws 6; a gold block is worth 9 ingots" || { echo "Greed's hoarders are wrong"; exit 1; }
   # open sky over the roads (3.7.1): nothing stands over the paving along the east road, the walls and castle aside
-  road=$(rcon "hellcraft road test")
+  road=$(rcon "hellcraft debug test road")
   echo "$road"
   echo "$road" | grep -q "covered=0" || { echo "Something hangs over the Pilgrim Road"; exit 1; }
   echo "$road" | grep -qE "Road test: [1-9][0-9]* columns" || { echo "The road test found no road to check"; exit 1; }
   # Lust's wind can be reshaped by operators (3.7): reverse, move and add streams, sent intact
-  wind=$(rcon "hellcraft wind test")
+  wind=$(rcon "hellcraft debug test wind")
   echo "$wind"
   echo "$wind" | grep -q "Wind edit test OK" || { echo "Lust's wind can't be reshaped"; exit 1; }
   # holiday accessories (looks only): the calendar's windows and Easter, and an operator can pin a holiday
-  holiday=$(rcon "hellcraft holiday test")
+  holiday=$(rcon "hellcraft debug test holiday")
   echo "$holiday"
   echo "$holiday" | grep -q "Holiday test OK" || { echo "The holiday calendar is wrong"; exit 1; }
   pinned=$(rcon "hellcraft holiday halloween")
@@ -470,7 +480,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   rcon "kill @e[type=hellcraft:hoarder,tag=smoke_hoarder]" > /dev/null || true
   # Hell's own monsters, upper and lower
   # Lower Hell's rules: the tombs, the Sands' rhythm, the centaurs' posts by the fords, Malebolge's lies
-  lower=$(rcon "hellcraft lower test")
+  lower=$(rcon "hellcraft debug test lower")
   echo "$lower"
   echo "$lower" | grep -q "=false" && { echo "Lower Hell's rules are wrong"; exit 1; }
   echo "$lower" | grep -q "16 centaur posts" || { echo "The fords have no centaur posts"; exit 1; }
@@ -485,86 +495,86 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   done
   rcon "kill @e[tag=smoke_monster]" > /dev/null || true
   # the damned in their torments: one soul of each circle's punishment, struck with everything the circles have, unhurt
-  damned=$(rcon "hellcraft damned test")
+  damned=$(rcon "hellcraft debug test damned")
   echo "$damned"
   echo "$damned" | grep -q "Damned test: 18 punishments, all invulnerable=true, fireproof=true, unpushable=true, sounds=true" \
     || { echo "The damned are missing, or can be hurt or pushed"; exit 1; }
   # the blood gear is real items, and the circles' own enchantments loaded
-  gear=$(rcon "hellcraft gear test")
+  gear=$(rcon "hellcraft debug test gear")
   echo "$gear"
   echo "$gear" | grep -q "real items=true, old ones count=true; 5 circle enchantments" || { echo "The blood gear or the circle enchantments are broken"; exit 1; }
   # Antaeus stands in the ice below the Well, his hand on the rim, and the cleft below it is open
-  antaeus=$(rcon "hellcraft antaeus test")
+  antaeus=$(rcon "hellcraft debug test antaeus")
   echo "$antaeus"
   echo "$antaeus" | grep -q "Antaeus OK" || { echo "Antaeus's ride is broken"; exit 1; }
   # Cocytus: braziers stand on the ice (unlit), and Lucifer's wings beat across Hell
-  brazier=$(rcon "hellcraft brazier test")
+  brazier=$(rcon "hellcraft debug test brazier")
   echo "$brazier"
   echo "$brazier" | grep -q "Brazier OK" || { echo "No brazier on the ice of Cocytus"; exit 1; }
   # 26.4: crevasses under brittle ice open in the lake, never by a brazier
-  crevasse=$(rcon "hellcraft crevasse test")
+  crevasse=$(rcon "hellcraft debug test crevasse")
   echo "$crevasse"
   echo "$crevasse" | grep -q "Crevasse OK" || { echo "The crevasses of Cocytus are wrong"; exit 1; }
   rcon "hellcraft wingbeat" > /dev/null
   # the Fen's ferry: lighting a watchtower's beacons calls it
-  ferry=$(rcon "hellcraft ferry test")
+  ferry=$(rcon "hellcraft debug test ferry")
   echo "$ferry"
   echo "$ferry" | grep -q "called to tower 1" || { echo "The ferry could not be called"; exit 1; }
   # the dialogue box (what characters say goes there, not in chat)
-  dialogue=$(rcon "hellcraft dialogue test")
+  dialogue=$(rcon "hellcraft debug test dialogue")
   echo "$dialogue"
   echo "$dialogue" | grep -q "Dialogue OK" || { echo "The dialogue test failed"; exit 1; }
   # bosses don't talk over themselves: passing remarks are spaced out and dropped, never queued
-  chatter=$(rcon "hellcraft chatter test")
+  chatter=$(rcon "hellcraft debug test chatter")
   echo "$chatter"
   echo "$chatter" | grep -q "Boss chatter OK" || { echo "The boss chatter test failed"; exit 1; }
   # Minos's judgement: made-up souls are judged by what they've done (the enchanter is a Heretic, six turns of the tail)
-  judge=$(rcon "hellcraft judge test")
+  judge=$(rcon "hellcraft debug test judge")
   echo "$judge"
   echo "$judge" | grep -q "Judgement test OK" || { echo "Minos's judgement is wrong"; exit 1; }
   # the champions of the circles: one of each brought out, its name, affixes, health and glow checked, then taken away
-  champ=$(rcon "hellcraft champion test")
+  champ=$(rcon "hellcraft debug test champion")
   echo "$champ"
   echo "$champ" | grep -q "Champion test OK" || { echo "The champions of the circles are wrong"; exit 1; }
   # waymarks on the Map of Hell: placed, renamed, shared, guarded from others and removed
   # every Rest has a name of its own, and a player's name for one is kept, cleaned and seen only by them
-  restnames=$(rcon "hellcraft rests names test")
+  restnames=$(rcon "hellcraft debug test restnames")
   echo "$restnames"
   echo "$restnames" | grep -q "Rest names test: 76 Rests, all named apart=true (Circle II.*Lust, southeast); kept=true private=true shortened=true undone=true; altars: Blood Altar in Gluttony named=true undone=true" \
     || { echo "Naming Rests is wrong"; exit 1; }
   # a ruined altar is a small Rest: its ring keeps monsters and hazards off, and stops when the altar is broken
-  ruins=$(rcon "hellcraft ruins test")
+  ruins=$(rcon "hellcraft debug test ruins")
   echo "$ruins"
   echo "$ruins" | grep -q "Ruined altars test: found=true protects=true outside=true broken stops=true" || { echo "Ruined altars don't protect"; exit 1; }
-  waymarks=$(rcon "hellcraft waymarks test")
+  waymarks=$(rcon "hellcraft debug test waymarks")
   echo "$waymarks"
   echo "$waymarks" | grep -q "Waymarks test OK" || { echo "Waymarks don't work"; exit 1; }
   # the Labyrinths beside the Minotaur's lairs: one way through each maze, to his arena
-  maze=$(rcon "hellcraft labyrinth test")
+  maze=$(rcon "hellcraft debug test labyrinth")
   echo "$maze"
   echo "$maze" | grep -q "Labyrinth test OK" || { echo "The Labyrinth is broken"; exit 1; }
   # the gatehouses: a stair that can be walked from the ground to the roof of every tower, clear of its doors
-  gatehouse=$(rcon "hellcraft gatehouse test")
+  gatehouse=$(rcon "hellcraft debug test gatehouse")
   echo "$gatehouse"
   echo "$gatehouse" | grep -q "Gatehouse test OK" || { echo "The gatehouses are broken"; exit 1; }
   # the walls: rooms built into the Gate of Hell's wall and the Walls of Dis, each inside its wall
-  walls=$(rcon "hellcraft wallrooms test")
+  walls=$(rcon "hellcraft debug test wallrooms")
   echo "$walls"
   echo "$walls" | grep -q "Wall rooms test OK" || { echo "The wall rooms are broken"; exit 1; }
   # first steps: Virgil's lessons for new souls
-  lessons=$(rcon "hellcraft lessons test")
+  lessons=$(rcon "hellcraft debug test lessons")
   echo "$lessons"
   echo "$lessons" | grep -q "Lessons test OK" || { echo "Virgil's lessons are broken"; exit 1; }
   # the Keys of Peter: one real set, old copies crumble, fireproof
-  keys=$(rcon "hellcraft keys test")
+  keys=$(rcon "hellcraft debug test keys")
   echo "$keys"
   echo "$keys" | grep -q "Keys test OK" || { echo "The Keys of Peter are broken"; exit 1; }
   # the onlookers: a shade in a soul's skin stands still, can't be hurt, fades, and a stray from before a restart is cleared
-  onlooker=$(rcon "hellcraft onlooker test")
+  onlooker=$(rcon "hellcraft debug test onlooker")
   echo "$onlooker"
   echo "$onlooker" | grep -q "Onlookers test OK" || { echo "The onlookers are broken"; exit 1; }
   # the danger language: red and purple blows can't be blocked (hellcraft:judgement is in minecraft:bypasses_shield)
-  danger=$(rcon "hellcraft danger test")
+  danger=$(rcon "hellcraft debug test danger")
   echo "$danger"
   echo "$danger" | grep -q "bypasses shields: true" || { echo "Unblockable boss blows can be blocked"; exit 1; }
   # the circle guardians: wake each one, give it something to fight, run every attack, then slay it
@@ -574,28 +584,28 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
                       [geryon]="sting falseface coil dive feint" [vulcan]="strike hammerfall molten chains forgeborn seams stoke" \
                       [seraph]="wings fire coal gloria host turning")
   # a guardian woken Unbound (as for a soul who has beaten Lucifer): its name, its tag, then it's put back to sleep
-  out=$(rcon "hellcraft guardian minos summon unbound")
+  out=$(rcon "hellcraft boss minos summon unbound")
   echo "$out"
   echo "$out" | grep -q "Minos Unbound awakens" || { echo "Minos could not be woken Unbound"; exit 1; }
   sleep 3
   unb=$(rcon "execute if entity @e[tag=hellcraft_unbound,tag=hellcraft_guardian_body]" || true)
   echo "Unbound body: $unb"
   echo "$unb" | grep -q "Test passed" || { echo "The Unbound guardian has no Unbound body"; exit 1; }
-  rcon "hellcraft guardian minos stop"
+  rcon "hellcraft boss minos stop"
   sleep 3
   # 3.7: a guardian wakes in each of its lairs on its own (two fights of Cerberus at once, in opposite quarters)
-  one=$(rcon "execute positioned 3000 100 3000 run hellcraft guardian cerberus summon")
-  two=$(rcon "execute positioned -3000 100 -3000 run hellcraft guardian cerberus summon")
-  again=$(rcon "execute positioned -3000 100 -3000 run hellcraft guardian cerberus summon")
+  one=$(rcon "execute positioned 3000 100 3000 run hellcraft boss cerberus summon")
+  two=$(rcon "execute positioned -3000 100 -3000 run hellcraft boss cerberus summon")
+  again=$(rcon "execute positioned -3000 100 -3000 run hellcraft boss cerberus summon")
   echo "$one / $two / $again"
   echo "$one" | grep -q "awakens" && echo "$two" | grep -q "awakens" || { echo "A guardian can't fight in two lairs at once"; exit 1; }
   echo "$again" | grep -q "already awake in lair" || { echo "A guardian woke twice in one lair"; exit 1; }
   sleep 3
-  rcon "hellcraft guardian cerberus stop"
-  rcon "hellcraft guardian cerberus stop"
+  rcon "hellcraft boss cerberus stop"
+  rcon "hellcraft boss cerberus stop"
   sleep 3
   for g in minos cerberus plutus phlegyas furies farinata minotaur geryon vulcan seraph; do
-    out=$(rcon "hellcraft guardian $g summon")
+    out=$(rcon "hellcraft boss $g summon")
     echo "$out"
     echo "$out" | grep -q "awakens" || { echo "Guardian $g could not be summoned"; exit 1; }
     sleep 3
@@ -612,13 +622,13 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     echo "$g's model: $shown"
     echo "$shown" | grep -q "Test passed" || { echo "Guardian $g has no model"; exit 1; }
     for a in ${ATTACKS[$g]}; do
-      out=$(rcon "hellcraft guardian $g attack $a")
+      out=$(rcon "hellcraft boss $g attack $a")
       echo "$out"
       echo "$out" | grep -q " uses $a" || { echo "Guardian $g could not use $a"; exit 1; }
       sleep 3
     done
-    rcon "hellcraft guardian $g status"
-    rcon "hellcraft guardian $g slay"
+    rcon "hellcraft boss $g status"
+    rcon "hellcraft boss $g slay"
     # a real body plays its death (Minos's takes 3.5 s) before it goes
     sleep 6
     left=$(rcon "execute if entity @e[tag=hellcraft_guardian_body]" || true)
@@ -639,13 +649,13 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
     rcon "kill @e[tag=smoke_dummy]"
   done
   # the finishing blow (docs/BOSS_DESIGN.md): a guardian's first fatal blow leaves it kneeling; the next blow ends it
-  rcon "hellcraft guardian minos summon"
+  rcon "hellcraft boss minos summon"
   # past his entrance (he can't be hurt while he rises)
   sleep 12
   # a parry strikes a boss back, a boss-sized share, even just after he was struck (Guard.counter); a spell may shield him, so try thrice
   parried=""
   for try in 1 2 3; do
-    parried=$(rcon "hellcraft boss parrytest minos" || true)
+    parried=$(rcon "hellcraft debug parry minos" || true)
     echo "$parried"
     echo "$parried" | grep -q "Parry test OK" && break
     sleep 2
@@ -655,7 +665,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   sleep 2
   docker logs "$NAME" > "$LOG" 2>&1 || true
   grep -q "Guardian minos kneels for the finishing blow" "$LOG" || { echo "Minos didn't kneel for the finishing blow"; exit 1; }
-  knelt=$(rcon "hellcraft guardian minos status")
+  knelt=$(rcon "hellcraft boss minos status")
   echo "$knelt"
   echo "$knelt" | grep -q " 1/" || { echo "Minos kneeling isn't on his last sliver of health: $knelt"; exit 1; }
   rcon "damage @e[tag=hellcraft_guardian_body,limit=1] 5 minecraft:generic" || true
@@ -679,43 +689,43 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   disc=$(rcon "hellcraft discord check" || true)
   echo "$disc"
   echo "$disc" | grep -q "webhook=true discordapp=true other sites=false" || { echo "Discord webhooks aren't recognised"; exit 1; }
-  contracts=$(rcon "hellcraft contracts test" || true)
+  contracts=$(rcon "hellcraft debug test contracts" || true)
   echo "$contracts"
   echo "$contracts" | grep -q "stranger paid 0, hunter paid 4, open after false; bounty pays a stranger 3; about 350 m northeast; close by; 347 m northeast, at 1234 -567" || { echo "Contracts don't pay their hunters"; exit 1; }
-  firsts=$(rcon "firsts" || true)
+  firsts=$(rcon "chronicle firsts" || true)
   echo "$firsts"
-  echo "$firsts" | grep -qE "Nobody has been first|Named by the first" || { echo "/firsts is not registered"; exit 1; }
-  duels=$(rcon "hellcraft duels test" || true)
+  echo "$firsts" | grep -qE "Nobody has been first|Named by the first" || { echo "/chronicle firsts is not registered"; exit 1; }
+  duels=$(rcon "hellcraft debug test duels" || true)
   echo "$duels"
   echo "$duels" | grep -q "even +16, favourite +8, underdog +24; rated yyyn" || { echo "Duel ratings are wrong"; exit 1; }
-  hunt=$(rcon "hellcraft malebranche test" || true)
+  hunt=$(rcon "hellcraft debug test malebranche" || true)
   echo "$hunt"
   echo "$hunt" | grep -q "10 demons led by Barbariccia; Lower Hell is circles 6,7,8,9; hunt on: false" || { echo "The Malebranche hunt is wrong"; exit 1; }
-  steeds=$(rcon "hellcraft steeds test" || true)
+  steeds=$(rcon "hellcraft debug test steeds" || true)
   echo "$steeds" | grep -q "steeds cost 3 fragments for 20 min; hired now: 0" || { echo "Steeds are wrong: $steeds"; exit 1; }
-  bazaar=$(rcon "hellcraft bazaar test" || true)
+  bazaar=$(rcon "hellcraft debug test bazaar" || true)
   echo "$bazaar" | grep -q "tithe 1->0 10->9 64->57; in Fraud true" || { echo "The Bazaar is wrong: $bazaar"; exit 1; }
-  comp=$(rcon "hellcraft companies test" || true)
+  comp=$(rcon "hellcraft debug test companies" || true)
   echo "$comp" | grep -q "tags HELL=true ab=true A=false TOOLONG=false D1S=true; a coloured, bracketed name -> 'Dis'" || { echo "Companies are wrong: $comp"; exit 1; }
-  sides=$(rcon "hellcraft sides test" || true)
+  sides=$(rcon "hellcraft debug test sides" || true)
   echo "$sides" | grep -q "holds 3=guelph 5=none 7=none" || { echo "Sides are wrong: $sides"; exit 1; }
   ward=$(rcon "ward" || true)
   echo "$ward" | grep -q "player is required" || { echo "/ward is not registered: $ward"; exit 1; }
-  nohook=$(rcon "hellcraft discord test" || true)
-  echo "$nohook" | grep -q "No Discord webhook is set" || { echo "/hellcraft discord test doesn't say how to set a webhook"; exit 1; }
+  nohook=$(rcon "hellcraft debug discord" || true)
+  echo "$nohook" | grep -q "No Discord webhook is set" || { echo "/hellcraft debug discord doesn't say how to set a webhook"; exit 1; }
 fi
 
 # Lucifer: run the whole fight against a dummy target in the pit (between the Emperor's body and the ice pillars)
 rcon "summon minecraft:villager 20 -50 4 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}"
-rcon "hellcraft lucifer summon"
-second=$(rcon "hellcraft lucifer summon")
+rcon "hellcraft boss lucifer summon"
+second=$(rcon "hellcraft boss lucifer summon")
 echo "$second"
 echo "$second" | grep -q "already fighting" || { echo "A second Lucifer could be summoned"; exit 1; }
 sleep 18
 # the pit must stay loaded (and Lucifer alive, not 'defeated') even if every chunk is unloaded
 rcon "forceload remove all"
 sleep 8
-status=$(rcon "hellcraft lucifer status")
+status=$(rcon "hellcraft boss lucifer status")
 echo "$status"
 echo "$status" | grep -q "phase=DUEL" || { echo "Fight advanced on its own after the chunks were unloaded"; exit 1; }
 echo "$status" | grep -q "avatar=present" || { echo "Lucifer went missing after the chunks were unloaded"; exit 1; }
@@ -725,24 +735,24 @@ seraph=$(rcon "execute if entity @e[type=hellcraft:fallen_seraph,tag=hellcraft_l
 echo "The Fallen Seraph in the duel: $seraph"
 echo "$seraph" | grep -q "Test passed" || { echo "The Fallen Seraph is missing from the duel"; exit 1; }
 for a in slash sweep stars lunge flurry feint dive crescent; do
-  out=$(rcon "hellcraft lucifer attack $a")
+  out=$(rcon "hellcraft boss lucifer attack $a")
   echo "$out"
   echo "$out" | grep -q "The Seraph uses" || { echo "The Seraph could not use $a"; exit 1; }
   sleep 4
 done
-rcon "hellcraft lucifer skip"   # -> enraged
+rcon "hellcraft boss lucifer skip"   # -> enraged
 sleep 8
-rcon "hellcraft lucifer attack lunge"
+rcon "hellcraft boss lucifer attack lunge"
 sleep 3
-rcon "hellcraft lucifer skip"   # -> the Seraph breaks, the Emperor wakes
+rcon "hellcraft boss lucifer skip"   # -> the Seraph breaks, the Emperor wakes
 sleep 16
-status=$(rcon "hellcraft lucifer status")
+status=$(rcon "hellcraft boss lucifer status")
 echo "$status"
 echo "$status" | grep -q "phase=TRUE_FORM" || { echo "The Emperor's fight did not start"; exit 1; }
 echo "$status" | grep -q "awake=true" || { echo "The Emperor did not wake"; exit 1; }
 echo "$status" | grep -q "avatar=none\|avatar=missing" || { echo "The Fallen Seraph outlived his break"; exit 1; }
 floor=$(echo "$status" | sed -n 's/.*floor=\(-\{0,1\}[0-9]*\).*/\1/p')
-out=$(rcon "hellcraft lucifer attack slam")
+out=$(rcon "hellcraft boss lucifer attack slam")
 echo "$out"
 echo "$out" | grep -q "The Emperor uses" || { echo "The Emperor could not slam"; exit 1; }
 # the hand that lands stays down, glowing: the only place he can be hurt
@@ -757,13 +767,13 @@ echo "$opened" | grep -q "Test passed" || { echo "The Emperor's hand never opene
 sleep 4
 # icefall, then two blows at once on combined animations (tools/art/attack_anims.py)
 for a in bite wingbeat weep both_hands drag breath swat clap icefall clap_wings slam_wings slam_weep bite_slam; do
-  out=$(rcon "hellcraft lucifer attack $a")
+  out=$(rcon "hellcraft boss lucifer attack $a")
   echo "$out"
   echo "$out" | grep -q "The Emperor uses" || { echo "The Emperor could not use $a"; exit 1; }
   sleep 6
 done
 # his posture broken: he slumps, and blows on him are punishes
-out=$(rcon "hellcraft lucifer posture")
+out=$(rcon "hellcraft boss lucifer posture")
 echo "$out"
 echo "$out" | grep -q "posture breaks" || { echo "The Emperor's posture would not break"; exit 1; }
 sleep 6
@@ -779,7 +789,7 @@ echo "$healed" | grep -q "Test passed" || { echo "The pit floor did not heal"; e
 # at two thirds of his health he spits out Judas, Brutus and Cassius and can't be hurt until they fall
 rcon "damage @e[type=hellcraft:emperor,tag=hellcraft_lucifer,limit=1] 400 minecraft:generic_kill" || true
 sleep 3
-status=$(rcon "hellcraft lucifer status")
+status=$(rcon "hellcraft boss lucifer status")
 echo "$status"
 echo "$status" | grep -q "warded=true" || { echo "The Emperor raised no traitors at two thirds of his health"; exit 1; }
 traitors=$(rcon "execute if entity @e[type=minecraft:wither_skeleton,tag=hellcraft_lucifer,name=Judas]" || true)
@@ -787,10 +797,10 @@ echo "Judas out of his mouth: $traitors"
 echo "$traitors" | grep -q "Test passed" || { echo "Judas did not come out"; exit 1; }
 rcon "kill @e[type=minecraft:wither_skeleton,tag=hellcraft_lucifer]" > /dev/null
 sleep 3
-status=$(rcon "hellcraft lucifer status")
+status=$(rcon "hellcraft boss lucifer status")
 echo "$status"
 echo "$status" | grep -q "warded=false" || { echo "The Emperor stayed sealed after his traitors died"; exit 1; }
-rcon "hellcraft lucifer skip"   # -> defeat: he freezes, the climb out
+rcon "hellcraft boss lucifer skip"   # -> defeat: he freezes, the climb out
 sleep 20
 leftover=$(rcon "execute if entity @e[tag=hellcraft_lucifer]" || true)
 echo "leftover Lucifer entities: $leftover"
@@ -816,20 +826,20 @@ echo "$stair" | grep -q "Test passed" || { echo "Purgatory has no Great Stair"; 
 rcon "execute in hellcraft:purgatory run forceload add -2 90 2 98" > /dev/null
 rcon "execute in hellcraft:purgatory run fill -2 67 90 2 74 97 minecraft:air" > /dev/null
 rcon "execute in hellcraft:purgatory run fill -1 130 -1 1 131 1 minecraft:air" > /dev/null
-repaired=$(rcon "hellcraft purgatory repair" || true)
+repaired=$(rcon "hellcraft build purgatory" || true)
 echo "Purgatory repair: $repaired"
-echo "$repaired" | grep -q "flight 1" || { echo "/hellcraft purgatory repair did not put back the Great Stair"; exit 1; }
-echo "$repaired" | grep -q "the garden" || { echo "/hellcraft purgatory repair did not put back the garden"; exit 1; }
+echo "$repaired" | grep -q "flight 1" || { echo "/hellcraft build purgatory did not put back the Great Stair"; exit 1; }
+echo "$repaired" | grep -q "the garden" || { echo "/hellcraft build purgatory did not put back the garden"; exit 1; }
 stair=$(rcon "execute in hellcraft:purgatory if block 0 67 97 minecraft:stone_brick_stairs" || true)
 echo "$stair" | grep -q "Test passed" || { echo "The Great Stair's first step was not put back"; exit 1; }
 summit=$(rcon "execute in hellcraft:purgatory if block 0 131 0 minecraft:end_gateway" || true)
 echo "$summit" | grep -q "Test passed" || { echo "The Gate of Return was not put back"; exit 1; }
-again=$(rcon "hellcraft purgatory repair" || true)
+again=$(rcon "hellcraft build purgatory" || true)
 echo "$again" | grep -q "all stand" || { echo "Purgatory repair found something missing right after repairing: $again"; exit 1; }
-purgatory=$(rcon "hellcraft purgatory" || true)
+purgatory=$(rcon "hellcraft goto purgatory" || true)
 echo "$purgatory"
-echo "$purgatory" | grep -qi "unknown or incomplete command" && { echo "/hellcraft purgatory is not registered"; exit 1; }
-rcon "hellcraft ghosts"
+echo "$purgatory" | grep -qi "unknown or incomplete command" && { echo "/hellcraft goto purgatory is not registered"; exit 1; }
+rcon "hellcraft revive"
 rcon "stop" || true
 sleep 15
 

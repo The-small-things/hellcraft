@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.BloodAltar;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
 import net.thesmallthings.hellcraft.util.Feedback;
@@ -208,21 +208,18 @@ public final class RuinedAltars {
 	}
 
 	public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("ruins")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getServer().overworld());
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("list").executes(ctx -> {
-							List<BlockPos> all = all();
-							ctx.getSource().sendSuccess(() -> Component.literal(all.size() + " ruined altar(s) in loaded ground"
-									+ (all.isEmpty() ? "" : ": " + all.stream().map(BlockPos::toShortString).toList())), false);
-							return all.size();
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("ruins").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getServer().overworld());
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("ruins").executes(ctx -> {
+				List<BlockPos> all = all();
+				ctx.getSource().sendSuccess(() -> Component.literal(all.size() + " ruined altar(s) in loaded ground"
+						+ (all.isEmpty() ? "" : ": " + all.stream().map(BlockPos::toShortString).toList())), false);
+				return all.size();
+			}), "debug"));
 	}
 
 	/**

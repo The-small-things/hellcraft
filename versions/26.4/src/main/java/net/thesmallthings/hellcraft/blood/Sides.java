@@ -13,7 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
@@ -32,7 +32,7 @@ import java.util.Locale;
  * last {@link #WINDOW_DAYS} days, the side with the most influence in a circle (at least holdMinPoints) holds it, and the
  * server is told when a hold changes hands. A hold changes no PvP rules; it brings perks to the holding side: travel to the
  * Rests of a held circle skips the Blood Altar cooldown, holders of Fraud pay no tithe at the Bazaar, and every day each
- * soul of a side gets one Blood Fragment for every circle it holds (the tribute). /sides shows who holds what.
+ * soul of a side gets one Blood Fragment for every circle it holds (the tribute). /side shows who holds what.
  */
 public final class Sides {
 	private Sides() {
@@ -292,7 +292,6 @@ public final class Sides {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("sides").executes(ctx -> lines(ctx.getSource(), board(ctx.getSource().getServer(), ctx.getSource().getPlayer()))));
 		var join = Commands.literal("join");
 		for (Side s : Side.values()) {
 			join.then(Commands.literal(s.id).executes(ctx -> reply(ctx.getSource(), join(ctx.getSource().getPlayerOrException(), s))));
@@ -300,10 +299,7 @@ public final class Sides {
 		dispatcher.register(Commands.literal("side")
 				.executes(ctx -> lines(ctx.getSource(), board(ctx.getSource().getServer(), ctx.getSource().getPlayer())))
 				.then(join));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("sides")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest())))));
+		dispatcher.register(Tree.under(Commands.literal("sides").executes(ctx -> reply(ctx.getSource(), selfTest())), "debug", "test"));
 	}
 
 	private static int lines(CommandSourceStack source, List<Component> lines) {

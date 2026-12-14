@@ -405,7 +405,7 @@ public final class SecretWays {
 		return clear(x, z, LANDING_RADIUS, 30, Math.atan2(z, x));
 	}
 
-	/** Checks every site (for /hellcraft secrets test and the unit test): null if all is well, else what is wrong. */
+	/** Checks every site (for /hellcraft debug test secrets and the unit test): null if all is well, else what is wrong. */
 	public static String problems() {
 		StringBuilder bad = new StringBuilder();
 		for (Site s : all()) {

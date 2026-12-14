@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * A boss's blows landing (client/danger/Impacts): a red circle, a white ring and a purple line in front of the player
- * (/hellcraft danger show), filmed as they fill and the moment they erupt (screenshots impact_*).
+ * (/hellcraft debug danger), filmed as they fill and the moment they erupt (screenshots impact_*).
  */
 public class ImpactTest implements FabricClientGameTest {
 	@Override
@@ -17,7 +17,7 @@ public class ImpactTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamerule advance_time false");
 			world.getServer().runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 0 18");
 			context.waitTicks(20);
-			world.getServer().runCommand("execute as Player0 at @s run hellcraft danger show");
+			world.getServer().runCommand("execute as Player0 at @s run hellcraft debug danger");
 			context.waitTicks(30);
 			context.takeScreenshot("impact_warning");
 			context.waitTicks(11);

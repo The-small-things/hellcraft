@@ -95,7 +95,7 @@ public final class FarmDecay {
 		return share;
 	}
 
-	/** What share a kill here would keep right now, without counting one (for /hellcraft farm). */
+	/** What share a kill here would keep right now, without counting one (for /hellcraft debug farm). */
 	public static double peek(ServerPlayer player) {
 		Ledger ledger = LEDGERS.get(player.getUUID());
 		if (ledger == null || !HellConfig.get().farmDecay) {

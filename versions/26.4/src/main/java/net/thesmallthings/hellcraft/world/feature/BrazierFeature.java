@@ -82,7 +82,7 @@ public record BrazierFeature() implements Feature {
 	}
 
 	/**
-	 * /hellcraft brazier test: the braziers' sites east of the pit (their chunks generated now) each have an unlit bowl on
+	 * /hellcraft debug test brazier: the braziers' sites east of the pit (their chunks generated now) each have an unlit bowl on
 	 * a plinth.
 	 */
 	public static String selfTest(net.minecraft.server.level.ServerLevel level) {

@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.Permissions;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.blood.Admin;
 import net.thesmallthings.hellcraft.blood.Companies;
 import net.thesmallthings.hellcraft.blood.Fairness;
 import net.thesmallthings.hellcraft.blood.Hearts;
@@ -24,7 +25,7 @@ import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.world.Protection;
 
 import java.lang.reflect.Field;
-import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -32,13 +33,15 @@ import java.util.Map;
 /**
  * Staff levels for /hellcraft (3.7): every /hellcraft command needs one of four ranks, the server's own op levels.
  * <ul>
- * <li>moderator (op level 1): looking only. {@code perf}, {@code whois} (a player's hearts, side, company, combat and marks),
- * {@code protect here}, {@code hall}, {@code bounty} (its status), {@code where}.</li>
- * <li>gamemaster (2): the tests and teleports, as before.</li>
- * <li>admin (3): what changes players or the server: hearts and items given or taken, resets, live settings, stand-in bots.</li>
+ * <li>moderator (op level 1): looking only. {@code help}, {@code staff}, {@code perf}, {@code where}, {@code player <name>}
+ * (hearts, side, company, combat and marks), {@code protect here}, {@code hall}, {@code bounty} (its status).</li>
+ * <li>gamemaster (2): bosses, spawns, teleports, building, the world's events and {@code debug}.</li>
+ * <li>admin (3): what changes players or the server: {@code give}, {@code revive}, a player's hearts, resets, live settings,
+ * load-test bots.</li>
  * </ul>
- * The config's {@code commandLevels} moves any command by its first word. Every module registers its own /hellcraft words;
- * once all have, the merged /hellcraft node is rebuilt with each word's level (registered last, see HellcraftMod).
+ * A rank belongs to a path of words ({@code "give"}, {@code "player hearts"}, {@code "debug bots"}); a path not listed has its
+ * parent's. The config's {@code commandLevels} moves any path. Modules hang their commands on the tree ({@link Tree}); once all
+ * have, the merged /hellcraft node is rebuilt with each path's level (registered last, see HellcraftMod).
  */
 public final class Staff {
 	private Staff() {
@@ -64,52 +67,74 @@ public final class Staff {
 		}
 	}
 
-	static final List<String> MODERATOR = List.of("perf", "whois", "protect", "hall", "bounty", "where");
-	static final List<String> ADMIN = List.of("sethearts", "giveheart", "givebane", "givearmour", "giveitem", "giveweapon", "givefragment",
-			"setbonus", "reset", "strip", "config", "bots", "loadout", "charge", "revive", "reload", "discord", "malebranche", "prestige");
+	/** Hellcraft's own levels, by path; everything else under /hellcraft is gamemaster. */
+	static final Map<String, Rank> DEFAULTS = new LinkedHashMap<>();
 
-	/** The rank a /hellcraft word needs. */
-	public static Rank rankOf(String word) {
-		String set = HellConfig.get().commandLevels.get(word);
-		Rank fallback = MODERATOR.contains(word) ? Rank.MODERATOR : ADMIN.contains(word) ? Rank.ADMIN : Rank.GAMEMASTER;
-		return set == null ? fallback : Rank.byName(set, fallback);
+	static {
+		for (String path : List.of("help", "staff", "perf", "where", "player", "protect", "hall", "bounty")) {
+			DEFAULTS.put(path, Rank.MODERATOR);
+		}
+		for (String path : List.of("perf reset", "protect test", "bounty now", "bounty clear", "player unlock", "player whiteroom", "player judge")) {
+			DEFAULTS.put(path, Rank.GAMEMASTER);
+		}
+		for (String path : List.of("give", "revive", "config", "reload", "discord", "malebranche", "keys", "player hearts", "player bonus",
+				"player reset", "player strip", "player prestige", "debug bots")) {
+			DEFAULTS.put(path, Rank.ADMIN);
+		}
 	}
 
-	static boolean allowed(CommandSourceStack source, String word) {
-		return source.permissions().hasPermission(rankOf(word).permission);
+	/** The rank a /hellcraft path of words needs ("give", "player hearts"). */
+	public static Rank rankOf(String path) {
+		String set = HellConfig.get().commandLevels.get(path);
+		Rank own = DEFAULTS.get(path);
+		if (set != null) {
+			return Rank.byName(set, own != null ? own : parentRank(path));
+		}
+		return own != null ? own : parentRank(path);
+	}
+
+	private static Rank parentRank(String path) {
+		int cut = path.lastIndexOf(' ');
+		return cut < 0 ? Rank.GAMEMASTER : rankOf(path.substring(0, cut));
+	}
+
+	/** Whether a path has a level of its own (so its node gets a check of its own). */
+	private static boolean ownLevel(String path) {
+		return DEFAULTS.containsKey(path) || HellConfig.get().commandLevels.containsKey(path) || path.indexOf(' ') < 0;
+	}
+
+	static boolean allowed(CommandSourceStack source, String path) {
+		return source.permissions().hasPermission(rankOf(path).permission);
 	}
 
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-			dispatcher.register(Commands.literal("hellcraft")
-					.then(Commands.literal("whois")
-							.then(Commands.argument("player", EntityArgument.player())
-									.executes(ctx -> {
-										whois(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")).forEach(l -> ctx.getSource().sendSuccess(() -> l, false));
-										return 1;
-									})))
-					.then(Commands.literal("protect")
-							.then(Commands.literal("here").executes(ctx -> {
-								ServerPlayer p = ctx.getSource().getPlayerOrException();
-								String what = Protection.landmark(p.level(), p.blockPosition());
-								ctx.getSource().sendSuccess(() -> Component.literal(what == null ? "Nothing is protected here."
-										: what + " is protected here." + (HellConfig.get().protectLandmarks ? "" : " (protectLandmarks is off.)")), false);
-								return 1;
-							}))
-							.then(Commands.literal("test").executes(ctx -> {
-								ctx.getSource().sendSuccess(() -> Component.literal(Protection.selfTest()), false);
-								return 1;
-							})))
-					.then(Commands.literal("staff")
-							.executes(ctx -> {
-								ctx.getSource().sendSuccess(() -> Component.literal(describe()), false);
-								return 1;
-							})));
+			dispatcher.register(Tree.under(Commands.argument("player", EntityArgument.player())
+					.executes(ctx -> {
+						ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+						whois(ctx.getSource(), p).forEach(l -> ctx.getSource().sendSuccess(() -> l, false));
+						if (allowed(ctx.getSource(), "player hearts")) {
+							Admin.inspect(p).forEach(l -> ctx.getSource().sendSuccess(() -> l, false));
+						}
+						return 1;
+					}), "player"));
+			dispatcher.register(Tree.under(Commands.literal("here").executes(ctx -> {
+				ServerPlayer p = ctx.getSource().getPlayerOrException();
+				String what = Protection.landmark(p.level(), p.blockPosition());
+				ctx.getSource().sendSuccess(() -> Component.literal(what == null ? "Nothing is protected here."
+						: what + " is protected here." + (HellConfig.get().protectLandmarks ? "" : " (protectLandmarks is off.)")), false);
+				return 1;
+			}), "protect"));
+			dispatcher.register(Tree.test("protect", s -> Protection.selfTest()));
+			dispatcher.register(Tree.test("staff", s -> selfTest()));
+			dispatcher.register(Tree.test("commands", s -> CommandHelp.selfTest(dispatcher)));
+			dispatcher.register(Tree.under(Commands.literal("staff").executes(Tree.say(s -> describe()))));
+			CommandHelp.register(dispatcher);
 			rebuild(dispatcher);
 		});
 	}
 
-	/** Puts each /hellcraft word's rank on its node: the /hellcraft node is rebuilt, its words carried over. */
+	/** Puts each path's rank on its node: the /hellcraft node is rebuilt, its tree carried over. */
 	@SuppressWarnings("unchecked")
 	static void rebuild(CommandDispatcher<CommandSourceStack> dispatcher) {
 		CommandNode<CommandSourceStack> root = dispatcher.getRoot();
@@ -132,35 +157,41 @@ public final class Staff {
 		if (literal.getCommand() != null) {
 			top.executes(literal.getCommand());
 		}
-		Collection<CommandNode<CommandSourceStack>> words = literal.getChildren();
-		for (CommandNode<CommandSourceStack> word : words) {
-			ArgumentBuilder<CommandSourceStack, ?> b = word.createBuilder();
-			String name = word.getName();
-			// 26.4: a node's requirement must be a vanilla permission check, so the rank is read from the config when the
-			// commands are built (at start-up and on /reload), not on every use
-			b.requires(Perms.of(rankOf(name).permission));
-			if (word.getRedirect() == null) {
-				for (CommandNode<CommandSourceStack> child : word.getChildren()) {
-					b.then(child);
-				}
-			}
-			top.then(b);
+		for (CommandNode<CommandSourceStack> word : literal.getChildren()) {
+			top.then(copy(word, word.getName()));
 		}
 		dispatcher.register(top);
 	}
 
+	/**
+	 * A node and its children again, a literal at a path with a level of its own checked for it. 26.4: a node's requirement must be
+	 * a vanilla permission check, so the rank is read from the config when the commands are built (at start-up and on /reload).
+	 */
+	private static CommandNode<CommandSourceStack> copy(CommandNode<CommandSourceStack> node, String path) {
+		ArgumentBuilder<CommandSourceStack, ?> b = node.createBuilder();
+		if (node instanceof LiteralCommandNode && ownLevel(path)) {
+			b.requires(Perms.of(rankOf(path).permission));
+		}
+		if (node.getRedirect() == null) {
+			for (CommandNode<CommandSourceStack> child : node.getChildren()) {
+				b.then(copy(child, child instanceof LiteralCommandNode ? path + " " + child.getName() : path));
+			}
+		}
+		return b.build();
+	}
+
 	/** The levels in force, for /hellcraft staff. */
 	static String describe() {
-		StringBuilder out = new StringBuilder("Staff levels for /hellcraft (op levels; change any with commandLevels in the config):");
+		StringBuilder out = new StringBuilder("Staff levels for /hellcraft (op levels; change any with commandLevels in the config, "
+				+ "by its words, e.g. \"give\" or \"player hearts\"):");
 		for (Rank r : Rank.values()) {
-			out.append("\n").append(r.name().toLowerCase(Locale.ROOT)).append(": ");
 			StringBuilder words = new StringBuilder();
-			for (String w : List.of("perf", "whois", "protect", "hall", "bounty", "where", "goto", "arena", "boss", "sethearts", "giveheart", "config", "bots", "reset", "strip")) {
+			for (String w : CommandHelp.paths()) {
 				if (rankOf(w) == r) {
 					words.append(words.isEmpty() ? "" : ", ").append(w);
 				}
 			}
-			out.append(words.isEmpty() ? "-" : words + (r == Rank.GAMEMASTER ? " and the tests" : ""));
+			out.append("\n").append(r.name().toLowerCase(Locale.ROOT)).append(": ").append(words.isEmpty() ? "-" : words);
 		}
 		return out.toString();
 	}
@@ -180,8 +211,9 @@ public final class Staff {
 				Component.literal("  At " + p.blockPosition().toShortString() + " in " + p.level().dimension().identifier()).withStyle(ChatFormatting.GRAY));
 	}
 
-	/** For the smoke test: the default ranks of a few words. */
+	/** For the smoke test: the default ranks of a few paths. */
 	public static String selfTest() {
-		return "Staff test: perf=" + rankOf("perf") + " goto=" + rankOf("goto") + " sethearts=" + rankOf("sethearts");
+		return "Staff test: perf=" + rankOf("perf") + " goto=" + rankOf("goto") + " give=" + rankOf("give") + " player hearts=" + rankOf("player hearts")
+				+ " debug test=" + rankOf("debug test");
 	}
 }

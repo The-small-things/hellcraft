@@ -141,7 +141,7 @@ public final class LayerEnchants {
 		return 1.5f * level(attacker, JUDGEMENT);
 	}
 
-	/** /hellcraft gear test: the blood gear is real items (old marked ones still count), and the circles' enchantments loaded. */
+	/** /hellcraft debug test gear: the blood gear is real items (old marked ones still count), and the circles' enchantments loaded. */
 	public static String selfTest(net.minecraft.server.MinecraftServer server) {
 		StringBuilder out = new StringBuilder("Gear test:");
 		boolean real = true;

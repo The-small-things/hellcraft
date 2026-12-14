@@ -174,7 +174,7 @@ public class BossPart extends Entity {
 	}
 
 	/**
-	 * /hellcraft hitbox test: every shape matches its boss's animations, parts turn with the body, and a Cerberus set down
+	 * /hellcraft debug test hitbox: every shape matches its boss's animations, parts turn with the body, and a Cerberus set down
 	 * here (facing west) gets his eight parts, his middle head well in front of him, and a blow to it hurts him.
 	 */
 	public static String selfTest(ServerLevel level, Vec3 at) {

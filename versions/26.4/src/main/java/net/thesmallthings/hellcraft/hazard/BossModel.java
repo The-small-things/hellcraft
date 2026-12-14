@@ -162,7 +162,7 @@ public final class BossModel {
 						+ "scale:[%.3ff,%.3ff,%.3ff],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}",
 				boss.getX(), boss.getY(), boss.getZ(), modelTag, ownerTag, marker, model, seed / 2.0f, seed, seed, seed);
 		MinecraftServer server = level.getServer();
-		// run from inside another command (an admin's /hellcraft lucifer summon) the summon is queued until
+		// run from inside another command (an admin's /hellcraft boss lucifer summon) the summon is queued until
 		// that command finishes, so the display is looked up on the following ticks instead of right here;
 		// run in the boss's own dimension (the source defaults to the overworld)
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level), command);

@@ -117,7 +117,7 @@ public final class Inscriptions {
 	}
 
 	/**
-	 * /hellcraft inscriptions test (and the smoke test): words are set up beside the Hall (or over the origin), set
+	 * /hellcraft debug test inscriptions (and the smoke test): words are set up beside the Hall (or over the origin), set
 	 * up again on the same spot, which takes the first away, then taken away.
 	 */
 	public static String selfTest(MinecraftServer server) {

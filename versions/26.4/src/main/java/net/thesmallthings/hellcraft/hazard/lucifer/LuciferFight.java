@@ -938,7 +938,7 @@ public final class LuciferFight {
 		return burrowAt(floorY);
 	}
 
-	/** Where the burrow opens for a pit floor at this height (/hellcraft lucifer openburrow uses it too). */
+	/** Where the burrow opens for a pit floor at this height (/hellcraft boss lucifer burrow uses it too). */
 	public static net.minecraft.core.BlockPos burrowAt(int floorY) {
 		double yaw = Math.toRadians(EMPEROR_FACING);
 		double bx = Math.sin(yaw) * (EmperorEntity.BODY_RADIUS + 3);

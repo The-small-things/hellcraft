@@ -18,11 +18,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Load-test bots for a big server ({@code /hellcraft bots <n>}): fake players (Fabric's FakePlayer) put into the overworld
+ * Load-test bots for a big server ({@code /hellcraft debug bots <n>}): fake players (Fabric's FakePlayer) put into the overworld
  * so that everything Hellcraft does near players (the damned, Hell's monsters, wall rooms, guardians waking, chunks
  * loading and generating) runs for them too, and {@code /hellcraft perf} shows what it costs. Real game clients can't
  * stand in, since joining needs the client mod. Each bot walks between places on its own ring of Hell at a walking pace,
- * along the ground. Bots are never saved: they leave with {@code /hellcraft bots stop} or when the server stops, and
+ * along the ground. Bots are never saved: they leave with {@code /hellcraft debug bots stop} or when the server stops, and
  * their souls are forgotten.
  */
 public final class Bots {
@@ -72,7 +72,7 @@ public final class Bots {
 			BOTS.add(bot);
 		}
 		HellcraftMod.LOGGER.info("Load-test bots: {} walking", BOTS.size());
-		return BOTS.size() + " bots walking in the overworld (/hellcraft perf for the cost, /hellcraft bots stop to send them away)";
+		return BOTS.size() + " bots walking in the overworld (/hellcraft perf for the cost, /hellcraft debug bots stop to send them away)";
 	}
 
 	public static String stop(MinecraftServer server) {

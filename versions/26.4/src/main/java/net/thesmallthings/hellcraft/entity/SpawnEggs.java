@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * Spawn eggs for Hellcraft's creatures that live on their own: the monsters of the circles and the Cyclops of the quarries.
- * The guardians, Lucifer and Vulcan are left out (a body without its fight would only stand there; /hellcraft arena takes
+ * The guardians, Lucifer and Vulcan are left out (a body without its fight would only stand there; /hellcraft goto arena takes
  * you to one), and so are the souls that only make sense where the mod puts them (the damned, the Shades, the angels,
  * Malacoda). Their art and names come from tools/gen_textures.py and tools/gen_models.py ({@code SPAWN_EGGS}: keep the list
  * in step). They go in the Hellcraft tab and in vanilla's Spawn Eggs tab.

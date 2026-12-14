@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.feature.PilgrimRoadFeature;
 
@@ -210,30 +210,27 @@ public final class RoadClearance {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("road")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getServer().overworld());
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return result.contains("covered=0") ? 1 : 0;
-						}))
-						.then(Commands.literal("clear").executes(ctx -> {
-							// clears the road round you again (for a stretch made before, or after a test)
-							BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
-							ServerLevel level = ctx.getSource().getServer().overworld();
-							int n = 0;
-							for (int dx = -2; dx <= 2; dx++) {
-								for (int dz = -2; dz <= 2; dz++) {
-									if (level.hasChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz)) {
-										n += clear(level, (at.getX() >> 4) + dx, (at.getZ() >> 4) + dz);
-									}
-								}
-							}
-							int cleared = n;
-							HellcraftMod.LOGGER.info("Road clearance: {} blocks cleared by command", cleared);
-							ctx.getSource().sendSuccess(() -> Component.literal("Cleared " + cleared + " blocks over the road around you."), true);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("road").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getServer().overworld());
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return result.contains("covered=0") ? 1 : 0;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("roads").executes(ctx -> {
+				// clears the road round you again (for a stretch made before, or after a test)
+				BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+				ServerLevel level = ctx.getSource().getServer().overworld();
+				int n = 0;
+				for (int dx = -2; dx <= 2; dx++) {
+					for (int dz = -2; dz <= 2; dz++) {
+						if (level.hasChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz)) {
+							n += clear(level, (at.getX() >> 4) + dx, (at.getZ() >> 4) + dz);
+						}
+					}
+				}
+				int cleared = n;
+				HellcraftMod.LOGGER.info("Road clearance: {} blocks cleared by command", cleared);
+				ctx.getSource().sendSuccess(() -> Component.literal("Cleared " + cleared + " blocks over the road around you."), true);
+				return 1;
+			}), "build"));
 	}
 }

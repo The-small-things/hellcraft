@@ -395,7 +395,7 @@ public final class Spine {
 	}
 
 	/**
-	 * /hellcraft spine test: the deck is bone along each spine's bent middle, over the lake (u 400) and on the stair
+	 * /hellcraft debug test spine: the deck is bone along each spine's bent middle, over the lake (u 400) and on the stair
 	 * (u 60), and it really is bent somewhere.
 	 */
 	public static String selfTest(ServerLevel level) {

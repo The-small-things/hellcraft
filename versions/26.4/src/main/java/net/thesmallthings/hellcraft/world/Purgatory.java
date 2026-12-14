@@ -642,7 +642,7 @@ public final class Purgatory {
 		return null;
 	}
 
-	/** /hellcraft damned spawn penance_(sin): a penitent near here, which must be on that sin's terrace. */
+	/** /hellcraft spawn damned penance_(sin): a penitent near here, which must be on that sin's terrace. */
 	public static String spawnCommand(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.thesmallthings.hellcraft.entity.npc.Damned.Punishment penance) {
 		String where = "Penitents of " + penance.id() + " show only on terrace " + penance.terrace + " of Purgatory.";
 		if (level.dimension() != LEVEL) {

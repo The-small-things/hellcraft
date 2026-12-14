@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.world.feature.DisWallFeature;
 
 import java.util.ArrayList;
@@ -707,30 +707,27 @@ public final class WallRooms {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("wallrooms")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest();
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("build").executes(ctx -> {
-							ServerLevel level = ctx.getSource().getServer().overworld();
-							double px = ctx.getSource().getPosition().x;
-							double pz = ctx.getSource().getPosition().z;
-							Wall w = Math.abs(Math.hypot(px, pz) - radius(Wall.GATE)) < Math.abs(Math.hypot(px, pz) - radius(Wall.DIS))
-									? Wall.GATE : Wall.DIS;
-							int k = Math.floorMod((int) Math.round(Math.atan2(pz, px) / (2 * Math.PI / count(w))), count(w));
-							Bay bay = bay(w, k);
-							Built built = build(level, bay);
-							HellState.get(level.getServer()).wallRooms.add(bay.id());
-							ctx.getSource().sendSuccess(() -> Component.literal(built == null ? "No room could be built there (water at its door?)."
-									: "Built " + (bay.tower() ? "the watch tower " : "the wall room ") + bay.id() + " at " + (int) bay.frame().cx() + ", "
-											+ (int) bay.frame().cz() + ", floors " + java.util.Arrays.toString(built.floors()) + ".")
-									.withStyle(ChatFormatting.GOLD), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("wallrooms").executes(ctx -> {
+				String result = selfTest();
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("wallrooms").executes(ctx -> {
+				ServerLevel level = ctx.getSource().getServer().overworld();
+				double px = ctx.getSource().getPosition().x;
+				double pz = ctx.getSource().getPosition().z;
+				Wall w = Math.abs(Math.hypot(px, pz) - radius(Wall.GATE)) < Math.abs(Math.hypot(px, pz) - radius(Wall.DIS))
+						? Wall.GATE : Wall.DIS;
+				int k = Math.floorMod((int) Math.round(Math.atan2(pz, px) / (2 * Math.PI / count(w))), count(w));
+				Bay bay = bay(w, k);
+				Built built = build(level, bay);
+				HellState.get(level.getServer()).wallRooms.add(bay.id());
+				ctx.getSource().sendSuccess(() -> Component.literal(built == null ? "No room could be built there (water at its door?)."
+						: "Built " + (bay.tower() ? "the watch tower " : "the wall room ") + bay.id() + " at " + (int) bay.frame().cx() + ", "
+								+ (int) bay.frame().cz() + ", floors " + java.util.Arrays.toString(built.floors()) + ".")
+						.withStyle(ChatFormatting.GOLD), false);
+				return 1;
+			}), "build"));
 	}
 }

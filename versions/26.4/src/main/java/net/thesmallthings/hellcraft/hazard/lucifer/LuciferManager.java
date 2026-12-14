@@ -179,7 +179,7 @@ public final class LuciferManager {
 
 	/**
 	 * Starts a fight: the ready check at the pit's edge when a player walks in, or straight away for
-	 * {@code /hellcraft lucifer summon} (debug).
+	 * {@code /hellcraft boss lucifer summon} (debug).
 	 */
 	public static String start(MinecraftServer server, boolean debug) {
 		if (fight != null) {

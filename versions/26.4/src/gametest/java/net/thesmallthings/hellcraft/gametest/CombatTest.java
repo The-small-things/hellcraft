@@ -575,11 +575,11 @@ public class CombatTest implements FabricClientGameTest {
 		world.getServer().runCommand("execute as Player0 at @s run tp @s ~ ~ ~ 0 0");
 		context.waitTicks(10);
 		for (String how : new String[]{"key", "guard"}) {
-			world.getServer().runCommand("hellcraft charge Player0");
+			world.getServer().runCommand("hellcraft give Player0 charge");
 			context.waitTicks(5);
 			int before = world.getServer().computeOnServer(server -> net.thesmallthings.hellcraft.blood.HellWeapons.charge(server.getPlayerList().getPlayerByName("Player0")));
 			if (before < 100) {
-				throw new AssertionError("/hellcraft charge should fill the blood charge, not " + before);
+				throw new AssertionError("/hellcraft give <player> charge should fill the blood charge, not " + before);
 			}
 			if (how.equals("key")) {
 				context.getInput().pressKey(DashKey.BLOOD_ART);

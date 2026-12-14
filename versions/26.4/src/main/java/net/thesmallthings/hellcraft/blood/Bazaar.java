@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.util.Inscriptions;
@@ -46,7 +46,7 @@ import java.util.List;
 
 /**
  * The Bazaar of Simony (3.7, Inferno XIX: the simonists sold holy things): Malebolge's third ditch is a market. A soul turns
- * a single chest there into a stall with /stall set count price (holding what it sells): its price hangs over it in glowing words, and others
+ * a single chest there into a stall with /bazaar sell count price (holding what it sells): its price hangs over it in glowing words, and others
  * who open it are offered a lot (count of that item for price Blood Fragments) instead of its contents. The payment goes into
  * the chest, less a tithe (bazaarTithePercent, at least one fragment) that is destroyed: a sink built into trading. Only the
  * owner can open a stall or break it, and hoppers under one are broken. /bazaar lists every stall.
@@ -180,7 +180,7 @@ public final class Bazaar {
 				+ " Blood Fragments (" + stock / Math.max(1, stall.count()) + " lots in stock). ").withStyle(ChatFormatting.GOLD);
 		if (stock >= stall.count()) {
 			line = line.copy().append(Component.literal("[Buy]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
-					.withClickEvent(new ClickEvent.RunCommand("/stall buy " + p.getX() + " " + p.getY() + " " + p.getZ()))
+					.withClickEvent(new ClickEvent.RunCommand("/bazaar buy " + p.getX() + " " + p.getY() + " " + p.getZ()))
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal("Pay " + stall.price() + " Blood Fragments from your pack")))));
 		} else {
 			line = line.copy().append(Component.literal("Sold out.").withStyle(ChatFormatting.GRAY));
@@ -196,7 +196,7 @@ public final class Bazaar {
 		ServerLevel level = player.level();
 		BlockPos pos = lookedAt(player);
 		if (pos == null || !(level.getBlockState(pos).getBlock() instanceof ChestBlock)) {
-			return "Look at a chest (within 5 blocks) and hold what it sells, then type /stall set <how many a lot> <price in fragments>.";
+			return "Look at a chest (within 5 blocks) and hold what it sells, then type /bazaar sell <how many a lot> <price in fragments>.";
 		}
 		if (level.getBlockState(pos).getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
 			return "A stall must be a single chest, not a double one.";
@@ -220,7 +220,7 @@ public final class Bazaar {
 			return "That's " + old.ownerName() + "'s stall.";
 		}
 		if (old == null && state.stalls.stream().filter(s -> s.owner().equals(player.getUUID())).count() >= MAX_EACH) {
-			return "You keep " + MAX_EACH + " stalls already: /stall remove one first.";
+			return "You keep " + MAX_EACH + " stalls already: /bazaar remove one first.";
 		}
 		BlockPos above = pos.above();
 		BlockState aboveState = level.getBlockState(above);
@@ -356,7 +356,7 @@ public final class Bazaar {
 		List<Component> out = new ArrayList<>();
 		List<HellState.Stall> stalls = new ArrayList<>(HellState.get(server).stalls);
 		if (stalls.isEmpty()) {
-			out.add(Component.literal("The Bazaar of Simony has no stalls yet. It's Malebolge's third ditch: put a chest there and /stall set <count> <price>.")
+			out.add(Component.literal("The Bazaar of Simony has no stalls yet. It's Malebolge's third ditch: put a chest there and /bazaar sell <count> <price>.")
 					.withStyle(ChatFormatting.GRAY));
 			return out;
 		}
@@ -374,12 +374,12 @@ public final class Bazaar {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("bazaar").executes(ctx -> {
-			list(ctx.getSource().getServer()).forEach(l -> ctx.getSource().sendSuccess(() -> l, false));
-			return 1;
-		}));
-		dispatcher.register(Commands.literal("stall")
-				.then(Commands.literal("set")
+		dispatcher.register(Commands.literal("bazaar")
+				.executes(ctx -> {
+					list(ctx.getSource().getServer()).forEach(l -> ctx.getSource().sendSuccess(() -> l, false));
+					return 1;
+				})
+				.then(Commands.literal("sell")
 						.then(Commands.argument("count", IntegerArgument.integer(1, 64))
 								.then(Commands.argument("price", IntegerArgument.integer(1, MAX_PRICE))
 										.executes(ctx -> reply(ctx.getSource(), set(ctx.getSource().getPlayerOrException(),
@@ -388,10 +388,7 @@ public final class Bazaar {
 				.then(Commands.literal("buy")
 						.then(Commands.argument("pos", BlockPosArgument.blockPos())
 								.executes(ctx -> reply(ctx.getSource(), buy(ctx.getSource().getPlayerOrException(), BlockPosArgument.getBlockPos(ctx, "pos")))))));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("bazaar")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest())))));
+		dispatcher.register(Tree.under(Commands.literal("bazaar").executes(ctx -> reply(ctx.getSource(), selfTest())), "debug", "test"));
 	}
 
 	private static int reply(CommandSourceStack source, String text) {

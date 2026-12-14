@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.SecretsPayload;
@@ -244,51 +244,48 @@ public final class SecretWayLift {
 	// ------------------------------------------------------------------ commands and the self-test
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("secrets")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest(ctx.getSource().getServer()))))
-						.then(Commands.literal("list").executes(ctx -> {
-							StringBuilder sb = new StringBuilder();
-							for (SecretWays.Site s : SecretWays.all()) {
-								sb.append(String.format(Locale.ROOT, "%s (%s) at %d %d %d -> %d %d; ", s.id(), s.kind().title, s.x(), s.y(), s.z(),
-										s.landX(), s.landZ()));
-							}
-							return reply(ctx.getSource(), sb.toString());
-						}))
-						.then(Commands.literal("goto")
-								.then(Commands.argument("id", StringArgument.word())
-										.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(SecretWays.all().stream().map(SecretWays.Site::id), b)))
-										.executes(ctx -> visit(ctx.getSource(), StringArgument.getString(ctx, "id"), false))
-										.then(Commands.literal("landing")
-												.executes(ctx -> visit(ctx.getSource(), StringArgument.getString(ctx, "id"), true)))))
-						.then(Commands.literal("find")
-								.then(Commands.argument("player", EntityArgument.player())
-										.then(Commands.argument("id", StringArgument.word())
-												.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(
-														java.util.stream.Stream.concat(java.util.stream.Stream.of("all"), SecretWays.all().stream().map(SecretWays.Site::id)), b)))
-												.executes(ctx -> {
-													ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
-													String id = StringArgument.getString(ctx, "id");
-													HellState.Soul soul = Hearts.soul(p);
-													for (SecretWays.Site s : SecretWays.all()) {
-														if (id.equals("all") || id.equals(s.id())) {
-															soul.secrets.add(s.id());
-														}
-													}
-													HellState.get(p.level().getServer()).setDirty();
-													send(p);
-													return reply(ctx.getSource(), p.getGameProfile().name() + " has found " + soul.secrets.size() + " secret ways.");
-												}))))
-						.then(Commands.literal("forget")
-								.then(Commands.argument("player", EntityArgument.player())
-										.executes(ctx -> {
-											ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
-											Hearts.soul(p).secrets.clear();
-											HellState.get(p.level().getServer()).setDirty();
-											send(p);
-											return reply(ctx.getSource(), p.getGameProfile().name() + " has forgotten the secret ways.");
-										})))));
+		dispatcher.register(Tree.under(Commands.literal("secrets").executes(ctx -> reply(ctx.getSource(), selfTest(ctx.getSource().getServer()))), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("list").executes(ctx -> {
+				StringBuilder sb = new StringBuilder();
+				for (SecretWays.Site s : SecretWays.all()) {
+					sb.append(String.format(Locale.ROOT, "%s (%s) at %d %d %d -> %d %d; ", s.id(), s.kind().title, s.x(), s.y(), s.z(),
+							s.landX(), s.landZ()));
+				}
+				return reply(ctx.getSource(), sb.toString());
+			}), "debug", "secrets"));
+		dispatcher.register(Tree.under(Commands.literal("secret")
+					.then(Commands.argument("id", StringArgument.word())
+							.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(SecretWays.all().stream().map(SecretWays.Site::id), b)))
+							.executes(ctx -> visit(ctx.getSource(), StringArgument.getString(ctx, "id"), false))
+							.then(Commands.literal("landing")
+									.executes(ctx -> visit(ctx.getSource(), StringArgument.getString(ctx, "id"), true)))), "goto"));
+		dispatcher.register(Tree.under(Commands.literal("find")
+					.then(Commands.argument("player", EntityArgument.player())
+							.then(Commands.argument("id", StringArgument.word())
+									.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(
+											java.util.stream.Stream.concat(java.util.stream.Stream.of("all"), SecretWays.all().stream().map(SecretWays.Site::id)), b)))
+									.executes(ctx -> {
+										ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+										String id = StringArgument.getString(ctx, "id");
+										HellState.Soul soul = Hearts.soul(p);
+										for (SecretWays.Site s : SecretWays.all()) {
+											if (id.equals("all") || id.equals(s.id())) {
+												soul.secrets.add(s.id());
+											}
+										}
+										HellState.get(p.level().getServer()).setDirty();
+										send(p);
+										return reply(ctx.getSource(), p.getGameProfile().name() + " has found " + soul.secrets.size() + " secret ways.");
+									}))), "debug", "secrets"));
+		dispatcher.register(Tree.under(Commands.literal("forget")
+					.then(Commands.argument("player", EntityArgument.player())
+							.executes(ctx -> {
+								ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+								Hearts.soul(p).secrets.clear();
+								HellState.get(p.level().getServer()).setDirty();
+								send(p);
+								return reply(ctx.getSource(), p.getGameProfile().name() + " has forgotten the secret ways.");
+							})), "debug", "secrets"));
 	}
 
 	private static int reply(CommandSourceStack source, String text) {
@@ -300,7 +297,7 @@ public final class SecretWayLift {
 	private static int visit(CommandSourceStack source, String id, boolean landing) {
 		SecretWays.Site s = SecretWays.byId(id);
 		if (s == null) {
-			source.sendFailure(Component.literal("No secret way " + id + ". Try /hellcraft secrets list."));
+			source.sendFailure(Component.literal("No secret way " + id + ". Try /hellcraft debug secrets list."));
 			return 0;
 		}
 		ServerPlayer p;
@@ -323,7 +320,7 @@ public final class SecretWayLift {
 	}
 
 	/**
-	 * /hellcraft secrets test: every site is off the roads, the lairs and the Rests, and lands on the next circle's floor
+	 * /hellcraft debug test secrets: every site is off the roads, the lairs and the Rests, and lands on the next circle's floor
 	 * (SecretWays.problems); and the first site is built in the world (its shaft is open, its bottom in place).
 	 */
 	public static String selfTest(MinecraftServer server) {

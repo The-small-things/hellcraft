@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
@@ -420,10 +420,7 @@ public final class Duels {
 				}))
 				.then(Commands.argument("player", EntityArgument.player())
 						.executes(ctx -> reply(ctx.getSource(), challenge(ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "player"))))));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("duels")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest())))));
+		dispatcher.register(Tree.under(Commands.literal("duels").executes(ctx -> reply(ctx.getSource(), selfTest())), "debug", "test"));
 	}
 
 	private static int reply(CommandSourceStack source, String text) {

@@ -401,7 +401,7 @@ public final class Torments {
 
 	// ------------------------------------------------------------------ the commands
 
-	/** /hellcraft damned spawn (punishment): brings out a group suffering it near here (it must be shown in this circle). */
+	/** /hellcraft spawn damned (punishment): brings out a group suffering it near here (it must be shown in this circle). */
 	public static String spawnCommand(ServerLevel level, Vec3 at, String id) {
 		Punishment punishment = Punishment.byId(id);
 		if (punishment == null) {

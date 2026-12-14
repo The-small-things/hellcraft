@@ -24,7 +24,7 @@ public class HudTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			world.getServer().runCommand("gamemode survival Player0");
-			world.getServer().runCommand("hellcraft prestige Player0 set 3");
+			world.getServer().runCommand("hellcraft player Player0 prestige set 3");
 			world.getServer().runCommand("give Player0 hellcraft:blood_heart 3");
 			world.getServer().runCommand("give Player0 hellcraft:blood_fragment 8");
 			world.getServer().runCommand("give Player0 hellcraft:lucifers_bane");
@@ -91,7 +91,7 @@ public class HudTest implements FabricClientGameTest {
 		world.getServer().runCommand("item replace entity Player0 hotbar.1 with hellcraft:reaper_of_minos");
 		world.getServer().runCommand("item replace entity Player0 hotbar.4 with hellcraft:tithe_axe");
 		context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
-		world.getServer().runCommand("hellcraft charge Player0");
+		world.getServer().runCommand("hellcraft give Player0 charge");
 		context.waitTicks(20);
 		boolean aura = context.computeOnClient(client -> net.thesmallthings.hellcraft.client.hud.BloodAura.shows(client.player, 0)
 				&& net.thesmallthings.hellcraft.client.hud.BloodAura.shows(client.player, 4)
@@ -240,7 +240,7 @@ public class HudTest implements FabricClientGameTest {
 		world.getServer().runCommand("effect give Player0 strength 60 0 true");
 		world.getServer().runCommand("effect give Player0 weakness 60 0 true");
 		world.getServer().runCommand("effect give Player0 slowness 60 0 true");
-		world.getServer().runCommand("execute as Player0 run hellcraft dialogue test");
+		world.getServer().runCommand("execute as Player0 run hellcraft debug test dialogue");
 		context.runOnClient(client -> {
 			net.thesmallthings.hellcraft.client.StylePanel.preview(7, 0.4f, "- HIT");
 			net.thesmallthings.hellcraft.client.combat.StaminaHud.predict(30);

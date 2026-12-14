@@ -32,7 +32,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.mixin.MannequinAccess;
 import net.thesmallthings.hellcraft.util.Maths;
@@ -380,19 +380,16 @@ public final class Onlookers {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("onlooker")
-						.then(Commands.literal("spawn")
-								.executes(ctx -> spawnCommand(ctx.getSource(), ctx.getSource().getPlayerOrException()))
-								.then(Commands.argument("player", EntityArgument.player())
-										.executes(ctx -> spawnCommand(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getServer());
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("onlooker")
+					.executes(ctx -> spawnCommand(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+					.then(Commands.argument("player", EntityArgument.player())
+							.executes(ctx -> spawnCommand(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))), "spawn"));
+		dispatcher.register(Tree.under(Commands.literal("onlooker").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getServer());
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
 	}
 
 	private static int spawnCommand(CommandSourceStack source, ServerPlayer player) {

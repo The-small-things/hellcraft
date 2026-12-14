@@ -207,9 +207,9 @@ public final class JournalHelp {
 						+ "side influence in that circle; the side with the most holds the circle.",
 				"Holding a circle changes no fighting rules, it brings perks: travel to its Rests without the altar's wait, no tithe at the "
 						+ "Bazaar for holders of Fraud, and a daily tribute of Blood Fragments for each circle held."),
-				List.of(cmd("/sides", "who holds what"), cmd("/side join guelph", "joins the Guelphs"),
+				List.of(cmd("/side", "who holds what"), cmd("/side join guelph", "joins the Guelphs"),
 						cmd("/side join ghibelline", "joins the Ghibellines")),
-				List.of(button("Who holds what", "sides"), sure("Join the Guelphs", "side join guelph"),
+				List.of(button("Who holds what", "side"), sure("Join the Guelphs", "side join guelph"),
 						sure("Join the Ghibellines", "side join ghibelline"))));
 		t.add(new Topic(souls, "Contracts", new ItemStack(Items.PAPER), List.of(
 				"Put Blood Hearts on another soul's head; anyone who takes the contract and then takes that soul's heart is paid them. "
@@ -238,10 +238,10 @@ public final class JournalHelp {
 						+ "becomes your stall, its price glowing over it.",
 				"Others who open it are offered the lot for Blood Fragments, which go into the chest less a small tithe. Only you can open "
 						+ "or break your stall."),
-				List.of(cmd("/bazaar", "every stall"), cmd("/stall set <count> <price>", "sells count of what you hold, for price fragments"),
-						cmd("/stall remove", "closes your stall")),
-				List.of(button("All stalls", "bazaar"), sure("Close my stall", "stall remove"),
-						form("Sell what I hold", "stall set {count} {price}", false, field("count", "how many", Kind.NUMBER, 0.5f),
+				List.of(cmd("/bazaar", "every stall"), cmd("/bazaar sell <count> <price>", "sells count of what you hold, for price fragments"),
+						cmd("/bazaar remove", "closes your stall")),
+				List.of(button("All stalls", "bazaar"), sure("Close my stall", "bazaar remove"),
+						form("Sell what I hold", "bazaar sell {count} {price}", false, field("count", "how many", Kind.NUMBER, 0.5f),
 								field("price", "fragments", Kind.NUMBER, 0.5f)))));
 
 		String journey = "THE JOURNEY";
@@ -254,9 +254,9 @@ public final class JournalHelp {
 		t.add(new Topic(journey, "Judgement and Records", new ItemStack(Items.WRITABLE_BOOK), List.of(
 				"Minos judges every soul by its worst sin, worked out from how you have played; your title shows in the tab list.",
 				"The first soul to reach each circle or slay each guardian is named for good. The Chronicle keeps all of Hell's news."),
-				List.of(cmd("/judge", "your judgement"), cmd("/firsts", "who was first"), cmd("/chronicle [page]", "Hell's news"),
+				List.of(cmd("/judge", "your judgement"), cmd("/chronicle firsts", "who was first"), cmd("/chronicle [page]", "Hell's news"),
 						cmd("/lucifer reward", "claims your reward for beating Lucifer")),
-				List.of(button("My judgement", "judge"), button("Firsts", "firsts"), button("Chronicle", "chronicle"),
+				List.of(button("My judgement", "judge"), button("Firsts", "chronicle firsts"), button("Chronicle", "chronicle"),
 						button("Lucifer's reward", "lucifer reward"),
 						form("Chronicle page", "chronicle {page}", false, field("page", "page", Kind.NUMBER, 0.4f)))));
 		t.add(new Topic(journey, "Guides and Lessons", new ItemStack(Items.BOOK), List.of(
@@ -277,7 +277,8 @@ public final class JournalHelp {
 						cmd("@" + key(Minimap.MARK), "a waymark where you stand"), cmd("@" + key(Minimap.SETTINGS), "the minimap's settings"),
 						cmd("/hellcraft-client minimap on|off|settings", "the minimap"),
 						cmd("/hellcraft-client animations on|off", "Hellcraft's player animations"),
-						cmd("/hellcraft-client healthbars above|side|off", "health bars over hurt monsters")),
+						cmd("/hellcraft-client healthbars above|side|off", "health bars over hurt monsters"),
+						cmd("/hellcraft-client holidays on|off", "the monsters' holiday hats")),
 				List.of(local(() -> "Minimap: " + (Settings.minimap().on ? "on" : "off"), () -> {
 							Settings.minimap().on = !Settings.minimap().on;
 							Settings.save();

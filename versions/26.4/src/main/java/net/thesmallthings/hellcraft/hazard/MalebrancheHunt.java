@@ -25,7 +25,7 @@ import net.thesmallthings.hellcraft.blood.BloodItems;
 import net.thesmallthings.hellcraft.blood.Duels;
 import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import net.thesmallthings.hellcraft.entity.monster.Malebranche;
@@ -312,23 +312,20 @@ public final class MalebrancheHunt {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("malebranche")
-						.then(Commands.literal("start")
-								.executes(ctx -> {
-									ServerPlayer q = pick(ctx.getSource().getServer());
-									return reply(ctx.getSource(), q == null ? "Nobody in Lower Hell can be hunted (it needs " + HellConfig.get().malebrancheMinHearts
-											+ "+ hearts, survival, no newcomer grace)." : begin(q));
-								})
-								.then(Commands.argument("player", EntityArgument.player())
-										.executes(ctx -> reply(ctx.getSource(), begin(EntityArgument.getPlayer(ctx, "player"))))))
-						.then(Commands.literal("stop").executes(ctx -> {
-							boolean was = hunt != null;
-							end(ctx.getSource().getServer(), false, "was called off by an operator");
-							return reply(ctx.getSource(), was ? "Called off." : "No hunt is on.");
-						}))
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest())))));
+		dispatcher.register(Tree.under(Commands.literal("start")
+					.executes(ctx -> {
+						ServerPlayer q = pick(ctx.getSource().getServer());
+						return reply(ctx.getSource(), q == null ? "Nobody in Lower Hell can be hunted (it needs " + HellConfig.get().malebrancheMinHearts
+								+ "+ hearts, survival, no newcomer grace)." : begin(q));
+					})
+					.then(Commands.argument("player", EntityArgument.player())
+							.executes(ctx -> reply(ctx.getSource(), begin(EntityArgument.getPlayer(ctx, "player"))))), "malebranche"));
+		dispatcher.register(Tree.under(Commands.literal("stop").executes(ctx -> {
+				boolean was = hunt != null;
+				end(ctx.getSource().getServer(), false, "was called off by an operator");
+				return reply(ctx.getSource(), was ? "Called off." : "No hunt is on.");
+			}), "malebranche"));
+		dispatcher.register(Tree.under(Commands.literal("malebranche").executes(ctx -> reply(ctx.getSource(), selfTest())), "debug", "test"));
 	}
 
 	private static String begin(ServerPlayer q) {

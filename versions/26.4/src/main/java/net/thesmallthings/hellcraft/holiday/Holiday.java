@@ -98,7 +98,7 @@ public enum Holiday {
 		return LocalDate.of(year, month, day);
 	}
 
-	/** Checks the calendar against known dates (/hellcraft holiday test and the smoke test). */
+	/** Checks the calendar against known dates (/hellcraft debug test holiday and the smoke test). */
 	public static String selfTest() {
 		StringBuilder bad = new StringBuilder();
 		int[][] easters = {{2024, 3, 31}, {2025, 4, 20}, {2026, 4, 5}, {2027, 3, 28}, {2038, 4, 25}, {2285, 3, 22}};

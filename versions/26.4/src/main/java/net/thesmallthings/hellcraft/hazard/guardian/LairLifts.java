@@ -211,7 +211,7 @@ public final class LairLifts {
 				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 
-	/** /hellcraft lifts test: every lift (in every lair) lands in its circle, on dry ground. */
+	/** /hellcraft debug test lifts: every lift (in every lair) lands in its circle, on dry ground. */
 	public static String selfTest() {
 		StringBuilder out = new StringBuilder();
 		boolean ok = true;

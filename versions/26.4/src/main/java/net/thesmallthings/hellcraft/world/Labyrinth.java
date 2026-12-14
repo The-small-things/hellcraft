@@ -33,7 +33,7 @@ import net.thesmallthings.hellcraft.block.HellBlocks;
 import net.thesmallthings.hellcraft.blood.BloodItems;
 import net.thesmallthings.hellcraft.blood.HellItems;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
@@ -859,22 +859,19 @@ public final class Labyrinth {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("labyrinth")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest();
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("build").executes(ctx -> {
-							ServerLevel level = ctx.getSource().getServer().overworld();
-							int k = Guardian.MINOTAUR.nearestLair(ctx.getSource().getPosition().x, ctx.getSource().getPosition().z);
-							build(level, k);
-							ctx.getSource().sendSuccess(() -> Component.literal("Built the Labyrinth beside the Minotaur's lair " + k + ": its arch at "
-									+ arch(level, k).toShortString() + ", its heart (the spool) at " + spool(level, k).toShortString() + "."), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("labyrinth").executes(ctx -> {
+				String result = selfTest();
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("labyrinth").executes(ctx -> {
+				ServerLevel level = ctx.getSource().getServer().overworld();
+				int k = Guardian.MINOTAUR.nearestLair(ctx.getSource().getPosition().x, ctx.getSource().getPosition().z);
+				build(level, k);
+				ctx.getSource().sendSuccess(() -> Component.literal("Built the Labyrinth beside the Minotaur's lair " + k + ": its arch at "
+						+ arch(level, k).toShortString() + ", its heart (the spool) at " + spool(level, k).toShortString() + "."), false);
+				return 1;
+			}), "build"));
 	}
 }

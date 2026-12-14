@@ -25,7 +25,7 @@ import java.util.Map;
 /**
  * Named by the first (3.7): the first soul to reach each circle, to slay each guardian, to beat Lucifer, to reach Purgatory
  * and the Empyrean and to finish the Pilgrimage is named for it for good. The whole server hears it (and the Chronicle keeps
- * it), /firsts lists them, and the first to slay a guardian is named in glowing words at the lair they slew it in.
+ * it), /chronicle firsts lists them, and the first to slay a guardian is named in glowing words at the lair they slew it in.
  */
 public final class Firsts {
 	private Firsts() {
@@ -135,9 +135,9 @@ public final class Firsts {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("firsts").executes(ctx -> {
+		dispatcher.register(Commands.literal("chronicle").then(Commands.literal("firsts").executes(ctx -> {
 			list(HellState.get(ctx.getSource().getServer())).forEach(line -> ctx.getSource().sendSuccess(() -> line, false));
 			return 1;
-		}));
+		})));
 	}
 }

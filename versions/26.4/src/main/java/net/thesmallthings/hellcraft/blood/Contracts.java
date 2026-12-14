@@ -18,7 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.ContractsPayload;
 import net.thesmallthings.hellcraft.net.Dialogue;
@@ -482,10 +482,7 @@ public final class Contracts {
 				.then(Commands.literal("cancel")
 						.then(Commands.argument("name", StringArgument.word()).suggests(SuggestionProviders.serverOnly(Contracts::suggestTargets))
 								.executes(ctx -> reply(ctx.getSource(), cancel(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "name")))))));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("contracts")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest(ctx.getSource().getServer()))))));
+		dispatcher.register(Tree.under(Commands.literal("contracts").executes(ctx -> reply(ctx.getSource(), selfTest(ctx.getSource().getServer()))), "debug", "test"));
 	}
 
 	private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestTargets(MinecraftServer server,

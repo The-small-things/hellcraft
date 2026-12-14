@@ -44,7 +44,7 @@ public final class BossChatter {
 		return told.add(text);
 	}
 
-	/** /hellcraft chatter test: the rules on a made-up clock. */
+	/** /hellcraft debug test chatter: the rules on a made-up clock. */
 	public static String selfTest() {
 		BossChatter c = new BossChatter();
 		c.declared(0);

@@ -15,7 +15,7 @@ import net.thesmallthings.hellcraft.world.feature.FoundryPillarFeature;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The Forge of Dis in a running world (Phase 6): its self-test (/hellcraft forge test). The shape is ForgeGeometry. */
+/** The Forge of Dis in a running world (Phase 6): its self-test (/hellcraft debug test forge). The shape is ForgeGeometry. */
 public final class ForgeOfDis {
 	private ForgeOfDis() {
 	}
@@ -150,7 +150,7 @@ public final class ForgeOfDis {
 					? "down the mesa" : "missing";
 		}
 		// Vulcan's forges (3.7): their places by the geometry alone, Vulcan's Anvil in the Great Forge, and the forge out in the
-		// Nether nearest the middle (the smoke test generates it first with /hellcraft forge vulcan)
+		// Nether nearest the middle (the smoke test generates it first with /hellcraft goto vulcan)
 		wrong.addAll(VulcanForges.check());
 		if (GreatForge.built(server) && HellState.get(server).vulcanForges.contains("great:anvil")
 				&& !nether.getBlockState(GreatForge.anvil(GreatForge.center())).is(HellBlocks.VULCAN_ANVIL)) {

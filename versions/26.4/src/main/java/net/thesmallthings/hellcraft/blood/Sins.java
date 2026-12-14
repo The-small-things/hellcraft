@@ -28,7 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.scores.PlayerTeam;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
@@ -465,20 +465,15 @@ public final class Sins {
 
 	// ------------------------------------------------------------------ commands
 
-	/** /judge for everyone (your own judgement, read afresh); /hellcraft judge [player | test] for operators. */
+	/** /judge for everyone (your own judgement, read afresh); /hellcraft player <name> judge and /hellcraft debug test judge for operators. */
 	public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("judge").executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException())));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("judge")
-						.executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException()))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest();
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return result.contains("Judgement test OK") ? 1 : 0;
-						}))
-						.then(Commands.argument("player", EntityArgument.player())
-								.executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"))))));
+		dispatcher.register(Tree.player(Commands.literal("judge").executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))));
+		dispatcher.register(Tree.under(Commands.literal("judge").executes(ctx -> {
+			String result = selfTest();
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return result.contains("Judgement test OK") ? 1 : 0;
+		}), "debug", "test"));
 	}
 
 	private static int show(CommandSourceStack source, ServerPlayer p) {

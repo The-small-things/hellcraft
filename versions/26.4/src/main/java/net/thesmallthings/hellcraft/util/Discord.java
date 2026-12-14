@@ -124,7 +124,7 @@ public final class Discord {
 		return client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
 	}
 
-	/** /hellcraft discord test: says whether a webhook is set, and posts a line to it if so. */
+	/** /hellcraft debug discord: says whether a webhook is set, and posts a line to it if so. */
 	public static String test() {
 		String url = HellConfig.get().discordWebhook;
 		if (url == null || url.isBlank()) {

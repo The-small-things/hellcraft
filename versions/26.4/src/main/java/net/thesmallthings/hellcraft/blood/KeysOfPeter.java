@@ -22,7 +22,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.hazard.Glow;
 import net.thesmallthings.hellcraft.net.Dialogue;
@@ -290,30 +290,27 @@ public final class KeysOfPeter {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("keys")
-						.executes(ctx -> {
-							HellState state = HellState.get(ctx.getSource().getServer());
-							String where = !state.keysClaimed ? "with the angel at Purgatory's gate"
-									: state.keysHolder != null ? "with " + state.keysHolderName : "lying somewhere";
-							ctx.getSource().sendSuccess(() -> Component.literal("The Keys of Peter are " + where + " (set " + state.keysSerial + ")."), false);
-							return 1;
-						})
-						.then(Commands.literal("give").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
-							ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
-							give(ctx.getSource().getServer(), p, "An operator gave the Keys of Peter to " + p.getGameProfile().name() + ".");
-							return 1;
-						})))
-						.then(Commands.literal("return").executes(ctx -> {
-							lose(ctx.getSource().getServer(), "An operator took back the Keys of Peter.");
-							return 1;
-						}))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getServer());
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("keys").executes(ctx -> {
+						HellState state = HellState.get(ctx.getSource().getServer());
+						String where = !state.keysClaimed ? "with the angel at Purgatory's gate"
+								: state.keysHolder != null ? "with " + state.keysHolderName : "lying somewhere";
+						ctx.getSource().sendSuccess(() -> Component.literal("The Keys of Peter are " + where + " (set " + state.keysSerial + ")."), false);
+						return 1;
+					})));
+		dispatcher.register(Tree.under(Commands.literal("give").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
+				ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+				give(ctx.getSource().getServer(), p, "An operator gave the Keys of Peter to " + p.getGameProfile().name() + ".");
+				return 1;
+			})), "keys"));
+		dispatcher.register(Tree.under(Commands.literal("return").executes(ctx -> {
+				lose(ctx.getSource().getServer(), "An operator took back the Keys of Peter.");
+				return 1;
+			}), "keys"));
+		dispatcher.register(Tree.under(Commands.literal("keys").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getServer());
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
 	}
 }

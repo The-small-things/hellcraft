@@ -181,7 +181,7 @@ public final class BossBalance {
 	}
 
 	/**
-	 * For the smoke test (/hellcraft balance test): the notches keep what was taken past them, hellfire hits iron harder than
+	 * For the smoke test (/hellcraft debug test balance): the notches keep what was taken past them, hellfire hits iron harder than
 	 * diamond, wrath is capped, the hit cap holds, and Lucifer's health grows with his party.
 	 */
 	public static String selfTest() {

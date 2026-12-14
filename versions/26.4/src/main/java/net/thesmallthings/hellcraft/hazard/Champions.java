@@ -58,7 +58,7 @@ import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.BloodAltar;
 import net.thesmallthings.hellcraft.blood.BloodItems;
 import net.thesmallthings.hellcraft.blood.LayerEnchants;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.entity.HellEntities;
 import net.thesmallthings.hellcraft.entity.monster.Heretic;
@@ -849,30 +849,27 @@ public final class Champions {
 
 	// ------------------------------------------------------------------ commands
 
-	/** /hellcraft champion [circle] [affixes...], /hellcraft champion test, /hellcraft champion list (operators). */
+	/** /hellcraft spawn champion [circle] [affixes...], /hellcraft debug test champion, /hellcraft champions (operators). */
 	public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
 		List<String> ids = new ArrayList<>(circles().stream().map(c -> c.name().toLowerCase(Locale.ROOT)).toList());
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("champion")
-						.executes(ctx -> summon(ctx, null, ""))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getLevel(), ctx.getSource().getPosition());
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return result.contains("Champion test OK") ? 1 : 0;
-						}))
-						.then(Commands.literal("list").executes(ctx -> {
-							String list = LIVE.isEmpty() ? "No champions walk now." : "Champions walking: " + String.join("; ", LIVE.values().stream()
-									.map(l -> fullName(l.name, l.affixes) + " (" + place(l.circle) + ")").toList());
-							ctx.getSource().sendSuccess(() -> Component.literal(list), false);
-							return LIVE.size();
-						}))
-						.then(Commands.argument("circle", StringArgument.word())
-								.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(ids, b)))
-								.executes(ctx -> summon(ctx, StringArgument.getString(ctx, "circle"), ""))
-								.then(Commands.argument("affixes", StringArgument.greedyString())
-										.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(List.of(Affix.values()).stream().map(Affix::id).toList(), b)))
-										.executes(ctx -> summon(ctx, StringArgument.getString(ctx, "circle"), StringArgument.getString(ctx, "affixes")))))));
+		dispatcher.register(Tree.under(Commands.literal("champion").executes(ctx -> summon(ctx, null, "")), "spawn"));
+		dispatcher.register(Tree.under(Commands.literal("champion").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return result.contains("Champion test OK") ? 1 : 0;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("champions").executes(ctx -> {
+				String list = LIVE.isEmpty() ? "No champions walk now." : "Champions walking: " + String.join("; ", LIVE.values().stream()
+						.map(l -> fullName(l.name, l.affixes) + " (" + place(l.circle) + ")").toList());
+				ctx.getSource().sendSuccess(() -> Component.literal(list), false);
+				return LIVE.size();
+			})));
+		dispatcher.register(Tree.under(Commands.argument("circle", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(ids, b)))
+					.executes(ctx -> summon(ctx, StringArgument.getString(ctx, "circle"), ""))
+					.then(Commands.argument("affixes", StringArgument.greedyString())
+							.suggests(SuggestionProviders.serverOnly((server, ctx, b) -> SuggestionContext.suggest(List.of(Affix.values()).stream().map(Affix::id).toList(), b)))
+							.executes(ctx -> summon(ctx, StringArgument.getString(ctx, "circle"), StringArgument.getString(ctx, "affixes")))), "spawn", "champion"));
 	}
 
 	private static int summon(CommandContext<CommandSourceStack> ctx, @Nullable String circleId, String affixText) throws CommandSyntaxException {

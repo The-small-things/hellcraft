@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.Hearts;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.net.RestNamesPayload;
 import net.thesmallthings.hellcraft.util.Replay;
 import org.jetbrains.annotations.Nullable;
@@ -123,14 +123,11 @@ public final class RestNames {
 						.then(Commands.argument("name", StringArgument.greedyString())
 								.executes(ctx -> rename(ctx.getSource(), StringArgument.getString(ctx, "name")))))
 				.then(Commands.literal("list").executes(ctx -> list(ctx.getSource()))));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("rests").then(Commands.literal("names").then(Commands.literal("test").executes(ctx -> {
-					String result = selfTest();
-					HellcraftMod.LOGGER.info(result);
-					ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-					return 1;
-				})))));
+		dispatcher.register(Tree.test("restnames", s -> {
+			String result = selfTest();
+			HellcraftMod.LOGGER.info(result);
+			return result;
+		}));
 	}
 
 	private static int rename(CommandSourceStack source, String raw) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

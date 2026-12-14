@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
@@ -350,10 +350,7 @@ public final class Companies {
 									.append(Component.literal(StringArgument.getString(ctx, "message")).withStyle(ChatFormatting.AQUA)));
 							return 1;
 						})));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("companies")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), selfTest())))));
+		dispatcher.register(Tree.under(Commands.literal("companies").executes(ctx -> reply(ctx.getSource(), selfTest())), "debug", "test"));
 	}
 
 	private static int lines(CommandSourceStack source, List<Component> lines) {

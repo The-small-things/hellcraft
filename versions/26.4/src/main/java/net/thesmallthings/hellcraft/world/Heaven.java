@@ -121,7 +121,7 @@ public final class Heaven {
 		return host(level, occupied, false);
 	}
 
-	/** Fills these spheres' hosts (load: load each sphere's middle first, for /hellcraft paradiso host). */
+	/** Fills these spheres' hosts (load: load each sphere's middle first, for /hellcraft spawn host). */
 	public static int host(ServerLevel level, Set<Sphere> spheres, boolean load) {
 		int n = 0;
 		for (Sphere s : spheres) {

@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.HolidayPayload;
 import net.thesmallthings.hellcraft.util.Replay;
@@ -94,26 +94,23 @@ public final class Holidays {
 	// ------------------------------------------------------------------ /hellcraft holiday
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("holiday")
-						.executes(ctx -> reply(ctx.getSource(), status()))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = Holiday.selfTest();
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return result.startsWith("Holiday test OK") ? 1 : 0;
-						}))
-						.then(Commands.literal("auto").executes(ctx -> pin(ctx.getSource(), null)))
-						.then(Commands.literal("none").executes(ctx -> pin(ctx.getSource(), "none")))
-						.then(Commands.argument("name", StringArgument.word())
-								.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(ids(), builder)))
-								.executes(ctx -> {
-									String name = StringArgument.getString(ctx, "name");
-									if (Holiday.byId(name) == null) {
-										return reply(ctx.getSource(), "No holiday called " + name + ". " + names());
-									}
-									return pin(ctx.getSource(), Holiday.byId(name).id());
-								}))));
+		dispatcher.register(Tree.under(Commands.literal("holiday").executes(ctx -> reply(ctx.getSource(), status()))));
+		dispatcher.register(Tree.under(Commands.literal("holiday").executes(ctx -> {
+				String result = Holiday.selfTest();
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return result.startsWith("Holiday test OK") ? 1 : 0;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("auto").executes(ctx -> pin(ctx.getSource(), null)), "holiday"));
+		dispatcher.register(Tree.under(Commands.literal("none").executes(ctx -> pin(ctx.getSource(), "none")), "holiday"));
+		dispatcher.register(Tree.under(Commands.argument("name", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(ids(), builder)))
+					.executes(ctx -> {
+						String name = StringArgument.getString(ctx, "name");
+						if (Holiday.byId(name) == null) {
+							return reply(ctx.getSource(), "No holiday called " + name + ". " + names());
+						}
+						return pin(ctx.getSource(), Holiday.byId(name).id());
+					}), "holiday"));
 	}
 
 	private static int pin(CommandSourceStack source, @Nullable String id) {

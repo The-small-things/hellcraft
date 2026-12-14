@@ -58,7 +58,7 @@ public class ShaderTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot("shader_off_blocks");
-			run(world, "execute as Player0 at @s run hellcraft danger show");
+			run(world, "execute as Player0 at @s run hellcraft debug danger");
 			context.waitTicks(25);
 			context.takeScreenshot("shader_off_marks");
 			context.waitTicks(40);
@@ -71,7 +71,7 @@ public class ShaderTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.waitTicks(40);
 			context.takeScreenshot("shader_on_blocks");
-			run(world, "execute as Player0 at @s run hellcraft danger show");
+			run(world, "execute as Player0 at @s run hellcraft debug danger");
 			context.waitTicks(25);
 			context.takeScreenshot("shader_on_marks");
 			context.waitTicks(40);

@@ -159,7 +159,7 @@ public final class Dialogue {
 		return named == null ? NOTICE : named.getValue();
 	}
 
-	/** /hellcraft dialogue test: one line of each kind to whoever ran it. */
+	/** /hellcraft debug test dialogue: one line of each kind to whoever ran it. */
 	public static String selfTest(ServerPlayer player) {
 		if (player == null) {
 			return "Dialogue OK (no player to show it to)";

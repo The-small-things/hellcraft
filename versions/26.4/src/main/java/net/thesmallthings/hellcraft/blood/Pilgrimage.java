@@ -18,7 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
@@ -369,25 +369,22 @@ public final class Pilgrimage {
 					return 1;
 				}))
 				.then(Commands.literal("abandon").executes(ctx -> abandon(ctx.getSource().getPlayerOrException()))));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("pilgrimage")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest(ctx.getSource().getServer());
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("start").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
-							ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
-							if (on(Hearts.soul(p))) {
-								ctx.getSource().sendFailure(Component.literal(p.getGameProfile().name() + " is already on a pilgrimage."));
-								return 0;
-							}
-							begin(p);
-							return 1;
-						})))
-						.then(Commands.literal("abandon").then(Commands.argument("player", EntityArgument.player())
-								.executes(ctx -> abandon(EntityArgument.getPlayer(ctx, "player")))))));
+		dispatcher.register(Tree.under(Commands.literal("pilgrimage").executes(ctx -> {
+				String result = selfTest(ctx.getSource().getServer());
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("start").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
+				ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+				if (on(Hearts.soul(p))) {
+					ctx.getSource().sendFailure(Component.literal(p.getGameProfile().name() + " is already on a pilgrimage."));
+					return 0;
+				}
+				begin(p);
+				return 1;
+			})), "debug", "pilgrimage"));
+		dispatcher.register(Tree.under(Commands.literal("abandon").then(Commands.argument("player", EntityArgument.player())
+					.executes(ctx -> abandon(EntityArgument.getPlayer(ctx, "player")))), "debug", "pilgrimage"));
 	}
 
 	private static int status(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -405,7 +402,7 @@ public final class Pilgrimage {
 	}
 
 	/**
-	 * /hellcraft pilgrimage test: a pilgrim (a soul made for the test) sets out, reaches Gluttony, dies there (the Stone
+	 * /hellcraft debug test pilgrimage: a pilgrim (a soul made for the test) sets out, reaches Gluttony, dies there (the Stone
 	 * remembers how deep), sets out again and reaches Purgatory (the Stone remembers how fast); the hardcore rule makes a ghost.
 	 */
 	public static String selfTest(MinecraftServer server) {

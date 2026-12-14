@@ -19,7 +19,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
@@ -345,38 +345,35 @@ public final class Lessons {
 					Dialogue.tip(p, "Virgil", ChatFormatting.GOLD, text(last.text()));
 					return 1;
 				})));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("lessons")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest();
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
-							ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
-							HellState.Soul soul = Hearts.soul(p);
-							soul.lessons.clear();
-							soul.playSeconds = 0;
-							soul.lessonsOff = false;
-							forget(p);
-							JOINED.put(p.getUUID(), p.level().getGameTime());
-							HellState.get(p.level().getServer()).setDirty();
-							ctx.getSource().sendSuccess(() -> Component.literal("Virgil will teach " + p.getGameProfile().name() + " again from the start."), true);
-							return 1;
-						})))
-						.then(Commands.literal("give").then(Commands.argument("player", EntityArgument.player())
-								.then(Commands.argument("lesson", StringArgument.word()).executes(ctx -> {
-									ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
-									Lesson l = find(StringArgument.getString(ctx, "lesson"));
-									if (l == null) {
-										ctx.getSource().sendFailure(Component.literal("No such lesson."));
-										return 0;
-									}
-									teach(p, Hearts.soul(p), l);
-									return 1;
-								}))))));
+		dispatcher.register(Tree.under(Commands.literal("lessons").executes(ctx -> {
+				String result = selfTest();
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
+				ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+				HellState.Soul soul = Hearts.soul(p);
+				soul.lessons.clear();
+				soul.playSeconds = 0;
+				soul.lessonsOff = false;
+				forget(p);
+				JOINED.put(p.getUUID(), p.level().getGameTime());
+				HellState.get(p.level().getServer()).setDirty();
+				ctx.getSource().sendSuccess(() -> Component.literal("Virgil will teach " + p.getGameProfile().name() + " again from the start."), true);
+				return 1;
+			})), "debug", "lessons"));
+		dispatcher.register(Tree.under(Commands.literal("give").then(Commands.argument("player", EntityArgument.player())
+					.then(Commands.argument("lesson", StringArgument.word()).executes(ctx -> {
+						ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+						Lesson l = find(StringArgument.getString(ctx, "lesson"));
+						if (l == null) {
+							ctx.getSource().sendFailure(Component.literal("No such lesson."));
+							return 0;
+						}
+						teach(p, Hearts.soul(p), l);
+						return 1;
+					}))), "debug", "lessons"));
 	}
 
 	private static int toggle(CommandSourceStack source, boolean off) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

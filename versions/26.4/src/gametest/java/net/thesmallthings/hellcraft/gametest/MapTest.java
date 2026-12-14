@@ -904,7 +904,7 @@ public class MapTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * /hellcraft arena takes you to the edge of a lair, facing in (screenshot arena_minos_3): Minos's third lair, with
+	 * /hellcraft goto arena takes you to the edge of a lair, facing in (screenshot arena_minos_3): Minos's third lair, with
 	 * its ring of soul-fire braziers.
 	 */
 	/**
@@ -916,11 +916,11 @@ public class MapTest implements FabricClientGameTest {
 	 */
 	private static void restNames(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
 		server.runCommand("gamemode creative Player0");
-		server.runCommand("hellcraft shrine build lust");
+		server.runCommand("hellcraft build rests lust");
 		ShrineSites.Site site = ShrineSites.byId("lust_southeast");
 		int floor = server.computeOnServer(sv -> Shrines.floor(sv, site));
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %.1f %d %.1f 0 20", site.x() + 0.5, floor, site.z() + 3.5));
-		server.runCommand("hellcraft shrine visit Player0 lust_east");
+		server.runCommand("hellcraft player Player0 unlock rests lust_east");
 		context.waitTicks(10);
 		connection.waitForChunksRender();
 		server.runCommand("execute as Player0 at Player0 run rest name Nonna's Fire");
@@ -1080,7 +1080,7 @@ public class MapTest implements FabricClientGameTest {
 
 	private static void arenaTeleport(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
 		server.runCommand("gamemode spectator Player0");
-		server.runCommand("hellcraft arena minos 3 Player0");
+		server.runCommand("hellcraft goto arena minos 3 Player0");
 		context.waitTicks(10);
 		connection.waitForChunksRender();
 		context.waitTicks(20);
@@ -1090,7 +1090,7 @@ public class MapTest implements FabricClientGameTest {
 			return Math.hypot(p.getX() - lair.getX() - 0.5, p.getZ() - lair.getZ() - 0.5);
 		});
 		if (far < 16 || far > 22) {
-			throw new AssertionError("/hellcraft arena set Player0 down " + far + " blocks from Minos's third lair");
+			throw new AssertionError("/hellcraft goto arena set Player0 down " + far + " blocks from Minos's third lair");
 		}
 		context.runOnClient(client -> {
 			if (!client.gui.hud.isHidden()) {
@@ -1102,7 +1102,7 @@ public class MapTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * The message box (screenshots dialogue_*): every kind of message in one box above the hotbar. /hellcraft dialogue test
+	 * The message box (screenshots dialogue_*): every kind of message in one box above the hotbar. /hellcraft debug test dialogue
 	 * sends one of each at once; the box shows them one at a time, most important first (the headline, then the shout,
 	 * then the tip and the notice), with the status word under the first.
 	 */
@@ -1111,7 +1111,7 @@ public class MapTest implements FabricClientGameTest {
 	 * search typed in.
 	 */
 	private static void altarScreen(ClientGameTestContext context, TestDedicatedServerContext server) {
-		server.runCommand("execute as Player0 run hellcraft altarscreen open");
+		server.runCommand("execute as Player0 run hellcraft debug altarscreen");
 		context.waitFor(client -> client.gui.screen() instanceof AltarScreen, 100);
 		context.waitTicks(5);
 		context.takeScreenshot("altar_screen_altar");
@@ -1160,7 +1160,7 @@ public class MapTest implements FabricClientGameTest {
 	private static void dialogueBox(ClientGameTestContext context, TestDedicatedServerContext server) {
 		context.waitFor(client -> DialogueHud.idle(), 1200);
 		int before = context.computeOnClient(client -> DialogueHud.shown());
-		server.runCommand("execute as Player0 run hellcraft dialogue test");
+		server.runCommand("execute as Player0 run hellcraft debug test dialogue");
 		context.waitFor(client -> DialogueHud.shown() > before, 100);
 		context.waitTicks(30);
 		if (!context.computeOnClient(client -> DialogueHud.showing().contains("one line under it"))) {
@@ -1182,7 +1182,7 @@ public class MapTest implements FabricClientGameTest {
 		// the same notice again straight away is a repeat, and dropped
 		context.waitFor(client -> DialogueHud.idle(), 400);
 		int after = context.computeOnClient(client -> DialogueHud.shown());
-		server.runCommand("execute as Player0 run hellcraft dialogue test");
+		server.runCommand("execute as Player0 run hellcraft debug test dialogue");
 		context.waitTicks(40);
 		if (context.computeOnClient(client -> DialogueHud.shown()) != after) {
 			throw new AssertionError("lines shown a moment ago were shown again: " + context.computeOnClient(client -> DialogueHud.recent()));

@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -712,30 +712,27 @@ public final class Gatehouses {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("gatehouse")
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest();
-							HellcraftMod.LOGGER.info(result);
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return 1;
-						}))
-						.then(Commands.literal("build").executes(ctx -> {
-							ServerLevel level = ctx.getSource().getServer().overworld();
-							double px = ctx.getSource().getPosition().x;
-							double pz = ctx.getSource().getPosition().z;
-							Site best = null;
-							for (Site s : sites()) {
-								if (best == null || Math.hypot(s.x() - px, s.z() - pz) < Math.hypot(best.x() - px, best.z() - pz)) {
-									best = s;
-								}
-							}
-							Site chosen = best;
-							build(level, chosen.id());
-							ctx.getSource().sendSuccess(() -> Component.literal("Built the gatehouse towers of " + chosen.id() + " at "
-									+ (int) chosen.x() + ", " + (int) chosen.z() + "."), false);
-							return 1;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("gatehouse").executes(ctx -> {
+				String result = selfTest();
+				HellcraftMod.LOGGER.info(result);
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return 1;
+			}), "debug", "test"));
+		dispatcher.register(Tree.under(Commands.literal("gatehouse").executes(ctx -> {
+				ServerLevel level = ctx.getSource().getServer().overworld();
+				double px = ctx.getSource().getPosition().x;
+				double pz = ctx.getSource().getPosition().z;
+				Site best = null;
+				for (Site s : sites()) {
+					if (best == null || Math.hypot(s.x() - px, s.z() - pz) < Math.hypot(best.x() - px, best.z() - pz)) {
+						best = s;
+					}
+				}
+				Site chosen = best;
+				build(level, chosen.id());
+				ctx.getSource().sendSuccess(() -> Component.literal("Built the gatehouse towers of " + chosen.id() + " at "
+						+ (int) chosen.x() + ", " + (int) chosen.z() + "."), false);
+				return 1;
+			}), "build"));
 	}
 }

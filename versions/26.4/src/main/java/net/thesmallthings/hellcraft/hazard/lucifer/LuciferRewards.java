@@ -120,7 +120,7 @@ public final class LuciferRewards {
 	}
 
 	/**
-	 * An operator's remedy (/hellcraft lucifer grant): gives a player a victory over Lucifer as the fight
+	 * An operator's remedy (/hellcraft player <name> unlock lucifer): gives a player a victory over Lucifer as the fight
 	 * would have, for when a fight was lost to a bug.
 	 */
 	public static void grantVictory(ServerPlayer player) {

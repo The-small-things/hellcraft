@@ -104,14 +104,14 @@ Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](ht
 | Command | What it does |
 |---|---|
 | `/hellcraft goto <zone>` | Teleport to any zone (tab-completes). For example `limbo`, `greed`, `walls_of_dis`, `malebolge_pitch`, `judecca`. |
-| `/hellcraft gate` | Back to the Gate of Hell |
-| `/hellcraft giveheart @s 5`, `/hellcraft givefragment @s 8` | Blood to test with (right-click to use) |
-| `/hellcraft sethearts @s 1`, then die | Test elimination: you become a ghost and your revenant rises |
+| `/hellcraft goto gate` | Back to the Gate of Hell |
+| `/hellcraft give @s heart 5`, `/hellcraft give @s fragment 8` | Blood to test with (right-click to use) |
+| `/hellcraft player @s hearts 1`, then die | Test elimination: you become a ghost and your revenant rises |
 | `/hellcraft revive <yourname>` | Come back from being a ghost |
 
 The Gate of Hell has an altar next to it for trying the rites. To test PvP lifesteal, open the world to LAN and bring a friend.
 
-**Spawn eggs (3.7):** Hellcraft's creatures that live on their own have eggs, in the Hellcraft tab and vanilla's Spawn Eggs tab: the Hoarder, the Lovers, the Glutton, the Wrathful, the Harpy, the Centaur, the Heretic, the Mimic, the Thief, the Malebranche and the Cyclops. The guardians, Lucifer and Vulcan have none (a body without its fight would only stand there: `/hellcraft arena <boss>` takes you to one), nor do the damned, the Shades, the angels and Malacoda, who only make sense where Hell puts them.
+**Spawn eggs (3.7):** Hellcraft's creatures that live on their own have eggs, in the Hellcraft tab and vanilla's Spawn Eggs tab: the Hoarder, the Lovers, the Glutton, the Wrathful, the Harpy, the Centaur, the Heretic, the Mimic, the Thief, the Malebranche and the Cyclops. The guardians, Lucifer and Vulcan have none (a body without its fight would only stand there: `/hellcraft goto arena <boss>` takes you to one), nor do the damned, the Shades, the angels and Malacoda, who only make sense where Hell puts them.
 
 ## Hosting a server (Docker)
 
@@ -140,12 +140,12 @@ You need `LEVEL_TYPE=hellcraft:inferno` (`level-type=hellcraft:inferno` in `serv
 Hellcraft 3.7 is built for 50 to 100 players: the map is 14,000 blocks across, each guardian's lairs fight on their own, and fair play has rules for a crowd (see [Keeping the mighty in check](#keeping-the-mighty-in-check-263)). Give the server at least 8 GB (`MEMORY=8G`) and pre-generate the world before opening it, or exploring players will lag everyone.
 
 - **Lucifer one party at a time.** The pit takes 12 souls a fight (`luciferPartyCap`, 0 for no limit): when it seals, the first 12 down (those turned away last time first) fight, and the rest are set down outside the wall and told their place in line for the next.
-- **Staff levels.** Every `/hellcraft` command needs one of the server's four op levels. **Moderators (op level 1)** only look: `/hellcraft whois <player>` (hearts, side, company, deaths, combat, Cain's Mark and where they are), `perf`, `protect here`, `hall`, `bounty` and `where`. **Gamemasters (2)** get the tests and teleports, as before. **Admins (3)** get everything that changes players or the server: hearts and items given or taken, resets, live settings, stand-in bots, Discord. Move any command with `commandLevels` in the config, by its first word, for example `"commandLevels": {"goto": "moderator"}`; `/hellcraft staff` lists the levels in force.
+- **Staff levels.** Every `/hellcraft` command needs one of the server's four op levels. **Moderators (op level 1)** only look: `/hellcraft player <player>` (hearts, side, company, deaths, combat, Cain's Mark and where they are), `help`, `staff`, `perf`, `where`, `protect here`, `hall` and `bounty`. **Gamemasters (2)** get the bosses, spawns, teleports, building and `debug`. **Admins (3)** get everything that changes players or the server: `give`, `revive`, a player's hearts, resets and strips, live settings, stand-in bots, Discord. Move any command with `commandLevels` in the config, by its words, for example `"commandLevels": {"goto": "moderator", "player hearts": "owner"}`; `/hellcraft staff` lists the levels in force.
 - **Landmarks can't be griefed.** It's anarchy, but the places everyone needs stay whole: nobody can break blocks of, or place blocks, water, lava, fire or end crystals in, Virgil's Rests (12 blocks round the altar), the Gate of Hell and the Walls of Dis (their walls, towers and gates, and the gatehouses beside each gate), the guardians' lairs, the Noble Castle and the Hall of the Damned. Their chests, doors and altars still work, and underground (a crypt, a mine) is anyone's. Players in creative and operators (gamemaster level) build freely. `/hellcraft protect here` says what's protected where you stand; `protectLandmarks` false turns it off.
-- **How is it doing?** `/hellcraft perf` shows the whole server's tick and how long each of Hellcraft's systems takes (`/hellcraft perf reset` starts the averages again). `/hellcraft bots 50` walks 50 stand-in players round Hell to see how the server copes, `/hellcraft bots stop` sends them away (`scripts/load-test.sh` does it for 10, 25, 50 and 100 and prints the numbers).
-- **Named by the first:** the first soul into each circle, the first to slay each guardian (named in glowing words beside the lair's own, in the lair they slew it in), the first to beat Lucifer, to climb out to Purgatory, to reach the Empyrean and to finish the Pilgrimage are named for it for good. The whole server hears it, and `/firsts` lists them.
+- **How is it doing?** `/hellcraft perf` shows the whole server's tick and how long each of Hellcraft's systems takes (`/hellcraft perf reset` starts the averages again). `/hellcraft debug bots 50` walks 50 stand-in players round Hell to see how the server copes, `/hellcraft debug bots stop` sends them away (`scripts/load-test.sh` does it for 10, 25, 50 and 100 and prints the numbers).
+- **Named by the first:** the first soul into each circle, the first to slay each guardian (named in glowing words beside the lair's own, in the lair they slew it in), the first to beat Lucifer, to climb out to Purgatory, to reach the Empyrean and to finish the Pilgrimage are named for it for good. The whole server hears it, and `/chronicle firsts` lists them.
 - **The Chronicle:** everything the whole server is told (guardians slain, Lucifer beaten, bounties, ghosts, records, the Keys of Peter changing hands) is kept with the world. Anyone can read it with `/chronicle` (`/chronicle 2` for older news).
-- **Discord news:** the Chronicle can be posted to a Discord channel as it happens. In Discord, open the channel's settings (or Server Settings), then **Integrations**, **Webhooks**, **New Webhook**, pick the channel and **Copy Webhook URL**. In the game (as an operator, or in the server console without the slash): `/hellcraft config discordWebhook <the URL>`, then `/hellcraft discord test` to post a test line. `discordName` sets the name it posts under. Nobody is ever pinged. To stop it: `/hellcraft config discordWebhook none`.
+- **Discord news:** the Chronicle can be posted to a Discord channel as it happens. In Discord, open the channel's settings (or Server Settings), then **Integrations**, **Webhooks**, **New Webhook**, pick the channel and **Copy Webhook URL**. In the game (as an operator, or in the server console without the slash): `/hellcraft config discordWebhook <the URL>`, then `/hellcraft debug discord` to post a test line. `discordName` sets the name it posts under. Nobody is ever pinged. To stop it: `/hellcraft config discordWebhook none`.
 
 ## The shape of Hell
 
@@ -299,7 +299,7 @@ Dropping to 10 hearts makes you easier to kill until you fill up again; that's t
 
 **Why "the Seven P's":** in Dante, an angel carves seven P's (for *peccata*, sins) on every brow at the gate of Purgatory, and each terrace of the mountain burns one away. Each prestige rank is one of them.
 
-`/hellcraft prestige <player> [set <n>]` shows or sets a rank. Turn the whole system off with `prestige`.
+`/hellcraft player <player> prestige [set <n>]` shows or sets a rank. Turn the whole system off with `prestige`.
 
 ### The Blood Heart HUD (26.4)
 
@@ -399,7 +399,7 @@ The Reaper's cleave never touches villagers, pets, the mount you're riding, or p
 
 Excavate's 3×3 only takes blocks the pickaxe can mine and that are no harder than the one you broke, so it never cuts through obsidian, bedrock or chests. Vein mining and Excavate use the pickaxe like normal mining: Fortune, Silk Touch and durability all apply. Every hell weapon, the pickaxe included, can be made infernal at the Hellforge.
 
-`/hellcraft giveweapon <player> <bloodletter|reaper_of_minos|tithe_axe|blood_pickaxe>` hands one out for testing.
+`/hellcraft give <player> weapon <bloodletter|reaper_of_minos|tithe_axe|blood_pickaxe>` hands one out for testing.
 
 ### Blood armour (26.4)
 
@@ -409,7 +409,7 @@ They protect like diamond and work as a set:
 - **2 or more pieces:** your melee hits heal you 5% of the damage they deal.
 - **All 4:** 10%, plus a **Blood Rush** (Regeneration II for 5 s) when you drop below 3 hearts of health, once a minute. A Blood Oath also gives you Resistance while it lasts.
 
-`/hellcraft givearmour <player>` hands out a set for testing.
+`/hellcraft give <player> armour` hands out a set for testing.
 
 ### The circles' enchantments (3.0)
 
@@ -459,7 +459,7 @@ A slain guardian sleeps for 30 minutes (in all four of its lairs). If everyone l
 
 Marks are drawn block by block on the ground, fill from the middle out, and the blow lands as they fill. Each colour has its own sound, timed so its moment lands with the blow: a low horn that swells for red, a bright ring for white (parry on the ring), a sour rising whine for purple.
 
-**Blows you can't miss (3.1).** When a blow lands, its whole mark erupts in its colour: red bursts into fire, smoke and flying earth, white cracks with light and sparks, purple tears open in violet. A circle sends a shockwave out from its edge and a column up from its heart, a line blasts along its length, and if you're standing close the view shakes. The bosses' other effects (splashes, gold, flames, light) are twice as dense and show from across the arena, whatever your particle setting. Ops can try it anywhere with `/hellcraft danger show` (a red circle, a white ring and a purple line in front of you).
+**Blows you can't miss (3.1).** When a blow lands, its whole mark erupts in its colour: red bursts into fire, smoke and flying earth, white cracks with light and sparks, purple tears open in violet. A circle sends a shockwave out from its edge and a column up from its heart, a line blasts along its length, and if you're standing close the view shakes. The bosses' other effects (splashes, gold, flames, light) are twice as dense and show from across the arena, whatever your particle setting. Ops can try it anywhere with `/hellcraft debug danger` (a red circle, a white ring and a purple line in front of you).
 
 **Minos's entrance (3.0).** When Minos wakes, everyone near his lair sees a short cutscene: he rises out of his coils and roars, his name card comes up, and Virgil says how to read the fight. You can't be hurt while it plays, and you can skip it (the jump key) once you've seen it. The fight starts when it ends.
 
@@ -511,7 +511,7 @@ When the boss dies, your **rank is the average of your style over the fight**. C
 - **No keeping away:** every guardian has an answer to a fighter who keeps their distance (a charge, a lunge, a coil, a grab, a dive or a throw).
 - **The finishing blow:** a guardian's first fatal blow leaves it kneeling on its last sliver of health for about seven seconds; any fighter's blow then finishes it (a FINISHING BLOW style feat). Nobody strikes, and it rises with an eighth of its health back. Lucifer's true form does the same, slumped on the ice with every face open (`bossFinishingBlow`).
 
-Config: `guardians`, `guardianRespawnMinutes`, `guardianHealthMultiplier`, `guardianHearts`, `guardianRepeatHearts`, `guardianSpoilsCooldownMinutes`. The rules above: `bossHeartScaling` (0.5; 1.0 = full scaling, 0 = off), `bossTempo` (0.7; 1.0 = full speed), `luciferDamage` (1.0), `luciferTempo` (1.0), `bossProjectileDamage` (0.4), `bossPullsArchers`, `bossNoBuilding`. Ops can use `/hellcraft guardian <name> summon|slay|stop|status|attack <attack>`.
+Config: `guardians`, `guardianRespawnMinutes`, `guardianHealthMultiplier`, `guardianHearts`, `guardianRepeatHearts`, `guardianSpoilsCooldownMinutes`. The rules above: `bossHeartScaling` (0.5; 1.0 = full scaling, 0 = off), `bossTempo` (0.7; 1.0 = full speed), `luciferDamage` (1.0), `luciferTempo` (1.0), `bossProjectileDamage` (0.4), `bossPullsArchers`, `bossNoBuilding`. Ops can use `/hellcraft boss <name> summon|slay|stop|status|attack <attack>`.
 
 | Minos | Cerberus | Plutus | The Minotaur | Geryon |
 |---|---|---|---|---|
@@ -543,7 +543,7 @@ Each is its circle's own monster named for someone Dante meets there (Francesca 
 | Thundering | lightning strikes whoever it hits | electric sparks |
 | Splitting | splits into two weaker shards when it dies | white sparks once it's below half health |
 
-**Spoils** go to whoever dealt it the most damage: Blood Fragments (3, plus one per circle of depth), a chance of its circle's enchanted book (Windstep, Quickening, Sidestep, Steadfast or Judgement; a circle without a book of its own gives any of them) and a heap of experience. Config: `champions`, `championMinMinutes` (15), `championMaxMinutes` (25), `championHealth` (150, plus a tenth per circle deeper), `championDamage` (1.6), `championFragments` (3), `championBookChance` (0.35). Ops: `/hellcraft champion [circle] [affixes...]` brings one out in front of you.
+**Spoils** go to whoever dealt it the most damage: Blood Fragments (3, plus one per circle of depth), a chance of its circle's enchanted book (Windstep, Quickening, Sidestep, Steadfast or Judgement; a circle without a book of its own gives any of them) and a heap of experience. Config: `champions`, `championMinMinutes` (15), `championMaxMinutes` (25), `championHealth` (150, plus a tenth per circle deeper), `championDamage` (1.6), `championFragments` (3), `championBookChance` (0.35). Ops: `/hellcraft spawn champion [circle] [affixes...]` brings one out in front of you.
 
 **The Labyrinth of Crete (3.2).** Ten blocks out from each of the Minotaur's arenas, in the Wood of the Suicides, stands an old stone archway with darkness in it. Step through and you're taken down into the Labyrinth: a sealed maze deep under the Wood, near the bedrock, 15 by 15 cells of corridors two blocks wide and seven high. Nothing of it shows above ground, and its walls, roof and floor can't be broken (anything blown open mends itself), so the only way to its heart is to walk it; torches and blocks you bring can still mark your way. At the heart lies **Ariadne's spool**: right-click it for **Ariadne's Thread** (once each half hour). While you carry the thread in the maze, a red thread along the floor shows the way to the Minotaur's door; the pad past it takes you up to the edge of his arena. Give up, and the pad behind where you came in takes you back up to the arch. Carry the thread into his fight and every charge of his ends with him stunned, as if he'd run into the wall, and your blows hit him a fifth harder. The thread is used up when he falls. You never need the Labyrinth to fight him. Each Labyrinth is built the first time someone comes near that lair.
 
@@ -557,7 +557,7 @@ Each is its circle's own monster named for someone Dante meets there (Francesca 
 
 *"Nothing will touch thee on this road. I want thee WHOLE when thou arrivest."*
 
-The road to Lucifer is a quiet one. At each point of the compass on the **rim of the Well of Giants**, a colossal backbone leaves the cliff and runs toward the centre of Hell. They start 450 blocks out at y −13: east (450, 0), south (0, 450), west (−450, 0) and north (0, −450), where the four roads end. `/hellcraft spine [north|east|south|west]` takes an op there.
+The road to Lucifer is a quiet one. At each point of the compass on the **rim of the Well of Giants**, a colossal backbone leaves the cliff and runs toward the centre of Hell. They start 450 blocks out at y −13: east (450, 0), south (0, 450), west (−450, 0) and north (0, −450), where the four roads end. `/hellcraft goto spine [north|east|south|west]` takes an op there.
 - For about 340 blocks it hangs over **Cocytus**, 25 blocks above the frozen lake, with ribs curling down into the dark and soul lanterns along the way. It broke when he fell (3.0): each spine sags off the straight line in its own long curves, and no two of its bones are alike (some ribs are snapped short or splintered, a few are gone). Its ends stay where they are.
 - Over **Judecca** it becomes a long **staircase**, one step down every four blocks, all the way to the rim of Lucifer's pit.
 
@@ -650,7 +650,7 @@ When Lucifer falls, the fighters climb straight out (above), and a **burrow** (a
 - The **Gate of Return** in the middle of the garden takes you back to the Gate of Hell.
 - **The Ascent**, a second gateway on the summit, lifts anyone who has cast Lucifer down into **Paradiso** (below).
 
-`/hellcraft purgatory` takes an op to the shore.
+`/hellcraft goto purgatory` takes an op to the shore.
 
 **Lucifer's Bane** permanently raises your heart cap by 2 when you right-click it. It's an item, so it can be traded, and each one you consume adds another +2.
 
@@ -666,7 +666,7 @@ He returns 2 hours after a defeat. If everyone in the pit dies or flees, he mock
 
 His lines appear in the dialogue box, each with a low voice cue.
 
-Testing it: `/hellcraft lucifer summon` skips the ready check and starts the fight now (stand in the pit). `/hellcraft lucifer status` shows the fight's state. Play in **survival**, because he ignores creative players. `/hellcraft lucifer skip` jumps to the next phase, `/hellcraft lucifer attack <name>` forces a blow (any of the Seraph's or the Emperor's, listed under [Commands](#commands)), `/hellcraft lucifer posture` breaks the posture of the form fighting, and `/hellcraft lucifer stop` ends the fight.
+Testing it: `/hellcraft boss lucifer summon` skips the ready check and starts the fight now (stand in the pit). `/hellcraft boss lucifer status` shows the fight's state. Play in **survival**, because he ignores creative players. `/hellcraft boss lucifer skip` jumps to the next phase, `/hellcraft boss lucifer attack <name>` forces a blow (any of the Seraph's or the Emperor's, listed under [Commands](#commands)), `/hellcraft boss lucifer posture` breaks the posture of the form fighting, and `/hellcraft boss lucifer stop` ends the fight.
 
 ## The Keys of Peter (3.2)
 
@@ -705,9 +705,9 @@ The angel at Purgatory's gate keeps two keys, one of gold and one of silver, and
 - **Below two thirds** he drives his hammer into the floor, and from then on the floor's seams (red lines through the middle) burst between his blows. His hammer keeps a rhythm (strike, strike, Hammerfall), and he **stokes himself red-hot** at his anvil: blows barely mark him until a Blood Art or a parry quenches him, which leaves him steaming and open.
 - **Below a third the heat never leaves:** a quench holds only a while, so the fight turns on when you spend your Blood Art.
 
-**Vulcan's forges (3.7).** Vulcan's forges are a structure found throughout the Nether, however far you go, like fortresses: about one in every 450 by 450 blocks (none near the Great Forge), each the same domed hall as the Great Forge, with four tunnels out (in the Chainlands it stands on a pillar of rock over the abyss). They generate with new ground, in the Forge of Dis and in a plain Nether alike; where the ground was explored before, a forge is built the first time someone comes near. He wakes in whichever forge you walk into, each on its own: beaten in one, he sleeps only there. Every forge, the Great Forge too, holds **Vulcan's Anvil**, a black anvil with glowing seams that can't be broken: right-click it to forge blood armour infernal, trim it or mend it (it works on the blood armour you carry or wear). The forges can't be broken or built on. `/hellcraft forge vulcan` takes you to the nearest one.
+**Vulcan's forges (3.7).** Vulcan's forges are a structure found throughout the Nether, however far you go, like fortresses: about one in every 450 by 450 blocks (none near the Great Forge), each the same domed hall as the Great Forge, with four tunnels out (in the Chainlands it stands on a pillar of rock over the abyss). They generate with new ground, in the Forge of Dis and in a plain Nether alike; where the ground was explored before, a forge is built the first time someone comes near. He wakes in whichever forge you walk into, each on its own: beaten in one, he sleeps only there. Every forge, the Great Forge too, holds **Vulcan's Anvil**, a black anvil with glowing seams that can't be broken: right-click it to forge blood armour infernal, trim it or mend it (it works on the blood armour you carry or wear). The forges can't be broken or built on. `/hellcraft goto vulcan` takes you to the nearest one.
 
-He drops the usual guardian spoils and returns after 30 minutes. `/hellcraft forge` takes an op there.
+He drops the usual guardian spoils and returns after 30 minutes. `/hellcraft goto forge` takes an op there.
 
 **The Hellforge** is any anvil standing on magma in the Nether. Right-click it (not sneaking) with a hell weapon or a piece of blood armour, carrying a netherite ingot and 8 Blood Fragments (`hellforgeCostFragments`), and it is forged anew as **infernal** gear:
 - **All infernal gear:** netherite and fire-proof.
@@ -759,7 +759,7 @@ It doesn't die: beaten, it bows and rises into the light. Everyone who fought it
 
 **The Celestial Rose.** The Empyrean's great island holds a bowl of white tiers, bands of grass and petals and rods of light, with Beatrice's bell in the middle. Ring it for **Beatrice's Rose** (once each): right-click the rose to be fully healed and cleansed, once an hour.
 
-`/hellcraft paradiso go <sphere>` takes an op to a sphere; `/hellcraft paradiso pass <player> <n>` passes the first n trials; `/hellcraft guardian seraph summon` wakes the Seraph.
+`/hellcraft goto sphere <sphere>` takes an op to a sphere; `/hellcraft player <player> unlock spheres <n>` passes the first n trials; `/hellcraft boss seraph summon` wakes the Seraph.
 
 
 ## Virgil's Rests (26.4)
@@ -907,12 +907,12 @@ When you lose your last heart you are not banned. *There is no more room in hell
   - **Slower at the top (3.7):** with more than 15 hearts, a kill pays half a heart in Blood Fragments (4) instead of a whole heart; the dead still lose theirs (`slowGainAbove`, 0 = off).
   - **Giant-killer (3.7):** killing a soul with at least 1.5 times your hearts pays an extra Blood Heart, and the server is told (`giantKillerRatio`, `giantKillerHearts`).
   - **Combat tag (3.7):** hit or be hit by another player and you're both in combat for 15 seconds (`combatTagSeconds`), shown under the message box. Log out meanwhile and you die, to the one you were fighting, and Blood Altars won't carry anyone in combat.
-  - `/hellcraft fairness test` checks the rules.
+  - `/hellcraft debug test fairness` checks the rules.
 - **The contracts board (3.7).** Put Blood Hearts on another soul's head: `/contract post <player> <hearts>` (1 to 10, `contractMaxHearts`), paid from the Blood Hearts in your pack first, then from your own hearts (you keep at least 3). The whole server hears of it. `/contract` lists the open contracts; `/contract take <name>` makes you a hunter (two quarries at most), `/contract drop <name>` lets one go. Whoever of the hunters takes the target's heart is paid the hearts as Blood Heart items; a kill that takes no heart (a newcomer, a far weaker soul, or one you killed less than 2 hours ago) pays nothing. Unclaimed after 24 hours (`contractHours`), the hearts go back to whoever posted it, and a contract nobody has taken yet can be withdrawn with `/contract cancel <name>`. **The hunt's mark** at the top left of the screen shows whom you hunt, what they pay and roughly where they are (to the nearest 50 blocks, or "offline", "in the Nether"), and who is hunting you. **The Hunter's Mark:** `/contract mark <name>` spends 4 Blood Fragments (`huntersMarkFragments`) to show your quarry's exact place, to the block and updated every second, for 60 seconds (`huntersMarkSeconds`); they are told they've been marked. Turn the board off with `contracts`.
-- **Guelphs and Ghibellines (3.7).** Dante's Florence was torn between two parties, and so is Hell. `/side join guelph` or `/side join ghibelline` (your mark, ⚜ or ✠, goes before your name in the tab list); you can change sides once every 7 days (`sideSwitchDays`). Deeds win your side influence in the circle where they're done: 3 for killing a soul of the other side, 5 for each side among a guardian's slayers. Over the last 7 days, the side with the most influence in a circle (at least 10, `holdMinPoints`) holds it, and the server is told whenever a circle changes hands. A hold doesn't change the PvP rules; it brings perks: Blood Altar travel to the Rests of a circle your side holds skips the cooldown, if your side holds Fraud you pay no tithe at the Bazaar, and once a day each soul of a side gets a Blood Fragment for every circle it holds. `/sides` shows who holds what. Off with `sides`.
+- **Guelphs and Ghibellines (3.7).** Dante's Florence was torn between two parties, and so is Hell. `/side join guelph` or `/side join ghibelline` (your mark, ⚜ or ✠, goes before your name in the tab list); you can change sides once every 7 days (`sideSwitchDays`). Deeds win your side influence in the circle where they're done: 3 for killing a soul of the other side, 5 for each side among a guardian's slayers. Over the last 7 days, the side with the most influence in a circle (at least 10, `holdMinPoints`) holds it, and the server is told whenever a circle changes hands. A hold doesn't change the PvP rules; it brings perks: Blood Altar travel to the Rests of a circle your side holds skips the cooldown, if your side holds Fraud you pay no tithe at the Bazaar, and once a day each soul of a side gets a Blood Fragment for every circle it holds. `/side` shows who holds what. Off with `sides`.
 - **Companies (3.7).** Band together: `/company create "<name>" <tag>` founds one (the tag, 2 to 4 letters or digits, goes before your members' names in the tab list). The leader invites with `/company invite <player>` (they click Join, or `/company join <name>`, within 5 minutes), sends people away with `/company kick <player>`, hands over with `/company leader <player>` or ends it with `/company disband`; anyone can `/company leave`. Up to 12 souls (`companyMaxMembers`). Members can't hurt each other (`companyFriendlyFire`), and `/cc <message>` talks to your company alone. `/company` shows yours, `/company list` all of them.
 - **Founding Rests (3.7).** A company can raise a Rest of its own anywhere: its leader stands beside a Blood Altar (a respawn anchor on 3x3 crying obsidian) and types `/company rest found <name>`, offering 8 Blood Hearts (`foundingRestHearts`; items first, then their own hearts, keeping 3). Every member can then travel there from any Blood Altar, a ring of soul fire burns round it, and within 10 blocks the circles keep their monsters and torments off, as in a Virgil's Rest (other players aren't stopped). Two per company (`companyRestsMax`), at least 150 blocks from a Virgil's Rest or another company's. It's anarchy: break the altar and the Rest falls, and the whole server hears who razed it. `/company rest` lists yours, `/company rest remove <name>` gives one up.
-- **The Bazaar of Simony (3.7).** Malebolge's third ditch (between its second and third ridges) is a market. Put a single chest there, hold what it sells and look at it: `/stall set <how many a lot> <price>` makes it your stall (up to 4), its price glowing over it. Anyone else who opens it is offered a lot for that many Blood Fragments instead of its contents ([Buy] in chat); the fragments land in the chest, less a tithe of 10% (`bazaarTithePercent`, at least one fragment) that the Bazaar destroys. Only you can open or break your stall, and hoppers put under it are broken. `/stall remove` while looking at it closes it; `/bazaar` lists every stall with its place. `bazaarAnywhere` lets stalls stand anywhere; `bazaar` false closes it.
+- **The Bazaar of Simony (3.7).** Malebolge's third ditch (between its second and third ridges) is a market. Put a single chest there, hold what it sells and look at it: `/bazaar sell <how many a lot> <price>` makes it your stall (up to 4), its price glowing over it. Anyone else who opens it is offered a lot for that many Blood Fragments instead of its contents ([Buy] in chat); the fragments land in the chest, less a tithe of 10% (`bazaarTithePercent`, at least one fragment) that the Bazaar destroys. Only you can open or break your stall, and hoppers put under it are broken. `/bazaar remove` while looking at it closes it; `/bazaar` lists every stall with its place. `bazaarAnywhere` lets stalls stand anywhere; `bazaar` false closes it.
 - **The Blood Vial (3.7).** A glass bottle and 3 Blood Fragments make a Blood Vial (crafting table, any shape). Drink it (right-click) to heal about 5 hearts over 3 seconds; then 30 seconds before the next (`bloodVialCooldownSeconds`). You get the bottle back.
 - **Nessus's fare (3.7).** Hell is 14,000 blocks across, so at any Rest (or a ruined altar's ring) `/steed` hires a skeleton steed for 3 Blood Fragments (`steedFragments`). It's faster than most horses, yours alone (anyone else who mounts it is thrown off) and stays 20 minutes (`steedMinutes`); left without you for 2 minutes, or when you log out, it goes back to the stables. `/steed dismiss` sends it home.
 - **The Malebranche hunt (3.7).** Once an hour (`malebrancheHuntMinutes`), with at least 8 souls online (`malebrancheMinPlayers`), Malacoda sends his ten demons out of Malebolge after the soul with the most hearts in Lower Hell (circles VI to IX, at least 15 hearts, `malebrancheMinHearts`). The whole server is told where. The demons come up out of the ground near them a few at a time, each by name, Barbariccia first. Last 5 minutes outside a Rest (the clock waits while you hide in one) or slay all ten and you win 3 Blood Hearts (`malebrancheRewardHearts`). Anyone can join in: each demon slain pays its slayer 2 Blood Fragments, and whoever takes the quarry's heart meanwhile gets 2 Blood Hearts from Malacoda. Leaving Lower Hell or logging out ends the hunt with nothing. Operators: `/hellcraft malebranche start [player]` and `stop`; off with `malebrancheHunt`.
@@ -923,19 +923,19 @@ When you lose your last heart you are not banned. *There is no more room in hell
 
 | Command | |
 |---|---|
-| `/hellcraft inspect <player>` | Hearts and where their cap comes from (base, Bane, P's, ceiling), P's burned, boss kills, deaths, every boss they're waiting on, and the blood gear they carry (ender chest too) |
-| `/hellcraft setbonus <player> <hearts>` | Set the heart capacity they've earned from Lucifer's Bane |
-| `/hellcraft prestige <player> set <n>` | Set their burned P's |
-| `/hellcraft sethearts <player> <n>` | Set their hearts |
-| `/hellcraft reset <player>` | Start them over: starting hearts, no Bane bonus, no P's (their deeds and spoils cooldowns are kept) |
-| `/hellcraft strip <player>` | Take every hell weapon, blood armour piece, relic, Blood Heart and Bane they hold, ender chest included |
+| `/hellcraft player <player>` | A soul at a glance: hearts, side, company, deaths, combat, marks and where they are; admins also see where their cap comes from (base, Bane, P's, ceiling), P's burned, boss kills, deaths, every boss they're waiting on, and the blood gear they carry (ender chest too) |
+| `/hellcraft player <player> bonus <hearts>` | Set the heart capacity they've earned from Lucifer's Bane |
+| `/hellcraft player <player> prestige set <n>` | Set their burned P's |
+| `/hellcraft player <player> hearts <n>` | Set their hearts |
+| `/hellcraft player <player> reset` | Start them over: starting hearts, no Bane bonus, no P's (their deeds and spoils cooldowns are kept) |
+| `/hellcraft player <player> strip` | Take every hell weapon, blood armour piece, relic, Blood Heart and Bane they hold, ender chest included |
 | `/hellcraft bounty [now\|clear]` | Who carries the bounty; post it on the strongest now; lift it |
-| `/hellcraft whois <player>` | A soul at a glance for moderators: hearts, side, company, deaths, combat, marks and where they are (3.7) |
 | `/hellcraft protect here` | Whether the block you stand on is a protected landmark (3.7) |
 | `/hellcraft staff` | Which op level each `/hellcraft` command needs (3.7) |
-| `/hellcraft holiday [<name>\|auto\|none\|test]` | Which holiday the monsters dress up for; pin one to see it until the server restarts (3.7) |
+| `/hellcraft help [topic]` | Every `/hellcraft` command by topic, with what it does (3.7) |
+| `/hellcraft holiday [<name>\|auto\|none]` | Which holiday the monsters dress up for; pin one to see it until the server restarts (3.7) |
 | `/hellcraft config <setting> [value]` | Read or change any setting live (tab-completes); it's saved to `config/hellcraft.json` |
-| `/hellcraft whiteroom <player>` | Shut a player in the white room (see Commands) |
+| `/hellcraft player <player> whiteroom` | Shut a player in the white room (see Commands) |
 
 ## Holidays (3.7)
 
@@ -960,84 +960,97 @@ themselves with `/hellcraft-client holidays off`.
 
 ## Commands
 
-| Command | Who | |
+Everyone's commands:
+
+| Command | |
+|---|---|
+| `/hearts [player]` | Show hearts |
+| `/withdraw [n]` | Bleed hearts into Blood Hearts |
+| `/circle` | Where am I in Hell? |
+| `/guide` | Open the Pilgrim's Journal (the same as J) |
+| `/judge` | Minos's judgement of you, read afresh from what you've done (3.1) |
+| `/lessons [off\|on\|again]` | How many of Virgil's first-steps lessons you've had; turn them off or on; hear the last one again (3.2) |
+| `/rest name [name]`, `/rest list` | Name the Rest you're standing in, or a Blood Altar you've found that you stand beside (only you see it); no name gives it back its own; the list shows your names and found altars (3.4) |
+| `/revive [name]` | How reviving works and who is a ghost; with a name, revive a ghost while standing next to a Blood Altar, paying the Blood Hearts (26.4) |
+| `/mercy <name>` | Give one of your own hearts at a Blood Altar towards raising a ghost; three givers raise it (3.7) |
+| `/ghost mark\|haunt\|beacon` | Ghost powers, for ghosts (26.4) |
+| `/pilgrimage [start\|abandon]` | How your pilgrimage is going; start one at the Gate (twice, to confirm); give it up (3.1) |
+| `/lucifer reward` | Open your Lucifer reward chooser (if you have one waiting) |
+| `/side`, `/side join <guelph\|ghibelline>` | Guelphs and Ghibellines: who holds what; take a side (3.7) |
+| `/company [create\|invite\|join\|leave\|kick\|leader\|disband\|list]`, `/company rest [found\|remove] <name>`, `/cc <message>` | Companies: a band with a tag, no friendly fire, its own chat and Rests (3.7) |
+| `/contract [post\|take\|mark\|drop\|cancel]` | The contracts board: Blood Hearts on a soul's head (3.7) |
+| `/duel [<player>\|accept\|decline\|top]` | The duel pits: a fight in a ring with no hearts lost, for a rating (3.7) |
+| `/bazaar`, `/bazaar sell <count> <price>`, `/bazaar remove` | The Bazaar of Simony: every stall; make the chest you look at a stall; close it (3.7) |
+| `/steed [dismiss]` | Hire a skeleton steed at a Rest for 3 Blood Fragments (3.7) |
+| `/ward [set\|remove] <name>` | Blood Wards: told when someone comes near your base (3.7) |
+| `/chronicle [page]`, `/chronicle firsts` | The server's news, and who was first to each deed (3.7) |
+
+Each player's own settings, kept in their `config/hellcraft-client.json`:
+
+| Command | |
+|---|---|
+| `/hellcraft-client minimap [on\|off\|settings]` | Shows or hides the minimap, or opens its settings (also the Y key) (3.6.1) |
+| `/hellcraft-client healthbars [above\|side\|off]` | Where mobs' health bars go: over their heads, upright beside them, or hidden (3.5) |
+| `/hellcraft-client animations [on\|off]` | Hellcraft's animations for walking, running, jumping, bows, shields and food, in first and third person (3.5) |
+| `/hellcraft-client holidays [on\|off]` | Shows or hides the monsters' holiday accessories, for you alone (3.7) |
+
+**Staff: `/hellcraft`.** Grouped by topic: `/hellcraft help` lists the topics and `/hellcraft help <topic>` every command in one, showing only what you may use (Staff levels above says who may use what). Since 3.7 the tests and tools only CI needs live under `/hellcraft debug`.
+
+| Command | Level | |
 |---|---|---|
-| `/hearts [player]` | all | Show hearts |
-| `/withdraw [n]` | all | Bleed hearts into Blood Hearts |
-| `/circle` | all | Where am I in Hell? |
-| `/rest name [name]`, `/rest list` | all | Name the Rest you're standing in, or a Blood Altar you've found that you stand beside (only you see it); no name gives it back its own; the list shows your names and found altars (3.4) |
-| `/revive` | all | How reviving works, who is a ghost, and where the nearest altar is (26.4) |
-| `/revive <name>` | all | Revive a ghost while standing next to a Blood Altar, paying the Blood Hearts (26.4) |
-| `/mercy <name>` | all | Give one of your own hearts at a Blood Altar towards raising a ghost; three givers raise it (3.7) |
-| `/contract [post\|take\|mark\|drop\|cancel]` | all | The contracts board: Blood Hearts on a soul's head (3.7) |
-| `/side join <guelph\|ghibelline>`, `/sides` | all | Guelphs and Ghibellines: take a side, win the circles (3.7) |
-| `/company [create\|invite\|join\|leave\|kick\|leader\|disband\|list]`, `/company rest [found\|remove] <name>`, `/cc <message>` | all | Companies: a band with a tag, no friendly fire, its own chat and Rests (3.7) |
-| `/stall set <count> <price>`, `/stall remove`, `/bazaar` | all | The Bazaar of Simony: stalls in Malebolge's third ditch (3.7) |
-| `/steed [dismiss]` | all | Hire a skeleton steed at a Rest for 3 Blood Fragments (3.7) |
-| `/duel [<player>\|accept\|decline\|top]` | all | The duel pits: a fight in a ring with no hearts lost, for a rating (3.7) |
-| `/ward [set\|remove] <name>` | all | Blood Wards: told when someone comes near your base (3.7) |
-| `/chronicle [page]`, `/firsts` | all | The server's news, and who was first to each deed (3.7) |
-| `/guide` | all | Open the Pilgrim's Journal (the same as J) |
-| `/lessons [off\|on\|again]` | all | How many of Virgil's first-steps lessons you've had; turn them off or on; hear the last one again (3.2) |
-| `/judge` | all | Minos's judgement of you, read afresh from what you've done (3.1) |
-| `/ghost mark\|haunt\|beacon` | ghosts | Ghost powers (26.4) |
-| `/hellcraft-client healthbars [above\|side\|off]` | each player | where mobs' health bars go: over their heads, upright beside them, or hidden (kept in your own `config/hellcraft-client.json`) (3.5) |
-| `/hellcraft-client minimap [on\|off\|settings]` | each player | shows or hides the minimap, or opens its settings (also the Y key) (3.6.1) |
-| `/hellcraft-client holidays [on\|off]` | each player | shows or hides the monsters' holiday accessories, for you alone (3.7) |
-| `/hellcraft-client animations [on\|off]` | each player | Hellcraft's animations for walking, running, jumping, bows, shields and food, in first and third person: on or off for you alone (kept in your own `config/hellcraft-client.json`) (3.5) |
-| `/hellcraft combat test` | op | Self-test Hellcraft's combat: stamina, guards, swings, the roll (3.5) |
-| `/hellcraft charge <players>` | op | Fill their hell weapon's blood charge, to try a Blood Art (3.5) |
-| `/hellcraft sethearts <player> <n>` | op | |
-| `/hellcraft giveheart\|givefragment <player> [n]` | op | |
-| `/hellcraft revive <name>` | op | Revive a ghost without an altar |
-| `/hellcraft ghosts` | op | List ghosts |
-| `/hellcraft goto <zone>` / `gate` / `spine [way]` | op | Teleport to a zone / the Gate / the start of the Emperor's Spine (testing) |
-| `/lucifer reward` | all | Open your Lucifer reward chooser (if you have one waiting) |
-| `/hellcraft lucifer summon\|skip\|stop` | op | Start, advance or end the Lucifer fight (testing) |
-| `/hellcraft lucifer grant <players>` / `lucifer burrow` | op | Make good a victory lost to a bug: give players Lucifer's rewards (and the Hall and Journey credit), and open the burrow to Purgatory for five minutes (26.4) |
-| `/hellcraft givebane <player> [n]` | op | Give Lucifer's Bane |
-| `/hellcraft giveweapon <player> <weapon>` | op | Give a hell weapon (26.4) |
-| `/hellcraft giveitem <player> vigil\|anchor\|halo\|seraph_wings\|beatrices_rose` | op | Give a Vigil Candle, Soul Anchor or relic (26.4) |
-| `/hellcraft givearmour <player>` | op | Give a set of blood armour (26.4) |
-| `/hellcraft arena <boss> [lair] [players]` | op | Go to the edge of a boss's arena, facing in, to test it (walk in to wake it): any guardian (its nearest lair, or lair 1 to 4; 0 for the nearest when you name players), `vulcan` (his nearest forge, or 1 for the Great Forge and 2 to 9 for those out in the Nether), `seraph` (the Primum Mobile; lets them climb that far into Paradiso) or `lucifer` (the rim of his pit). With no players it's you |
-| `/hellcraft loadout [players] [kit]` | op | A kit for testing, armour put on. The journey kits give about what you'd have by then, to test bosses fairly without the grind: `upper` (upper Hell: iron gear, 2 golden apples), `lower` (lower Hell: part diamond, the Bloodletter, a few pearls), `lucifer` (Cocytus, Lucifer and the Forge: enchanted diamond, the hell weapons, a totem), `paradiso` (the Seraph: enchanted blood armour). A journey kit also sets your hearts to about what you'd have by then (10, 12, 15 and 18), since bosses hit harder the more hearts you have. `full` (the default) and `blood` are everything at once: maxed netherite or blood armour, every weapon, 16 ender pearls, 16 enchanted golden apples, totems. With no player it's yours (single player: turn on cheats) |
-| `/hellcraft guardian <name> summon\|slay\|stop\|status\|attack <a>` | op | Test a circle guardian or Vulcan (26.4; summon wakes it in its lair nearest you) |
-| `/hellcraft cyclops summon\|attack <smash\|boulder\|quake>` | op | Test a Cyclops where you stand (3.0) |
-| `/hellcraft forge test` | op | Check the Forge of Dis's layout (3.0) and Vulcan's forges (3.7) |
-| `/hellcraft forge vulcan` | op | Go to the south door of the nearest of Vulcan's forges out in the Nether, generating or building it if needed (3.7) |
-| `/hellcraft lifts test` | op | Check that every guardian's lift lands in the next circle, on dry ground |
-| `/hellcraft waymarks test` | op | Check that waymarks can be placed, renamed, shared and removed, and that nobody else can change yours (3.1) |
-| `/hellcraft danger test` | op | Check that red and purple boss blows can't be blocked by shields (3.0) |
-| `/hellcraft damned spawn <punishment>` / `damned test` | op | Bring out a group of the damned suffering a punishment near you (it must be shown in the circle you're in: `vestibule`, `limbo`, `lust`, `gluttony`, `greed`, `wrath`, `heresy`, `phlegethon`, `sands`, `malebolge`, `cocytus`; on Purgatory's terraces, `penance_pride` to `penance_lust` (3.4)); check that none of them can be hurt (3.1) |
-| `/hellcraft onlooker spawn [player]` / `onlooker test` | op | Put an onlooker 40 to 64 blocks from a player, where they can see it; self-test one (3.2) |
-| `/hellcraft guardian <name> summon unbound` | op | Wake a guardian Unbound, as if a soul who has beaten Lucifer had walked in (3.2) |
-| `/hellcraft keys [give <player> \| return \| test]` | op | Where the Keys of Peter are; give them to a player; send them back to the angel; self-test (3.2) |
-| `/hellcraft lessons reset <player>` / `lessons give <player> <id>` / `lessons test` | op | Start a soul's lessons over; give one now; check them (3.2) |
-| `/hellcraft gatehouse build` / `gatehouse test` | op | Build the gatehouse towers of the nearest gate (Gate of Hell or Dis); check every tower's stair reaches its roof clear of its doors (3.2) |
-| `/hellcraft wallrooms build` / `wallrooms test` | op | Build the wall room (or watch tower) nearest you; check every bay's rooms sit inside its wall and its stair reaches every floor (3.2) |
-| `/hellcraft labyrinth build` / `labyrinth test` | op | Build the Labyrinth (its arch and vault) of the nearest of the Minotaur's lairs; check every maze has a way to its heart and out (3.2) |
-| `/hellcraft judge [player]` / `judge test` | op | Minos's judgement of a player; self-test the judgement on made-up souls (3.1) |
-| `/hellcraft champion [circle] [affixes...]` / `champion list` / `champion test` | op | Bring out a champion of a circle in front of you (your circle and random affixes by default); list the champions walking; self-test one of each (3.1) |
-| `/hellcraft purgatory` | op | Go to the shore of Purgatory (26.4) |
-| `/hellcraft forge [build]` | op | Go to the Great Forge of Dis in the Nether (building it if needed) (26.4) |
-| `/hellcraft paradiso status\|test\|angels\|host\|ascent` | op | Paradiso's state; check every sphere, gate and the bell; call the Angelic Guard; fill every sphere's host of angels; build the Ascent now |
-| `/hellcraft paradiso go <sphere>` / `paradiso pass <player> <n>` | op | Go to a sphere's arrival isle; pass the first n trials for a player (0 resets) |
-| `/hellcraft shrine list\|build [circle]` | op | List the Virgil's Rests, or build them now instead of when someone comes near (26.4) |
-| `/hellcraft shrine visit <player> <rest\|all>` | op | Let a player travel to a Rest without walking there (26.4) |
-| `/hellcraft travel <player> <gate\|rest>` | op | Send a player to the Gate or a built Rest, ignoring the cooldown (26.4) |
-| `/hellcraft lucifer attack <name>` | op | Make the Seraph or the Emperor use one attack (the Seraph: slash, sweep, stars, lunge, flurry, feint, dive, crescent, counter, blink; the Emperor: slam, bite, wingbeat, weep, both_hands, drag, breath, swat, clap) |
-| `/hellcraft lucifer posture` | op | Break the posture of whichever of his forms is fighting (testing) |
-| `/hellcraft prestige <player> [set <n>]` / `prestige test` | op | Show or set a player's burned P's; self-test the Seven P's (26.4) |
-| `/hellcraft whiteroom <player>` / `whiteroom release <player>` / `whiteroom list` | op | Shut a player in the white room: a 21×11×21 cell high above the edge of the world, every surface papered with white maps in invisible glow frames and lit from behind, so it has no depth. They're kept in adventure mode and pulled back if they get out, even after a restart; release puts them back where they were, in their old game mode, and takes the room down (26.4) |
-| `/hellcraft hall [build]` | op | The Hall of the Damned standings; (re)build the monument (26.4) |
-| `/pilgrimage [start\|abandon]` | all | How your pilgrimage is going; start one at the Gate (twice, to confirm); give it up (3.1) |
-| `/hellcraft pilgrimage test\|start <player>\|abandon <player>` | op | Self-test the Pilgrimage's rules; start or end one for a player (3.1) |
-| `/hellcraft crypt test\|build` | op | Build a Blood Crypt deep under Lust and check it; build one 12 blocks below you (3.7) |
-| `/hellcraft secrets test\|list` | op | Check every secret way (off the roads, lairs and Rests, landing in the next circle; the first one built); list them (3.1) |
-| `/hellcraft secrets goto <id> [landing]` | op | Go to a secret way (or where it sets you down) to test it (3.1) |
-| `/hellcraft secrets find <player> <id\|all>` / `secrets forget <player>` | op | Mark secret ways found for a player, or forget them (3.1) |
-| `/hellcraft where` | op | Debug: geometry at your position |
-| `/hellcraft reload` | op | Reload `config/hellcraft.json` |
+| **players** | | |
+| `/hellcraft player <player>` | mod | A soul at a glance: hearts, side, company, deaths, combat, marks and where they are; for admins also where their cap comes from, P's, boss kills, every boss they're waiting on and the blood gear they carry |
+| `/hellcraft player <player> hearts <n>` / `bonus <n>` | admin | Set their hearts / the heart capacity Lucifer's Bane gave them |
+| `/hellcraft player <player> prestige [set <n>]` | admin | Show or set their burned P's |
+| `/hellcraft player <player> reset` / `strip` | admin | Start them over (starting hearts, no Bane bonus, no P's; deeds and spoils cooldowns kept) / take every hell weapon, blood armour piece, relic, Blood Heart and Bane they hold, ender chest included |
+| `/hellcraft player <player> judge` | gm | Minos's judgement of them (3.1) |
+| `/hellcraft player <player> unlock rests <rest\|all>` / `spheres <n>` / `lucifer` | gm | Let them travel to a Rest without walking there; pass Paradiso's first n trials (0 resets); give them Lucifer's rewards (and the Hall and Journey credit) for a victory a bug took |
+| `/hellcraft player <player> whiteroom [release]` | gm | Shut a player in the white room: a 21×11×21 cell high above the edge of the world, every surface papered with white maps in invisible glow frames and lit from behind, so it has no depth. They're kept in adventure mode and pulled back if they get out, even after a restart; release puts them back where they were, in their old game mode, and takes the room down (26.4) |
+| `/hellcraft revive [name]` | admin | List the ghosts; revive one without an altar |
+| **give** | | |
+| `/hellcraft give <players> heart\|bane\|fragment [n]` | admin | Blood Hearts, Lucifer's Bane, Blood Fragments |
+| `/hellcraft give <players> armour` / `weapon <weapon>` / `item <vigil\|anchor\|halo\|seraph_wings\|beatrices_rose>` | admin | A set of blood armour, a hell weapon, a Vigil Candle, Soul Anchor or relic |
+| `/hellcraft give <players> kit [kit]` | admin | A kit for testing, armour put on. The journey kits give about what you'd have by then, to test bosses fairly without the grind: `upper` (upper Hell: iron gear, 2 golden apples), `lower` (lower Hell: part diamond, the Bloodletter, a few pearls), `lucifer` (Cocytus, Lucifer and the Forge: enchanted diamond, the hell weapons, a totem), `paradiso` (the Seraph: enchanted blood armour). A journey kit also sets your hearts to about what you'd have by then (10, 12, 15 and 18), since bosses hit harder the more hearts you have. `full` (the default) and `blood` are everything at once: maxed netherite or blood armour, every weapon, 16 ender pearls, 16 enchanted golden apples, totems. With no player it's yours (single player: turn on cheats) |
+| `/hellcraft give <players> charge` | admin | Fill their hell weapon's blood charge, to try a Blood Art (3.5) |
+| **bosses** | | |
+| `/hellcraft boss list` / `boss respawn <boss\|all\|lucifer>` | gm | Which bosses rest and for how long; wake one now instead of after its rest |
+| `/hellcraft boss <name> summon [unbound]\|slay\|stop\|status\|attack <a>` | gm | A circle guardian, Vulcan or the Seraph (summon wakes it in its lair nearest you; unbound as if a soul who beat Lucifer walked in) |
+| `/hellcraft boss lucifer summon\|stop\|status\|skip\|posture\|burrow` | gm | Start, end, show or advance Lucifer's fight; break the fighting form's posture; open the burrow to Purgatory for five minutes |
+| `/hellcraft boss lucifer attack <name>` | gm | Make the Seraph or the Emperor use one attack (the Seraph: slash, sweep, stars, lunge, flurry, feint, dive, crescent, counter, blink; the Emperor: slam, bite, wingbeat, weep, both_hands, drag, breath, swat, clap) |
+| **spawn** | | |
+| `/hellcraft spawn champion [circle] [affixes...]` | gm | A champion of a circle in front of you (your circle and random affixes by default) (3.1) |
+| `/hellcraft spawn damned <punishment>` | gm | Bring out a group of the damned suffering a punishment near you (it must be shown in the circle you're in: `vestibule`, `limbo`, `lust`, `gluttony`, `greed`, `wrath`, `heresy`, `phlegethon`, `sands`, `malebolge`, `cocytus`; on Purgatory's terraces, `penance_pride` to `penance_lust` (3.4)); check that none of them can be hurt (3.1) |
+| `/hellcraft spawn onlooker [player]` | gm | An onlooker 40 to 64 blocks from a player, where they can see it (3.2) |
+| `/hellcraft spawn cyclops` / `angels` / `host` | gm | A Cyclops where you stand; the Angelic Guard; every sphere's host of angels |
+| **goto** | | |
+| `/hellcraft goto <zone>` / `gate` / `spine [way]` | gm | A zone of Hell, the Gate, the start of the Emperor's Spine |
+| `/hellcraft goto purgatory` / `forge` / `vulcan` / `sphere <sphere>` | gm | Purgatory's shore; the Great Forge of Dis (built if needed); the nearest of Vulcan's forges (generated or built if needed); a sphere's arrival isle |
+| `/hellcraft goto secret <id> [landing]` | gm | A secret way down (or where it sets you down) (3.1) |
+| `/hellcraft goto arena <boss> [lair] [players]` | gm | Go to the edge of a boss's arena, facing in, to test it (walk in to wake it): any guardian (its nearest lair, or lair 1 to 4; 0 for the nearest when you name players), `vulcan` (his nearest forge, or 1 for the Great Forge and 2 to 9 for those out in the Nether), `seraph` (the Primum Mobile; lets them climb that far into Paradiso) or `lucifer` (the rim of his pit). With no players it's you |
+| `/hellcraft goto send <player> <gate\|rest>` | gm | Send a player to the Gate or a built Rest, ignoring the cooldown |
+| **build** | | |
+| `/hellcraft build rests [circle]` / `hall` / `forge` / `ascent` | gm | Virgil's Rests, the Hall of the Damned, the Great Forge, Paradiso's Ascent, now instead of when someone comes near |
+| `/hellcraft build gatehouse` / `wallrooms` / `labyrinth` | gm | The gatehouse towers of the nearest gate, the wall room or watch tower nearest you, the Labyrinth of the nearest Minotaur lair (3.2) |
+| `/hellcraft build crypt` / `roads` / `purgatory` | gm | A Blood Crypt 12 blocks below you; clear the road round you; put back Purgatory's stairs, garden and Ascent where they are missing |
+| **world** | | |
+| `/hellcraft bounty [now\|clear]` | mod | Who carries the bounty; post it on the strongest now; lift it (now and clear: gm) |
+| `/hellcraft malebranche start [player]\|stop` | admin | The Malebranche's hunt in Lower Hell |
+| `/hellcraft holiday [<name>\|auto\|none]` | gm | Which holiday the monsters dress up for; pin one until the server restarts (3.7) |
+| `/hellcraft wind list\|near\|reverse\|from\|to\|bend\|height\|add\|remove\|reroll\|reset` | gm | Lust's wind streams (3.7) |
+| `/hellcraft keys [give <player>\|return]` | admin | Where the Keys of Peter are; give them to a player; send them back to the angel (3.2) |
+| `/hellcraft hall` / `rests` / `champions` / `paradiso` / `whiteroom` | mod, gm | The Hall of the Damned's standings; every Rest and whether it's built; the champions walking; who is in which sphere; who is in the white room |
+| `/hellcraft wingbeat` | gm | Lucifer beats his wings now |
+| **server** | | |
+| `/hellcraft help [topic]`, `/hellcraft staff` | mod | The commands by topic; which op level each needs |
+| `/hellcraft perf [reset]`, `/hellcraft where` | mod | How long Hellcraft takes each tick; the map's geometry where you stand |
+| `/hellcraft protect here` | mod | Whether the block you stand on is a protected landmark (3.7) |
+| `/hellcraft config <setting> [value]`, `/hellcraft reload` | admin | Read or change any setting live (tab-completes; saved to `config/hellcraft.json`); reload the file |
+| `/hellcraft discord check` | admin | Whether the Discord link is set up |
+| **debug** | | |
+| `/hellcraft debug test <system>` | gm | One self-check (tab completes the list; the smoke test runs them all) |
+| `/hellcraft debug bots <n>\|stop\|status` | admin | Stand-in players for load tests |
+| `/hellcraft debug danger` / `altarscreen` / `farm` / `parry <guardian>` / `cyclops <attack>` | gm | Every danger mark around you; the altar screen; the farm decay here; a parry against the awake guardian; make a Cyclops attack |
+| `/hellcraft debug secrets list\|find <player> <id\|all>\|forget <player>`, `debug lessons reset\|give`, `debug pilgrimage start\|abandon <player>`, `debug ruins`, `debug discord` | gm | Secret ways found or forgotten, Virgil's lessons, a Pilgrimage, the ruined altars loaded, a test post to Discord |
 
 ## Config
 

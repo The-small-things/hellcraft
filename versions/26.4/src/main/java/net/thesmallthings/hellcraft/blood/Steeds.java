@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.thesmallthings.hellcraft.HellcraftMod;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.util.Replay;
@@ -167,11 +167,8 @@ public final class Steeds {
 					dismiss(ctx.getSource().getPlayerOrException().getUUID());
 					return reply(ctx.getSource(), had ? "Your steed goes back to the stables." : "You have no steed.");
 				})));
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("steeds")
-						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), "steeds cost " + HellConfig.get().steedFragments
-								+ " fragments for " + HellConfig.get().steedMinutes + " min; hired now: " + HIRED.size())))));
+		dispatcher.register(Tree.under(Commands.literal("steeds").executes(ctx -> reply(ctx.getSource(), "steeds cost " + HellConfig.get().steedFragments
+					+ " fragments for " + HellConfig.get().steedMinutes + " min; hired now: " + HIRED.size())), "debug", "test"));
 	}
 
 	private static int reply(CommandSourceStack source, String text) {

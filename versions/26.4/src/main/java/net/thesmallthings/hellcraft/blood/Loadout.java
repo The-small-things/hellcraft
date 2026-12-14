@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /hellcraft loadout: a kit for testing (op only, works in single player with cheats on and on a server). The journey kits
+ * /hellcraft give @s kit: a kit for testing (op only, works in single player with cheats on and on a server). The journey kits
  * give about what a player who played their way there would have, so a boss can be tested fairly without the grind:
  * <ul>
  *     <li>{@code upper}, upper Hell (Minos to Phlegyas): iron armour and tools, a bow, a shield, two golden apples;</li>

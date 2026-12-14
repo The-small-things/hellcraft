@@ -218,7 +218,7 @@ public final class Paradiso {
 		return ParadisoIslandFeature.bell();
 	}
 
-	/** For /hellcraft paradiso status. */
+	/** For /hellcraft paradiso. */
 	public static String status(MinecraftServer server) {
 		ServerLevel level = level(server);
 		if (level == null) {
@@ -234,7 +234,7 @@ public final class Paradiso {
 	}
 
 	/**
-	 * /hellcraft paradiso test: every sphere's great island stands where ParadisoGeometry puts it, in its own biome, with
+	 * /hellcraft debug test paradiso: every sphere's great island stands where ParadisoGeometry puts it, in its own biome, with
 	 * its departure dais; the Moon's gate back to Purgatory, the Empyrean's gate home and Beatrice's bell are in place.
 	 */
 	public static String selfTest(MinecraftServer server) {

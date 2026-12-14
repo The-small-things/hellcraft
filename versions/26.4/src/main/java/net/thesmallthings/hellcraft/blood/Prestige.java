@@ -248,7 +248,7 @@ public final class Prestige {
 
 	// ---- tools ------------------------------------------------------------------------------------
 
-	/** A description for /hellcraft prestige and the guide. */
+	/** A description for /hellcraft player <name> prestige and the guide. */
 	public static String describe(HellState.Soul soul) {
 		StringBuilder sb = new StringBuilder(soul.name + ": prestige " + soul.prestige + " of 7, max " + Hearts.cap(soul) + " hearts");
 		for (Terrace t : Terrace.values()) {

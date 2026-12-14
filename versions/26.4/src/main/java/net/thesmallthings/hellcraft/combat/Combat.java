@@ -166,7 +166,7 @@ public final class Combat {
 		}
 	}
 
-	/** Checks the pieces that need no world: the self-test behind /hellcraft combat test. */
+	/** Checks the pieces that need no world: the self-test behind /hellcraft debug test combat. */
 	public static String selfTest() {
 		StringBuilder problems = new StringBuilder();
 		String s = Stamina.selfTest();

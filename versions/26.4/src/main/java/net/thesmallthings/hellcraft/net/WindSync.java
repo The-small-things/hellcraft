@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
-import net.thesmallthings.hellcraft.command.Perms;
+import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
@@ -125,52 +125,49 @@ public final class WindSync {
 	}
 
 	private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("hellcraft")
-				.requires(Perms.GAMEMASTER)
-				.then(Commands.literal("wind")
-						.executes(ctx -> reply(ctx.getSource(), help()))
-						.then(Commands.literal("list").executes(ctx -> reply(ctx.getSource(), list())))
-						.then(Commands.literal("near").executes(ctx -> near(ctx.getSource())))
-						.then(Commands.literal("reverse").then(index()
-								.executes(ctx -> change(ctx, p -> p.reversed(), "now blows the other way"))))
-						.then(Commands.literal("from").then(index()
-								.executes(ctx -> moveEnd(ctx, true, ctx.getSource().getPosition().x, ctx.getSource().getPosition().z))
-								.then(Commands.argument("x", DoubleArgument.doubleArg()).then(Commands.argument("z", DoubleArgument.doubleArg())
-										.executes(ctx -> moveEnd(ctx, true, DoubleArgument.getDouble(ctx, "x"), DoubleArgument.getDouble(ctx, "z")))))))
-						.then(Commands.literal("to").then(index()
-								.executes(ctx -> moveEnd(ctx, false, ctx.getSource().getPosition().x, ctx.getSource().getPosition().z))
-								.then(Commands.argument("x", DoubleArgument.doubleArg()).then(Commands.argument("z", DoubleArgument.doubleArg())
-										.executes(ctx -> moveEnd(ctx, false, DoubleArgument.getDouble(ctx, "x"), DoubleArgument.getDouble(ctx, "z")))))))
-						.then(Commands.literal("bend").then(index().then(Commands.argument("blocks", DoubleArgument.doubleArg(-200, 200))
-								.executes(ctx -> bend(ctx, 1))
-								.then(Commands.argument("swings", IntegerArgument.integer(1, 6)).executes(ctx -> bend(ctx, IntegerArgument.getInteger(ctx, "swings")))))))
-						.then(Commands.literal("height").then(index().then(Commands.argument("blocks", DoubleArgument.doubleArg(4, 120))
-								.executes(ctx -> change(ctx, p -> p.withCruise(DoubleArgument.getDouble(ctx, "blocks")),
-										"now flies " + (int) DoubleArgument.getDouble(ctx, "blocks") + " blocks over the ground")))))
-						.then(Commands.literal("add").then(Commands.argument("x", DoubleArgument.doubleArg()).then(Commands.argument("z", DoubleArgument.doubleArg())
-								.executes(ctx -> add(ctx.getSource(), DoubleArgument.getDouble(ctx, "x"), DoubleArgument.getDouble(ctx, "z"))))))
-						.then(Commands.literal("remove").then(index().executes(ctx -> {
-							int i = IntegerArgument.getInteger(ctx, "stream");
-							if (!valid(ctx.getSource(), i)) {
-								return 0;
-							}
-							List<WindStreams.Plan> plans = new ArrayList<>(WindStreams.plans());
-							plans.remove(i);
-							edit(ctx.getSource().getServer(), plans);
-							return reply(ctx.getSource(), "Stream " + i + " is gone; the ones after it moved up a number (" + plans.size() + " left).");
-						})))
-						.then(Commands.literal("reroll")
-								.executes(ctx -> reroll(ctx.getSource(), ctx.getSource().getLevel().getRandom().nextLong()))
-								.then(Commands.argument("seed", LongArgument.longArg()).executes(ctx -> reroll(ctx.getSource(), LongArgument.getLong(ctx, "seed")))))
-						.then(Commands.literal("reset").executes(ctx -> {
-							edit(ctx.getSource().getServer(), null);
-							return reply(ctx.getSource(), "Lust's wind is back to this world's own " + WindStreams.all().size() + " streams.");
-						}))
-						.then(Commands.literal("test").executes(ctx -> {
-							String result = selfTest();
-							ctx.getSource().sendSuccess(() -> Component.literal(result), false);
-							return result.startsWith("Wind edit test OK") ? 1 : 0;
-						}))));
+		dispatcher.register(Tree.under(Commands.literal("wind").executes(ctx -> reply(ctx.getSource(), help()))));
+		dispatcher.register(Tree.under(Commands.literal("list").executes(ctx -> reply(ctx.getSource(), list())), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("near").executes(ctx -> near(ctx.getSource())), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("reverse").then(index()
+					.executes(ctx -> change(ctx, p -> p.reversed(), "now blows the other way"))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("from").then(index()
+					.executes(ctx -> moveEnd(ctx, true, ctx.getSource().getPosition().x, ctx.getSource().getPosition().z))
+					.then(Commands.argument("x", DoubleArgument.doubleArg()).then(Commands.argument("z", DoubleArgument.doubleArg())
+							.executes(ctx -> moveEnd(ctx, true, DoubleArgument.getDouble(ctx, "x"), DoubleArgument.getDouble(ctx, "z")))))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("to").then(index()
+					.executes(ctx -> moveEnd(ctx, false, ctx.getSource().getPosition().x, ctx.getSource().getPosition().z))
+					.then(Commands.argument("x", DoubleArgument.doubleArg()).then(Commands.argument("z", DoubleArgument.doubleArg())
+							.executes(ctx -> moveEnd(ctx, false, DoubleArgument.getDouble(ctx, "x"), DoubleArgument.getDouble(ctx, "z")))))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("bend").then(index().then(Commands.argument("blocks", DoubleArgument.doubleArg(-200, 200))
+					.executes(ctx -> bend(ctx, 1))
+					.then(Commands.argument("swings", IntegerArgument.integer(1, 6)).executes(ctx -> bend(ctx, IntegerArgument.getInteger(ctx, "swings")))))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("height").then(index().then(Commands.argument("blocks", DoubleArgument.doubleArg(4, 120))
+					.executes(ctx -> change(ctx, p -> p.withCruise(DoubleArgument.getDouble(ctx, "blocks")),
+							"now flies " + (int) DoubleArgument.getDouble(ctx, "blocks") + " blocks over the ground")))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("add").then(Commands.argument("x", DoubleArgument.doubleArg()).then(Commands.argument("z", DoubleArgument.doubleArg())
+					.executes(ctx -> add(ctx.getSource(), DoubleArgument.getDouble(ctx, "x"), DoubleArgument.getDouble(ctx, "z"))))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("remove").then(index().executes(ctx -> {
+				int i = IntegerArgument.getInteger(ctx, "stream");
+				if (!valid(ctx.getSource(), i)) {
+					return 0;
+				}
+				List<WindStreams.Plan> plans = new ArrayList<>(WindStreams.plans());
+				plans.remove(i);
+				edit(ctx.getSource().getServer(), plans);
+				return reply(ctx.getSource(), "Stream " + i + " is gone; the ones after it moved up a number (" + plans.size() + " left).");
+			})), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("reroll")
+					.executes(ctx -> reroll(ctx.getSource(), ctx.getSource().getLevel().getRandom().nextLong()))
+					.then(Commands.argument("seed", LongArgument.longArg()).executes(ctx -> reroll(ctx.getSource(), LongArgument.getLong(ctx, "seed")))), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("reset").executes(ctx -> {
+				edit(ctx.getSource().getServer(), null);
+				return reply(ctx.getSource(), "Lust's wind is back to this world's own " + WindStreams.all().size() + " streams.");
+			}), "wind"));
+		dispatcher.register(Tree.under(Commands.literal("wind").executes(ctx -> {
+				String result = selfTest();
+				ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+				return result.startsWith("Wind edit test OK") ? 1 : 0;
+			}), "debug", "test"));
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, Integer> index() {

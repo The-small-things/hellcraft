@@ -105,7 +105,7 @@ public class ParadisoTest implements FabricClientGameTest {
 				throw new AssertionError(test);
 			}
 			// the host: angels wheeling round every sphere's island, and the swarm in and out of the Rose
-			server.runCommand("hellcraft paradiso host");
+			server.runCommand("hellcraft spawn host");
 			int host = server.computeOnServer(s -> Paradiso.level(s).getEntities(net.thesmallthings.hellcraft.entity.HellEntities.ANGEL, a -> !a.isGuard()).size());
 			if (host < net.thesmallthings.hellcraft.world.Heaven.HOST_EACH) {
 				throw new AssertionError("the heavens have no host: " + host + " angels");
@@ -189,7 +189,7 @@ public class ParadisoTest implements FabricClientGameTest {
 		double[] c = ParadisoGeometry.centre(Sphere.PRIMUM_MOBILE);
 		int y = ParadisoGeometry.topY(Sphere.PRIMUM_MOBILE) + 1;
 		// (the spheres open one at a time: a survival player must have passed the trials below the Primum Mobile)
-		server.runCommand("hellcraft paradiso pass Player0 8");
+		server.runCommand("hellcraft player Player0 unlock spheres 8");
 		server.runCommand("gamemode survival Player0");
 		server.runCommand("effect give Player0 minecraft:resistance 600 4 true");
 		server.runCommand("effect give Player0 minecraft:regeneration 600 4 true");
@@ -234,9 +234,9 @@ public class ParadisoTest implements FabricClientGameTest {
 		});
 	}
 
-	/** /hellcraft loadout puts the armour on and hands over the rest, the full kit and a journey kit (here, before the camera tour). */
+	/** /hellcraft give <player> kit puts the armour on and hands over the rest, the full kit and a journey kit (here, before the camera tour). */
 	private static void loadout(TestDedicatedServerContext server) {
-		server.runCommand("hellcraft loadout Player0");
+		server.runCommand("hellcraft give Player0 kit");
 		String kit = server.computeOnServer(s -> {
 			var p = s.getPlayerList().getPlayerByName("Player0");
 			return p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() + " "
@@ -248,7 +248,7 @@ public class ParadisoTest implements FabricClientGameTest {
 		}
 		server.runCommand("clear Player0");
 		// a journey kit: about what you'd have by Lucifer, not everything, and the hearts to go with it
-		server.runCommand("hellcraft loadout Player0 lucifer");
+		server.runCommand("hellcraft give Player0 kit lucifer");
 		String lucifer = server.computeOnServer(s -> {
 			var p = s.getPlayerList().getPlayerByName("Player0");
 			return p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() + " "
@@ -259,7 +259,7 @@ public class ParadisoTest implements FabricClientGameTest {
 		if (!lucifer.contains("diamond_chestplate 8 1 15")) {
 			throw new AssertionError("the Lucifer kit is wrong: " + lucifer);
 		}
-		server.runCommand("hellcraft sethearts Player0 10");
+		server.runCommand("hellcraft player Player0 hearts 10");
 		server.runCommand("clear Player0");
 	}
 

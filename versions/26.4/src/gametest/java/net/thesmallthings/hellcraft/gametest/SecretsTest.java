@@ -134,7 +134,7 @@ public class SecretsTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(2, 2);
 		context.waitTicks(20);
 		context.takeScreenshot("secret_map");
-		server.runCommand("hellcraft secrets find Player0 all");
+		server.runCommand("hellcraft debug secrets find Player0 all");
 		context.waitTicks(5);
 		context.setScreen(() -> MapOfHellScreen.at(0, 0, 1));
 		context.getInput().setCursorPos(2, 2);
@@ -169,7 +169,7 @@ public class SecretsTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %d %d %d 0 15", lectern.getX(), lectern.getY() + 1, lectern.getZ() - 6));
 		context.waitTicks(10);
 		connection.waitForChunksRender();
-		server.runCommand("hellcraft pilgrimage start Player0");
+		server.runCommand("hellcraft debug pilgrimage start Player0");
 		context.waitTicks(70);
 		context.takeScreenshot("pilgrimage_hud");
 		boolean on = server.computeOnServer(s -> {
@@ -181,7 +181,7 @@ public class SecretsTest implements FabricClientGameTest {
 			throw new AssertionError("The pilgrimage did not start or its clock does not run");
 		}
 		// reaching Purgatory finishes it: the shell, the title
-		server.runCommand("execute as Player0 run hellcraft purgatory");
+		server.runCommand("execute as Player0 run hellcraft goto purgatory");
 		context.waitTicks(30);
 		connection.waitForChunksRender();
 		context.takeScreenshot("pilgrimage_done");
@@ -197,7 +197,7 @@ public class SecretsTest implements FabricClientGameTest {
 		server.runCommand(String.format(Locale.ROOT, "execute in minecraft:overworld run tp Player0 %d %d %d 0 15", lectern.getX(), lectern.getY() + 1,
 				lectern.getZ() - 6));
 		context.waitTicks(20);
-		server.runCommand("hellcraft pilgrimage start Player0");
+		server.runCommand("hellcraft debug pilgrimage start Player0");
 		context.waitTicks(30);
 		server.runCommand("kill Player0");
 		context.waitTicks(10);
