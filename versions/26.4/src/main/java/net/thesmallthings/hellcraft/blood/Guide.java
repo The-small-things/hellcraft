@@ -273,7 +273,8 @@ public final class Guide {
 				"",
 				"Falling can't hurt you there: an angel catches you.",
 				"",
-				"Rewards: Seraph Wings (Saturn), a Halo (the Seraph, in the ninth sphere), Beatrice's Rose (the bell in the Rose)."));
+				"Rewards: a Halo for everyone who beats the Seraph (in the ninth sphere), and Seraph Wings for one of them: the "
+						+ "best fighter, if ranked S or better, once per soul. Beatrice's Rose (the bell in the Rose)."));
 		pages.add(page("THE PILGRIMAGE",
 				"An optional challenge: walk from the Gate of Hell to Purgatory without dying once.",
 				"",

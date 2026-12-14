@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
@@ -35,8 +36,10 @@ import java.util.UUID;
  * <ul>
  *     <li>the <b>Halo</b> (the Seraph's gift): a golden circlet worn as a helmet; Regeneration while you are nearly
  *     whole;</li>
- *     <li><b>Seraph Wings</b> (Saturn's trial): elytra that never wear out; sneak while gliding for a rush of wind,
- *     every 10 s;</li>
+ *     <li><b>Seraph Wings</b> (the Seraph's rarest gift since 3.7: one pair each time it falls, to the fighter with the
+ *     best style rank, S or better ({@code seraphWingsRank}), once per soul; {@link #wingsTo}): elytra that never wear
+ *     out; sneak while gliding for a rush of wind, every 10 s, but not while in combat with another player
+ *     ({@code seraphWingsRushInCombat});</li>
  *     <li><b>Beatrice's Rose</b> (the Celestial Rose, once per soul): right-click to be made whole and
  *     cleansed, once an hour.</li>
  * </ul>
@@ -52,8 +55,9 @@ public final class Relics {
 				"From the Seraph. While your health is nearly full,",
 				"it gives you Regeneration.")),
 		SERAPH_WINGS("seraph_wings", "Seraph Wings", ChatFormatting.AQUA, List.of(
-				"Elytra that never break. While gliding, sneak",
-				"for a speed boost (every 10 s).")),
+				"The Seraph's gift. Elytra that never break.",
+				"While gliding, sneak for a speed boost (every",
+				"10 s; not while fighting another player).")),
 		BEATRICES_ROSE("beatrices_rose", "Beatrice's Rose", ChatFormatting.LIGHT_PURPLE, List.of(
 				"Right-click: full health and food, and all",
 				"effects removed. Once an hour."));
@@ -84,6 +88,8 @@ public final class Relics {
 	private static final Map<UUID, Long> WIND_READY = new HashMap<>();
 	/** Until when each flier's wingtips still stream wind after a rush. */
 	private static final Map<UUID, Long> WIND_TRAIL = new HashMap<>();
+	/** When each flier was last told the rush won't come in combat (so it isn't said every tick). */
+	private static final Map<UUID, Long> WIND_REFUSED = new HashMap<>();
 	private static final Map<UUID, Long> ROSE_READY = new HashMap<>();
 	private static int ticks;
 
@@ -167,7 +173,14 @@ public final class Relics {
 			}
 			if (player.isFallFlying() && player.isShiftKeyDown() && of(player.getItemBySlot(EquipmentSlot.CHEST)) == Relic.SERAPH_WINGS) {
 				long now = player.level().getGameTime();
-				if (now >= WIND_READY.getOrDefault(player.getUUID(), 0L)) {
+				if (!HellConfig.get().seraphWingsRushInCombat && Fairness.inCombat(player)) {
+					// no free escape from a fight: the wings only glide while their wearer is in combat with a player
+					if (now >= WIND_REFUSED.getOrDefault(player.getUUID(), 0L)) {
+						WIND_REFUSED.put(player.getUUID(), now + 40L);
+						Dialogue.status(player, Component.literal("No rush of wind while you're fighting a player (" + Fairness.combatSeconds(player)
+								+ " s). The wings still glide.").withStyle(ChatFormatting.AQUA));
+					}
+				} else if (now >= WIND_READY.getOrDefault(player.getUUID(), 0L)) {
 					WIND_READY.put(player.getUUID(), now + WIND_COOLDOWN_TICKS);
 					// the game's own item cooldown, which it sends to the client: the wings in the inventory show the wait
 					// going down, and the HUD's wind line (client hud/WingsMeter) fills back up from it
@@ -256,5 +269,74 @@ public final class Relics {
 	public static void forget(ServerPlayer player) {
 		WIND_READY.remove(player.getUUID());
 		WIND_TRAIL.remove(player.getUUID());
+		WIND_REFUSED.remove(player.getUUID());
+	}
+
+	// -------------------------------------------------------------------------------------------- the Seraph's wings
+
+	/** One fighter at the Seraph's fall, as {@link #wingsTo} weighs them. */
+	public record Contender(String name, boolean hasWings, Judgement.Grade grade, float style) {
+	}
+
+	/**
+	 * Who the fallen Seraph gives its one pair of wings to: of the fighters who have never had them from it and whose rank
+	 * is at least {@code least}, the best rank, then the highest average style, then the first to join. -1 for nobody.
+	 */
+	public static int wingsTo(List<Contender> fighters, Judgement.Grade least) {
+		int best = -1;
+		for (int i = 0; i < fighters.size(); i++) {
+			Contender c = fighters.get(i);
+			if (c.hasWings() || !c.grade().atLeast(least)) {
+				continue;
+			}
+			if (best < 0) {
+				best = i;
+				continue;
+			}
+			Contender b = fighters.get(best);
+			if (c.grade().ordinal() > b.grade().ordinal() || c.grade() == b.grade() && c.style() > b.style()) {
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	/** The rank the Seraph's wings ask for ({@code seraphWingsRank}). */
+	public static Judgement.Grade wingsRank() {
+		return Judgement.Grade.named(HellConfig.get().seraphWingsRank, Judgement.Grade.S);
+	}
+
+	/** /hellcraft debug test wings (smoke test): who gets the wings in made-up fights. */
+	public static String wingsTest() {
+		List<String> wrong = new ArrayList<>();
+		Judgement.Grade s = Judgement.Grade.S;
+		Contender a = new Contender("a", false, Judgement.Grade.A, 150);
+		Contender ss = new Contender("ss", false, Judgement.Grade.SS, 260);
+		Contender ssHigher = new Contender("ss2", false, Judgement.Grade.SS, 300);
+		Contender sssWinged = new Contender("sss", true, Judgement.Grade.SSS, 350);
+		Contender sLow = new Contender("s", false, Judgement.Grade.S, 190);
+		if (wingsTo(List.of(a), s) != -1) {
+			wrong.add("an A won them");
+		}
+		if (wingsTo(List.of(a, sLow, ss), s) != 2) {
+			wrong.add("the best rank didn't win");
+		}
+		if (wingsTo(List.of(ss, ssHigher), s) != 1) {
+			wrong.add("the higher style didn't break the tie");
+		}
+		if (wingsTo(List.of(sssWinged, sLow), s) != 1) {
+			wrong.add("a soul that has them won them again");
+		}
+		if (wingsTo(List.of(sssWinged), s) != -1) {
+			wrong.add("nobody new, yet someone won");
+		}
+		if (wingsTo(List.of(), s) != -1) {
+			wrong.add("an empty fight gave wings");
+		}
+		if (Judgement.Grade.named("savage", null) != s || Judgement.Grade.named("sss", null) != Judgement.Grade.SSS
+				|| Judgement.Grade.named("nonsense", s) != s) {
+			wrong.add("ranks by name");
+		}
+		return wrong.isEmpty() ? "Wings test OK: one pair, best rank S or better, once per soul" : "Wings test FAILED: " + String.join(", ", wrong);
 	}
 }

@@ -621,6 +621,7 @@ public final class HellCommands {
 		dispatcher.register(Tree.test("brazier", s -> net.thesmallthings.hellcraft.world.feature.BrazierFeature.selfTest(s.getServer().overworld())));
 		dispatcher.register(Tree.test("crevasse", s -> net.thesmallthings.hellcraft.world.feature.CrevasseFeature.selfTest(s.getServer().overworld())));
 		dispatcher.register(Tree.test("paradiso", s -> Paradiso.selfTest(s.getServer())));
+		dispatcher.register(Tree.test("wings", s -> net.thesmallthings.hellcraft.blood.Relics.wingsTest()));
 		dispatcher.register(Tree.test("mending", s -> net.thesmallthings.hellcraft.world.ParadisoRestore.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("blocks", s -> net.thesmallthings.hellcraft.block.BlockUses.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("altarscreen", s -> net.thesmallthings.hellcraft.blood.AltarScreens.selfTest(s.getServer())));

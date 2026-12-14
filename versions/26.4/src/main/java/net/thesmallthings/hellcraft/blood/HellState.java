@@ -230,6 +230,8 @@ public class HellState extends SavedData {
 		/** Extra heart capacity earned (Lucifer's Bane). */
 		public int maxBonus;
 		public boolean slewLucifer;
+		/** The Seraph has given this soul its wings (once per soul: Relics, SeraphFight.onVictors). */
+		public boolean seraphWings;
 		/** How many times this soul has cast Lucifer down. */
 		public int luciferKills;
 		/** Draughts of Eunoë owed (one per victory over Lucifer). */
@@ -392,6 +394,7 @@ public class HellState extends SavedData {
 			st.putLong("ward", s.wardUntil);
 			st.putInt("maxBonus", s.maxBonus);
 			st.putBoolean("slewLucifer", s.slewLucifer);
+			st.putBoolean("seraphWings", s.seraphWings);
 			st.putInt("luciferKills", s.luciferKills);
 			st.putInt("pendingEunoe", s.pendingEunoe);
 			st.putInt("pendingReward", s.pendingReward);
@@ -715,6 +718,7 @@ public class HellState extends SavedData {
 			s.wardUntil = st.getLongOr("ward", 0L);
 			s.maxBonus = st.getIntOr("maxBonus", 0);
 			s.slewLucifer = st.getBooleanOr("slewLucifer", false);
+			s.seraphWings = st.getBooleanOr("seraphWings", false);
 			s.luciferKills = st.getIntOr("luciferKills", s.slewLucifer ? 1 : 0);
 			s.pendingEunoe = st.getIntOr("pendingEunoe", 0);
 			s.pendingReward = st.getIntOr("pendingReward", 0);

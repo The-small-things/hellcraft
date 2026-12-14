@@ -796,6 +796,16 @@ public abstract class GuardianFight {
 	protected void onVictor(ServerPlayer player) {
 	}
 
+	/** Once, after every fighter's {@link #onVictor}: for a prize only one of them takes (the Seraph's wings). */
+	protected void onVictors(List<ServerPlayer> fighters) {
+	}
+
+	/** A fighter's style meter over this fight (null if they never fought it). */
+	@org.jetbrains.annotations.Nullable
+	protected StyleMeter styleOf(ServerPlayer player) {
+		return styles.get(player.getUUID());
+	}
+
 	/** When the fight is over (won, or everyone left): for whatever the guardian leaves behind. */
 	protected void onEnd(boolean won) {
 	}
@@ -1046,6 +1056,7 @@ public abstract class GuardianFight {
 		News.announce(level.getServer(), Component.literal(who + " slew " + kind.title + (unbound ? " Unbound" : "") + ", " + kind.subtitle + ".")
 				.withStyle(kind.color, ChatFormatting.BOLD));
 		HellcraftMod.LOGGER.info("Guardian slain: {}", kind.id());
+		onVictors(fighters);
 		net.thesmallthings.hellcraft.blood.Sides.guardianSlain(level.getServer(), fighters, entity.getX(), entity.getZ());
 		if (net.thesmallthings.hellcraft.blood.Firsts.claim(level.getServer(), "guardian:" + kind.id(), names, "the first soul to slay " + kind.title)) {
 			GuardianManager.carveFirst(level, kind, lairIndex, names);

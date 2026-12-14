@@ -173,7 +173,9 @@ public final class Codex {
 			List.of("Highest of the angels, burning nearest the point of light round which all the heavens turn. Isaiah saw them: six "
 							+ "wings each, two to veil the face, two the feet, and two to fly.",
 					"It guards the way from the Primum Mobile to the Empyrean, Paradiso's last trial. It does not die: beaten, it bows "
-							+ "and rises into the light, gives each victor a Halo, and the column to the Empyrean opens."),
+							+ "and rises into the light, gives each victor a Halo, and the column to the Empyrean opens. "
+							+ "Its wings it gives more rarely: one pair each time it falls, to whoever fought it best (ranked S or better), "
+							+ "and never twice to the same soul."),
 			List.of("White flash, white ground: its great wings sweep forward. Block them as they land and it sinks, reeling.",
 					"Red circles round each of you: fire falls there. Move.",
 					"A red circle on you: it throws the live coal, which bursts there. Get out of it.",
