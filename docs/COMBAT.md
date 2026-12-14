@@ -189,7 +189,7 @@ sneak + right-click. Plain right-click becomes guard. The weapons' lore and the 
 
 ## Verification
 - `cd versions/26.4 && ./gradlew build compileGametestJava`; `python3 tools/gen_bosses.py` leaves the generated files in step.
-- Server self-test `/hellcraft combat test` (moveset table sane, arc maths hits the right spots offline, stamina costs and
+- Server self-test `/hellcraft debug test combat` (moveset table sane, arc maths hits the right spots offline, stamina costs and
   regen, guard values), checked by `scripts/smoke-test.sh`; run `bash tools/dev/smokelocal.sh`.
 - New client test `CombatTest` (added to the manifest and `tools/dev/test-shards.txt`, then `python3 tools/dev/testshard.py check`):
   zombies in a ring, a 3-hit sword combo hits only those in the arc; a roll through a zombie's blow takes no damage; a

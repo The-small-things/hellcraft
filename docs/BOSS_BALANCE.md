@@ -90,8 +90,8 @@ chose is kept.
 
 ## Tests
 
-- `/hellcraft balance test` checks the notch maths, hellfire (iron versus diamond), the wrath ceiling, the hit
+- `/hellcraft debug test balance` checks the notch maths, hellfire (iron versus diamond), the wrath ceiling, the hit
   cap and the party health. The smoke test runs it.
 - The smoke test now also deals the Emperor 400 damage, checks that the traitors come out and seal him, kills
   them, and checks that the seal breaks.
-- `/hellcraft lucifer status` shows `warded=` and `wards=`.
+- `/hellcraft boss lucifer status` shows `warded=` and `wards=`.
