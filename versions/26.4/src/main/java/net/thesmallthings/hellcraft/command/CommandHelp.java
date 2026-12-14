@@ -88,6 +88,7 @@ public final class CommandHelp {
 			new Entry("world", "rests", "rests", "every Virgil's Rest and whether it is built"),
 			new Entry("world", "champions", "champions", "the champions walking now"),
 			new Entry("world", "paradiso", "paradiso", "who is in which sphere"),
+			new Entry("world", "paradiso", "paradiso restore [sphere]", "what waits to be mended in Paradiso, or puts a sphere back as it was made now"),
 			new Entry("world", "whiteroom", "whiteroom", "who is in the white room"),
 			new Entry("world", "wingbeat", "wingbeat", "Lucifer beats his wings now"),
 			new Entry("server", "help", "help [topic]", "this list"),

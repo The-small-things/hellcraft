@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.client.hud.HudLayout;
+import net.thesmallthings.hellcraft.client.layer.TrialLights;
 import net.thesmallthings.hellcraft.client.mixin.BossOverlayAccessor;
 import net.thesmallthings.hellcraft.net.WaymarksPayload;
 import net.thesmallthings.hellcraft.util.Maths;
@@ -66,6 +67,13 @@ public final class CompassHud implements HudElement {
 			if (mark != null) {
 				h += 11;
 				w = Math.max(w, 9 + font.width(font.plainSubstrByWidth(mark.name(), 120) + " 9999 m") + 2);
+			}
+		}
+		if (paradiso) {
+			String label = TrialLights.label(mc.player.position());
+			if (!label.isEmpty()) {
+				h += 11;
+				w = Math.max(w, Math.min(LABEL_MAX, font.width(label)) + 2);
 			}
 		}
 		return new HudLayout.Size(Math.min(width, w), h);
@@ -192,6 +200,8 @@ public final class CompassHud implements HudElement {
 	}
 
 	static final int FORGE = 0xFFFF8A30;
+	/** The widest a Paradiso trial's line may be (pixels), so the compass still fits between the minimap and the panels. */
+	static final int LABEL_MAX = 190;
 
 	/**
 	 * Paradiso (Phase 7): the sphere you're in, and the way on: its great island while its trial is still to do, then the
@@ -214,6 +224,13 @@ public final class CompassHud implements HudElement {
 			to = ParadisoGeometry.centre(s);
 			text = "The trial ";
 		}
+		// the trial's own lights (TrialLights, from the server): point at the nearest one still to take
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		double[] light = mc.level == null ? null : TrialLights.nearest(pos, mc.level.getGameTime());
+		if (light != null) {
+			to = new double[]{light[0], light[2]};
+			text = (s.last() ? "The bell " : "Next light ");
+		}
 		float rel = relative(pos, to[0], to[1], yaw);
 		arrow(g, stripX(cx, rel), top - 5, ARGB.multiplyAlpha(colour, Math.abs(rel) > 90 ? 0.5f : 1));
 		text += distance(pos, to[0], to[1]);
@@ -221,6 +238,13 @@ public final class CompassHud implements HudElement {
 		y += 11;
 		arrow(g, x + 3, y, colour);
 		g.text(font, text, x + 9, y, 0xFFE8E8E8);
+		// and what the trial asks now, in one line
+		String label = TrialLights.label(pos);
+		if (!label.isEmpty()) {
+			y += 11;
+			String line = font.width(label) > LABEL_MAX ? font.plainSubstrByWidth(label, LABEL_MAX - 10) + "..." : label;
+			g.centeredText(font, line, cx, y, 0xFFFFE6A0);
+		}
 	}
 
 	/** A small flame, 5 wide and 6 tall, its base at (x, y + 5). */

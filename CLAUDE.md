@@ -165,7 +165,13 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   Paradiso mode). The Seraph is a guardian (`Guardian.SERAPH`, `SeraphFight`, `entity/boss/SeraphEntity`, tools/art/seraph.py)
   whose lair is the Primum Mobile's island. The angels are `entity/npc/Angel` (tools/art/angel.py): the host that `Heaven.host` keeps
   circling each occupied sphere and swarming the Rose (invulnerable, passes through islands), and the Angelic Guard (`Heaven.angels`). The End is vanilla again and the Inferno has no strongholds. `ParadisoTest`
-  films it (`purgatory_*`, `paradiso_*`, `seraph_fight_*`, `style_panel`).
+  films it (`purgatory_*`, `paradiso_*`, `seraph_fight_*`, `style_panel`). Since 3.7 each player's trial goes to their client twice a second (`ParadisoTrials.guide`/`payload`, `net/TrialPayload`:
+  targets {x, y, z, kind} and a short line, `VENUS + i` moved by the client) and client `layer/TrialLights` draws orbs with beams (golden on pale
+  spheres) while `CompassHud` points at the nearest and shows the line (`LABEL_MAX`); Mars's bout starts on any arm of the cross (`onCross`);
+  Venus's lights circle `VENUS_RING` over a pink ring every `VENUS_PERIOD`. Paradiso mends itself (`world/ParadisoRestore`: `mixin/LevelChunkMixin`
+  and junk entities mark "sphere:cx:cz" in `HellState.paradisoChanged`; a sphere empty `paradisoRestoreMinutes` is put back chunk by chunk by
+  diffing against ParadisoIslandFeature run into a recording `WorldGenLevel` proxy (`expected`); `keep` clears columns and mends the bell and
+  gates while occupied; `/hellcraft paradiso restore [<sphere>]`, `/hellcraft debug test mending`, smoke test). `ParadisoTrialsTest` plays it (`trial_*`).
 - From the 3.0 playtest: a shield raised against a boss's or Hell's monster's blow blocks at once (`BossRules.raisingShieldAgainst`,
   `LivingEntityMixin`); Lust's lovers are stunned by a blocked dive and dive one at a time; Lucifer has his own `luciferTempo`;
   the Fallen Seraph's guard (`SeraphAttacks.guard`: 30% through until a parried slash breaks it, then 160%; trading blows

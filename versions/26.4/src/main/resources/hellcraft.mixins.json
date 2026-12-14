@@ -14,7 +14,8 @@
 		"PlayerMixin",
 		"AvatarMixin",
 		"SlotMixin",
-		"EntityTrackingMixin"
+		"EntityTrackingMixin",
+		"LevelChunkMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

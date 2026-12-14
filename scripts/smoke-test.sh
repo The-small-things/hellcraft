@@ -351,6 +351,9 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   paradiso=$(rcon "hellcraft debug test paradiso" || true)
   echo "$paradiso"
   echo "$paradiso" | grep -q "Paradiso test OK" || { echo "Paradiso is not laid out as it should be"; exit 1; }
+  mending=$(rcon "hellcraft debug test mending" || true)
+  echo "$mending"
+  echo "$mending" | grep -q "Paradiso restore test OK" || { echo "Paradiso doesn't put itself back as it was made"; exit 1; }
   angels=$(rcon "execute in hellcraft:paradiso positioned 49 66 0 run hellcraft spawn angels" || true)
   echo "$angels"
   echo "$angels" | grep -qE "[1-9][0-9]* angels descend" || { echo "No angels came"; exit 1; }

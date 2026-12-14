@@ -728,19 +728,21 @@ In each sphere you arrive on a small isle under a canopy, cross a bridge to its 
 - **Falling can't hurt you in Paradiso.** Fall off a sphere and an angel catches you and sets you down on its arrival isle.
 - **The heavens are full of angels:** wherever you are, the sphere's host wheels round its great island, and round the Celestial Rose a swarm flies in and out of the flower like bees, now and then lifting their arms in song. They can't be hurt and leave you be; only the Angelic Guard (Mars's trial, the Seraph's fight) comes down to fight.
 - The spheres open one at a time: anyone who gets above a sphere they haven't earned (an ender pearl, rockets) is set back down.
+- **What to do is always on screen:** the lights a trial asks for glow in the sphere's colour with a beam of light over each, seen from anywhere on the island (only you see your own, and a light you've taken goes out); the compass points at the nearest one and says how far you've got (3 of 5 lights, Mercury's seconds left, Mars's wave), and if you do nothing for a while you're told the trial again.
+- **Paradiso mends itself.** Whatever is built, broken or left lying in a sphere is put back as it was made once nobody has been in that sphere for 10 minutes (`paradisoRestoreMinutes`; `paradisoRestore` off to stop it). Even while people are there, the columns of light burn away anything put in them, and Beatrice's bell and the gates come back if broken. Operators: `/hellcraft paradiso restore` shows what's waiting, `/hellcraft paradiso restore <sphere>` puts one back now.
 - The gate under the Moon's canopy goes back down to Purgatory's summit; the one on the Empyrean's arrival isle goes home to the Gate of Hell.
 
 | Sphere | Looks | Trial |
 |---|---|---|
 | I. The Moon | calcite and snow, pale pillars | gather 5 pale lights on its islands |
 | II. Mercury | diorite and green copper | gather 6 lights within a minute of the first |
-| III. Venus | grass, cherry trees, petals | catch the 4 lights that circle the island |
+| III. Venus | grass, cherry trees, petals, a pink ring | catch the 4 lights that circle the island: stand on the pink ring and let one reach you |
 | IV. The Sun | sandstone, a ring of 12 pillars | gather the 12 lights in the ring of the wise |
-| V. Mars | red terracotta, a cross of light | stand at the heart of the cross and beat the Angelic Guard (2 waves) |
+| V. Mars | red terracotta, a cross of light | step onto the cross and beat the Angelic Guard (2 waves) |
 | VI. Jupiter | quartz, a golden Eagle in the floor | touch the Eagle's 5 lights in order: tail, left wing, right wing, heart, eye |
 | VII. Saturn | amethyst, Jacob's Ladder | climb the golden ladder to the light at its top |
 | VIII. The Fixed Stars | dark tiles set with stars, star spires | gather the 7 lights on top of the spires (steps wind up each) |
-| IX. The Primum Mobile | prismarine, a crystal arena | face **the Seraph** |
+| IX. The Primum Mobile | prismarine, a crystal arena | walk into the ring of light and beat **the Seraph** |
 | The Empyrean | the Celestial Rose | ring Beatrice's bell |
 
 The lights only show for players still doing the trial; walk into one to take it. Each trial passed heals you and gives 3 levels and a Blood Fragment. **Saturn's** gives **Seraph Wings** (white-feathered elytra that never wear out; sneak while gliding for a rush of wind every 10 s; a pale-blue line over the food bar shows the wings filling back up after a rush and flashes when they're ready, 3.7).

@@ -46,6 +46,8 @@ public class HellState extends SavedData {
 	public java.util.List<Double> windEdits;
 	/** The road chunks world/RoadClearance has cleared (cx << 32 | cz), so each is cleared once, whenever it first loads in full. */
 	public final Set<Long> roadsCleared = new HashSet<>();
+	/** Paradiso's chunks changed since they were last put back, "sphere:cx:cz" (world/ParadisoRestore). */
+	public final Set<String> paradisoChanged = new HashSet<>();
 	/**
 	 * The map's scale when this world was made (world/InfernoGeometry.SCALE): worlds saved before 3.7 were made at 1.5. If it
 	 * differs from today's, new chunks won't line up with the old ones (net/WindSync warns).
@@ -492,6 +494,7 @@ public class HellState extends SavedData {
 			roads.append(roads.isEmpty() ? "" : ",").append((int) (k >> 32)).append(':').append((int) k);
 		}
 		tag.putString("roadsCleared", roads.toString());
+		tag.putString("paradisoChanged", String.join(",", paradisoChanged));
 		if (windEdits != null) {
 			ListTag edits = new ListTag();
 			for (double v : windEdits) {
@@ -785,6 +788,11 @@ public class HellState extends SavedData {
 		state.windChosen = true;
 		state.mapScale = tag.getDoubleOr("mapScale", 1.5);
 		state.windVersion = tag.getIntOr("windVersion", 1);
+		for (String k : tag.getStringOr("paradisoChanged", "").split(",")) {
+			if (k.split(":").length == 3) {
+				state.paradisoChanged.add(k);
+			}
+		}
 		for (String k : tag.getStringOr("roadsCleared", "").split(",")) {
 			int colon = k.indexOf(':');
 			if (colon > 0) {

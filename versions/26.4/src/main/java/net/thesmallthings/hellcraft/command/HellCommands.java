@@ -544,7 +544,23 @@ public final class HellCommands {
 			HallOfTheDamned.describe(ctx.getSource().getServer()).forEach(line -> ctx.getSource().sendSuccess(() -> line, false));
 			return 1;
 		})));
-		dispatcher.register(Tree.under(Commands.literal("paradiso").executes(ctx -> reply(ctx.getSource(), Paradiso.status(ctx.getSource().getServer())))));
+		dispatcher.register(Tree.under(Commands.literal("paradiso").executes(ctx -> reply(ctx.getSource(), Paradiso.status(ctx.getSource().getServer())))
+				// Paradiso mends itself when a sphere is empty; this shows what waits, or puts a sphere back now
+				.then(Commands.literal("restore")
+						.executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.world.ParadisoRestore.status(ctx.getSource().getServer())))
+						.then(Commands.argument("sphere", StringArgument.word())
+								.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(
+										Arrays.stream(ParadisoGeometry.SPHERES).map(s -> s.id), builder)))
+								.executes(ctx -> {
+									String id = StringArgument.getString(ctx, "sphere");
+									ParadisoGeometry.Sphere sphere = Arrays.stream(ParadisoGeometry.SPHERES).filter(s -> s.id.equals(id)).findFirst().orElse(null);
+									ServerLevel level = Paradiso.level(ctx.getSource().getServer());
+									if (sphere == null || level == null) {
+										ctx.getSource().sendFailure(Component.literal(level == null ? "No Paradiso in this world" : "moon, mercury, ... empyrean"));
+										return 0;
+									}
+									return reply(ctx.getSource(), net.thesmallthings.hellcraft.world.ParadisoRestore.restoreNow(level, sphere));
+								})))));
 		dispatcher.register(Tree.under(Commands.literal("rests").executes(ctx -> {
 			List<String> lines = Shrines.list(ctx.getSource().getServer());
 			lines.forEach(l -> ctx.getSource().sendSuccess(() -> Component.literal(l), false));
@@ -605,6 +621,7 @@ public final class HellCommands {
 		dispatcher.register(Tree.test("brazier", s -> net.thesmallthings.hellcraft.world.feature.BrazierFeature.selfTest(s.getServer().overworld())));
 		dispatcher.register(Tree.test("crevasse", s -> net.thesmallthings.hellcraft.world.feature.CrevasseFeature.selfTest(s.getServer().overworld())));
 		dispatcher.register(Tree.test("paradiso", s -> Paradiso.selfTest(s.getServer())));
+		dispatcher.register(Tree.test("mending", s -> net.thesmallthings.hellcraft.world.ParadisoRestore.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("blocks", s -> net.thesmallthings.hellcraft.block.BlockUses.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("altarscreen", s -> net.thesmallthings.hellcraft.blood.AltarScreens.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("maplayers", s -> net.thesmallthings.hellcraft.net.MapLayers.selfTest()));

@@ -154,9 +154,11 @@ public final class Paradiso {
 			gates(level, player);
 		}
 		if (ticks % 20 == 0 && TITLED.put(player.getUUID(), band) != band) {
-			Dialogue.headline(player, band.title, ChatFormatting.GOLD, band.tagline);
+			// the headline says what to do here, until it's done (then the sphere's own words)
+			Dialogue.headline(player, band.title, ChatFormatting.GOLD, band.last() && !soul.rose || !band.last() && !passed(soul, band) ? band.trial : band.tagline);
 			CircleHazards.hintOnce(player, HINT + band.ordinal(), "Beatrice", ChatFormatting.LIGHT_PURPLE, band.title + ": " + band.trial
-					+ (band.last() ? "" : " Then its column of light lifts you to the next sphere."));
+					+ (band == Sphere.MARS ? " The angels circling high are the heavens' host: they never fight. The Guard has gold names." : "")
+					+ (band.last() ? "" : " Your compass points to what's next; then the column of light lifts you to the next sphere."));
 			if (band.last()) {
 				Journey.award(player, "journey/empyrean");
 				net.thesmallthings.hellcraft.blood.Firsts.claim(player.level().getServer(), "empyrean", java.util.List.of(player.getGameProfile().name()),

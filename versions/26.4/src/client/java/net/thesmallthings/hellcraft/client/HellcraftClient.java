@@ -153,6 +153,8 @@ public class HellcraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(StylePayload.TYPE, (payload, context) -> StylePanel.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(CutscenePayload.TYPE, (payload, context) -> CutscenePlayer.start(payload));
 		ClientPlayNetworking.registerGlobalReceiver(DialoguePayload.TYPE, (payload, context) -> DialogueHud.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.TrialPayload.TYPE,
+				(payload, context) -> net.thesmallthings.hellcraft.client.layer.TrialLights.receive(payload));
 		// this world's wind streams in Lust (kept until the next world says otherwise: a single-player server may still be
 		// generating chunks with them as it shuts down)
 		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.WindPayload.TYPE,
@@ -167,6 +169,7 @@ public class HellcraftClient implements ClientModInitializer {
 			LayerCard.reset();
 			DialogueHud.reset();
 			GazeOverlay.reset();
+			net.thesmallthings.hellcraft.client.layer.TrialLights.reset();
 		});
 
 		// finding the way: the circle cards, the compass, and the keys for the Map of Hell and the Journal
@@ -184,6 +187,7 @@ public class HellcraftClient implements ClientModInitializer {
 			StylePanel.tick(client);
 			GazeOverlay.tick(client);
 			WingbeatFx.tick(client);
+			net.thesmallthings.hellcraft.client.layer.TrialLights.tick(client);
 			net.thesmallthings.hellcraft.client.layer.MobHealthBars.tick(client);
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, CompassHud.ID, FlashbackCompat.hud(new CompassHud()));
@@ -221,6 +225,8 @@ public class HellcraftClient implements ClientModInitializer {
 		LevelRenderEvents.COLLECT_SUBMITS.register(Colossus::render);
 		LevelRenderEvents.COLLECT_SUBMITS.register(HeatColumn::render);
 		LevelRenderEvents.COLLECT_SUBMITS.register(LightColumns::render);
+		// the lights of Paradiso's trials, with a beam over each (and the compass points to the nearest)
+		LevelRenderEvents.COLLECT_SUBMITS.register(net.thesmallthings.hellcraft.client.layer.TrialLights::render);
 		// health bars over hurt mobs (or beside them: /hellcraft-client healthbars)
 		LevelRenderEvents.COLLECT_SUBMITS.register(net.thesmallthings.hellcraft.client.layer.MobHealthBars::render);
 
