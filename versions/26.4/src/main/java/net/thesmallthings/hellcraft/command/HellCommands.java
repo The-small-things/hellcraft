@@ -389,6 +389,24 @@ public final class HellCommands {
 							return 1;
 						}))
 						.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(), Paradiso.selfTest(ctx.getSource().getServer()))))
+						// Paradiso mends itself when a sphere is empty; this shows what waits, tests it, or puts a sphere back now
+						.then(Commands.literal("restore")
+								.executes(ctx -> reply(ctx.getSource(), net.thesmallthings.hellcraft.world.ParadisoRestore.status(ctx.getSource().getServer())))
+								.then(Commands.literal("test").executes(ctx -> reply(ctx.getSource(),
+										net.thesmallthings.hellcraft.world.ParadisoRestore.selfTest(ctx.getSource().getServer()))))
+								.then(Commands.argument("sphere", StringArgument.word())
+										.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(
+												Arrays.stream(ParadisoGeometry.SPHERES).map(s -> s.id), builder)))
+										.executes(ctx -> {
+											String id = StringArgument.getString(ctx, "sphere");
+											ParadisoGeometry.Sphere sphere = Arrays.stream(ParadisoGeometry.SPHERES).filter(s -> s.id.equals(id)).findFirst().orElse(null);
+											ServerLevel level = Paradiso.level(ctx.getSource().getServer());
+											if (sphere == null || level == null) {
+												ctx.getSource().sendFailure(Component.literal(level == null ? "No Paradiso in this world" : "moon, mercury, ... empyrean"));
+												return 0;
+											}
+											return reply(ctx.getSource(), net.thesmallthings.hellcraft.world.ParadisoRestore.restoreNow(level, sphere));
+										})))
 						.then(Commands.literal("host").executes(ctx -> {
 							int n = Heaven.host(Paradiso.level(ctx.getSource().getServer()), java.util.EnumSet.allOf(ParadisoGeometry.Sphere.class), true);
 							ctx.getSource().sendSuccess(() -> Component.literal(n + " angels join the host"), true);

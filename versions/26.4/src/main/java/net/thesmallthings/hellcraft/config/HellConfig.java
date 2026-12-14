@@ -86,6 +86,12 @@ public class HellConfig {
 	public int onlookerMinutes = 5;
 	/** At most this many onlookers stand at once on the whole server (each seen only by the player it watches). */
 	public int onlookersMax = 12;
+	/** Paradiso mends itself: a sphere nobody has been in for paradisoRestoreMinutes is put back as it was made (ParadisoRestore). */
+	public boolean paradisoRestore = true;
+	/** How long a sphere of Paradiso must be empty before what was built, broken or left there is put back (minutes). */
+	public int paradisoRestoreMinutes = 10;
+	/** How many changed chunks are put back each tick while a sphere is mended (each is a quick look unless it changed). */
+	public int paradisoRestoreChunksPerTick = 2;
 	/** On holidays (Christmas, Halloween, New Year...) Hell's monsters wear something for the day: a Santa hat, a witch's hat. Looks only. */
 	public boolean holidayAccessories = true;
 	/** The guardians, Lucifer and the other bosses dress up for holidays too. */

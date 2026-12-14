@@ -33,7 +33,7 @@ public record ParadisoIslandFeature() implements Feature {
 	public static final ParadisoIslandFeature INSTANCE = new ParadisoIslandFeature();
 	public static final MapCodec<ParadisoIslandFeature> CODEC = MapCodec.unit(INSTANCE);
 	/** How far a sphere's islands reach from its centre. */
-	private static final double REACH = 64;
+	public static final double REACH = 64;
 	/** The Rose's bowl: its radius, and how deep its middle is sunk below the island's top. */
 	public static final int ROSE_RADIUS = 28;
 	public static final int ROSE_DEPTH = 4;
@@ -290,7 +290,12 @@ public record ParadisoIslandFeature() implements Feature {
 			}
 			case VENUS -> {
 				// pink petals in the grass (the cherries are placed whole: cherries())
-				if (r < 19 && r > 3 && InfernoGeometry.hash01(x, z, 433) < 0.18) {
+				// the lovers' ring: the four lights of the trial circle over it, so stand on it and let one come to you
+				boolean ring = Math.abs(r - ParadisoGeometry.VENUS_RING) < 0.75;
+				if (ring) {
+					level.setBlock(pos.set(x, top, z), Blocks.GLAZED_TERRACOTTA.pick(DyeColor.PINK).defaultBlockState(), 2);
+				}
+				if (!ring && r < 19 && r > 3 && InfernoGeometry.hash01(x, z, 433) < 0.18) {
 					level.setBlock(pos.set(x, top + 1, z), Blocks.PINK_PETALS.defaultBlockState(), 2);
 				}
 			}

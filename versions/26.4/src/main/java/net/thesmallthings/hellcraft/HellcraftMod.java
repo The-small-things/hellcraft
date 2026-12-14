@@ -104,6 +104,8 @@ public class HellcraftMod implements ModInitializer {
 		Relics.register();
 		Heaven.register();
 		Paradiso.register();
+		net.thesmallthings.hellcraft.world.ParadisoTrials.register();
+		net.thesmallthings.hellcraft.world.ParadisoRestore.register();
 		BloodArmour.register();
 		LayerEnchants.register();
 		net.thesmallthings.hellcraft.combat.Combat.register();
@@ -172,6 +174,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("Paradiso", Paradiso::tick, server);
 			Perf.time("LairLifts", net.thesmallthings.hellcraft.hazard.guardian.LairLifts::tick, server);
 			Perf.time("ParadisoTrials", net.thesmallthings.hellcraft.world.ParadisoTrials::tick, server);
+			Perf.time("ParadisoRestore", net.thesmallthings.hellcraft.world.ParadisoRestore::tick, server);
 			Perf.time("GreatForge", GreatForge::tick, server);
 			Perf.time("VulcanForges", net.thesmallthings.hellcraft.world.VulcanForges::tick, server);
 			Perf.time("ForgeOfDis", net.thesmallthings.hellcraft.world.ForgeOfDis::tick, server);

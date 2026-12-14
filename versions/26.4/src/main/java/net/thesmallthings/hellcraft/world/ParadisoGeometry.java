@@ -21,23 +21,23 @@ public final class ParadisoGeometry {
 
 	public enum Sphere {
 		MOON("moon", "I. The Moon", "The inconstant, who left their vows unkept", 0xE8EEFF,
-				"Gather the five pale lights on its islands."),
+				"Gather the five pale lights: one on each small island, one in the middle. Walk into a light to take it."),
 		MERCURY("mercury", "II. Mercury", "The ambitious, who did good for glory", 0x9FD8FF,
-				"Gather the six quick lights within a minute of the first."),
+				"Gather the six quick lights within a minute of taking the first."),
 		VENUS("venus", "III. Venus", "The lovers", 0xFF9AD0,
-				"Catch the four lights that circle the island."),
+				"Catch the four pink lights that circle the island: stand on the pink ring and let one run into you."),
 		SUN("sun", "IV. The Sun", "The wise, in their rings of light", 0xFFD860,
-				"Gather the twelve lights in the ring of the wise."),
+				"Gather the twelve lights inside the golden ring."),
 		MARS("mars", "V. Mars", "The warriors of the faith", 0xFF6A50,
-				"Stand at the heart of the cross and beat the Angelic Guard."),
+				"Step onto the glowing cross to call the Angelic Guard, then beat both waves."),
 		JUPITER("jupiter", "VI. Jupiter", "The just rulers, who make the Eagle", 0xF0F4FF,
-				"Touch the Eagle's five lights in order: tail, wings, heart, eye."),
+				"Touch the Eagle's five lights in order: tail, left wing, right wing, heart, eye. Only the bright one counts."),
 		SATURN("saturn", "VII. Saturn", "The contemplatives, and the golden ladder", 0xC8B0FF,
 				"Climb Jacob's Ladder to the light at its top."),
 		FIXED_STARS("fixed_stars", "VIII. The Fixed Stars", "The Church Triumphant", 0x7A9CFF,
-				"Gather the seven lights on top of the star spires."),
+				"Climb the star spires and take the light on top of each, seven in all."),
 		PRIMUM_MOBILE("primum_mobile", "IX. The Primum Mobile", "The angels, turning all the heavens", 0x9FF6FF,
-				"Face the Seraph."),
+				"Walk into the Seraph's ring of light and beat it when it comes down."),
 		EMPYREAN("empyrean", "The Empyrean", "The love that moves the sun and the other stars", 0xFFF6D8,
 				"Ring the bell of the Celestial Rose.");
 
@@ -320,11 +320,16 @@ public final class ParadisoGeometry {
 		return out;
 	}
 
-	/** One of Venus's four lights at a moment: they circle the great island, a block and a half over it. */
+	/** How far from Venus's centre its lights circle: over the pink ring (ParadisoIslandFeature). */
+	public static final double VENUS_RING = 14;
+	/** How long Venus's lights take to go round once (ticks): slow enough to walk up to one, about a block a second. */
+	public static final int VENUS_PERIOD = 1600;
+
+	/** One of Venus's four lights at a moment: they circle the great island over the pink ring, a block and a half up. */
 	public static double[] venusLight(int i, double ticks) {
 		double[] c = centre(Sphere.VENUS);
-		double a = i * Math.PI / 2 + ticks * 2 * Math.PI / 900;
-		return new double[]{c[0] + Math.cos(a) * 14, topY(Sphere.VENUS) + 1.5, c[1] + Math.sin(a) * 14};
+		double a = i * Math.PI / 2 + ticks * 2 * Math.PI / VENUS_PERIOD;
+		return new double[]{c[0] + Math.cos(a) * VENUS_RING, topY(Sphere.VENUS) + 1.5, c[1] + Math.sin(a) * VENUS_RING};
 	}
 
 	public static void main(String[] args) {

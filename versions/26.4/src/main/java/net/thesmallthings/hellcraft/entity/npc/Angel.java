@@ -31,7 +31,9 @@ import net.thesmallthings.hellcraft.sound.HellSounds;
 public class Angel extends SoulMonster {
 	/** How long a guard stays to test you (ticks). */
 	private static final int GUARD_LIFE = 1200;
-	private static final int STOOP_EVERY = 50;
+	/** A guard stoops at whoever it tests this often (ticks), the first time soon after it comes down. */
+	private static final int STOOP_EVERY = 40;
+	private static final int FIRST_STOOP = 12;
 
 	private boolean guard;
 	/** The host's circle: its centre, radius and the height it rises and falls by, how fast it goes and where it starts. */
@@ -44,7 +46,7 @@ public class Angel extends SoulMonster {
 	private double phase;
 	/** Round the Rose: the circle breathes in and out, so the angels fly into the flower and back. */
 	private boolean swarm;
-	private int nextStoop = 30;
+	private int nextStoop = FIRST_STOOP;
 	private int stooping;
 
 	public Angel(EntityType<? extends Monster> type, Level level) {
@@ -111,7 +113,14 @@ public class Angel extends SoulMonster {
 		LivingEntity target = getTarget();
 		Vec3 v = getDeltaMovement();
 		if (target == null || !target.isAlive()) {
-			setDeltaMovement(v.x * 0.9, 0.15, v.z * 0.9);
+			// a guard that lost its soul finds the nearest one to test instead of drifting off into the sky
+			Player nearest = level.getNearestPlayer(this, 32);
+			if (nearest != null && !nearest.isCreative() && !nearest.isSpectator() && nearest.isAlive()) {
+				setTarget(nearest);
+				nextStoop = Math.min(nextStoop, tickCount + FIRST_STOOP);
+				return;
+			}
+			setDeltaMovement(v.x * 0.9, v.y * 0.8, v.z * 0.9);
 			return;
 		}
 		lookAt(target, 30, 30);
