@@ -46,8 +46,8 @@ public class ParadisoTrialsTest implements FabricClientGameTest {
 	}
 
 	private static void moon(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
-		server.runCommand("hellcraft paradiso pass Player0 0");
-		server.runCommand("execute as Player0 run hellcraft paradiso go moon");
+		server.runCommand("hellcraft player Player0 unlock spheres 0");
+		server.runCommand("execute as Player0 run hellcraft goto sphere moon");
 		context.waitTicks(40);
 		connection.waitForChunksRender();
 		context.waitTicks(30);
@@ -72,8 +72,8 @@ public class ParadisoTrialsTest implements FabricClientGameTest {
 	}
 
 	private static void venus(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
-		server.runCommand("hellcraft paradiso pass Player0 2");
-		server.runCommand("execute as Player0 run hellcraft paradiso go venus");
+		server.runCommand("hellcraft player Player0 unlock spheres 2");
+		server.runCommand("execute as Player0 run hellcraft goto sphere venus");
 		context.waitTicks(30);
 		connection.waitForChunksRender();
 		double[] c = ParadisoGeometry.centre(Sphere.VENUS);
@@ -104,8 +104,8 @@ public class ParadisoTrialsTest implements FabricClientGameTest {
 	}
 
 	private static void mars(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
-		server.runCommand("hellcraft paradiso pass Player0 4");
-		server.runCommand("execute as Player0 run hellcraft paradiso go mars");
+		server.runCommand("hellcraft player Player0 unlock spheres 4");
+		server.runCommand("execute as Player0 run hellcraft goto sphere mars");
 		context.waitTicks(30);
 		connection.waitForChunksRender();
 		BlockPos heart = ParadisoTrials.marsHeart();
