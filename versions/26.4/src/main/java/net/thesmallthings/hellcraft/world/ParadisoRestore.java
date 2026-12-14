@@ -79,6 +79,12 @@ public final class ParadisoRestore {
 	private static int jobBlocks;
 	private static int jobEntities;
 	private static int ticks;
+	/**
+	 * Chunks put back while their entities weren't loaded (nobody near: the usual case), so junk lying there couldn't be
+	 * seen: each is held loaded until its entities are, then swept ({@link #sweep}). Chunk -> {sphere, give up at, forced by us}.
+	 */
+	private static final Map<Long, long[]> SWEEP = new HashMap<>();
+	private static final int SWEEP_TICKS = 600;
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register(Replay.load((entity, level) -> {
@@ -190,6 +196,7 @@ public final class ParadisoRestore {
 				keep(level, occupied);
 			}
 		}
+		sweep(level);
 		if (job != null) {
 			for (int i = 0; i < Math.max(1, cfg.paradisoRestoreChunksPerTick) && !TODO.isEmpty(); i++) {
 				long c = TODO.poll();
@@ -281,13 +288,58 @@ public final class ParadisoRestore {
 		} finally {
 			restoring = false;
 		}
-		AABB box = new AABB(cx * 16, band[0], cz * 16, cx * 16 + 16, band[1] + 1, cz * 16 + 16);
-		for (Entity e : level.getEntities((Entity) null, box, ParadisoRestore::junk)) {
-			e.discard();
-			jobEntities++;
+		long chunkKey = ChunkPos.pack(cx, cz);
+		if (level.isPositionEntityTicking(new BlockPos(cx * 16, band[0], cz * 16))) {
+			clearJunk(level, s, cx, cz);
+		} else if (!SWEEP.containsKey(chunkKey)) {
+			// its entities aren't loaded, so what lies there can't be seen yet: hold it loaded and sweep it once they are
+			boolean forced = level.setChunkForced(cx, cz, true);
+			SWEEP.put(chunkKey, new long[]{s.ordinal(), level.getGameTime() + SWEEP_TICKS, forced ? 1 : 0});
 		}
 		jobBlocks += set;
 		return set;
+	}
+
+	private static int clearJunk(ServerLevel level, Sphere s, int cx, int cz) {
+		int[] band = band(level, s);
+		AABB box = new AABB(cx * 16, band[0], cz * 16, cx * 16 + 16, band[1] + 1, cz * 16 + 16);
+		int n = 0;
+		for (Entity e : level.getEntities((Entity) null, box, ParadisoRestore::junk)) {
+			e.discard();
+			n++;
+		}
+		jobEntities += n;
+		return n;
+	}
+
+	/** Chunks put back unseen: once their entities are loaded, the junk in them goes and the chunk is let go. */
+	private static void sweep(ServerLevel level) {
+		if (SWEEP.isEmpty()) {
+			return;
+		}
+		long now = level.getGameTime();
+		var it = SWEEP.entrySet().iterator();
+		while (it.hasNext()) {
+			var entry = it.next();
+			int cx = ChunkPos.getX(entry.getKey());
+			int cz = ChunkPos.getZ(entry.getKey());
+			long[] v = entry.getValue();
+			Sphere s = ParadisoGeometry.SPHERES[(int) v[0]];
+			boolean ready = level.isPositionEntityTicking(new BlockPos(cx * 16, band(level, s)[0], cz * 16));
+			if (!ready && now < v[1]) {
+				continue;
+			}
+			if (ready) {
+				int n = clearJunk(level, s, cx, cz);
+				if (n > 0) {
+					HellcraftMod.LOGGER.info("Paradiso: cleared {} things left lying in {} ({}, {})", n, s.id, cx, cz);
+				}
+			}
+			if (v[2] == 1) {
+				level.setChunkForced(cx, cz, false);
+			}
+			it.remove();
+		}
 	}
 
 	/**
@@ -511,9 +563,12 @@ public final class ParadisoRestore {
 		if (!level.getBlockState(air).isAir()) {
 			wrong.add("the built block is still there");
 		}
-		if (item.isAlive()) {
+		// with nobody near, the chunk's entities aren't loaded: the item is swept once they are (held loaded meanwhile)
+		boolean swept = !item.isAlive();
+		boolean waiting = SWEEP.containsKey(ChunkPos.pack(cx, cz));
+		if (!swept && !waiting) {
 			item.discard();
-			wrong.add("the dropped item is still there");
+			wrong.add("the dropped item is still there and no sweep waits for it");
 		}
 		if (set < 2) {
 			wrong.add("only " + set + " blocks set back");
@@ -523,7 +578,8 @@ public final class ParadisoRestore {
 		if (again != 0) {
 			wrong.add(again + " blocks set back in a chunk just put back (the work-out differs from the world)");
 		}
-		return wrong.isEmpty() ? "Paradiso restore test OK: " + set + " blocks set back, a second pass found nothing"
+		return wrong.isEmpty() ? "Paradiso restore test OK: " + set + " blocks set back, a second pass found nothing, the item "
+				+ (swept ? "cleared" : "left for the sweep")
 				: "Paradiso restore test FAILED: " + String.join("; ", wrong);
 	}
 }
