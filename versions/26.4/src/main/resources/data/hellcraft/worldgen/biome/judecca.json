@@ -146,10 +146,9 @@
     [
       "hellcraft:pilgrim_road",
       "hellcraft:brazier",
-      "hellcraft:secret_way",
-      "minecraft:freeze_top_layer"
+      "hellcraft:secret_way"
     ]
   ],
-  "has_precipitation": true,
+  "has_precipitation": false,
   "temperature": -1.0
 }

@@ -443,13 +443,16 @@ BIOMES = {
         creature=[spawn("polar_bear", 2, 1, 2)],
     ),
     "judecca": dict(
-        temp=-1.0, rain=True, downfall=0.5,
+        temp=-1.0, rain=False, downfall=0.5,
         colors=dict(fog_color=0x7A9AC8, sky_color=0x3A5A8A, water_color=0x3A5A8A, water_fog_color=0x0A1A2A),
         particle=("minecraft:snowflake", 0.1), sound=CAVE_MOOD, music="music.overworld.frozen_peaks",
         features=["hellcraft:brazier", "hellcraft:crevasse", "hellcraft:ice_crystals"],
         monster=[spawn("stray", 100, 2, 4), spawn("frostbite", 60, 1, 2), spawn("wither_skeleton", 40, 1, 2), spawn("evoker", 3, 1, 1)],
     ),
 }
+
+# no snow lies here (no snow layer at generation, no snowfall): Judecca's glassy blue plates of ice stay bare (Morhaf, 2026-12-16)
+BARE = {"judecca"}
 
 NO_ALTAR = {"acheron", "walls_of_dis", "phlegethon", "malebolge_pitch"}
 
@@ -466,6 +469,8 @@ def make_biome(biome_id, d):
         effects["particle"] = {"options": {"type": d["particle"][0]}, "probability": d["particle"][1]}
     effects["music"] = music(d["music"])
     exclude = {"hellcraft:altar_ruin"} if biome_id in NO_ALTAR else set()
+    if biome_id in BARE:
+        exclude.add("minecraft:freeze_top_layer")
     return {
         "has_precipitation": d["rain"],
         "temperature": d["temp"],
