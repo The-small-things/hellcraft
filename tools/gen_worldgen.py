@@ -173,10 +173,10 @@ SURFACE = {
     "gluttony": layered(
         patches("mud", (noise("minecraft:surface", 0.3), "muddy_mangrove_roots"), (noise("minecraft:gravel", 0.25), "packed_mud")),
         "mud", "packed_mud"),
-    "greed": layered(
+    "greed": seq({"type": "hellcraft:greed"}, layered(
         patches("blackstone", (noise("minecraft:surface", 0.6), "raw_gold_block"), (noise("minecraft:surface", 0.3), "gilded_blackstone"),
                 (noise("minecraft:gravel", 0.3), "basalt")),
-        "blackstone", "blackstone"),
+        "blackstone", "blackstone")),
     "styx": layered(patches("mud", (noise("minecraft:surface_swamp", 0.2), "soul_soil")), "mud", "smooth_basalt"),
     "walls_of_dis": layered("blackstone", "blackstone", "polished_blackstone"),
     "heresy": layered(
@@ -339,7 +339,8 @@ BIOMES = {
                     grass_color=0x8A7A30, foliage_color=0x7A6A20),
         particle=("minecraft:wax_on", 0.004), sound=nether_sounds("nether_wastes"), music="music.nether.nether_wastes",
         features=["minecraft:ore_gold_extra", "hellcraft:ore_gilded_blackstone", "hellcraft:vault", "hellcraft:giant_scales",
-                  "hellcraft:boulder_blackstone", "hellcraft:coin_hill"],
+                  # (3.7: no coin hills or boulders; GreedTerrain piles its hoards in the ground's own shape)
+                  ],
         monster=[spawn("piglin", 80, 2, 4), spawn("piglin_brute", 5, 1, 1), spawn("zombified_piglin", 30, 2, 4),
                  spawn("skeleton", 60), spawn("zombie", 60), spawn("creeper", 40)],
     ),
@@ -1042,6 +1043,14 @@ def noise26(first_octave, amplitudes, base_amplitude):
 SURFACE_HEIGHT26 = density26(SURFACE_DENSITY)
 
 
+def recipes26(shared):
+    """Circles with their own terrain recipe (Greed, world/terrain/GreedTerrain): keep * shared + recipe, the recipe
+    sampled per block (InfernoDensity's "recipe" mode) so its terraces and galleries keep their edges."""
+    keep = density26({"type": "minecraft:cache_2d", "argument": {"type": "hellcraft:inferno", "mode": "keep"}})
+    return {"type": "minecraft:add", "left": {"type": "minecraft:mul", "left": keep, "right": shared},
+            "right": {"type": "hellcraft:inferno", "mode": "recipe"}}
+
+
 def noise_settings26():
     old = NOISE_SETTINGS["noise_router"]
     return {
@@ -1054,7 +1063,7 @@ def noise_settings26():
             # the surface rules' "above preliminary surface" reads this: the funnel's own surface height
             "chunk_surface_level": SURFACE_HEIGHT26,
             "continents": 0.0, "depth": 0.0, "erosion": 0.0,
-            "final_density": density26(old["final_density"]),
+            "final_density": recipes26(density26(old["final_density"])),
             "ridges": 0.0, "temperature": 0.0, "vegetation": 0.0,
         },
         "sea_level": NOISE_SETTINGS["sea_level"],

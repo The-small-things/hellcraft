@@ -16,6 +16,7 @@ import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.NobleCastle;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
@@ -84,6 +85,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				shot(context, server, connection, o, "spine", s(360), 16, 50, s(260), -20, 0);
 				shot(context, server, connection, o, "cocytus", 120, -22, 34, 0, -20, 0);
 			}
+			if (wants("greed")) {
+				greed(context, server, connection);
+			}
 			if (wants("court")) {
 				castle(context, server, connection, false);
 			}
@@ -128,6 +132,29 @@ public class ShowcaseTest implements FabricClientGameTest {
 	}
 
 	/** Stands somewhere, looks at something, waits for the world to draw, and takes a full-HD picture. */
+	/** Greed's own terrain (world/terrain/GreedTerrain): the heaps, and a quarry pit. */
+	private static void greed(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		String o = "minecraft:overworld";
+		double[] heap = polar(21.86, 4455);
+		double hh = GreedTerrain.column(heap[0], heap[1]).height;
+		double[] eye = polar(20.6, 4385);
+		shot(context, server, connection, o, "greed_heaps", eye[0], hh + 22, eye[1], heap[0], hh - 6, heap[1]);
+		double[] wide = polar(27, 4760);
+		double[] look = polar(31, 4330);
+		shot(context, server, connection, o, "greed_wide", wide[0], hh + 60, wide[1], look[0], hh - 10, look[1]);
+		double[] pit = polar(46.23, 4456);
+		double top = GreedTerrain.column(pit[0], pit[1]).base + 4;
+		double[] rim = polar(45.5, 4505);
+		shot(context, server, connection, o, "greed_pit", rim[0], top + 22, rim[1], pit[0], top - 20, pit[1]);
+	}
+
+	/** A point at an angle (degrees) and radius as drawn at the first map size (scaled like everything else). */
+	private static double[] polar(double degrees, double radius) {
+		double t = Math.toRadians(degrees);
+		double r = radius * InfernoGeometry.SCALE / 2.5;
+		return new double[]{Math.cos(t) * r, Math.sin(t) * r};
+	}
+
 	private static void shot(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
 							 String dimension, String name, double x, double y, double z, double lx, double ly, double lz) {
 		server.runCommand(String.format(Locale.ROOT, "execute in %s run tp Player0 %.1f %.1f %.1f facing %.1f %.1f %.1f", dimension, x, y, z, lx, ly, lz));

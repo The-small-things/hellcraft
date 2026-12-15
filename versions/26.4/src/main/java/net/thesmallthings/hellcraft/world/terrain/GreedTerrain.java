@@ -55,6 +55,45 @@ public final class GreedTerrain {
 		HOARDED_RAW_GOLD, HOARDED_GOLD, GILDED, BLACKSTONE, SMOOTH_BASALT, BASALT, DEEPSLATE, TUFF, GRAVEL, SOUL_SOIL
 	}
 
+	/** How far the recipe takes over from the old terrain: 0 outside Greed, 1 once {@link #BLEND} in from its cliffs. */
+	public static double blend(double x, double z) {
+		if (!inside(x, z)) {
+			return 0;
+		}
+		double re = InfernoGeometry.effectiveRadius(x, z);
+		return smoothstep(0, BLEND, Math.min(re - INNER, OUTER - re));
+	}
+
+	private static final double BLEND = 16.0;
+	private static final int CACHE = 1024;
+	/** Generation asks for the same columns over and over (every block of them, and their neighbours for slopes). */
+	private static final ThreadLocal<Object[]> COLUMNS = ThreadLocal.withInitial(() -> new Object[CACHE]);
+	private static final ThreadLocal<long[]> KEYS = ThreadLocal.withInitial(() -> {
+		long[] keys = new long[CACHE];
+		java.util.Arrays.fill(keys, Long.MIN_VALUE);
+		return keys;
+	});
+
+	/** {@link #column} for a block column, remembered per thread. */
+	public static Column cached(int x, int z) {
+		long key = ((long) x << 32) ^ (z & 0xffffffffL);
+		int slot = ((x & 31) << 5) | (z & 31);
+		long[] keys = KEYS.get();
+		Object[] columns = COLUMNS.get();
+		if (keys[slot] != key) {
+			columns[slot] = column(x, z);
+			keys[slot] = key;
+		}
+		return (Column) columns[slot];
+	}
+
+	/** The surface's steepness at a column: blocks of rise per block, from its four neighbours. */
+	public static double slope(int x, int z) {
+		double dx = cached(x + 1, z).height - cached(x - 1, z).height;
+		double dz = cached(x, z + 1).height - cached(x, z - 1).height;
+		return Math.max(Math.abs(dx), Math.abs(dz)) / 2;
+	}
+
 	/** True where this recipe shapes the ground. */
 	public static boolean inside(double x, double z) {
 		return InfernoGeometry.zoneAt(x, z) == Zone.GREED;

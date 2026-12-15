@@ -704,101 +704,109 @@
           ]
         },
         "then_run": {
-          "type": "minecraft:condition",
-          "if_true": {
-            "type": "minecraft:above_preliminary_surface"
-          },
-          "then_run": {
-            "type": "minecraft:sequence",
-            "sequence": [
-              {
-                "type": "minecraft:condition",
-                "if_true": {
-                  "type": "minecraft:stone_depth",
-                  "offset": 0,
-                  "add_surface_depth": false,
-                  "secondary_depth_range": 0,
-                  "surface_type": "floor"
-                },
-                "then_run": {
-                  "type": "minecraft:sequence",
-                  "sequence": [
-                    {
-                      "type": "minecraft:condition",
-                      "if_true": {
-                        "type": "minecraft:noise_threshold",
-                        "noise": "minecraft:surface",
-                        "min_threshold": 0.6,
-                        "max_threshold": 1000000000.0
-                      },
-                      "then_run": {
-                        "type": "minecraft:block",
-                        "result_state": "minecraft:raw_gold_block"
-                      }
+          "type": "minecraft:sequence",
+          "sequence": [
+            {
+              "type": "hellcraft:greed"
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:above_preliminary_surface"
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "offset": 0,
+                      "add_surface_depth": false,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
                     },
-                    {
-                      "type": "minecraft:condition",
-                      "if_true": {
-                        "type": "minecraft:noise_threshold",
-                        "noise": "minecraft:surface",
-                        "min_threshold": 0.3,
-                        "max_threshold": 1000000000.0
-                      },
-                      "then_run": {
-                        "type": "minecraft:block",
-                        "result_state": "minecraft:gilded_blackstone"
-                      }
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": 0.6,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:raw_gold_block"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": 0.3,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:gilded_blackstone"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:gravel",
+                            "min_threshold": 0.3,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:basalt"
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": "minecraft:blackstone"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "offset": 0,
+                      "add_surface_depth": true,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
                     },
-                    {
-                      "type": "minecraft:condition",
-                      "if_true": {
-                        "type": "minecraft:noise_threshold",
-                        "noise": "minecraft:gravel",
-                        "min_threshold": 0.3,
-                        "max_threshold": 1000000000.0
-                      },
-                      "then_run": {
-                        "type": "minecraft:block",
-                        "result_state": "minecraft:basalt"
-                      }
-                    },
-                    {
+                    "then_run": {
                       "type": "minecraft:block",
                       "result_state": "minecraft:blackstone"
                     }
-                  ]
-                }
-              },
-              {
-                "type": "minecraft:condition",
-                "if_true": {
-                  "type": "minecraft:stone_depth",
-                  "offset": 0,
-                  "add_surface_depth": true,
-                  "secondary_depth_range": 0,
-                  "surface_type": "floor"
-                },
-                "then_run": {
-                  "type": "minecraft:block",
-                  "result_state": "minecraft:blackstone"
-                }
-              },
-              {
-                "type": "minecraft:condition",
-                "if_true": {
-                  "type": "minecraft:stone_depth",
-                  "offset": 24,
-                  "add_surface_depth": false,
-                  "secondary_depth_range": 0,
-                  "surface_type": "floor"
-                },
-                "then_run": {
-                  "type": "minecraft:block",
-                  "result_state": "minecraft:blackstone"
-                }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "offset": 24,
+                      "add_surface_depth": false,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "minecraft:blackstone"
+                    }
+                  }
+                ]
               }
-            ]
-          }
+            }
+          ]
         }
       },
       {
@@ -1886,59 +1894,77 @@
     "depth": 0.0,
     "erosion": 0.0,
     "final_density": {
-      "type": "minecraft:upscale",
-      "input": {
-        "type": "minecraft:add",
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
         "left": {
-          "type": "minecraft:add",
-          "left": {
-            "type": "minecraft:mul",
-            "left": 0.125,
-            "right": {
-              "type": "minecraft:cache",
-              "input": {
-                "type": "minecraft:slice",
-                "axis": "y",
-                "coordinate": 0,
-                "input": {
-                  "type": "minecraft:add",
-                  "left": {
-                    "type": "hellcraft:inferno",
-                    "mode": "base"
-                  },
-                  "right": {
-                    "type": "minecraft:add",
-                    "left": {
-                      "type": "minecraft:mul",
+          "type": "minecraft:cache",
+          "input": {
+            "type": "minecraft:slice",
+            "axis": "y",
+            "coordinate": 0,
+            "input": {
+              "type": "hellcraft:inferno",
+              "mode": "keep"
+            }
+          }
+        },
+        "right": {
+          "type": "minecraft:upscale",
+          "input": {
+            "type": "minecraft:add",
+            "left": {
+              "type": "minecraft:add",
+              "left": {
+                "type": "minecraft:mul",
+                "left": 0.125,
+                "right": {
+                  "type": "minecraft:cache",
+                  "input": {
+                    "type": "minecraft:slice",
+                    "axis": "y",
+                    "coordinate": 0,
+                    "input": {
+                      "type": "minecraft:add",
                       "left": {
                         "type": "hellcraft:inferno",
-                        "mode": "detail_amplitude"
+                        "mode": "base"
                       },
                       "right": {
-                        "type": "minecraft:noise",
-                        "noise": "hellcraft:surface_detail",
-                        "xz_scale": 1.0,
-                        "y_scale": 0.0
-                      }
-                    },
-                    "right": {
-                      "type": "minecraft:mul",
-                      "left": {
-                        "type": "hellcraft:inferno",
-                        "mode": "ridge_amplitude"
-                      },
-                      "right": {
-                        "type": "minecraft:cube",
-                        "input": {
-                          "type": "minecraft:sub",
-                          "left": 1.0,
+                        "type": "minecraft:add",
+                        "left": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "hellcraft:inferno",
+                            "mode": "detail_amplitude"
+                          },
                           "right": {
-                            "type": "minecraft:abs",
+                            "type": "minecraft:noise",
+                            "noise": "hellcraft:surface_detail",
+                            "xz_scale": 1.0,
+                            "y_scale": 0.0
+                          }
+                        },
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "hellcraft:inferno",
+                            "mode": "ridge_amplitude"
+                          },
+                          "right": {
+                            "type": "minecraft:cube",
                             "input": {
-                              "type": "minecraft:noise",
-                              "noise": "hellcraft:surface_detail",
-                              "xz_scale": 1.0,
-                              "y_scale": 0.0
+                              "type": "minecraft:sub",
+                              "left": 1.0,
+                              "right": {
+                                "type": "minecraft:abs",
+                                "input": {
+                                  "type": "minecraft:noise",
+                                  "noise": "hellcraft:surface_detail",
+                                  "xz_scale": 1.0,
+                                  "y_scale": 0.0
+                                }
+                              }
                             }
                           }
                         }
@@ -1946,51 +1972,55 @@
                     }
                   }
                 }
+              },
+              "right": {
+                "type": "minecraft:gradient",
+                "axis": "y",
+                "from_coordinate": -64,
+                "from_value": 8.0,
+                "to_coordinate": 320,
+                "to_value": -40.0
+              }
+            },
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:cache",
+                "input": {
+                  "type": "minecraft:slice",
+                  "axis": "y",
+                  "coordinate": 0,
+                  "input": {
+                    "type": "hellcraft:inferno",
+                    "mode": "jagged"
+                  }
+                }
+              },
+              "right": {
+                "type": "minecraft:noise",
+                "noise": "hellcraft:jagged",
+                "xz_scale": 1.0,
+                "y_scale": 1.0
               }
             }
           },
-          "right": {
-            "type": "minecraft:gradient",
-            "axis": "y",
-            "from_coordinate": -64,
-            "from_value": 8.0,
-            "to_coordinate": 320,
-            "to_value": -40.0
-          }
-        },
-        "right": {
-          "type": "minecraft:mul",
-          "left": {
-            "type": "minecraft:cache",
-            "input": {
-              "type": "minecraft:slice",
-              "axis": "y",
-              "coordinate": 0,
-              "input": {
-                "type": "hellcraft:inferno",
-                "mode": "jagged"
-              }
-            }
+          "x": {
+            "cell_size": 4,
+            "mode": "interpolate_linear"
           },
-          "right": {
-            "type": "minecraft:noise",
-            "noise": "hellcraft:jagged",
-            "xz_scale": 1.0,
-            "y_scale": 1.0
+          "y": {
+            "cell_size": 8,
+            "mode": "interpolate_linear"
+          },
+          "z": {
+            "cell_size": 4,
+            "mode": "interpolate_linear"
           }
         }
       },
-      "x": {
-        "cell_size": 4,
-        "mode": "interpolate_linear"
-      },
-      "y": {
-        "cell_size": 8,
-        "mode": "interpolate_linear"
-      },
-      "z": {
-        "cell_size": 4,
-        "mode": "interpolate_linear"
+      "right": {
+        "type": "hellcraft:inferno",
+        "mode": "recipe"
       }
     },
     "ridges": 0.0,
