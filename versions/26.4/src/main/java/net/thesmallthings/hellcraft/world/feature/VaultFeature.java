@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 
 /**
  * Greed's vaults (L-IV, the Counting House): squat strongrooms of blackstone sunk into the hoards, each with a great
@@ -42,6 +43,10 @@ public record VaultFeature() implements Feature {
 		// not in a guardian's arena
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
 				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 6)) {
+			return false;
+		}
+		// not on a hoard heap or in (or at the lip of) a quarry pit: on the open ground between them
+		if (GreedTerrain.inside(origin.getX(), origin.getZ()) && !GreedTerrain.openGround(origin.getX(), origin.getZ())) {
 			return false;
 		}
 		if (!level.getBlockState(origin.below()).isSolid() || !level.getFluidState(origin).isEmpty()) {

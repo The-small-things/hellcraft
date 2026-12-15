@@ -44,7 +44,7 @@ CANON = {
     LOCAL: ["minecraft:amethyst_geode"],
     UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep", "hellcraft:blood_crypt"],
     SURF_STRUCT: ["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:altar_ruin", "hellcraft:feast_table", "hellcraft:vault",
-                  "hellcraft:giant_scales", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
+                  "hellcraft:giant_scales", "hellcraft:greed_mine", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
                   "hellcraft:crevasse"],
     STRONGHOLDS: [],
     ORES: [
@@ -53,7 +53,7 @@ CANON = {
         "minecraft:ore_andesite_lower", "minecraft:ore_tuff", "minecraft:ore_coal_upper", "minecraft:ore_coal_lower",
         "minecraft:ore_iron_upper", "minecraft:ore_iron_middle", "minecraft:ore_iron_small", "minecraft:ore_gold",
         "minecraft:ore_gold_lower", "minecraft:ore_gold_extra", "hellcraft:ore_gilded_blackstone",
-        "minecraft:ore_redstone", "minecraft:ore_redstone_lower", "minecraft:ore_diamond",
+        "hellcraft:ore_gold_greed", "minecraft:ore_redstone", "minecraft:ore_redstone_lower", "minecraft:ore_diamond",
         "minecraft:ore_diamond_medium", "minecraft:ore_diamond_large", "minecraft:ore_diamond_buried",
         "minecraft:ore_lapis", "minecraft:ore_lapis_buried", "minecraft:ore_copper", "minecraft:ore_emerald",
         "hellcraft:ore_quartz_crust", "hellcraft:ore_blood", "hellcraft:ore_blood_phlegethon",
@@ -338,7 +338,8 @@ BIOMES = {
         colors=dict(fog_color=0x5A4A18, sky_color=0x3A3010, water_color=0x6A5A20, water_fog_color=0x1A1408,
                     grass_color=0x8A7A30, foliage_color=0x7A6A20),
         particle=("minecraft:wax_on", 0.004), sound=nether_sounds("nether_wastes"), music="music.nether.nether_wastes",
-        features=["minecraft:ore_gold_extra", "hellcraft:ore_gilded_blackstone", "hellcraft:vault", "hellcraft:giant_scales",
+        features=["minecraft:ore_gold_extra", "hellcraft:ore_gilded_blackstone", "hellcraft:ore_gold_greed", "hellcraft:vault",
+                  "hellcraft:giant_scales", "hellcraft:greed_mine",
                   # (3.7: no coin hills or boulders; GreedTerrain piles its hoards in the ground's own shape)
                   ],
         monster=[spawn("piglin", 80, 2, 4), spawn("piglin_brute", 5, 1, 1), spawn("zombified_piglin", 30, 2, 4),
@@ -543,6 +544,16 @@ CONFIGURED = {
     "sand_rock": {"type": "hellcraft:sand_rock", "config": {}},
     "malebolge_cache": {"type": "hellcraft:malebolge_cache", "config": {}},
     "vault": {"type": "hellcraft:vault", "config": {}},
+    # the workings of Greed's quarry pits (GreedMineFeature: galleries timbered, shafts down to caverns, flooded mines)
+    "greed_mine": {"type": "hellcraft:greed_mine", "config": {}},
+    # Greed's gold in its own rock (vanilla's gold ore only replaces stone, and Greed is blackstone and basalt)
+    "ore_gold_greed": {"type": "minecraft:ore", "config": {"size": 9, "discard_chance_on_air_exposure": 0.0, "targets": [
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:deepslate"}, "state": block("deepslate_gold_ore")},
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:stone"}, "state": block("gold_ore")},
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:blackstone"}, "state": block("gold_ore")},
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:basalt"}, "state": block("gold_ore")},
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:smooth_basalt"}, "state": block("gold_ore")},
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:tuff"}, "state": block("gold_ore")}]}},
     "giant_scales": {"type": "hellcraft:giant_scales", "config": {}},
     "watchtower": {"type": "hellcraft:watchtower", "config": {}},
     "brazier": {"type": "hellcraft:brazier", "config": {}},
@@ -592,6 +603,8 @@ PLACED = {
     "sand_rock": placed("hellcraft:sand_rock", count(1), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "malebolge_cache": placed("hellcraft:malebolge_cache"),
     "vault": placed("hellcraft:vault", rarity(14), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
+    "greed_mine": placed("hellcraft:greed_mine"),
+    "ore_gold_greed": placed("hellcraft:ore_gold_greed", count(16), IN_SQUARE, height_range(-48, 110), BIOME),
     "giant_scales": placed("hellcraft:giant_scales", rarity(24), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "watchtower": placed("hellcraft:watchtower"),
     "brazier": placed("hellcraft:brazier"),

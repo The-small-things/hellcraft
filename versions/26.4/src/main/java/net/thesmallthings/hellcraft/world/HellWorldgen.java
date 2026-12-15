@@ -51,6 +51,7 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, HellcraftMod.id("forge"), ForgeDensity.MAP_CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("forge"), ForgeBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("ring_fluid"), RingFluidFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("greed_mine"), net.thesmallthings.hellcraft.world.feature.GreedMineFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("dis_wall"), DisWallFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("gate_wall"), GateWallFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("pilgrim_road"), PilgrimRoadFeature.CODEC);

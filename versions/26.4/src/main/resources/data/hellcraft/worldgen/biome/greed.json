@@ -131,7 +131,8 @@
     [
       "hellcraft:altar_ruin",
       "hellcraft:vault",
-      "hellcraft:giant_scales"
+      "hellcraft:giant_scales",
+      "hellcraft:greed_mine"
     ],
     [],
     [
@@ -153,6 +154,7 @@
       "minecraft:ore_gold_lower",
       "minecraft:ore_gold_extra",
       "hellcraft:ore_gilded_blackstone",
+      "hellcraft:ore_gold_greed",
       "minecraft:ore_redstone",
       "minecraft:ore_redstone_lower",
       "minecraft:ore_diamond",

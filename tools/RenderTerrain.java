@@ -49,6 +49,7 @@ public class RenderTerrain {
 				case TUFF -> 0x6c6d66;
 				case GRAVEL -> 0x837d7a;
 				case SOUL_SOIL -> 0x4b3a2e;
+				case GOLD_ORE -> 0x8a7a50;
 			};
 		}
 	};
@@ -92,7 +93,7 @@ public class RenderTerrain {
 				hi = Math.max(hi, c.height);
 			}
 		}
-		int y0 = (int) Math.floor(lo) - 40;
+		int y0 = (int) Math.floor(lo) - 75;
 		int h = (int) Math.ceil(hi) - y0 + 3;
 		Volume v = new Volume(n, y0, h, ox, oz);
 		for (int i = 0; i < n; i++) {

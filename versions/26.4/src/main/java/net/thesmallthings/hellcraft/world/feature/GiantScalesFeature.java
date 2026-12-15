@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 
 /**
  * Greed's giant scales (L-IV, the Counting House): a balance the height of a tower, its beam tipped forever toward
@@ -27,6 +28,10 @@ public record GiantScalesFeature() implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+		// on the open ground between Greed's heaps and pits
+		if (GreedTerrain.inside(origin.getX(), origin.getZ()) && !GreedTerrain.openGround(origin.getX(), origin.getZ())) {
+			return false;
+		}
 		// not in a guardian's arena
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
 				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 10)) {

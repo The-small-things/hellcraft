@@ -9,6 +9,8 @@ Run from the repo root:  python3 tools/gen_loot.py
 - chests/heretic_tomb: the "forbidden books" in some of Heresy's burning tombs
 - chests/feast_table: the barrels at the heads of Gluttony's sunken feast tables
 - chests/vault: the vaults in Greed's Counting House
+- chests/greed_mine and chests/greed_mine_flooded: the chests in the galleries of Greed's quarry pits (the flooded
+  pits' have what the water brought down)
 - chests/fen_cache: the watchtowers and the drowned boats of the Fen of Styx
 - chests/malebolge_cache: the caches on the ridges of Malebolge (one in three is a mimic instead)
 - entities/mimic: what a mimic gives up when killed (better than the caches it pretends to be)
@@ -213,6 +215,49 @@ TABLES = {
         ]),
         pool(1, 1, [item("golden_apple", 3), item("enchanted_golden_apple", 1), book(2, 20, 30), item("golden_horse_armor", 2), empty(4)]),
         pool(1, 1, [circle_book("quickening", 1, 1, 2), empty(3)])),
+    # the quarrymen's leavings: tools and supplies, a little of the gold they dug (not a hoard's worth)
+    "chests/greed_mine": chest(
+        pool(3, 6, [
+            item("rail", 10, 4, 12),
+            item("torch", 10, 6, 16),
+            item("bread", 8, 2, 5),
+            item("coal", 8, 3, 9),
+            item("iron_ingot", 8, 1, 4),
+            item("raw_gold", 8, 1, 4),
+            item("gold_nugget", 10, 4, 12),
+            item("gold_ingot", 4, 1, 3),
+            item("ladder", 6, 4, 10),
+            item("iron_chain", 5, 2, 6),
+            item("lantern", 4, 1, 2),
+            item("iron_pickaxe", 3),
+            item("tnt", 2, 1, 3),
+            fragments(5, 1, 2),
+        ]),
+        pool(1, 1, [item("golden_pickaxe", 2, 1, 1, {"levels": uniform(15, 25), "type": "minecraft:enchant_with_levels"}),
+                    item("name_tag", 2), book(2, 10, 20), item("golden_apple", 1), empty(5)])),
+    # a flooded pit's: what the Styx washed into the workings, and what the drowned quarrymen kept
+    "chests/greed_mine_flooded": chest(
+        pool(3, 6, [
+            item("prismarine_shard", 8, 2, 8),
+            item("prismarine_crystals", 6, 2, 6),
+            item("nautilus_shell", 4, 1, 2),
+            item("kelp", 8, 3, 10),
+            item("sea_pickle", 6, 2, 6),
+            item("ink_sac", 6, 2, 6),
+            item("glow_ink_sac", 4, 1, 4),
+            item("cod", 6, 2, 5),
+            item("salmon", 5, 2, 4),
+            item("bucket", 4),
+            item("gold_nugget", 8, 4, 12),
+            item("raw_gold", 5, 1, 3),
+            item("sponge", 2),
+            potion(5, "water_breathing"),
+            fragments(4, 1, 2),
+        ]),
+        pool(1, 1, [item("fishing_rod", 3, 1, 1, {"levels": uniform(15, 30), "type": "minecraft:enchant_with_levels"}),
+                    item("turtle_helmet", 1), item("heart_of_the_sea", 1), item("trident", 1),
+                    item("music_disc_13", 1), empty(5)]),
+        pool(1, 1, [circle_book("sidestep", 1, 1, 2), empty(4)])),
     "chests/fen_cache": chest(
         pool(3, 6, [
             item("oak_boat", 6),

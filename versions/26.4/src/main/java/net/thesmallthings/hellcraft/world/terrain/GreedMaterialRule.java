@@ -37,10 +37,12 @@ public enum GreedMaterialRule implements MaterialRule {
 				return null;
 			}
 			int depth = context.stoneDepthAbove() - 1;
-			if (depth > DEEPEST) {
+			GreedTerrain.Column c = GreedTerrain.cached(x, z);
+			// the caverns under the pits are Greed's rock all through (their walls lie deep under the surface)
+			boolean cavern = c.pit != null && c.pit.cave && y > c.pit.caveY() - 30;
+			if (depth > DEEPEST && !cavern) {
 				return null;
 			}
-			GreedTerrain.Column c = GreedTerrain.cached(x, z);
 			return state(GreedTerrain.material(x, y, z, Math.max(0, depth), GreedTerrain.slope(x, z), c));
 		};
 	}
@@ -59,6 +61,7 @@ public enum GreedMaterialRule implements MaterialRule {
 			case TUFF -> Blocks.TUFF.defaultBlockState();
 			case GRAVEL -> Blocks.GRAVEL.defaultBlockState();
 			case SOUL_SOIL -> Blocks.SOUL_SOIL.defaultBlockState();
+			case GOLD_ORE -> Blocks.GOLD_ORE.defaultBlockState();
 		};
 	}
 }
