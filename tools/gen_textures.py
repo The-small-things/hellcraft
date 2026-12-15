@@ -1215,53 +1215,71 @@ blood_ore_textures()
 
 
 # ------------------------------------------------------------------------------------ Hoarded gold (terrain redesign)
-# Greed's heaps are the game's own gold and raw gold blocks (their models draw minecraft:block/gold_block and
-# raw_gold_block, so no vanilla texture is copied) with these overlays on top: block/hoard_cracks and
-# block/hoard_cracks_raw, mostly transparent, dark cracks with a dull blood-red glint deep in them. The curse shows.
-
-HOARD_CRACKS = [
-    # gold: a split from the top edge down to the middle with a fork, and a short one in from the right edge
-    ["...l#...........",
-     "....#e..........",
-     "....l#..........",
-     ".....#e.........",
-     ".....ld#........",
-     ".......#e.......",
-     "......l#d.......",
-     "......#..#e.....",
-     ".....#e..l#.....",
-     ".....#.....#....",
-     "....l#.......l##",
-     "....#.......l#e.",
-     "...........#d...",
-     "..........#e....",
-     ".........l#.....",
-     "................"],
-    # raw gold: a crack across the lumps from the left edge, branching up, and one up from the bottom
-    ["................",
-     "..........l#....",
-     ".........l#e....",
-     ".........#......",
-     "........#d......",
-     "##l....#e.......",
-     ".e#d..#.........",
-     "...#d#e.........",
-     "....#...........",
-     "................",
-     "...........l#...",
-     "..........l#e...",
-     ".........##.....",
-     "........d#......",
-     ".........#e.....",
-     ".........l#....."],
-]
+# Greed's heaps are the game's own gold and raw gold blocks with faint cracks drawn over them, and the cracks run on from
+# block to block: client/render/block/HoardCracks picks, for every face, the tile whose ports (the middle of each edge)
+# match the edges a crack crosses there (each edge of the world's block grid is cracked or not by a hash of where it
+# is), turned and mirrored at random. So every port on a tile sits at the middle of an edge, two pixels wide, and
+# these are the tiles: block/hoard_crack_<ports>_<variant>, ports from L (left), T (top), R (right), B (bottom).
+HOARD_TILES = ("none", "L", "LT", "LR", "LTR", "LTRB")
 
 
 def hoard_crack_textures():
-    colour = {"#": hexc("24100a"), "d": hexc("5a1410"), "e": hexc("3a2010", 120), "l": hexc("fff0b0", 100)}
-    for name, rows in (("hoard_cracks", HOARD_CRACKS[0]), ("hoard_cracks_raw", HOARD_CRACKS[1])):
-        assert len(rows) == 16 and all(len(r) == 16 for r in rows), name
-        png(os.path.join(OUT, "block", name + ".png"), [[colour[c] if c in colour else (0, 0, 0, 0) for c in row] for row in rows])
+    core, deep, lip = (74, 46, 12, 175), (96, 30, 16, 160), (255, 236, 170, 45)
+    ports = {"L": (0.0, 7.5), "T": (7.5, 0.0), "R": (15.0, 7.5), "B": (7.5, 15.0)}
+    inward = {"L": (1, 0), "T": (0, 1), "R": (-1, 0), "B": (0, -1)}
+    for tile in HOARD_TILES:
+        for variant in range(2):
+            rnd = random.Random("hoard:%s:%d" % (tile, variant))
+            pixels = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+            cracked = set()
+
+            def curve(x0, y0, x1, y1, bend, fade):
+                # a quadratic curve bowed to one side, sampled finely; a kink now and then; thinning out at a dead end
+                mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+                dx, dy = x1 - x0, y1 - y0
+                n = max(1e-6, math.hypot(dx, dy))
+                cx, cy = mx - dy / n * bend, my + dx / n * bend
+                kink = 0.0
+                for k in range(80):
+                    t = k / 79
+                    if rnd.random() < 0.04:
+                        kink = rnd.choice((-0.6, 0.6))
+                    x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1 + kink * (dy / n) * (0.2 < t < 0.8)
+                    y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1 - kink * (dx / n) * (0.2 < t < 0.8)
+                    ix, iy = min(15, max(0, int(x))), min(15, max(0, int(y)))
+                    if fade and t > 0.85 and rnd.random() < 0.6:
+                        continue
+                    cracked.add((ix, iy))
+
+            if tile == "none":
+                if variant == 1:
+                    x, y = rnd.uniform(4, 8), rnd.uniform(4, 8)
+                    curve(x, y, x + rnd.uniform(3, 5), y + rnd.uniform(-3, 3), rnd.uniform(-2, 2), True)
+            elif len(tile) == 1:
+                # a crack in from one edge, bending as it goes and dying away well inside
+                px, py = ports[tile]
+                ix, iy = inward[tile]
+                side = rnd.choice((-1, 1))
+                ex = px + ix * rnd.uniform(8, 12) + iy * side * rnd.uniform(2, 5)
+                ey = py + iy * rnd.uniform(8, 12) + ix * side * rnd.uniform(2, 5)
+                curve(px, py, ex, ey, side * rnd.uniform(1.5, 3.5), True)
+            else:
+                # every port's crack runs to one meeting point, somewhere off the middle
+                jx, jy = rnd.uniform(4, 11), rnd.uniform(4, 11)
+                for p in tile:
+                    px, py = ports[p]
+                    curve(px, py, jx, jy, rnd.uniform(-3.5, 3.5), False)
+            for p in tile if tile != "none" else ():
+                # the mouth: both middle pixels of the edge, so a neighbour's crack meets it whichever way it's turned
+                px, py = ports[p]
+                for m in (7, 8):
+                    cracked.add((int(px), m) if p in "LR" else (m, int(py)))
+            for x, y in cracked:
+                pixels[y][x] = deep if rnd.random() < 0.12 else core
+            for x, y in cracked:
+                if (x - 1, y - 1) not in cracked and x > 0 and y > 0 and pixels[y - 1][x - 1][3] == 0:
+                    pixels[y - 1][x - 1] = lip
+            png(os.path.join(OUT, "block", "hoard_crack_%s_%d.png" % (tile.lower(), variant)), pixels)
 
 
 hoard_crack_textures()

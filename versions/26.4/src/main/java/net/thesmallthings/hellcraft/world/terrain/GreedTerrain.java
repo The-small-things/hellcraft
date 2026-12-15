@@ -52,7 +52,7 @@ public final class GreedTerrain {
 
 	/** What the ground is made of; the game maps these to blocks (the hoard's gold is HellBlocks' cursed hoarded gold). */
 	public enum Material {
-		HOARDED_RAW_GOLD, HOARDED_GOLD, GILDED, BLACKSTONE, POLISHED_BLACKSTONE, BASALT, DEEPSLATE, TUFF, GRAVEL, SOUL_SOIL
+		HOARDED_RAW_GOLD, HOARDED_GOLD, GILDED, BLACKSTONE, SMOOTH_BASALT, BASALT, DEEPSLATE, TUFF, GRAVEL, SOUL_SOIL
 	}
 
 	/** True where this recipe shapes the ground. */
@@ -319,7 +319,7 @@ public final class GreedTerrain {
 		if (depth == 0) {
 			if (slope > 1.4) {
 				// a heap's risers are its dark bulk showing; elsewhere a steep face shows the layers
-				return c.mound > 0.05 ? (g < 0.3 ? Material.POLISHED_BLACKSTONE : Material.BLACKSTONE) : strata(x, y, z, g);
+				return c.mound > 0.05 ? (g < 0.3 ? Material.SMOOTH_BASALT : Material.BLACKSTONE) : strata(x, y, z, g);
 			}
 			// patches a few blocks across, ragged at their edges, instead of per-block static
 			double patch = fbm(x, z, 7, 2, 4302) * 0.35 + (g - 0.5) * 0.3;
@@ -353,7 +353,7 @@ public final class GreedTerrain {
 			case 0, 4 -> Material.BLACKSTONE;
 			case 1 -> Material.BASALT;
 			case 2 -> Material.GILDED;
-			case 3 -> Material.POLISHED_BLACKSTONE;
+			case 3 -> Material.SMOOTH_BASALT;
 			case 5 -> Material.DEEPSLATE;
 			default -> Material.BASALT;
 		};

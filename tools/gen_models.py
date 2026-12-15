@@ -566,19 +566,19 @@ def blocks():
               {"parent": "minecraft:block/cube_all", "textures": {"all": "hellcraft:block/" + ore}})
         write(os.path.join(ASSETS, "blockstates", ore + ".json"), {"variants": {"": {"model": "hellcraft:block/" + ore}}})
         write(os.path.join(ASSETS, "items", ore + ".json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/" + ore}})
-    # Greed's hoarded gold (the terrain redesign): the game's own gold texture with our cracks drawn over it, like the
-    # grass block's side overlay (the overlay's transparent pixels put those quads in the cutout layer by themselves)
-    for block, base, cracks in (("hoarded_gold", "minecraft:block/gold_block", "hellcraft:block/hoard_cracks"),
-                                ("hoarded_raw_gold", "minecraft:block/raw_gold_block", "hellcraft:block/hoard_cracks_raw")):
+    # Greed's hoarded gold (the terrain redesign): the game's own gold texture; client/render/block/HoardCracks draws the
+    # cracks over it in the world (they run on from block to block). In hand and in the inventory: one fixed crack.
+    for block, base in (("hoarded_gold", "minecraft:block/gold_block"), ("hoarded_raw_gold", "minecraft:block/raw_gold_block")):
+        write(os.path.join(ASSETS, "models", "block", block + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": base}})
         faces = lambda tex: {f: {"uv": [0, 0, 16, 16], "texture": tex, "cullface": f}
                              for f in ("down", "up", "north", "south", "west", "east")}
-        write(os.path.join(ASSETS, "models", "block", block + ".json"), {
+        write(os.path.join(ASSETS, "models", "item", block + ".json"), {
             "parent": "minecraft:block/block",
-            "textures": {"particle": base, "all": base, "cracks": cracks},
+            "textures": {"particle": base, "all": base, "cracks": "hellcraft:block/hoard_crack_ltr_0"},
             "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces("#all")},
                          {"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces("#cracks")}]})
         write(os.path.join(ASSETS, "blockstates", block + ".json"), {"variants": {"": {"model": "hellcraft:block/" + block}}})
-        write(os.path.join(ASSETS, "items", block + ".json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/" + block}})
+        write(os.path.join(ASSETS, "items", block + ".json"), {"model": {"type": "minecraft:model", "model": "hellcraft:item/" + block}})
     use_blocks()
     # mined with an iron pickaxe or better, like diamond ore; the 3.7 blocks with any pickaxe
     for tag, values in (("mineable/pickaxe", ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore", "hellcraft:vigil_brazier",

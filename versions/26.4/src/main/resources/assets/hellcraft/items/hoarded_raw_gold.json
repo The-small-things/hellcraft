@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "hellcraft:block/hoarded_raw_gold"
+    "model": "hellcraft:item/hoarded_raw_gold"
   }
 }

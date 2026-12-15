@@ -56,6 +56,7 @@ public class HudTest implements FabricClientGameTest {
 			healthBars(context, world);
 			newHud(context, world);
 			spawnEggs(context, world);
+			hoardedGold(context, world);
 		}
 	}
 
@@ -425,5 +426,40 @@ public class HudTest implements FabricClientGameTest {
 		if (!missing.isEmpty()) {
 			throw new AssertionError("these have no name in assets/hellcraft/lang/en_us.json (tools/gen_models.py): " + missing);
 		}
+	}
+
+	/**
+	 * Greed's hoarded gold: a stepped heap of it and its raw form, whose cracks run on from block to block
+	 * (client render/block/HoardCrackModel; hoarded_gold_heap, hoarded_gold_close).
+	 */
+	private static void hoardedGold(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.setScreen(() -> null);
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("tp Player0 ~ ~ ~ 0 0");
+		String[] layers = {"~-5 ~-1 ~3 ~5 ~-1 ~11 hellcraft:hoarded_gold", "~-4 ~ ~4 ~4 ~ ~10 hellcraft:hoarded_gold",
+				"~-3 ~1 ~5 ~3 ~1 ~9 hellcraft:hoarded_raw_gold", "~-2 ~2 ~6 ~2 ~2 ~8 hellcraft:hoarded_gold", "~-1 ~3 ~7 ~1 ~3 ~7 hellcraft:hoarded_raw_gold",
+				"~-8 ~ ~3 ~-6 ~4 ~3 hellcraft:hoarded_gold", "~6 ~ ~3 ~8 ~4 ~3 hellcraft:hoarded_raw_gold"};
+		for (String layer : layers) {
+			world.getServer().runCommand("execute as Player0 at Player0 run fill " + layer);
+		}
+		world.getServer().runCommand("tp Player0 ~ ~2 ~-5 0 25");
+		context.runOnClient(client -> {
+			if (!client.gui.hud.isHidden()) {
+				client.gui.hud.toggle();
+			}
+			net.thesmallthings.hellcraft.client.dialogue.DialogueHud.reset();
+		});
+		context.waitTicks(10);
+		world.getConnection().waitForChunksRender();
+		context.takeScreenshot("hoarded_gold_heap");
+		world.getServer().runCommand("tp Player0 ~ ~3 ~3 0 55");
+		context.waitTicks(10);
+		world.getConnection().waitForChunksRender();
+		context.takeScreenshot("hoarded_gold_close");
+		context.runOnClient(client -> {
+			if (client.gui.hud.isHidden()) {
+				client.gui.hud.toggle();
+			}
+		});
 	}
 }

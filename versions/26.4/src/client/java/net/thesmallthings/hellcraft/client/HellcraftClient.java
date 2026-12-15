@@ -30,6 +30,7 @@ import net.thesmallthings.hellcraft.client.nav.MapTexture;
 import net.thesmallthings.hellcraft.client.nav.NavKeys;
 import net.thesmallthings.hellcraft.client.render.TestRigModel;
 import net.thesmallthings.hellcraft.client.render.TestRigRenderer;
+import net.thesmallthings.hellcraft.client.render.block.HoardCrackModel;
 import net.thesmallthings.hellcraft.client.render.boss.AnimatedBossRenderer;
 import net.thesmallthings.hellcraft.client.render.boss.CerberusModel;
 import net.thesmallthings.hellcraft.client.render.boss.CerberusRenderer;
@@ -132,6 +133,7 @@ import net.thesmallthings.hellcraft.net.WingbeatPayload;
 public class HellcraftClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		HoardCrackModel.register();
 		// the server asks which version we have while we join (JoinCheck)
 		ClientConfigurationNetworking.registerGlobalReceiver(VersionPayload.TYPE,
 				(payload, context) -> context.responseSender().sendPacket(new VersionPayload(HellcraftMod.VERSION)));
