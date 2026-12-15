@@ -418,5 +418,9 @@
   "item.hellcraft.thief_spawn_egg": "Thief Spawn Egg",
   "item.hellcraft.malebranche_spawn_egg": "Malebranche Spawn Egg",
   "item.hellcraft.cyclops_spawn_egg": "Cyclops Spawn Egg",
-  "block.hellcraft.vulcan_anvil": "Vulcan's Anvil"
+  "block.hellcraft.vulcan_anvil": "Vulcan's Anvil",
+  "item.hellcraft.hoarded_gold": "Hoarded Gold",
+  "item.hellcraft.hoarded_raw_gold": "Hoarded Raw Gold",
+  "block.hellcraft.hoarded_gold": "Hoarded Gold",
+  "block.hellcraft.hoarded_raw_gold": "Hoarded Raw Gold"
 }

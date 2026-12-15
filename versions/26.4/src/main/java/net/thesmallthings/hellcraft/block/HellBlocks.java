@@ -118,6 +118,24 @@ public final class HellBlocks {
 					.pushReaction(PushReaction.IMMOVEABLE)
 					.noLootTable());
 
+	/**
+	 * Hoarded gold (the terrain redesign, world/terrain/GreedTerrain): what Greed's heaps are made of. It looks like gold
+	 * and raw gold, but the hoard is cursed: mined, a block gives only a nugget or two (itself with Silk Touch), so the
+	 * heaps shine without flooding the server with gold. Loot from tools/gen_loot.py, art from gen_textures/gen_models.
+	 */
+	public static final Block HOARDED_GOLD = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("hoarded_gold")), Block::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.GOLD)
+					.requiresCorrectToolForDrops()
+					.strength(3.0f, 6.0f)
+					.sound(BlockSoundSets.METAL));
+
+	public static final Block HOARDED_RAW_GOLD = Blocks.register(ResourceKey.create(Registries.BLOCK, HellcraftMod.id("hoarded_raw_gold")), Block::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.GOLD)
+					.requiresCorrectToolForDrops()
+					.strength(5.0f, 6.0f));
+
 	/** Loads the class (the blocks register as it does). */
 	public static void register() {
 	}

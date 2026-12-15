@@ -1214,6 +1214,47 @@ def blood_ore_textures():
 blood_ore_textures()
 
 
+# ------------------------------------------------------------------------------------ Hoarded gold (terrain redesign)
+# block/hoarded_gold and block/hoarded_raw_gold: Greed's heaps. Gold to the eye (a polished block with its bevelled rim,
+# and lumpy raw gold), but tarnished: a few dark, blood-brown flecks give the curse away to anyone who looks closely.
+
+def hoarded_gold_textures():
+    rnd = random.Random(4411)
+    polished = ["8a5a10", "b9801a", "dca52a", "f2c83a", "fde16a", "fff2a8"]
+    raw = ["6e4a12", "9a6a18", "c08a22", "dcaa36", "f0c850", "fbe07a"]
+    tarnish = ["4a2a14", "5e2e18", "3a1e10"]
+
+    def gold(x, y):
+        # a block of gold: light rim top-left, dark rim bottom-right, soft diagonal sheen across the face
+        if x == 0 or y == 0:
+            return polished[4] if (x + y) % 5 else polished[5]
+        if x == 15 or y == 15:
+            return polished[1]
+        if x == 1 or y == 1:
+            return polished[3]
+        if x == 14 or y == 14:
+            return polished[2]
+        sheen = 1 if abs((x - y) - 2) < 2 or abs((x - y) + 6) < 1 else 0
+        return polished[min(5, 3 + sheen + (1 if rnd.random() < 0.08 else 0) - (1 if rnd.random() < 0.15 else 0))]
+
+    def nugget(x, y):
+        # raw gold: lumps with light tops and dark undersides
+        lump = math.sin(x * 1.3 + math.cos(y * 0.9) * 2) + math.cos(y * 1.1 - x * 0.4) + rnd.uniform(-0.6, 0.6)
+        return raw[max(0, min(5, int((lump + 2.2) / 4.4 * 6)))]
+
+    for name, shade in (("hoarded_gold", gold), ("hoarded_raw_gold", nugget)):
+        pixels = [[hexc(shade(x, y)) for x in range(16)] for y in range(16)]
+        for _ in range(7):
+            x, y = rnd.randrange(2, 14), rnd.randrange(2, 14)
+            pixels[y][x] = hexc(rnd.choice(tarnish))
+            if rnd.random() < 0.5:
+                pixels[y][min(15, x + 1)] = hexc(tarnish[0])
+        png(os.path.join(OUT, "block", name + ".png"), pixels)
+
+
+hoarded_gold_textures()
+
+
 # The 3.7 blocks with uses (HellBlocks, block/BlockUses): the Vigil Brazier's iron bowl and its coals (dead, and burning
 # with soul fire), the Brimstone Vent's blackstone with its sulphur-crusted mouth, Malebolge's Snare (a net of dark red
 # cord, the rest transparent) and the Bell of Judgement's bronze with a band of blood.

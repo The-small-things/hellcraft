@@ -485,12 +485,14 @@ ITEM_NAMES = {
     "keys_of_peter": "The Keys of Peter", "ariadnes_thread": "Ariadne's Thread",
     "halo": "Halo", "seraph_wings": "Seraph Wings", "beatrices_rose": "Beatrice's Rose",
     "blood_ore": "Blood Ore", "deepslate_blood_ore": "Deepslate Blood Ore",
+    "hoarded_gold": "Hoarded Gold", "hoarded_raw_gold": "Hoarded Raw Gold",
     "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent", "snare": "Malebolge's Snare",
     "judgement_bell": "Bell of Judgement", "thorns": "Thorns of the Wood",
 }
 BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood", "blood_ore": "Blood Ore",
                "deepslate_blood_ore": "Deepslate Blood Ore", "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent",
-               "snare": "Malebolge's Snare", "judgement_bell": "Bell of Judgement", "vulcan_anvil": "Vulcan's Anvil"}
+               "snare": "Malebolge's Snare", "judgement_bell": "Bell of Judgement", "vulcan_anvil": "Vulcan's Anvil",
+               "hoarded_gold": "Hoarded Gold", "hoarded_raw_gold": "Hoarded Raw Gold"}
 ENTITY_NAMES = {
     "test_rig": "Test Rig", "minos": "Minos", "cerberus": "Cerberus", "plutus": "Plutus", "rolling_coin": "Plutus's Coin",
     "phlegyas": "Phlegyas", "ferry": "Phlegyas's Ferry", "hoarder": "Hoarder", "shade": "Shade", "lovers": "The Lovers",
@@ -559,7 +561,8 @@ def blocks():
     write(os.path.join(ASSETS, "models", "item", "thorns.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "hellcraft:block/thorns_0"}})
     write(os.path.join(ASSETS, "items", "thorns.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:item/thorns"}})
     # Blood Ore (3.7): plain cubes, carried as items that show the block
-    for ore in ("blood_ore", "deepslate_blood_ore"):
+    # and Greed's hoarded gold (the terrain redesign) the same way
+    for ore in ("blood_ore", "deepslate_blood_ore", "hoarded_gold", "hoarded_raw_gold"):
         write(os.path.join(ASSETS, "models", "block", ore + ".json"),
               {"parent": "minecraft:block/cube_all", "textures": {"all": "hellcraft:block/" + ore}})
         write(os.path.join(ASSETS, "blockstates", ore + ".json"), {"variants": {"": {"model": "hellcraft:block/" + ore}}})
@@ -567,7 +570,8 @@ def blocks():
     use_blocks()
     # mined with an iron pickaxe or better, like diamond ore; the 3.7 blocks with any pickaxe
     for tag, values in (("mineable/pickaxe", ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore", "hellcraft:vigil_brazier",
-                                              "hellcraft:brimstone_vent", "hellcraft:judgement_bell"]),
+                                              "hellcraft:brimstone_vent", "hellcraft:judgement_bell", "hellcraft:hoarded_gold",
+                                              "hellcraft:hoarded_raw_gold"]),
                         ("needs_iron_tool", ["hellcraft:blood_ore", "hellcraft:deepslate_blood_ore"])):
         write(os.path.join(DATA, "..", "minecraft", "tags", "block", tag + ".json"), {"replace": False, "values": values})
     # the Wood's thorns count as a sapling (block and item), the plant tag shader packs that read tags wave by; packs that

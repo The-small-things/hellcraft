@@ -36,6 +36,8 @@ public final class ShaderLookAlikes {
 		like(ids, HellBlocks.VIGIL_BRAZIER, state -> state.getValue(VigilBrazierBlock.LIT)
 				? Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true)
 				: Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
+		like(ids, HellBlocks.HOARDED_GOLD, state -> Blocks.GOLD_BLOCK.defaultBlockState());
+		like(ids, HellBlocks.HOARDED_RAW_GOLD, state -> Blocks.RAW_GOLD_BLOCK.defaultBlockState());
 		like(ids, HellBlocks.VULCAN_ANVIL, state -> Blocks.ANVIL.defaultBlockState());
 		like(ids, HellBlocks.JUDGEMENT_BELL, state -> Blocks.BELL.defaultBlockState());
 		HellcraftMod.LOGGER.info("Shader pack block ids: {} of Hellcraft's block states borrow a vanilla look-alike's", ids.size() - before);

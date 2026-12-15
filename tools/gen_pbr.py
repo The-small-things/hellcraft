@@ -34,6 +34,7 @@ PROFILES = [
     ("block/vigil_brazier_top_lit.png", "brazier_lit"),
     ("block/vigil_brazier_*", "iron"),
     ("block/judgement_bell.png", "gold"),
+    ("block/hoarded_*", "gold"),
     ("block/*blood_ore.png", "blood_ore"),
     ("block/thorns_*", "plant"),
     ("block/snare.png", "plant"),

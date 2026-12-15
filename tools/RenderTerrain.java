@@ -39,8 +39,8 @@ public class RenderTerrain {
 				return 0x4a4440; // another circle: not this recipe's
 			}
 			return switch (GreedTerrain.material(x, y, z, depth, slope, c)) {
-				case RAW_GOLD -> 0xd9a531;
-				case GOLD -> 0xf6d84a;
+				case HOARDED_RAW_GOLD -> 0xd9a531;
+				case HOARDED_GOLD -> 0xf6d84a;
 				case GILDED -> 0x6a4c2c;
 				case BLACKSTONE -> 0x2f2830;
 				case POLISHED_BLACKSTONE -> 0x3d3640;

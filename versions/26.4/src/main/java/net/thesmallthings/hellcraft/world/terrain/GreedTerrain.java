@@ -50,9 +50,9 @@ public final class GreedTerrain {
 	private static final double GALLERY_HEIGHT = 3.0;
 	private static final double GALLERY_DEPTH = 4.0;
 
-	/** What the ground is made of; the game maps these to blocks. */
+	/** What the ground is made of; the game maps these to blocks (the hoard's gold is HellBlocks' cursed hoarded gold). */
 	public enum Material {
-		RAW_GOLD, GOLD, GILDED, BLACKSTONE, POLISHED_BLACKSTONE, BASALT, DEEPSLATE, TUFF, GRAVEL, SOUL_SOIL
+		HOARDED_RAW_GOLD, HOARDED_GOLD, GILDED, BLACKSTONE, POLISHED_BLACKSTONE, BASALT, DEEPSLATE, TUFF, GRAVEL, SOUL_SOIL
 	}
 
 	/** True where this recipe shapes the ground. */
@@ -312,7 +312,7 @@ public final class GreedTerrain {
 			// the pit: its floor gravel and gold, its cut walls layered rock with seams of gold
 			int deepest = c.pit.benches;
 			if (depth == 0 && y <= level(c.pit, deepest) + 1) {
-				return g < 0.12 ? Material.RAW_GOLD : g < 0.5 ? Material.GRAVEL : Material.TUFF;
+				return g < 0.12 ? Material.HOARDED_RAW_GOLD : g < 0.5 ? Material.GRAVEL : Material.TUFF;
 			}
 			return strata(x, y, z, g);
 		}
@@ -327,7 +327,7 @@ public final class GreedTerrain {
 				return patch < 0.05 ? Material.GRAVEL : Material.TUFF;
 			}
 			if (c.mound > 0.78 + patch * 0.2) {
-				return g < 0.06 ? Material.GOLD : Material.RAW_GOLD;
+				return g < 0.06 ? Material.HOARDED_GOLD : Material.HOARDED_RAW_GOLD;
 			}
 			if (c.mound > 0.2 + patch * 0.15) {
 				double gilt = smoothstep(0.2, 0.75, c.mound);

@@ -258,6 +258,8 @@ public final class HellItems {
 					output.accept(new ItemStack(BLOOD_VIAL));
 					output.accept(new ItemStack(BLOOD_ORE));
 					output.accept(new ItemStack(DEEPSLATE_BLOOD_ORE));
+					output.accept(new ItemStack(HOARDED_GOLD));
+					output.accept(new ItemStack(HOARDED_RAW_GOLD));
 					output.accept(new ItemStack(VIGIL_BRAZIER));
 					output.accept(new ItemStack(BRIMSTONE_VENT));
 					output.accept(new ItemStack(SNARE));
@@ -292,6 +294,10 @@ public final class HellItems {
 	/** Blood Ore as blocks to carry (Silk Touch), named in the lang file (gen_models.py). */
 	public static final Item BLOOD_ORE = blockItem("blood_ore", HellBlocks.BLOOD_ORE);
 	public static final Item DEEPSLATE_BLOOD_ORE = blockItem("deepslate_blood_ore", HellBlocks.DEEPSLATE_BLOOD_ORE);
+
+	/** Greed's cursed hoard as blocks to carry (Silk Touch): they look like gold, they are worth a nugget. */
+	public static final Item HOARDED_GOLD = blockItem("hoarded_gold", HellBlocks.HOARDED_GOLD);
+	public static final Item HOARDED_RAW_GOLD = blockItem("hoarded_raw_gold", HellBlocks.HOARDED_RAW_GOLD);
 
 	/** The 3.7 blocks with uses (block/BlockUses): what each does is on the item. */
 	public static final Item VIGIL_BRAZIER = blockItem("vigil_brazier", HellBlocks.VIGIL_BRAZIER, new Item.Properties().component(DataComponents.LORE, lore(

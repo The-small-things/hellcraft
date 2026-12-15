@@ -344,6 +344,20 @@ TABLES["chests/blood_crypt"] = chest(
 TABLES["blocks/blood_ore"] = ore("blood_ore")
 TABLES["blocks/deepslate_blood_ore"] = ore("deepslate_blood_ore")
 
+
+def hoard(block):
+    """Greed's hoarded gold (HellBlocks): itself with Silk Touch, else a nugget or two (the hoard is cursed)."""
+    return {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
+        {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": "hellcraft:" + block},
+        {"type": "minecraft:item", "name": "minecraft:gold_nugget", "modifier": [
+            {"type": "minecraft:set_count", "count": uniform(1, 2)},
+            {"type": "minecraft:explosion_decay"}]}]}]}],
+        "random_sequence": "hellcraft:blocks/" + block}
+
+
+TABLES["blocks/hoarded_gold"] = hoard("hoarded_gold")
+TABLES["blocks/hoarded_raw_gold"] = hoard("hoarded_raw_gold")
+
 # the 3.7 blocks with uses drop themselves (a sprung snare is gone: SnareBlock breaks it without drops), and so do the
 # Wood of the Suicides' thorns
 for _block in ("vigil_brazier", "brimstone_vent", "snare", "judgement_bell", "thorns"):
