@@ -1,0 +1,308 @@
+import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+
+/**
+ * Offline preview of a circle's terrain recipe ({@code world/terrain}): a voxel render (every block, overhangs and
+ * galleries included, lit by a low sun with shadows), a top-down map and a cross-section, in a few seconds and with no
+ * Minecraft.
+ *
+ * <pre>
+ * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
+ *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
+ * java -cp build/tools RenderTerrain greed out/ [angle degrees] [radius]
+ * </pre>
+ */
+public class RenderTerrain {
+	interface Recipe {
+		GreedTerrain.Column column(double x, double z);
+
+		double density(double x, double y, double z, GreedTerrain.Column c);
+
+		int colour(int x, int y, int z, int depth, double slope, GreedTerrain.Column c);
+	}
+
+	static final Recipe GREED = new Recipe() {
+		public GreedTerrain.Column column(double x, double z) {
+			return GreedTerrain.column(x, z);
+		}
+
+		public double density(double x, double y, double z, GreedTerrain.Column c) {
+			return GreedTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, GreedTerrain.Column c) {
+			if (!GreedTerrain.inside(x, z)) {
+				return 0x4a4440; // another circle: not this recipe's
+			}
+			return switch (GreedTerrain.material(x, y, z, depth, slope, c)) {
+				case RAW_GOLD -> 0xd9a531;
+				case GOLD -> 0xf6d84a;
+				case GILDED -> 0x6a4c2c;
+				case BLACKSTONE -> 0x2f2830;
+				case POLISHED_BLACKSTONE -> 0x3d3640;
+				case BASALT -> 0x4f4f57;
+				case DEEPSLATE -> 0x46464c;
+				case TUFF -> 0x6c6d66;
+				case GRAVEL -> 0x837d7a;
+				case SOUL_SOIL -> 0x4b3a2e;
+			};
+		}
+	};
+
+	static final int WATER = 0x2c4c8c;
+
+	static final class Volume {
+		final int n, y0, h;
+		final double ox, oz;
+		final int[] colour; // 0 = air
+		final double[] height;
+
+		Volume(int n, int y0, int h, double ox, double oz) {
+			this.n = n;
+			this.y0 = y0;
+			this.h = h;
+			this.ox = ox;
+			this.oz = oz;
+			colour = new int[n * n * h];
+			height = new double[n * n];
+		}
+
+		int at(int x, int y, int z) {
+			if (x < 0 || z < 0 || y < 0 || x >= n || z >= n || y >= h) {
+				return 0;
+			}
+			return colour[(x * n + z) * h + y];
+		}
+	}
+
+	/** Builds every block of a square n blocks across centred on (cx, cz). */
+	static Volume build(Recipe r, int n, double cx, double cz) {
+		GreedTerrain.Column[] cols = new GreedTerrain.Column[n * n];
+		double lo = 1e9, hi = -1e9;
+		double ox = Math.floor(cx - n / 2.0), oz = Math.floor(cz - n / 2.0);
+		for (int i = 0; i < n; i++) {
+			for (int k = 0; k < n; k++) {
+				GreedTerrain.Column c = r.column(ox + i, oz + k);
+				cols[i * n + k] = c;
+				lo = Math.min(lo, c.height);
+				hi = Math.max(hi, c.height);
+			}
+		}
+		int y0 = (int) Math.floor(lo) - 40;
+		int h = (int) Math.ceil(hi) - y0 + 3;
+		Volume v = new Volume(n, y0, h, ox, oz);
+		for (int i = 0; i < n; i++) {
+			for (int k = 0; k < n; k++) {
+				v.height[i * n + k] = cols[i * n + k].height;
+			}
+		}
+		for (int i = 0; i < n; i++) {
+			for (int k = 0; k < n; k++) {
+				GreedTerrain.Column c = cols[i * n + k];
+				double hx = v.height[Math.min(n - 1, i + 1) * n + k] - v.height[Math.max(0, i - 1) * n + k];
+				double hz = v.height[i * n + Math.min(n - 1, k + 1)] - v.height[i * n + Math.max(0, k - 1)];
+				double slope = Math.max(Math.abs(hx), Math.abs(hz)) / 2;
+				int depth = 0;
+				int x = (int) (ox + i), z = (int) (oz + k);
+				int fluid = InfernoGeometry.fluidAt(x, z) == InfernoGeometry.Fluid.NONE ? Integer.MIN_VALUE : InfernoGeometry.fluidLevel(x, z);
+				for (int y = h - 1; y >= 0; y--) {
+					int wy = y0 + y;
+					boolean solid = r.density(x, wy, z, c) > 0;
+					int idx = (i * n + k) * h + y;
+					if (solid) {
+						v.colour[idx] = r.colour(x, wy, z, depth, depth == 0 ? slope : 0, c) | 0xff000000;
+						depth++;
+					} else {
+						v.colour[idx] = wy <= fluid ? WATER | 0xfe000000 : 0;
+						depth = 0;
+					}
+				}
+			}
+		}
+		return v;
+	}
+
+	static int shade(int rgb, double k) {
+		int r = (int) Math.min(255, Math.max(0, ((rgb >> 16) & 255) * k));
+		int g = (int) Math.min(255, Math.max(0, ((rgb >> 8) & 255) * k));
+		int b = (int) Math.min(255, Math.max(0, (rgb & 255) * k));
+		return (r << 16) | (g << 8) | b;
+	}
+
+	/** First solid block along a ray (grid DDA); returns {colour, face axis 0/1/2, sign} or null. */
+	static int[] march(Volume v, double px, double py, double pz, double dx, double dy, double dz, int maxSteps, boolean shadow) {
+		int x = (int) Math.floor(px), y = (int) Math.floor(py), z = (int) Math.floor(pz);
+		int sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
+		double tx = dx != 0 ? ((sx > 0 ? x + 1 - px : px - x) / Math.abs(dx)) : 1e30;
+		double ty = dy != 0 ? ((sy > 0 ? y + 1 - py : py - y) / Math.abs(dy)) : 1e30;
+		double tz = dz != 0 ? ((sz > 0 ? z + 1 - pz : pz - z) / Math.abs(dz)) : 1e30;
+		double ddx = dx != 0 ? 1 / Math.abs(dx) : 1e30, ddy = dy != 0 ? 1 / Math.abs(dy) : 1e30, ddz = dz != 0 ? 1 / Math.abs(dz) : 1e30;
+		int axis = 1;
+		for (int s = 0; s < maxSteps; s++) {
+			int c = v.at(x, y, z);
+			if (c != 0 && !(shadow && (c >>> 24) == 0xfe)) {
+				return new int[]{c, axis, axis == 0 ? -sx : axis == 1 ? -sy : -sz};
+			}
+			if (tx < ty && tx < tz) {
+				x += sx;
+				tx += ddx;
+				axis = 0;
+			} else if (ty < tz) {
+				y += sy;
+				ty += ddy;
+				axis = 1;
+			} else {
+				z += sz;
+				tz += ddz;
+				axis = 2;
+			}
+			if (y >= v.h && dy > 0) {
+				return null;
+			}
+			if (y < -1 || x < -2 || z < -2 || x > v.n + 1 || z > v.n + 1) {
+				if (shadow || s > 10) {
+					return null;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Orthographic voxel render from azimuth {@code az} and elevation {@code el} (degrees), sun from the west-northwest. */
+	static void voxels(Volume v, File file, int w, int hgt, double az, double el, double zoom) throws Exception {
+		BufferedImage img = new BufferedImage(w, hgt, BufferedImage.TYPE_INT_RGB);
+		double a = Math.toRadians(az), e = Math.toRadians(el);
+		double dx = Math.cos(e) * Math.cos(a), dz = Math.cos(e) * Math.sin(a), dy = -Math.sin(e);
+		double rx = -Math.sin(a), rz = Math.cos(a);
+		double ux = -dy * Math.cos(a), uy = Math.cos(e), uz = -dy * Math.sin(a);
+		double sun = Math.toRadians(200), sunEl = Math.toRadians(32);
+		double lx = Math.cos(sunEl) * Math.cos(sun), ly = Math.sin(sunEl), lz = Math.cos(sunEl) * Math.sin(sun);
+		double cx = v.n / 2.0, cy = v.h * 0.55, cz = v.n / 2.0;
+		double far = v.n * 2.0;
+		for (int py = 0; py < hgt; py++) {
+			for (int px = 0; px < w; px++) {
+				double u = (px - w / 2.0) / zoom, vv = (hgt / 2.0 - py) / zoom;
+				double ox = cx + rx * u + ux * vv - dx * far, oy = cy + uy * vv - dy * far, oz = cz + rz * u + uz * vv - dz * far;
+				// step the origin to the top of the volume so the march starts close
+				double t0 = Math.max(0, (oy - v.h) / -dy);
+				ox += dx * t0;
+				oy += dy * t0;
+				oz += dz * t0;
+				int[] hit = march(v, ox, oy, oz, dx, dy, dz, 4000, false);
+				int col = 0x18101a;
+				if (hit != null) {
+					// recover the hit point to cast a shadow ray from the face
+					double k = hit[1] == 1 ? (hit[2] > 0 ? 1.0 : 0.62) : hit[1] == 0 ? (hit[2] > 0 ? 0.8 : 0.7) : (hit[2] > 0 ? 0.85 : 0.66);
+					double[] p = point(v, ox, oy, oz, dx, dy, dz);
+					if (p != null) {
+						double nx = hit[1] == 0 ? hit[2] : 0, ny = hit[1] == 1 ? hit[2] : 0, nz = hit[1] == 2 ? hit[2] : 0;
+						double lit = nx * lx + ny * ly + nz * lz;
+						boolean shadowed = lit <= 0 || march(v, p[0] + nx * 0.01 + lx * 0.02, p[1] + ny * 0.01 + ly * 0.02, p[2] + nz * 0.01 + lz * 0.02, lx, ly, lz, 600, true) != null;
+						k *= shadowed ? 0.55 : 0.75 + 0.45 * lit;
+					}
+					col = shade(hit[0] & 0xffffff, k);
+				}
+				img.setRGB(px, py, col);
+			}
+		}
+		ImageIO.write(img, "png", file);
+	}
+
+	/** The exact point where a ray first enters a solid block. */
+	static double[] point(Volume v, double px, double py, double pz, double dx, double dy, double dz) {
+		double t = 0;
+		int x = (int) Math.floor(px), y = (int) Math.floor(py), z = (int) Math.floor(pz);
+		int sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
+		double tx = dx != 0 ? ((sx > 0 ? x + 1 - px : px - x) / Math.abs(dx)) : 1e30;
+		double ty = dy != 0 ? ((sy > 0 ? y + 1 - py : py - y) / Math.abs(dy)) : 1e30;
+		double tz = dz != 0 ? ((sz > 0 ? z + 1 - pz : pz - z) / Math.abs(dz)) : 1e30;
+		double ddx = 1 / Math.abs(dx), ddy = 1 / Math.abs(dy), ddz = dz != 0 ? 1 / Math.abs(dz) : 1e30;
+		for (int s = 0; s < 4000; s++) {
+			if (v.at(x, y, z) != 0) {
+				return new double[]{px + dx * t, py + dy * t, pz + dz * t};
+			}
+			if (tx < ty && tx < tz) {
+				x += sx;
+				t = tx;
+				tx += ddx;
+			} else if (ty < tz) {
+				y += sy;
+				t = ty;
+				ty += ddy;
+			} else {
+				z += sz;
+				t = tz;
+				tz += ddz;
+			}
+		}
+		return null;
+	}
+
+	/** Top-down map: the top block's colour, shaded by slope. */
+	static void topDown(Volume v, File file) throws Exception {
+		BufferedImage img = new BufferedImage(v.n, v.n, BufferedImage.TYPE_INT_RGB);
+		for (int i = 0; i < v.n; i++) {
+			for (int k = 0; k < v.n; k++) {
+				int col = 0;
+				int top = 0;
+				for (int y = v.h - 1; y >= 0; y--) {
+					if (v.at(i, y, k) != 0) {
+						col = v.at(i, y, k);
+						top = y;
+						break;
+					}
+				}
+				int west = topOf(v, Math.max(0, i - 1), k), north = topOf(v, i, Math.max(0, k - 1));
+				double s = 1.0 + Math.max(-0.5, Math.min(0.5, ((top - west) + (top - north)) * 0.18));
+				img.setRGB(i, k, shade(col & 0xffffff, s));
+			}
+		}
+		ImageIO.write(img, "png", file);
+	}
+
+	static int topOf(Volume v, int i, int k) {
+		for (int y = v.h - 1; y >= 0; y--) {
+			if (v.at(i, y, k) != 0) {
+				return y;
+			}
+		}
+		return 0;
+	}
+
+	/** A vertical slice along x at row k: the ground's profile with its layers, galleries and overhangs. */
+	static void slice(Volume v, File file, int k, int px) throws Exception {
+		BufferedImage img = new BufferedImage(v.n * px, v.h * px, BufferedImage.TYPE_INT_RGB);
+		for (int i = 0; i < v.n; i++) {
+			for (int y = 0; y < v.h; y++) {
+				int c = v.at(i, y, k);
+				int col = c == 0 ? 0x18101a : c & 0xffffff;
+				for (int a = 0; a < px; a++) {
+					for (int b = 0; b < px; b++) {
+						img.setRGB(i * px + a, (v.h - 1 - y) * px + b, col);
+					}
+				}
+			}
+		}
+		ImageIO.write(img, "png", file);
+	}
+
+	public static void main(String[] args) throws Exception {
+		File out = new File(args.length > 1 ? args[1] : "out");
+		out.mkdirs();
+		double angle = Math.toRadians(args.length > 2 ? Double.parseDouble(args[2]) : 20);
+		double radius = args.length > 3 ? Double.parseDouble(args[3]) : 4500;
+		int n = args.length > 4 ? Integer.parseInt(args[4]) : 256;
+		Recipe r = GREED;
+		double cx = Math.cos(angle) * radius, cz = Math.sin(angle) * radius;
+		Volume v = build(r, n, cx, cz);
+		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;
+		voxels(v, new File(out, tag + "_3d.png"), 1400, 900, 35, 38, 1400.0 / n * 0.8);
+		topDown(v, new File(out, tag + "_top.png"));
+		slice(v, new File(out, tag + "_slice.png"), n / 2, 3);
+		System.out.println("Wrote " + tag + " (" + n + " blocks, y " + v.y0 + ".." + (v.y0 + v.h) + ")");
+	}
+}

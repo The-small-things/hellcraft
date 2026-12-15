@@ -321,15 +321,26 @@ public final class InfernoGeometry {
 			// keep Lucifer's pit clean
 			out[0] *= 0.3;
 		}
-		// the roads, the guardians' arenas, Lust's wind pads, the Noble Castle and the secret ways are level ground
-		double theta = Math.atan2(z, x);
-		double ford = riverAt(re) != null && riverAt(re).zone == Zone.PHLEGETHON ? fordFactor(theta, r) : 0.0;
-		double flat = (1.0 - roadLevelling(theta, r)) * (1.0 - arenaLevelling(x, z)) * (1.0 - WindStreams.padLevelling(x, z))
-				* (1.0 - NobleCastle.levelling(x, z)) * (1.0 - ford) * (1.0 - SecretWays.levelling(x, z));
+		double flat = 1.0 - levelling(x, z);
 		out[0] *= flat;
 		out[1] *= flat;
 		out[2] *= flat;
 		return out;
+	}
+
+	/**
+	 * 1 where the ground must be level (the roads, the guardians' arenas, Lust's wind pads, the Noble Castle, the fords and
+	 * the secret ways), fading to 0 around them. Detail noise and the circles' own terrain ({@code world/terrain}) are
+	 * multiplied by one minus this.
+	 */
+	public static double levelling(double x, double z) {
+		double re = effectiveRadius(x, z);
+		double r = Math.sqrt(x * x + z * z);
+		double theta = Math.atan2(z, x);
+		double ford = riverAt(re) != null && riverAt(re).zone == Zone.PHLEGETHON ? fordFactor(theta, r) : 0.0;
+		double flat = (1.0 - roadLevelling(theta, r)) * (1.0 - arenaLevelling(x, z)) * (1.0 - WindStreams.padLevelling(x, z))
+				* (1.0 - NobleCastle.levelling(x, z)) * (1.0 - ford) * (1.0 - SecretWays.levelling(x, z));
+		return 1.0 - flat;
 	}
 
 	/**
