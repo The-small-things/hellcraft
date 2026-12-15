@@ -1215,44 +1215,56 @@ blood_ore_textures()
 
 
 # ------------------------------------------------------------------------------------ Hoarded gold (terrain redesign)
-# block/hoarded_gold and block/hoarded_raw_gold: Greed's heaps. Gold to the eye (a polished block with its bevelled rim,
-# and lumpy raw gold), but tarnished: a few dark, blood-brown flecks give the curse away to anyone who looks closely.
+# Greed's heaps are the game's own gold and raw gold blocks (their models draw minecraft:block/gold_block and
+# raw_gold_block, so no vanilla texture is copied) with these overlays on top: block/hoard_cracks and
+# block/hoard_cracks_raw, mostly transparent, dark cracks with a dull blood-red glint deep in them. The curse shows.
 
-def hoarded_gold_textures():
-    rnd = random.Random(4411)
-    polished = ["8a5a10", "b9801a", "dca52a", "f2c83a", "fde16a", "fff2a8"]
-    raw = ["6e4a12", "9a6a18", "c08a22", "dcaa36", "f0c850", "fbe07a"]
-    tarnish = ["4a2a14", "5e2e18", "3a1e10"]
+HOARD_CRACKS = [
+    # gold: a split from the top edge down to the middle with a fork, and a short one in from the right edge
+    ["...l#...........",
+     "....#e..........",
+     "....l#..........",
+     ".....#e.........",
+     ".....ld#........",
+     ".......#e.......",
+     "......l#d.......",
+     "......#..#e.....",
+     ".....#e..l#.....",
+     ".....#.....#....",
+     "....l#.......l##",
+     "....#.......l#e.",
+     "...........#d...",
+     "..........#e....",
+     ".........l#.....",
+     "................"],
+    # raw gold: a crack across the lumps from the left edge, branching up, and one up from the bottom
+    ["................",
+     "..........l#....",
+     ".........l#e....",
+     ".........#......",
+     "........#d......",
+     "##l....#e.......",
+     ".e#d..#.........",
+     "...#d#e.........",
+     "....#...........",
+     "................",
+     "...........l#...",
+     "..........l#e...",
+     ".........##.....",
+     "........d#......",
+     ".........#e.....",
+     ".........l#....."],
+]
 
-    def gold(x, y):
-        # a block of gold: light rim top-left, dark rim bottom-right, soft diagonal sheen across the face
-        if x == 0 or y == 0:
-            return polished[4] if (x + y) % 5 else polished[5]
-        if x == 15 or y == 15:
-            return polished[1]
-        if x == 1 or y == 1:
-            return polished[3]
-        if x == 14 or y == 14:
-            return polished[2]
-        sheen = 1 if abs((x - y) - 2) < 2 or abs((x - y) + 6) < 1 else 0
-        return polished[min(5, 3 + sheen + (1 if rnd.random() < 0.08 else 0) - (1 if rnd.random() < 0.15 else 0))]
 
-    def nugget(x, y):
-        # raw gold: lumps with light tops and dark undersides
-        lump = math.sin(x * 1.3 + math.cos(y * 0.9) * 2) + math.cos(y * 1.1 - x * 0.4) + rnd.uniform(-0.6, 0.6)
-        return raw[max(0, min(5, int((lump + 2.2) / 4.4 * 6)))]
-
-    for name, shade in (("hoarded_gold", gold), ("hoarded_raw_gold", nugget)):
-        pixels = [[hexc(shade(x, y)) for x in range(16)] for y in range(16)]
-        for _ in range(7):
-            x, y = rnd.randrange(2, 14), rnd.randrange(2, 14)
-            pixels[y][x] = hexc(rnd.choice(tarnish))
-            if rnd.random() < 0.5:
-                pixels[y][min(15, x + 1)] = hexc(tarnish[0])
-        png(os.path.join(OUT, "block", name + ".png"), pixels)
+def hoard_crack_textures():
+    colour = {"#": hexc("24100a"), "d": hexc("5a1410"), "e": hexc("3a2010", 120), "l": hexc("fff0b0", 100)}
+    for name, rows in (("hoard_cracks", HOARD_CRACKS[0]), ("hoard_cracks_raw", HOARD_CRACKS[1])):
+        assert len(rows) == 16 and all(len(r) == 16 for r in rows), name
+        png(os.path.join(OUT, "block", name + ".png"), [[colour[c] if c in colour else (0, 0, 0, 0) for c in row] for row in rows])
 
 
-hoarded_gold_textures()
+hoard_crack_textures()
 
 
 # The 3.7 blocks with uses (HellBlocks, block/BlockUses): the Vigil Brazier's iron bowl and its coals (dead, and burning
