@@ -15,8 +15,10 @@ import org.jetbrains.annotations.Nullable;
  * with the recorded players as fake ServerPlayers and the viewer's camera as another. Hellcraft's server side must
  * stay out of it: a recorded player walking past a lair would wake its guardian again and play its intro to the
  * camera, the damned and onlookers would come out, landmarks would be built into the replay's world. Every
- * Hellcraft tick, join, entity-load, chunk-load and start-up handler is registered through these wrappers, which
- * skip it on a replay server. The recording itself already holds everything Hellcraft sent at the time.
+ * Hellcraft tick, join, entity-load, chunk-load, start-up and shut-down handler is registered through these wrappers,
+ * which skip it on a replay server. Shutting down matters too: Flashback stops its ReplayServer when the replay
+ * closes, which fires SERVER_STOPPING on a server that has no overworld, so a handler that reaches for the overworld
+ * or HellState would throw there. The recording itself already holds everything Hellcraft sent at the time.
  * (The client keeps the recorded cutscenes and camera shakes off Flashback's camera: client.FlashbackCompat.)
  */
 public final class Replay {
@@ -85,6 +87,14 @@ public final class Replay {
 		return server -> {
 			if (!is(server)) {
 				handler.onServerStarted(server);
+			}
+		};
+	}
+
+	public static ServerLifecycleEvents.ServerStopping stopping(ServerLifecycleEvents.ServerStopping handler) {
+		return server -> {
+			if (!is(server)) {
+				handler.onServerStopping(server);
 			}
 		};
 	}

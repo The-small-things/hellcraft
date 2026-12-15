@@ -52,7 +52,7 @@ public final class Bots {
 	public static void register() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Replay.tick(server ->
 				net.thesmallthings.hellcraft.util.Perf.time("Bots", Bots::tick, server)));
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(Bots::stop);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(Replay.stopping(Bots::stop));
 	}
 
 	/** Puts n more bots into the overworld, spread over the circles from the Dark Wood to Cocytus. */
@@ -77,6 +77,9 @@ public final class Bots {
 
 	public static String stop(MinecraftServer server) {
 		int n = BOTS.size();
+		if (n == 0) {
+			return "No bots to send away";
+		}
 		HellState state = HellState.get(server);
 		for (Bot bot : BOTS) {
 			ServerPlayer p = bot.player;

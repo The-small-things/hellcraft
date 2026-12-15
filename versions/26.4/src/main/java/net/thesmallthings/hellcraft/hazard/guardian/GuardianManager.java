@@ -109,12 +109,12 @@ public final class GuardianManager {
 			}
 		}));
 		ServerLifecycleEvents.SERVER_STARTED.register(Replay.started(GuardianManager::buildLairs));
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+		ServerLifecycleEvents.SERVER_STOPPING.register(Replay.stopping(server -> {
 			for (GuardianFight f : FIGHTS) {
 				f.end(false);
 			}
 			FIGHTS.clear();
-		});
+		}));
 	}
 
 	public static void tick(MinecraftServer server) {

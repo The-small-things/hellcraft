@@ -137,12 +137,12 @@ public final class LuciferManager {
 				LuciferArena.forceLoad(level, false);
 			}
 		}));
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+		ServerLifecycleEvents.SERVER_STOPPING.register(Replay.stopping(server -> {
 			if (fight != null) {
 				fight.stop();
 				fight = null;
 			}
-		});
+		}));
 	}
 
 	public static void tick(MinecraftServer server) {

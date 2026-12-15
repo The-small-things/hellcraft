@@ -299,7 +299,7 @@ public final class Champions {
 		}));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Champions::afterDamage);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Champions::afterDeath);
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+		ServerLifecycleEvents.SERVER_STOPPING.register(Replay.stopping(server -> {
 			LIVE.values().forEach(l -> l.bar.removeAllPlayers());
 			LIVE.clear();
 			for (BlockPos pos : FIRES.keySet()) {
@@ -308,7 +308,7 @@ public final class Champions {
 				}
 			}
 			FIRES.clear();
-		});
+		}));
 	}
 
 	/** A champion back from a restart (or a chunk loading again): its state is in its tags. */

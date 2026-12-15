@@ -20,6 +20,7 @@ import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.News;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,12 +52,12 @@ public final class Mercy {
 
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+		ServerLifecycleEvents.SERVER_STOPPING.register(Replay.stopping(server -> {
 			for (Pledge p : PLEDGES.values()) {
 				p.givers.forEach(g -> giveBack(server, g));
 			}
 			PLEDGES.clear();
-		});
+		}));
 	}
 
 	/** Once a second: pledges past their time give their hearts back. */
