@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
-import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+import net.thesmallthings.hellcraft.world.terrain.Recipes;
 
 /**
  * Density function type {@code hellcraft:inferno}. Exposes {@link InfernoGeometry} to the noise
@@ -19,7 +19,7 @@ import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
  * of the column; the data pack combines them with the surface detail noise the same way
  * {@link InfernoGeometry#surfaceHeight} does:
  * <pre>height = base + detail_amplitude * noise + ridge_amplitude * (1 - |noise|)^3</pre>
- * Circles with a recipe of their own ({@link GreedTerrain}) give their height as {@code base} with no noise, and the
+ * Circles with a recipe of their own ({@link Recipes}: Greed, Treachery) give their height as {@code base} with no noise, and the
  * final density is {@code keep * (the shared terrain) + recipe}, the recipe sampled per block.
  */
 public record InfernoDensity(Mode mode) implements DensityFunction {
@@ -36,10 +36,10 @@ public record InfernoDensity(Mode mode) implements DensityFunction {
 			double[] rough = InfernoGeometry.roughness(x, z);
 			double base = InfernoGeometry.baseHeight(x, z);
 			// a circle with its own recipe takes over from the shared noise, faded in from its cliffs
-			double b = GreedTerrain.blend(x, z);
+			double b = Recipes.blend(x, z);
 			last[0] = x;
 			last[1] = z;
-			last[2] = b > 0 ? base + b * (GreedTerrain.cached(x, z).height - base) : base;
+			last[2] = b > 0 ? base + b * (Recipes.height(x, z) - base) : base;
 			last[3] = rough[0] * (1 - b);
 			last[4] = rough[1] * (1 - b);
 			last[5] = rough[2] * (1 - b);
@@ -61,11 +61,7 @@ public record InfernoDensity(Mode mode) implements DensityFunction {
 	 * galleries keep their sharp edges (the shared terrain is sampled in 4 by 8 block cells).
 	 */
 	static double recipe(int x, int y, int z) {
-		double b = GreedTerrain.blend(x, z);
-		if (b <= 0) {
-			return 0;
-		}
-		return b * 0.125 * GreedTerrain.density(x, y, z, GreedTerrain.cached(x, z));
+		return 0.125 * Recipes.density(x, y, z);
 	}
 
 	@Override

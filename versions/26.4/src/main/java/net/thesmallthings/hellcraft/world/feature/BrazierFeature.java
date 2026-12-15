@@ -12,6 +12,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Spine;
 import net.thesmallthings.hellcraft.world.Zone;
+import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 
 /**
  * Cocytus's braziers (L-IX): cold iron bowls on plinths of packed-ice brick scattered across the frozen lake, one every
@@ -75,7 +76,8 @@ public record BrazierFeature() implements Feature {
 		if (zone != Zone.COCYTUS && zone != Zone.JUDECCA || r < InfernoGeometry.PIT_RADIUS + 10 || r > InfernoGeometry.outerRadius(Zone.COCYTUS) - 25) {
 			return null;
 		}
-		if (Spine.onSpine(x, z, 8)) {
+		// on open, level ice: not on a pressure ridge, a serac, a shard, by a crevasse or on an ice cliff
+		if (Spine.onSpine(x, z, 8) || !TreacheryTerrain.openIce(x, z)) {
 			return null;
 		}
 		return new int[]{x, z};

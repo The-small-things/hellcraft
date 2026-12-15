@@ -91,11 +91,11 @@ public final class Spine {
 	}
 
 	/** Where a spine leaves the Well of Giants (distance from the centre). */
-	public static final int START = (int) Math.round(InfernoGeometry.scaled(450));
+	public static final int START = SpineLine.START;
 	/** Where it reaches the rim of the pit. */
-	public static final int END = (int) InfernoGeometry.PIT_RADIUS + 4;
+	public static final int END = SpineLine.END;
 	/** From here inward it is a staircase. */
-	public static final int STAIRS_FROM = (int) Math.round(InfernoGeometry.scaled(110));
+	public static final int STAIRS_FROM = SpineLine.STAIRS_FROM;
 	/** The walkway over Cocytus, one block above the Well's floor. */
 	public static final int DECK_Y = -13;
 	/** Monsters never appear this close (blocks) to a spine, nor anywhere in Judecca. */
@@ -137,13 +137,7 @@ public final class Spine {
 	 * spine sags its own way. Never more than a block's change per block along, so the walkway stays whole.
 	 */
 	public static int bend(Way way, int u) {
-		double t = Math.clamp((u - END) / (double) (START - END), 0.0, 1.0);
-		double envelope = Math.sin(Math.PI * t);
-		double[] phase = {0.4, 2.1, 3.9, 5.3};
-		double[] side = {1, -1, -1, 1};
-		int k = way.ordinal();
-		double wave = 9.0 * Math.sin(Math.PI * 2 * t * 1.3 + phase[k]) + 3.0 * Math.sin(Math.PI * 2 * t * 3.4 + phase[(k + 2) % 4] * 1.7);
-		return (int) Math.round(side[k] * envelope * wave);
+		return SpineLine.bend(way.ordinal(), u);
 	}
 
 	/** A stable random number in [0, 1) for this bone of this spine (salt tells the uses apart). */

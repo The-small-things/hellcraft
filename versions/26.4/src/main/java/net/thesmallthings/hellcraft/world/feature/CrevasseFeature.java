@@ -18,6 +18,7 @@ import net.thesmallthings.hellcraft.world.SecretWays;
 import net.thesmallthings.hellcraft.world.ShrineSites;
 import net.thesmallthings.hellcraft.world.Spine;
 import net.thesmallthings.hellcraft.world.Zone;
+import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 
 /**
  * Cocytus's crevasses (26.4): a narrow cleft in the lake's ice, 4 to 9 deep, lidded with 26.4's brittle ice, which cracks
@@ -51,7 +52,7 @@ public record CrevasseFeature() implements Feature {
 		}
 		if (InfernoGeometry.nearLair(x, z, InfernoGeometry.LAIR_CLEARANCE + 10)
 				|| InfernoGeometry.nearRoad(x, z, InfernoGeometry.ROAD_PADDING + 6)
-				|| BrazierFeature.near(x, z, 8) || Spine.onSpine(x, z, 12) || SecretWays.near(x, z, 14)) {
+				|| BrazierFeature.near(x, z, 8) || Spine.onSpine(x, z, 12) || SecretWays.near(x, z, 14) || !TreacheryTerrain.openIce(x, z)) {
 			return true;
 		}
 		ShrineSites.Site rest = ShrineSites.nearest(x, z);

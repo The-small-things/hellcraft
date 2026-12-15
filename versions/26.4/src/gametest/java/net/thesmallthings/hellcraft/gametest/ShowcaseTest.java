@@ -17,6 +17,7 @@ import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 import net.thesmallthings.hellcraft.world.NobleCastle;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
@@ -89,6 +90,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				greed(context, server, connection, true);
 			} else if (wants("greed_cave")) {
 				greed(context, server, connection, false);
+			}
+			if (wants("treachery")) {
+				treachery(context, server, connection);
 			}
 			if (wants("court")) {
 				castle(context, server, connection, false);
@@ -163,6 +167,25 @@ public class ShowcaseTest implements FabricClientGameTest {
 		double[] wet = polar(37.3, 4292);
 		GreedTerrain.Pit flooded = GreedTerrain.pitAt((int) wet[0], (int) wet[1]);
 		shot(context, server, connection, o, "greed_flooded", flooded.cx + 40, flooded.top + 20, flooded.cz + 30, flooded.cx, flooded.floor(), flooded.cz);
+	}
+
+	/**
+	 * Treachery's own terrain (world/terrain/TreacheryTerrain): Caina's pressure ridges, the ice step down to Antenora with
+	 * its seracs, Antenora's crevasses, Judecca's cracked plates and shards.
+	 */
+	private static void treachery(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		ice(context, server, connection, "treachery_ridges", polar(34.6, 840), 12, polar(35.9, 866));
+		ice(context, server, connection, "treachery_step", polar(43.6, 765), 9, polar(45.2, 805));
+		ice(context, server, connection, "treachery_crevasses", polar(46.2, 548), 10, polar(47.6, 590));
+		ice(context, server, connection, "treachery_judecca", polar(44, 118), 9, polar(51.5, 160));
+		ice(context, server, connection, "treachery_wide", polar(38, 700), 40, polar(46, 520));
+	}
+
+	private static void ice(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							String name, double[] eye, double up, double[] look) {
+		double eh = TreacheryTerrain.column(eye[0], eye[1]).height;
+		double lh = TreacheryTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh, look[1]);
 	}
 
 	/** A point at an angle (degrees) and radius as drawn at the first map size (scaled like everything else). */

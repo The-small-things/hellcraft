@@ -1,5 +1,6 @@
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -13,21 +14,28 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed out/ [angle degrees] [radius]
+ * java -cp build/tools RenderTerrain greed|treachery out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
-	interface Recipe {
-		GreedTerrain.Column column(double x, double z);
+	/** A circle's recipe for the preview: C is its column type. */
+	interface Recipe<C> {
+		C column(double x, double z);
 
-		double density(double x, double y, double z, GreedTerrain.Column c);
+		double height(C c);
 
-		int colour(int x, int y, int z, int depth, double slope, GreedTerrain.Column c);
+		double density(double x, double y, double z, C c);
+
+		int colour(int x, int y, int z, int depth, double slope, C c);
 	}
 
-	static final Recipe GREED = new Recipe() {
+	static final Recipe<GreedTerrain.Column> GREED = new Recipe<>() {
 		public GreedTerrain.Column column(double x, double z) {
 			return GreedTerrain.column(x, z);
+		}
+
+		public double height(GreedTerrain.Column c) {
+			return c.height;
 		}
 
 		public double density(double x, double y, double z, GreedTerrain.Column c) {
@@ -50,6 +58,32 @@ public class RenderTerrain {
 				case GRAVEL -> 0x837d7a;
 				case SOUL_SOIL -> 0x4b3a2e;
 				case GOLD_ORE -> 0x8a7a50;
+			};
+		}
+	};
+
+	static final Recipe<TreacheryTerrain.Column> TREACHERY = new Recipe<>() {
+		public TreacheryTerrain.Column column(double x, double z) {
+			return TreacheryTerrain.column(x, z);
+		}
+
+		public double height(TreacheryTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, TreacheryTerrain.Column c) {
+			return TreacheryTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, TreacheryTerrain.Column c) {
+			if (!TreacheryTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (TreacheryTerrain.material(x, y, z, depth, slope, c)) {
+				case PACKED_ICE -> 0x8db4e8;
+				case BLUE_ICE -> 0x74a8f4;
+				case ICE -> 0x9ec0f6;
+				case SNOW_BLOCK -> 0xf0f6f8;
 			};
 		}
 	};
@@ -81,29 +115,30 @@ public class RenderTerrain {
 	}
 
 	/** Builds every block of a square n blocks across centred on (cx, cz). */
-	static Volume build(Recipe r, int n, double cx, double cz) {
-		GreedTerrain.Column[] cols = new GreedTerrain.Column[n * n];
+	static <C> Volume build(Recipe<C> r, int n, double cx, double cz) {
+		@SuppressWarnings("unchecked")
+		C[] cols = (C[]) new Object[n * n];
 		double lo = 1e9, hi = -1e9;
 		double ox = Math.floor(cx - n / 2.0), oz = Math.floor(cz - n / 2.0);
 		for (int i = 0; i < n; i++) {
 			for (int k = 0; k < n; k++) {
-				GreedTerrain.Column c = r.column(ox + i, oz + k);
+				C c = r.column(ox + i, oz + k);
 				cols[i * n + k] = c;
-				lo = Math.min(lo, c.height);
-				hi = Math.max(hi, c.height);
+				lo = Math.min(lo, r.height(c));
+				hi = Math.max(hi, r.height(c));
 			}
 		}
-		int y0 = (int) Math.floor(lo) - 75;
-		int h = (int) Math.ceil(hi) - y0 + 3;
+		int y0 = Math.max(-64, (int) Math.floor(lo) - 75);
+		int h = (int) Math.ceil(hi) - y0 + 24;
 		Volume v = new Volume(n, y0, h, ox, oz);
 		for (int i = 0; i < n; i++) {
 			for (int k = 0; k < n; k++) {
-				v.height[i * n + k] = cols[i * n + k].height;
+				v.height[i * n + k] = r.height(cols[i * n + k]);
 			}
 		}
 		for (int i = 0; i < n; i++) {
 			for (int k = 0; k < n; k++) {
-				GreedTerrain.Column c = cols[i * n + k];
+				C c = cols[i * n + k];
 				double hx = v.height[Math.min(n - 1, i + 1) * n + k] - v.height[Math.max(0, i - 1) * n + k];
 				double hz = v.height[i * n + Math.min(n - 1, k + 1)] - v.height[i * n + Math.max(0, k - 1)];
 				double slope = Math.max(Math.abs(hx), Math.abs(hz)) / 2;
@@ -297,11 +332,12 @@ public class RenderTerrain {
 		double angle = Math.toRadians(args.length > 2 ? Double.parseDouble(args[2]) : 20);
 		double radius = args.length > 3 ? Double.parseDouble(args[3]) : 4500;
 		int n = args.length > 4 ? Integer.parseInt(args[4]) : 256;
-		Recipe r = GREED;
 		double cx = Math.cos(angle) * radius, cz = Math.sin(angle) * radius;
-		Volume v = build(r, n, cx, cz);
+		Volume v = args[0].equals("treachery") ? build(TREACHERY, n, cx, cz) : build(GREED, n, cx, cz);
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;
-		voxels(v, new File(out, tag + "_3d.png"), 1400, 900, 35, 38, 1400.0 / n * 0.8);
+		double el = args.length > 5 ? Double.parseDouble(args[5]) : 38;
+		double az = args.length > 6 ? Double.parseDouble(args[6]) : 35;
+		voxels(v, new File(out, tag + "_3d.png"), 1400, 900, az, el, 1400.0 / n * (args.length > 7 ? Double.parseDouble(args[7]) : 0.8));
 		topDown(v, new File(out, tag + "_top.png"));
 		slice(v, new File(out, tag + "_slice.png"), n / 2, 3);
 		System.out.println("Wrote " + tag + " (" + n + " blocks, y " + v.y0 + ".." + (v.y0 + v.h) + ")");

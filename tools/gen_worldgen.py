@@ -193,10 +193,12 @@ SURFACE = {
     "malebolge_pitch": layered(patches("magma_block", (noise("minecraft:surface", 0.2), "blackstone")), "basalt", "basalt"),
     "malebolge_blight": layered(patches("sculk", (noise("minecraft:surface", 0.4), "deepslate")), "deepslate", "deepslate"),
     "well_of_giants": layered(patches("cobbled_deepslate", (noise("minecraft:surface", 0.2), "deepslate")), "deepslate", "deepslate"),
-    "cocytus": layered(
+    # Treachery's ice follows its own terrain (world/terrain/TreacheryTerrain); the old patches stay under it and at the seam
+    "cocytus": seq({"type": "hellcraft:treachery"}, layered(
         patches("packed_ice", (noise("minecraft:powder_snow", 0.45), "snow_block"), (noise("minecraft:ice", 0.3), "ice")),
-        "packed_ice", "packed_ice", crust_depth=8),
-    "judecca": layered(patches("blue_ice", (noise("minecraft:packed_ice", 0.3), "packed_ice")), "blue_ice", "packed_ice", crust_depth=10),
+        "packed_ice", "packed_ice", crust_depth=8)),
+    "judecca": seq({"type": "hellcraft:treachery"},
+                   layered(patches("blue_ice", (noise("minecraft:packed_ice", 0.3), "packed_ice")), "blue_ice", "packed_ice", crust_depth=10)),
 }
 
 
@@ -435,8 +437,8 @@ BIOMES = {
         colors=dict(fog_color=0x9AB8D0, sky_color=0x5A7A9A, water_color=0x3A5A8A, water_fog_color=0x0A1A2A),
         particle=("minecraft:snowflake", 0.05), sound=CAVE_MOOD, music="music.overworld.frozen_peaks",
         # 26.4: crevasses under brittle ice, glowing ice crystals, and the Frostbite (it throws ice and its blows freeze)
-        features=["hellcraft:ice_spike", "hellcraft:boulder_packed_ice", "hellcraft:brazier", "hellcraft:crevasse",
-                  "hellcraft:ice_crystals"],
+        # (the ice spikes and packed-ice boulders gave way to the terrain's own seracs and pressure ridges)
+        features=["hellcraft:brazier", "hellcraft:crevasse", "hellcraft:ice_crystals"],
         monster=[spawn("stray", 100, 2, 4), spawn("frostbite", 80, 1, 3), spawn("skeleton", 30), spawn("zombie", 20)],
         creature=[spawn("polar_bear", 2, 1, 2)],
     ),
@@ -444,7 +446,7 @@ BIOMES = {
         temp=-1.0, rain=True, downfall=0.5,
         colors=dict(fog_color=0x7A9AC8, sky_color=0x3A5A8A, water_color=0x3A5A8A, water_fog_color=0x0A1A2A),
         particle=("minecraft:snowflake", 0.1), sound=CAVE_MOOD, music="music.overworld.frozen_peaks",
-        features=["hellcraft:boulder_packed_ice", "hellcraft:brazier", "hellcraft:crevasse", "hellcraft:ice_crystals"],
+        features=["hellcraft:brazier", "hellcraft:crevasse", "hellcraft:ice_crystals"],
         monster=[spawn("stray", 100, 2, 4), spawn("frostbite", 60, 1, 2), spawn("wither_skeleton", 40, 1, 2), spawn("evoker", 3, 1, 1)],
     ),
 }

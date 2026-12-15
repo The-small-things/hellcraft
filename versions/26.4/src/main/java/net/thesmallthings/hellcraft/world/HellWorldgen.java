@@ -47,6 +47,7 @@ public final class HellWorldgen {
 	public static void register() {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, HellcraftMod.id("inferno"), InfernoDensity.MAP_CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("greed"), net.thesmallthings.hellcraft.world.terrain.GreedMaterialRule.CODEC);
+		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("treachery"), net.thesmallthings.hellcraft.world.terrain.TreacheryMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("circles"), InfernoBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, HellcraftMod.id("forge"), ForgeDensity.MAP_CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("forge"), ForgeBiomeSource.CODEC);
