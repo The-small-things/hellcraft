@@ -615,7 +615,8 @@ PLACED = {
     "bloated_fungus": placed("hellcraft:bloated_fungus", rarity(3), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "feast_table": placed("hellcraft:feast_table", rarity(9), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "coin_hill": placed("hellcraft:coin_hill", rarity(3), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
-    "sand_rock": placed("hellcraft:sand_rock", count(1), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
+    # (3.7: a few, now the Sands have dunes and buttes of their own; was one a chunk)
+    "sand_rock": placed("hellcraft:sand_rock", rarity(5), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "malebolge_cache": placed("hellcraft:malebolge_cache"),
     "vault": placed("hellcraft:vault", rarity(14), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "greed_mine": placed("hellcraft:greed_mine"),
@@ -645,7 +646,10 @@ PLACED = {
                           {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive",
                                                                                      "state": block("birch_sapling", stage=0)}},
                           BIOME),
-    "crimson_fungus": placed("minecraft:crimson_fungus", count(3), IN_SQUARE, heightmap(), BIOME),
+    # on the gorge's banks and the stacks' tops (crimson nylium), never out on the blood
+    "crimson_fungus": placed("minecraft:crimson_fungus", count(3), IN_SQUARE, heightmap(), BIOME,
+                             {"type": "minecraft:block_predicate_filter", "predicate": {
+                                 "type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": "minecraft:crimson_nylium"}}),
     "crimson_roots": placed("hellcraft:crimson_roots", count(2), IN_SQUARE, heightmap(), BIOME),
     "cobwebs": placed("hellcraft:cobwebs", count(2), IN_SQUARE, heightmap(), BIOME),
     "thorns_patch": placed("hellcraft:thorns_patch", count(2), IN_SQUARE, heightmap("MOTION_BLOCKING_NO_LEAVES"), BIOME),

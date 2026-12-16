@@ -468,7 +468,7 @@ public final class ViolenceTerrain {
 		if (depth < 3) {
 			// bright streaks on the dunes' crests, where the wind sorts the sand
 			double crest = c.height - c.base;
-			if (depth == 0 && crest > 5 && g < 0.35 + 0.1 * (crest - 5)) {
+			if (depth == 0 && crest > 7 && g < 0.15 + 0.06 * (crest - 7)) {
 				return Material.SAND;
 			}
 			return Material.RED_SAND;
