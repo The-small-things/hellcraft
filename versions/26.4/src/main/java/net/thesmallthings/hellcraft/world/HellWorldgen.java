@@ -49,11 +49,13 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("greed"), net.thesmallthings.hellcraft.world.terrain.GreedMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("treachery"), net.thesmallthings.hellcraft.world.terrain.TreacheryMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("lust"), net.thesmallthings.hellcraft.world.terrain.LustMaterialRule.CODEC);
+		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("gluttony"), net.thesmallthings.hellcraft.world.terrain.GluttonyMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("circles"), InfernoBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, HellcraftMod.id("forge"), ForgeDensity.MAP_CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("forge"), ForgeBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("ring_fluid"), RingFluidFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("greed_mine"), net.thesmallthings.hellcraft.world.feature.GreedMineFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("gluttony_sink"), net.thesmallthings.hellcraft.world.feature.GluttonySinkFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("dis_wall"), DisWallFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("gate_wall"), GateWallFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("pilgrim_road"), PilgrimRoadFeature.CODEC);

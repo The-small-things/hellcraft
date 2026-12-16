@@ -9,22 +9,23 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.thesmallthings.hellcraft.entity.npc.Damned;
 import net.thesmallthings.hellcraft.entity.npc.Damned.Punishment;
+import net.thesmallthings.hellcraft.entity.npc.Damned;
 import net.thesmallthings.hellcraft.hazard.Torments;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
-import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
-import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
-import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 import net.thesmallthings.hellcraft.world.NobleCastle;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 import net.thesmallthings.hellcraft.world.Purgatory;
 import net.thesmallthings.hellcraft.world.Shades;
 import net.thesmallthings.hellcraft.world.feature.WatchtowerFeature;
+import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
+import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 
 import java.util.List;
 import java.util.Locale;
@@ -94,6 +95,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("lust")) {
 				lust(context, server, connection);
+			}
+			if (wants("gluttony")) {
+				gluttony(context, server, connection);
 			}
 			if (wants("treachery")) {
 				treachery(context, server, connection);
@@ -191,6 +195,25 @@ public class ShowcaseTest implements FabricClientGameTest {
 		rock(context, server, connection, "lust_hoodoos", polar(23.2, 5960), 6, polar(24.1, 5920));
 		rock(context, server, connection, "lust_arch", polar(20.75, 6060), 8, polar(21, 6020));
 		rock(context, server, connection, "lust_wide", polar(17, 6250), 45, polar(22, 5900));
+	}
+
+	/** Gluttony's own terrain (world/terrain/GluttonyTerrain): the quilted hollows, a burst blister and a sinkhole. */
+	private static void gluttony(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		mud(context, server, connection, "gluttony_blister", polar(20.3, 5335), 9, polar(20.61, 5312));
+		// looking down a sinkhole's mouth from its rim, to the water at its bottom
+		double[] eye = polar(20.5, 5244);
+		double[] sink = polar(20.4702, 5235.6);
+		double eh = GluttonyTerrain.column(eye[0], eye[1]).height;
+		shot(context, server, connection, "minecraft:overworld", "gluttony_sinkhole", eye[0], eh + 4, eye[1], sink[0], 67, sink[1]);
+		mud(context, server, connection, "gluttony_hollows", polar(19, 5420), 22, polar(21, 5250));
+		mud(context, server, connection, "gluttony_wide", polar(17, 5550), 45, polar(22, 5150));
+	}
+
+	private static void mud(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							String name, double[] eye, double up, double[] look) {
+		double eh = GluttonyTerrain.column(eye[0], eye[1]).height;
+		double lh = GluttonyTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh, look[1]);
 	}
 
 	private static void rock(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,

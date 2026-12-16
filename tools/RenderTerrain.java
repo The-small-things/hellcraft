@@ -1,4 +1,5 @@
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
@@ -15,7 +16,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery|lust out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|lust|gluttony out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -114,6 +115,35 @@ public class RenderTerrain {
 				case CRYING_OBSIDIAN -> 0x2a0e48;
 				case GRAVEL -> 0x837d7a;
 				case SMOOTH_BASALT -> 0x4a4a52;
+			};
+		}
+	};
+
+	static final Recipe<GluttonyTerrain.Column> GLUTTONY = new Recipe<>() {
+		public GluttonyTerrain.Column column(double x, double z) {
+			return GluttonyTerrain.column(x, z);
+		}
+
+		public double height(GluttonyTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, GluttonyTerrain.Column c) {
+			return GluttonyTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, GluttonyTerrain.Column c) {
+			if (!GluttonyTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (GluttonyTerrain.material(x, y, z, depth, slope, c)) {
+				case MUD -> 0x3c3837;
+				case PACKED_MUD -> 0x8e6b50;
+				case ROOTS -> 0x4a3c2c;
+				case COARSE_DIRT -> 0x77553b;
+				case ROOTED_DIRT -> 0x90684c;
+				case CLAY -> 0xa0a6b2;
+				case BONE -> 0xe0dcc8;
 			};
 		}
 	};
@@ -370,6 +400,7 @@ public class RenderTerrain {
 		Volume v = switch (args[0]) {
 			case "treachery" -> build(TREACHERY, n, cx, cz);
 			case "lust" -> build(LUST, n, cx, cz);
+			case "gluttony" -> build(GLUTTONY, n, cx, cz);
 			default -> build(GREED, n, cx, cz);
 		};
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;

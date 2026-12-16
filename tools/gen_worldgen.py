@@ -44,7 +44,7 @@ CANON = {
     LOCAL: ["minecraft:amethyst_geode"],
     UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep", "hellcraft:blood_crypt"],
     SURF_STRUCT: ["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:altar_ruin", "hellcraft:feast_table", "hellcraft:vault",
-                  "hellcraft:giant_scales", "hellcraft:greed_mine", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
+                  "hellcraft:giant_scales", "hellcraft:greed_mine", "hellcraft:gluttony_sink", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
                   "hellcraft:crevasse"],
     STRONGHOLDS: [],
     ORES: [
@@ -171,9 +171,10 @@ SURFACE = {
         patches("tuff", (noise("minecraft:surface", 0.45), "amethyst_block"), (noise("minecraft:gravel", 0.35), "deepslate"),
                 (noise("minecraft:calcite", 0.55), "crying_obsidian")),
         "deepslate", "deepslate")),
-    "gluttony": layered(
+    # Gluttony's mud follows its own terrain (world/terrain/GluttonyTerrain); the old patches stay under it and at the seam
+    "gluttony": seq({"type": "hellcraft:gluttony"}, layered(
         patches("mud", (noise("minecraft:surface", 0.3), "muddy_mangrove_roots"), (noise("minecraft:gravel", 0.25), "packed_mud")),
-        "mud", "packed_mud"),
+        "mud", "packed_mud")),
     "greed": seq({"type": "hellcraft:greed"}, layered(
         patches("blackstone", (noise("minecraft:surface", 0.6), "raw_gold_block"), (noise("minecraft:surface", 0.3), "gilded_blackstone"),
                 (noise("minecraft:gravel", 0.3), "basalt")),
@@ -331,7 +332,7 @@ BIOMES = {
         colors=dict(fog_color=0x3A3020, sky_color=0x2A2418, water_color=0x5F6B3A, water_fog_color=0x1A1408,
                     grass_color=0x5A5A2A, foliage_color=0x4A4A20, grass_color_modifier="swamp"),
         particle=("minecraft:mycelium", 0.02), sound=CAVE_MOOD, music="music.overworld.swamp",
-        features=["hellcraft:filth_pool", "hellcraft:feast_table", "hellcraft:rotting_tree", "hellcraft:bloated_fungus",
+        features=["hellcraft:filth_pool", "hellcraft:feast_table", "hellcraft:gluttony_sink", "hellcraft:rotting_tree", "hellcraft:bloated_fungus",
                   "minecraft:brown_mushroom_swamp", "minecraft:red_mushroom_swamp", "hellcraft:sugar_cane"],
         monster=[spawn("zombie", 100, 4, 6), spawn("slime", 80), spawn("hoglin", 40, 2, 4), spawn("husk", 40),
                  spawn("spider", 60), spawn("creeper", 60)],
@@ -555,6 +556,8 @@ CONFIGURED = {
     "vault": {"type": "hellcraft:vault", "config": {}},
     # the workings of Greed's quarry pits (GreedMineFeature: galleries timbered, shafts down to caverns, flooded mines)
     "greed_mine": {"type": "hellcraft:greed_mine", "config": {}},
+    # water at the bottom of Gluttony's sinkholes, roots under their crust (GluttonySinkFeature)
+    "gluttony_sink": {"type": "hellcraft:gluttony_sink", "config": {}},
     # Greed's gold in its own rock (vanilla's gold ore only replaces stone, and Greed is blackstone and basalt)
     "ore_gold_greed": {"type": "minecraft:ore", "config": {"size": 9, "discard_chance_on_air_exposure": 0.0, "targets": [
         {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:deepslate"}, "state": block("deepslate_gold_ore")},
@@ -613,6 +616,7 @@ PLACED = {
     "malebolge_cache": placed("hellcraft:malebolge_cache"),
     "vault": placed("hellcraft:vault", rarity(14), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "greed_mine": placed("hellcraft:greed_mine"),
+    "gluttony_sink": placed("hellcraft:gluttony_sink"),
     "ore_gold_greed": placed("hellcraft:ore_gold_greed", count(16), IN_SQUARE, height_range(-48, 110), BIOME),
     "giant_scales": placed("hellcraft:giant_scales", rarity(24), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "watchtower": placed("hellcraft:watchtower"),

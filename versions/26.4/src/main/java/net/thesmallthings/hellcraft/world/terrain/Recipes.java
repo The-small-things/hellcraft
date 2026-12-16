@@ -4,19 +4,20 @@ import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
 
 /**
- * The circles with a terrain recipe of their own, picked by zone: {@link LustTerrain} (Lust), {@link GreedTerrain} (Greed) and
+ * The circles with a terrain recipe of their own, picked by zone: {@link LustTerrain} (Lust), {@link GluttonyTerrain} (Gluttony), {@link GreedTerrain} (Greed) and
  * {@link TreacheryTerrain} (Cocytus and Judecca). {@code InfernoDensity} asks here.
  */
 public final class Recipes {
 	private Recipes() {
 	}
 
-	private enum Which {NONE, LUST, GREED, TREACHERY}
+	private enum Which {NONE, LUST, GLUTTONY, GREED, TREACHERY}
 
 	private static Which which(double x, double z) {
 		Zone zone = InfernoGeometry.zoneAt(x, z);
 		return switch (zone) {
 			case LUST -> Which.LUST;
+			case GLUTTONY -> Which.GLUTTONY;
 			case GREED -> Which.GREED;
 			case COCYTUS, JUDECCA -> Which.TREACHERY;
 			default -> Which.NONE;
@@ -27,6 +28,7 @@ public final class Recipes {
 	public static double blend(int x, int z) {
 		return switch (which(x, z)) {
 			case LUST -> LustTerrain.blend(x, z);
+			case GLUTTONY -> GluttonyTerrain.blend(x, z);
 			case GREED -> GreedTerrain.blend(x, z);
 			case TREACHERY -> TreacheryTerrain.blend(x, z);
 			case NONE -> 0;
@@ -37,6 +39,7 @@ public final class Recipes {
 	public static double height(int x, int z) {
 		return switch (which(x, z)) {
 			case LUST -> LustTerrain.cached(x, z).height;
+			case GLUTTONY -> GluttonyTerrain.cached(x, z).height;
 			case GREED -> GreedTerrain.cached(x, z).height;
 			case TREACHERY -> TreacheryTerrain.cached(x, z).height;
 			case NONE -> InfernoGeometry.baseHeight(x, z);
@@ -56,6 +59,7 @@ public final class Recipes {
 			last[2] = w.ordinal();
 			last[3] = switch (w) {
 				case LUST -> LustTerrain.blend(x, z);
+				case GLUTTONY -> GluttonyTerrain.blend(x, z);
 				case GREED -> GreedTerrain.blend(x, z);
 				case TREACHERY -> TreacheryTerrain.blend(x, z);
 				case NONE -> 0;
@@ -64,6 +68,9 @@ public final class Recipes {
 		double b = last[3];
 		if (b <= 0) {
 			return 0;
+		}
+		if (last[2] == Which.GLUTTONY.ordinal()) {
+			return b * GluttonyTerrain.density(x, y, z, GluttonyTerrain.cached(x, z));
 		}
 		if (last[2] == Which.LUST.ordinal()) {
 			return b * LustTerrain.density(x, y, z, LustTerrain.cached(x, z));

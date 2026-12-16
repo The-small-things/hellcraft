@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 
 /**
  * Gluttony's rotting giants (L-III, the Mire): huge dead trees going soft in the endless rain, roots splayed into
@@ -32,6 +33,10 @@ public record RottingTreeFeature() implements Feature {
 		// not in a guardian's arena
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
 				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 8)) {
+			return false;
+		}
+		// Gluttony's own ground: on open mud, off the blisters, sinkholes and mudflows
+		if (GluttonyTerrain.inside(origin.getX(), origin.getZ()) && !GluttonyTerrain.openGround(origin.getX(), origin.getZ())) {
 			return false;
 		}
 		BlockState below = level.getBlockState(origin.below());

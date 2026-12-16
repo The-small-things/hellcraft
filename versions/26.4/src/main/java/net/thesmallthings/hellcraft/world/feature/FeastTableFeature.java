@@ -22,6 +22,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 
 /**
  * Gluttony's sunken feast tables (L-III, the Mire): long banquet tables sinking end-first into the mud, their
@@ -43,6 +44,10 @@ public record FeastTableFeature() implements Feature {
 		// not in a guardian's arena
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
 				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 8)) {
+			return false;
+		}
+		// Gluttony's own ground: on open mud, off the blisters, sinkholes and mudflows
+		if (GluttonyTerrain.inside(origin.getX(), origin.getZ()) && !GluttonyTerrain.openGround(origin.getX(), origin.getZ())) {
 			return false;
 		}
 		if (!level.getBlockState(origin.below()).isSolid() || !level.getFluidState(origin).isEmpty()) {
