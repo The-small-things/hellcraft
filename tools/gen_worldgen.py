@@ -166,10 +166,11 @@ SURFACE = {
         patches("grass_block", (noise("minecraft:calcite", 0.05), "calcite"), (noise("minecraft:surface", 0.5), "tuff")),
         "dirt", "calcite", steep="calcite"),
     "noble_castle": layered("grass_block", "dirt", "stone"),
-    "lust": layered(
+    # Lust's rock follows its own terrain (world/terrain/LustTerrain); the old patches stay under it and at the seam
+    "lust": seq({"type": "hellcraft:lust"}, layered(
         patches("tuff", (noise("minecraft:surface", 0.45), "amethyst_block"), (noise("minecraft:gravel", 0.35), "deepslate"),
                 (noise("minecraft:calcite", 0.55), "crying_obsidian")),
-        "deepslate", "deepslate"),
+        "deepslate", "deepslate")),
     "gluttony": layered(
         patches("mud", (noise("minecraft:surface", 0.3), "muddy_mangrove_roots"), (noise("minecraft:gravel", 0.25), "packed_mud")),
         "mud", "packed_mud"),
@@ -320,7 +321,8 @@ BIOMES = {
         colors=dict(fog_color=0x4A2A5A, sky_color=0x3A1A4A, water_color=0x5A3A7A, water_fog_color=0x1A0A2A,
                     grass_color=0x6A4A6A, foliage_color=0x5A3A5A),
         particle=("minecraft:cherry_leaves", 0.02), sound=CAVE_MOOD, music="music.overworld.jagged_peaks",
-        features=["minecraft:amethyst_geode", "hellcraft:boulder_crying_obsidian"],
+        # (the crying obsidian boulders gave way to the terrain's own hoodoos)
+        features=["minecraft:amethyst_geode"],
         monster=[spawn("breeze", 40, 1, 2), spawn("enderman", 60, 2, 4), spawn("zombie", 60), spawn("skeleton", 60),
                  spawn("creeper", 50), spawn("spider", 40), spawn("witch", 10, 1, 1)],
     ),

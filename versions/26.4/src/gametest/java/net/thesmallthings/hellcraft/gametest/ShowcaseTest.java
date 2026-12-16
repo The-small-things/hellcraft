@@ -17,6 +17,7 @@ import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.world.Fen;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 import net.thesmallthings.hellcraft.world.NobleCastle;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
@@ -90,6 +91,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				greed(context, server, connection, true);
 			} else if (wants("greed_cave")) {
 				greed(context, server, connection, false);
+			}
+			if (wants("lust")) {
+				lust(context, server, connection);
 			}
 			if (wants("treachery")) {
 				treachery(context, server, connection);
@@ -179,6 +183,21 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ice(context, server, connection, "treachery_crevasses", polar(46.2, 548), 10, polar(47.6, 590));
 		ice(context, server, connection, "treachery_judecca", polar(44, 118), 9, polar(51.5, 160));
 		ice(context, server, connection, "treachery_wide", polar(38, 700), 40, polar(46, 520));
+	}
+
+	/** Lust's own terrain (world/terrain/LustTerrain): the wind-carved ridges, hoodoos and an arch. */
+	private static void lust(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		rock(context, server, connection, "lust_ridges", polar(15.2, 5905), 10, polar(16.2, 5830));
+		rock(context, server, connection, "lust_hoodoos", polar(23.2, 5960), 6, polar(24.1, 5920));
+		rock(context, server, connection, "lust_arch", polar(20.75, 6060), 8, polar(21, 6020));
+		rock(context, server, connection, "lust_wide", polar(17, 6250), 45, polar(22, 5900));
+	}
+
+	private static void rock(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							 String name, double[] eye, double up, double[] look) {
+		double eh = LustTerrain.column(eye[0], eye[1]).height;
+		double lh = LustTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh, look[1]);
 	}
 
 	private static void ice(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,

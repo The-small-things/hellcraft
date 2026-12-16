@@ -1,5 +1,6 @@
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
+import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 
 import javax.imageio.ImageIO;
@@ -14,7 +15,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|lust out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -84,6 +85,35 @@ public class RenderTerrain {
 				case BLUE_ICE -> 0x74a8f4;
 				case ICE -> 0x9ec0f6;
 				case SNOW_BLOCK -> 0xf0f6f8;
+			};
+		}
+	};
+
+	static final Recipe<LustTerrain.Column> LUST = new Recipe<>() {
+		public LustTerrain.Column column(double x, double z) {
+			return LustTerrain.column(x, z);
+		}
+
+		public double height(LustTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, LustTerrain.Column c) {
+			return LustTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, LustTerrain.Column c) {
+			if (!LustTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (LustTerrain.material(x, y, z, depth, slope, c)) {
+				case TUFF -> 0x6c6d66;
+				case CALCITE -> 0xdcdcd8;
+				case DEEPSLATE -> 0x46464c;
+				case AMETHYST -> 0x8a62c8;
+				case CRYING_OBSIDIAN -> 0x2a0e48;
+				case GRAVEL -> 0x837d7a;
+				case SMOOTH_BASALT -> 0x4a4a52;
 			};
 		}
 	};
@@ -217,7 +247,11 @@ public class RenderTerrain {
 		double ux = -dy * Math.cos(a), uy = Math.cos(e), uz = -dy * Math.sin(a);
 		double sun = Math.toRadians(200), sunEl = Math.toRadians(32);
 		double lx = Math.cos(sunEl) * Math.cos(sun), ly = Math.sin(sunEl), lz = Math.cos(sunEl) * Math.sin(sun);
-		double cx = v.n / 2.0, cy = v.h * 0.55, cz = v.n / 2.0;
+		double mean = 0;
+		for (double hh : v.height) {
+			mean += hh;
+		}
+		double cx = v.n / 2.0, cy = mean / v.height.length - v.y0 + 4, cz = v.n / 2.0;
 		double far = v.n * 2.0;
 		for (int py = 0; py < hgt; py++) {
 			for (int px = 0; px < w; px++) {
@@ -333,7 +367,11 @@ public class RenderTerrain {
 		double radius = args.length > 3 ? Double.parseDouble(args[3]) : 4500;
 		int n = args.length > 4 ? Integer.parseInt(args[4]) : 256;
 		double cx = Math.cos(angle) * radius, cz = Math.sin(angle) * radius;
-		Volume v = args[0].equals("treachery") ? build(TREACHERY, n, cx, cz) : build(GREED, n, cx, cz);
+		Volume v = switch (args[0]) {
+			case "treachery" -> build(TREACHERY, n, cx, cz);
+			case "lust" -> build(LUST, n, cx, cz);
+			default -> build(GREED, n, cx, cz);
+		};
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;
 		double el = args.length > 5 ? Double.parseDouble(args[5]) : 38;
 		double az = args.length > 6 ? Double.parseDouble(args[6]) : 35;
