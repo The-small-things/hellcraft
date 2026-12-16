@@ -36,7 +36,12 @@ import java.util.UUID;
  */
 public class Lovers extends SoulMonster {
 	/** Ticks between dives. */
-	private static final int DIVE_EVERY = 70;
+	private static final int DIVE_EVERY = 110;
+	/** A dive lasts this long, the first {@link #DIVE_TELL} ticks of it a hover that gives it away. */
+	private static final int DIVE_TICKS = 42;
+	private static final int DIVE_TELL = 12;
+	/** Blocks a tick while diving (was 0.9: Lust is a beginner's circle, 2026-12-16). */
+	private static final double DIVE_SPEED = 0.55;
 	/** How long a blocked pair lies stunned. */
 	private static final int STUN = 60;
 	/** Who is diving at whom: the target's id to the diver's id and when its turn ends. */
@@ -53,8 +58,8 @@ public class Lovers extends SoulMonster {
 	public static AttributeSupplier.Builder attributes() {
 		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, 12.0)
-				.add(Attributes.MOVEMENT_SPEED, 0.3)
-				.add(Attributes.FLYING_SPEED, 0.6)
+				.add(Attributes.MOVEMENT_SPEED, 0.22)
+				.add(Attributes.FLYING_SPEED, 0.4)
 				.add(Attributes.ATTACK_DAMAGE, 3.0)
 				.add(Attributes.FOLLOW_RANGE, 32.0);
 	}
@@ -92,7 +97,16 @@ public class Lovers extends SoulMonster {
 		lookAt(target, 30, 30);
 		if (diving > 0) {
 			diving--;
-			Vec3 to = target.getEyePosition().subtract(position()).normalize().scale(0.9);
+			Vec3 to = target.getEyePosition().subtract(position()).normalize().scale(DIVE_SPEED);
+			if (diving >= DIVE_TICKS - DIVE_TELL) {
+				// the tell: they hang in the air, gathering, before they come
+				setDeltaMovement(v.scale(0.5).add(0, 0.02, 0));
+				if (diving % 3 == 0) {
+					level.sendParticles(ParticleTypes.CHERRY_LEAVES, getX(), getY() + 1, getZ(), 4, 0.5, 0.5, 0.5, 0.02);
+				}
+				diveFrom = position();
+				return;
+			}
 			setDeltaMovement(to);
 			if (distanceTo(target) < 1.8) {
 				diving = 0;
@@ -109,7 +123,7 @@ public class Lovers extends SoulMonster {
 			return;
 		}
 		if (tickCount >= nextDive && takeTurn(target)) {
-			diving = 30;
+			diving = DIVE_TICKS;
 			diveFrom = position();
 			playSound(HellSounds.LOVERS_SWOOP.value(), 1.5f, 0.95f);
 			return;
@@ -117,7 +131,7 @@ public class Lovers extends SoulMonster {
 		// circling over the prey
 		double a = tickCount * 0.06 + getId();
 		Vec3 want = target.position().add(Math.cos(a) * 5, 4.5, Math.sin(a) * 5);
-		setDeltaMovement(want.subtract(position()).scale(0.06).add(v.scale(0.6)));
+		setDeltaMovement(want.subtract(position()).scale(0.04).add(v.scale(0.6)));
 	}
 
 	/** Whether this pair may dive at the target now: one pair at a time, the next a second after the last. */
@@ -126,8 +140,8 @@ public class Lovers extends SoulMonster {
 		if (turn != null && turn[0] != getId() && tickCount < turn[1] && level().getEntity(turn[0]) instanceof Lovers other && other.isAlive()) {
 			return false;
 		}
-		// the turn lasts the dive (30 ticks) and a second more before the next pair may go
-		TURN.put(target.getUUID(), new int[]{getId(), tickCount + 50});
+		// the turn lasts the dive and two seconds more before the next pair may go
+		TURN.put(target.getUUID(), new int[]{getId(), tickCount + DIVE_TICKS + 40});
 		return true;
 	}
 
@@ -155,7 +169,7 @@ public class Lovers extends SoulMonster {
 			// thrown about by the wind
 			Vec3 push = target.position().subtract(position()).multiply(1, 0, 1);
 			push = push.lengthSqr() < 1.0e-4 ? new Vec3(1, 0, 0) : push.normalize();
-			target.setDeltaMovement(push.x * 1.5, 0.7, push.z * 1.5);
+			target.setDeltaMovement(push.x * 1.0, 0.5, push.z * 1.0);
 			Feedback.syncMotion(target);
 			playSound(HellSounds.LOVERS_GUST.value(), 1.0f, 0.95f);
 		}
