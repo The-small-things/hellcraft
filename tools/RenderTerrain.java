@@ -3,6 +3,7 @@ import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
+import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -16,7 +17,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery|lust|gluttony out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|lust|gluttony|violence out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -148,7 +149,49 @@ public class RenderTerrain {
 		}
 	};
 
+	static final Recipe<ViolenceTerrain.Column> VIOLENCE = new Recipe<>() {
+		public ViolenceTerrain.Column column(double x, double z) {
+			return ViolenceTerrain.column(x, z);
+		}
+
+		public double height(ViolenceTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, ViolenceTerrain.Column c) {
+			return ViolenceTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, ViolenceTerrain.Column c) {
+			if (!ViolenceTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (ViolenceTerrain.material(x, y, z, depth, slope, c)) {
+				case NETHERRACK -> 0x6e2a2a;
+				case BLACKSTONE -> 0x2a2428;
+				case BASALT -> 0x505058;
+				case SMOOTH_BASALT -> 0x48484e;
+				case MAGMA -> 0xa04018;
+				case NYLIUM -> 0x8a1c1c;
+				case COARSE_DIRT -> 0x77553b;
+				case ROOTED_DIRT -> 0x90684c;
+				case PODZOL -> 0x5c3f1c;
+				case DIRT -> 0x86603e;
+				case SOUL_SOIL -> 0x4b3a2e;
+				case TUFF -> 0x6c6d66;
+				case RED_SAND -> 0xbe6621;
+				case SAND -> 0xdbcf9e;
+				case RED_SANDSTONE -> 0xb5621f;
+				case SMOOTH_RED_SANDSTONE -> 0xb8652a;
+				case TERRACOTTA -> 0x985e43;
+				case RED_TERRACOTTA -> 0x8f3d2e;
+				case ORANGE_TERRACOTTA -> 0xa15325;
+			};
+		}
+	};
+
 	static final int WATER = 0x2c4c8c;
+	static final int LAVA = 0xc8401a;
 
 	static final class Volume {
 		final int n, y0, h;
@@ -204,7 +247,9 @@ public class RenderTerrain {
 				double slope = Math.max(Math.abs(hx), Math.abs(hz)) / 2;
 				int depth = 0;
 				int x = (int) (ox + i), z = (int) (oz + k);
-				int fluid = InfernoGeometry.fluidAt(x, z) == InfernoGeometry.Fluid.NONE ? Integer.MIN_VALUE : InfernoGeometry.fluidLevel(x, z);
+				InfernoGeometry.Fluid kind = InfernoGeometry.fluidAt(x, z);
+				int fluid = kind == InfernoGeometry.Fluid.NONE ? Integer.MIN_VALUE : InfernoGeometry.fluidLevel(x, z) - 1;
+				int fluidColour = kind == InfernoGeometry.Fluid.LAVA ? LAVA : WATER;
 				for (int y = h - 1; y >= 0; y--) {
 					int wy = y0 + y;
 					boolean solid = r.density(x, wy, z, c) > 0;
@@ -213,7 +258,7 @@ public class RenderTerrain {
 						v.colour[idx] = r.colour(x, wy, z, depth, depth == 0 ? slope : 0, c) | 0xff000000;
 						depth++;
 					} else {
-						v.colour[idx] = wy <= fluid ? WATER | 0xfe000000 : 0;
+						v.colour[idx] = wy <= fluid ? fluidColour | 0xfe000000 : 0;
 						depth = 0;
 					}
 				}
@@ -401,6 +446,7 @@ public class RenderTerrain {
 			case "treachery" -> build(TREACHERY, n, cx, cz);
 			case "lust" -> build(LUST, n, cx, cz);
 			case "gluttony" -> build(GLUTTONY, n, cx, cz);
+			case "violence" -> build(VIOLENCE, n, cx, cz);
 			default -> build(GREED, n, cx, cz);
 		};
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;

@@ -7,7 +7,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 
@@ -45,14 +44,16 @@ public record RingFluidFeature() implements Feature {
 				}
 				int surface = InfernoGeometry.fluidLevel(x, z);
 				BlockState state = fluid == InfernoGeometry.Fluid.WATER ? Blocks.WATER.defaultBlockState() : Blocks.LAVA.defaultBlockState();
-				int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
-				for (int y = floor; y < surface; y++) {
+				// down from the surface to the bed, so a ledge or a stack leaning out over the river still has fluid under it
+				int floor = level.getMinY();
+				for (int y = surface - 1; y >= floor; y--) {
 					pos.set(x, y, z);
 					BlockState existing = level.getBlockState(pos);
-					if (existing.isAir() || existing.canBeReplaced()) {
-						level.setBlock(pos, state, 2);
-						placed = true;
+					if (!existing.isAir() && !existing.canBeReplaced()) {
+						break;
 					}
+					level.setBlock(pos, state, 2);
+					placed = true;
 				}
 			}
 		}

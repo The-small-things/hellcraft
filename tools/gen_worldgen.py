@@ -181,16 +181,19 @@ SURFACE = {
         "blackstone", "blackstone")),
     "styx": layered(patches("mud", (noise("minecraft:surface_swamp", 0.2), "soul_soil")), "mud", "smooth_basalt"),
     "walls_of_dis": layered("blackstone", "blackstone", "polished_blackstone"),
-    "heresy": layered(
+    # Violence's three rings follow their own terrain (world/terrain/ViolenceTerrain, which also takes the foot of Heresy's
+    # cliff for the gorge's outer wall); the old patches stay under it and at the seams
+    "heresy": seq({"type": "hellcraft:violence"}, layered(
         patches("soul_soil", (noise("minecraft:soul_sand_layer", 0.0), "soul_sand"), (noise("minecraft:surface", 0.45), "basalt")),
-        "soul_soil", "basalt"),
-    "phlegethon": layered(patches("crimson_nylium", (noise("minecraft:surface", 0.35), "magma_block")), "netherrack", "netherrack"),
-    "wood_of_suicides": layered(
+        "soul_soil", "basalt")),
+    "phlegethon": seq({"type": "hellcraft:violence"},
+                      layered(patches("crimson_nylium", (noise("minecraft:surface", 0.35), "magma_block")), "netherrack", "netherrack")),
+    "wood_of_suicides": seq({"type": "hellcraft:violence"}, layered(
         patches("coarse_dirt", (noise("minecraft:surface", 0.2), "rooted_dirt"), (noise("minecraft:gravel", 0.3), "podzol")),
-        "dirt", "blackstone"),
-    "burning_sands": layered(
+        "dirt", "blackstone")),
+    "burning_sands": seq({"type": "hellcraft:violence"}, layered(
         patches("red_sand", (noise("minecraft:surface", 0.45), "netherrack"), (noise("minecraft:gravel", 0.4), "sand")),
-        "red_sand", "red_sandstone", under_depth=2),
+        "red_sand", "red_sandstone", under_depth=2)),
     "malebolge": layered(patches("blackstone", (noise("minecraft:surface", 0.3), "deepslate")), "deepslate", "deepslate"),
     "malebolge_pitch": layered(patches("magma_block", (noise("minecraft:surface", 0.2), "blackstone")), "basalt", "basalt"),
     "malebolge_blight": layered(patches("sculk", (noise("minecraft:surface", 0.4), "deepslate")), "deepslate", "deepslate"),

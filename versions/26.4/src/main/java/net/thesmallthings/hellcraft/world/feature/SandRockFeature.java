@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
 /**
  * The Burning Sands' shelters (L-VII): wind-carved rock tables standing on two or three legs, their roofs wide enough
@@ -28,6 +29,10 @@ public record SandRockFeature() implements Feature {
 		// not in a guardian's arena
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
 				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 6)) {
+			return false;
+		}
+		// off the dunes' slip faces and the buttes
+		if (ViolenceTerrain.inside(origin.getX(), origin.getZ()) && !ViolenceTerrain.openGround(origin.getX(), origin.getZ())) {
 			return false;
 		}
 		if (!level.getBlockState(origin.below()).isSolid() || !level.getFluidState(origin).isEmpty()) {

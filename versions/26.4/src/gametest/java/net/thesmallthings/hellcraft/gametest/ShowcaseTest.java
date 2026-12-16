@@ -26,6 +26,7 @@ import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
+import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
 import java.util.List;
 import java.util.Locale;
@@ -98,6 +99,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("gluttony")) {
 				gluttony(context, server, connection);
+			}
+			if (wants("violence")) {
+				violence(context, server, connection);
 			}
 			if (wants("treachery")) {
 				treachery(context, server, connection);
@@ -207,6 +211,23 @@ public class ShowcaseTest implements FabricClientGameTest {
 		shot(context, server, connection, "minecraft:overworld", "gluttony_sinkhole", eye[0], eh + 4, eye[1], sink[0], 67, sink[1]);
 		mud(context, server, connection, "gluttony_hollows", polar(19, 5420), 22, polar(21, 5250));
 		mud(context, server, connection, "gluttony_wide", polar(17, 5550), 45, polar(22, 5150));
+	}
+
+	/** Violence's own terrain (world/terrain/ViolenceTerrain): the gorge of Phlegethon, the Wood's gullies, the dunes and a butte. */
+	private static void violence(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		blood(context, server, connection, "violence_gorge", polar(15.75, 2785), 8, polar(15.17, 2720), 14);
+		blood(context, server, connection, "violence_stacks", polar(17.3, 2690), 4, polar(17.69, 2634), 8);
+		blood(context, server, connection, "violence_gully", polar(14.86, 2402), 5, polar(15.0, 2394), 0);
+		blood(context, server, connection, "violence_butte", polar(16.7, 2195), 7, polar(16.21, 2245), 6);
+		blood(context, server, connection, "violence_dunes", polar(20, 2165), 12, polar(21.5, 2135), 0);
+		blood(context, server, connection, "violence_wide", polar(14, 2805), 40, polar(19, 2450), 0);
+	}
+
+	private static void blood(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							  String name, double[] eye, double up, double[] look, double lookUp) {
+		double eh = ViolenceTerrain.column(eye[0], eye[1]).height;
+		double lh = ViolenceTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], Math.max(eh, 27) + up, eye[1], look[0], lh + lookUp, look[1]);
 	}
 
 	private static void mud(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
