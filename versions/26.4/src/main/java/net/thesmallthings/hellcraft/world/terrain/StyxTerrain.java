@@ -387,7 +387,8 @@ public final class StyxTerrain {
 	public static Material material(int x, int y, int z, int depth, double slope, Column c) {
 		double g = grain(x, y, z, SEED + 60);
 		if (c.mat && y >= WATER - 1) {
-			return g < 0.15 ? Material.MOSS : Material.ROOTS;
+			// roots matted with mud (no moss: its bright green looked harsh against the dark roots)
+			return g < 0.25 ? Material.MUD : Material.ROOTS;
 		}
 		if (!Double.isNaN(c.well) && y < c.bed - 1) {
 			// a well's walls and floor: soul soil, soul sand at the bottom
@@ -396,9 +397,12 @@ public final class StyxTerrain {
 		boolean island = c.isle > 0 && y > c.bed + 0.5;
 		if (island) {
 			if (depth == 0 && slope < 1.3 && y >= c.height - 1.5) {
-				// the turf: dark podzol and mud, moss by the water, now and then a patch of ash
+				// the turf: dark podzol and mud, wetter mud by the water, now and then a patch of ash, a rare tuft of moss inland
 				double patch = fbm(x, z, 11, 2, SEED + 61) + (g - 0.5) * 0.4;
-				if (y < WATER + 2 && g < 0.4) {
+				if (y < WATER + 2 && g < 0.45) {
+					return Material.MUD;
+				}
+				if (y >= WATER + 2 && g < 0.03) {
 					return Material.MOSS;
 				}
 				if (patch > 0.35) {
