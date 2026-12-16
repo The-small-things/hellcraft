@@ -108,6 +108,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("styx")) {
 				styx(context, server, connection);
+			} else if (wants("styx_banks")) {
+				shore(context, server, connection, "styx_bank", 3516, 1324);
+				shore(context, server, connection, "styx_bank_2", 3493, 1284);
+				shot(context, server, connection, "minecraft:overworld", "styx_mere", 3420, StyxTerrain.WATER + 10, 1250, 3300, StyxTerrain.WATER + 4, 1200);
 			}
 			if (wants("castles")) {
 				// a Noble Castle on every road
@@ -285,15 +289,16 @@ public class ShowcaseTest implements FabricClientGameTest {
 		double best = 1e9, ex = x, ez = z;
 		for (int k = 0; k < 16; k++) {
 			double t = k * Math.PI / 8;
-			double px = x + Math.cos(t) * 8, pz = z + Math.sin(t) * 8;
-			double h = StyxTerrain.column(px, pz).height;
+			// out over the water, far enough to see the bank's lip and the dark under it
+			double px = x + Math.cos(t) * 13, pz = z + Math.sin(t) * 13;
+			double h = StyxTerrain.column(px, pz).height + StyxTerrain.column(x + Math.cos(t) * 7, z + Math.sin(t) * 7).height;
 			if (h < best) {
 				best = h;
 				ex = px;
 				ez = pz;
 			}
 		}
-		shot(context, server, connection, "minecraft:overworld", name, ex, StyxTerrain.WATER + 1.0, ez, x, StyxTerrain.WATER, z);
+		shot(context, server, connection, "minecraft:overworld", name, ex, StyxTerrain.WATER + 2.2, ez, x, StyxTerrain.WATER, z);
 	}
 
 	private static void heresy(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {

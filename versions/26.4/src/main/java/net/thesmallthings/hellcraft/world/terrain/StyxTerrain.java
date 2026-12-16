@@ -430,11 +430,12 @@ public final class StyxTerrain {
 	private static Material peat(int x, int y, int z, double g) {
 		double layer = y + 1.0 * fbm(x, z, 60, 2, SEED + 70);
 		int band = Math.floorMod((int) Math.floor(layer / 1.6), 6);
+		// peat is dark: mostly mud, a band of coarse dirt with bog oak in it, a thin seam of clay and one of packed mud
 		return switch (band) {
-			case 1 -> g < 0.04 ? Material.BOG_OAK : Material.COARSE_DIRT;
-			case 3 -> Material.MUD;
-			case 4 -> g < 0.5 ? Material.CLAY : Material.PACKED_MUD;
-			default -> Material.PACKED_MUD;
+			case 1 -> g < 0.05 ? Material.BOG_OAK : Material.COARSE_DIRT;
+			case 3 -> g < 0.6 ? Material.CLAY : Material.MUD;
+			case 5 -> Material.PACKED_MUD;
+			default -> g < 0.12 ? Material.ROOTS : Material.MUD;
 		};
 	}
 }

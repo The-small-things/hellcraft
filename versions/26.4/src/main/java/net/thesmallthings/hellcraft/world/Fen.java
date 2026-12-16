@@ -143,8 +143,21 @@ public final class Fen {
 
 	/** True where a plank road crosses the Fen's water: thin winding lines along a noise's contours. */
 	public static boolean boardwalk(int x, int z) {
-		double n = InfernoGeometry.fbm(x / 46.0, z / 46.0, 5309);
-		double m = InfernoGeometry.fbm(x / 61.0, z / 61.0, 7411);
-		return Math.abs(n) < 0.045 || Math.abs(m - 0.25) < 0.035;
+		return contour(x, z, 46.0, 5309, 0) || contour(x, z, 61.0, 7411, 0.25);
+	}
+
+	/**
+	 * True within about a block and a half of a noise's contour line. Measured in blocks (the value over its slope), so the
+	 * walk stays three planks wide even where the noise is nearly flat (a plain threshold spread it into wide decks there).
+	 */
+	private static boolean contour(int x, int z, double size, int seed, double level) {
+		double n = InfernoGeometry.fbm(x / size, z / size, seed) - level;
+		if (Math.abs(n) > 0.08) {
+			return false;
+		}
+		double gx = (InfernoGeometry.fbm((x + 1) / size, z / size, seed) - InfernoGeometry.fbm((x - 1) / size, z / size, seed)) / 2;
+		double gz = (InfernoGeometry.fbm(x / size, (z + 1) / size, seed) - InfernoGeometry.fbm(x / size, (z - 1) / size, seed)) / 2;
+		double slope = Math.max(1e-4, Math.hypot(gx, gz));
+		return Math.abs(n) / slope < 1.5;
 	}
 }
