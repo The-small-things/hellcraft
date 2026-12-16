@@ -1,5 +1,6 @@
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
+import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
@@ -17,7 +18,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery|lust|gluttony|violence out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -149,6 +150,37 @@ public class RenderTerrain {
 		}
 	};
 
+	static final Recipe<HeresyTerrain.Column> HERESY = new Recipe<>() {
+		public HeresyTerrain.Column column(double x, double z) {
+			return HeresyTerrain.column(x, z);
+		}
+
+		public double height(HeresyTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, HeresyTerrain.Column c) {
+			return HeresyTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, HeresyTerrain.Column c) {
+			if (!HeresyTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (HeresyTerrain.material(x, y, z, depth, slope, c)) {
+				case SOUL_SOIL -> 0x4b3a2e;
+				case SOUL_SAND -> 0x5e4838;
+				case BASALT -> 0x505058;
+				case SMOOTH_BASALT -> 0x48484e;
+				case BLACKSTONE -> 0x2a2428;
+				case BRICKS -> 0x3a3238;
+				case CRACKED_BRICKS -> 0x332c30;
+				case MAGMA -> 0xa04018;
+				case GILDED -> 0x7a5a20;
+			};
+		}
+	};
+
 	static final Recipe<ViolenceTerrain.Column> VIOLENCE = new Recipe<>() {
 		public ViolenceTerrain.Column column(double x, double z) {
 			return ViolenceTerrain.column(x, z);
@@ -250,6 +282,11 @@ public class RenderTerrain {
 				InfernoGeometry.Fluid kind = InfernoGeometry.fluidAt(x, z);
 				int fluid = kind == InfernoGeometry.Fluid.NONE ? Integer.MIN_VALUE : InfernoGeometry.fluidLevel(x, z) - 1;
 				int fluidColour = kind == InfernoGeometry.Fluid.LAVA ? LAVA : WATER;
+				double fissure = HeresyTerrain.fissureFloor(x, z);
+				if (!Double.isNaN(fissure)) {
+					fluid = (int) Math.floor(fissure) + HeresyTerrain.FISSURE_LAVA;
+					fluidColour = LAVA;
+				}
 				for (int y = h - 1; y >= 0; y--) {
 					int wy = y0 + y;
 					boolean solid = r.density(x, wy, z, c) > 0;
@@ -447,6 +484,7 @@ public class RenderTerrain {
 			case "lust" -> build(LUST, n, cx, cz);
 			case "gluttony" -> build(GLUTTONY, n, cx, cz);
 			case "violence" -> build(VIOLENCE, n, cx, cz);
+			case "heresy" -> build(HERESY, n, cx, cz);
 			default -> build(GREED, n, cx, cz);
 		};
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;

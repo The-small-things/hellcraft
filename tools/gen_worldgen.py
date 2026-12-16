@@ -44,7 +44,7 @@ CANON = {
     LOCAL: ["minecraft:amethyst_geode"],
     UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep", "hellcraft:blood_crypt"],
     SURF_STRUCT: ["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:altar_ruin", "hellcraft:feast_table", "hellcraft:vault",
-                  "hellcraft:giant_scales", "hellcraft:greed_mine", "hellcraft:gluttony_sink", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
+                  "hellcraft:giant_scales", "hellcraft:greed_mine", "hellcraft:gluttony_sink", "hellcraft:heresy_fissure", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
                   "hellcraft:crevasse"],
     STRONGHOLDS: [],
     ORES: [
@@ -183,7 +183,8 @@ SURFACE = {
     "walls_of_dis": layered("blackstone", "blackstone", "polished_blackstone"),
     # Violence's three rings follow their own terrain (world/terrain/ViolenceTerrain, which also takes the foot of Heresy's
     # cliff for the gorge's outer wall); the old patches stay under it and at the seams
-    "heresy": seq({"type": "hellcraft:violence"}, layered(
+    # Heresy's own ground (world/terrain/HeresyTerrain: plates, scarps, fissures, barrows) above the gorge's wall
+    "heresy": seq({"type": "hellcraft:violence"}, {"type": "hellcraft:heresy"}, layered(
         patches("soul_soil", (noise("minecraft:soul_sand_layer", 0.0), "soul_sand"), (noise("minecraft:surface", 0.45), "basalt")),
         "soul_soil", "basalt")),
     "phlegethon": seq({"type": "hellcraft:violence"},
@@ -377,7 +378,7 @@ BIOMES = {
         temp=2.0, rain=False, downfall=0.0,
         colors=dict(fog_color=0x1B4845, sky_color=0x0A2020, water_color=0x2A4A4A, water_fog_color=0x051010),
         particle=("minecraft:ash", 0.02), sound=nether_sounds("soul_sand_valley"), music="music.nether.soul_sand_valley",
-        features=["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:surface_basalt_columns", "hellcraft:surface_soul_fire"],
+        features=["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:heresy_fissure", "hellcraft:surface_basalt_columns", "hellcraft:surface_soul_fire"],
         monster=[spawn("blaze", 40, 1, 3), spawn("wither_skeleton", 60, 1, 3), spawn("skeleton", 60), spawn("magma_cube", 40),
                  spawn("zombie", 40), spawn("ghast", 2, 1, 1)],
     ),
@@ -561,6 +562,8 @@ CONFIGURED = {
     "greed_mine": {"type": "hellcraft:greed_mine", "config": {}},
     # water at the bottom of Gluttony's sinkholes, roots under their crust (GluttonySinkFeature)
     "gluttony_sink": {"type": "hellcraft:gluttony_sink", "config": {}},
+    # fire at the bottom of Heresy's fissures (HeresyFissureFeature)
+    "heresy_fissure": {"type": "hellcraft:heresy_fissure", "config": {}},
     # Greed's gold in its own rock (vanilla's gold ore only replaces stone, and Greed is blackstone and basalt)
     "ore_gold_greed": {"type": "minecraft:ore", "config": {"size": 9, "discard_chance_on_air_exposure": 0.0, "targets": [
         {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:deepslate"}, "state": block("deepslate_gold_ore")},
@@ -621,6 +624,7 @@ PLACED = {
     "vault": placed("hellcraft:vault", rarity(14), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "greed_mine": placed("hellcraft:greed_mine"),
     "gluttony_sink": placed("hellcraft:gluttony_sink"),
+    "heresy_fissure": placed("hellcraft:heresy_fissure"),
     "ore_gold_greed": placed("hellcraft:ore_gold_greed", count(16), IN_SQUARE, height_range(-48, 110), BIOME),
     "giant_scales": placed("hellcraft:giant_scales", rarity(24), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "watchtower": placed("hellcraft:watchtower"),

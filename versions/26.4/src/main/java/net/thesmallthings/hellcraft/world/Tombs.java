@@ -1,5 +1,6 @@
 package net.thesmallthings.hellcraft.world;
 
+import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,10 +53,28 @@ public final class Tombs {
 		}
 	}
 
+	/** Cells worked out so far (the server asks for the same cells round each player every tick). */
+	private static final java.util.concurrent.ConcurrentHashMap<Long, Object> CELLS = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final Object EMPTY = new Object();
+
 	/** The tomb in the cell holding (x, z), or null if the cell has none. */
 	public static Tomb inCell(int x, int z) {
 		int cx = Math.floorDiv(x, CELL);
 		int cz = Math.floorDiv(z, CELL);
+		long key = (long) cx << 32 ^ (cz & 0xffffffffL);
+		Object known = CELLS.get(key);
+		if (known == null) {
+			if (CELLS.size() > 50_000) {
+				CELLS.clear();
+			}
+			Tomb t = work(cx, cz);
+			CELLS.put(key, t == null ? EMPTY : t);
+			return t;
+		}
+		return known == EMPTY ? null : (Tomb) known;
+	}
+
+	private static Tomb work(int cx, int cz) {
 		long h = hash(cx, cz);
 		if (Math.floorMod(h, 10) < 3) {
 			return null;
@@ -103,7 +122,11 @@ public final class Tombs {
 			}
 		}
 		// nor at a secret way's tomb, or where one sets you down
-		return !SecretWays.near(mx, mz, 6);
+		if (SecretWays.near(mx, mz, 6)) {
+			return false;
+		}
+		// on one of the city's plates, clear of its scarps, ramps, fissures and barrows
+		return HeresyTerrain.tombGround(x, z, spanX, spanZ);
 	}
 
 	/** Every tomb with a corner in [x0, x1] x [z0, z1]. */

@@ -982,6 +982,9 @@
               "type": "hellcraft:violence"
             },
             {
+              "type": "hellcraft:heresy"
+            },
+            {
               "type": "minecraft:condition",
               "if_true": {
                 "type": "minecraft:above_preliminary_surface"
