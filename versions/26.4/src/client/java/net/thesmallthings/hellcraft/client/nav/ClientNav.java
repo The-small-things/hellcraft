@@ -1,7 +1,12 @@
 package net.thesmallthings.hellcraft.client.nav;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.blood.Guide;
 import net.thesmallthings.hellcraft.codex.Codex;
 import net.thesmallthings.hellcraft.net.JournalPayload;
@@ -121,6 +126,29 @@ public final class ClientNav {
 		pages = List.copyOf(payload.pages());
 	}
 
+	/** The Inferno preset's overworld dimension type (data/hellcraft/dimension_type/inferno.json). */
+	private static final ResourceKey<DimensionType> INFERNO_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, HellcraftMod.id("inferno"));
+
+	/**
+	 * Whether this world is the Inferno. The server says so on join (MapPayload), but a Flashback replay only holds what
+	 * was sent while it recorded, and that was sent before: without this the replay's client thought it was in an
+	 * ordinary world and never drew the sleeping Emperor in the pit (Colossus), Hell's sky or its circles' effects. So in
+	 * a replay the world's own shape answers: the Inferno's overworld has its own dimension type, and Purgatory and
+	 * Paradiso exist only in an Inferno world. Once known it holds until the replay closes (reset), the Nether included.
+	 */
+	private static boolean known(Minecraft mc) {
+		if (inferno || mc.level == null) {
+			return inferno;
+		}
+		var dim = mc.level.dimension();
+		boolean infernoShaped = mc.level.dimensionTypeRegistration().is(INFERNO_TYPE)
+				|| dim == net.thesmallthings.hellcraft.world.Purgatory.LEVEL || dim == net.thesmallthings.hellcraft.world.Paradiso.LEVEL;
+		if (infernoShaped && FlashbackCompat.watching()) {
+			inferno = true;
+		}
+		return inferno;
+	}
+
 	public static void reset() {
 		inferno = false;
 		cards = false;
@@ -152,7 +180,7 @@ public final class ClientNav {
 			return null;
 		}
 		if (dim == Level.NETHER) {
-			return inferno ? new Realm("Nether", "the Nether: the Forge of Dis", true) : new Realm("Nether", "the Nether", true);
+			return known(mc) ? new Realm("Nether", "the Nether: the Forge of Dis", true) : new Realm("Nether", "the Nether", true);
 		}
 		if (dim == Level.END) {
 			return new Realm("The End", "the End", false);
@@ -169,7 +197,7 @@ public final class ClientNav {
 
 	/** True in the overworld of an Inferno world: the compass, cards and map apply. */
 	public static boolean inHell(Minecraft mc) {
-		return inferno && mc.level != null && mc.player != null && mc.level.dimension() == Level.OVERWORLD;
+		return mc.level != null && mc.player != null && known(mc) && mc.level.dimension() == Level.OVERWORLD;
 	}
 
 	/** In the Forge of Dis: the Nether of an Inferno world (Phase 6), where the compass points to the Great Forge. */
@@ -184,11 +212,11 @@ public final class ClientNav {
 	}
 
 	public static boolean inForge(Minecraft mc) {
-		return inferno && mc.level != null && mc.player != null && mc.level.dimension() == Level.NETHER;
+		return mc.level != null && mc.player != null && known(mc) && mc.level.dimension() == Level.NETHER;
 	}
 
 	public static boolean inferno() {
-		return inferno;
+		return known(Minecraft.getInstance());
 	}
 
 	public static boolean cards() {

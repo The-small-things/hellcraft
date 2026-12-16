@@ -490,7 +490,8 @@ public final class MapTiles {
 	private static void tick(Minecraft mc) {
 		arrivals();
 		ClientLevel level = mc.level;
-		if (folder == null || level == null || !ClientNav.inHell(mc)) {
+		// a Flashback replay's ground isn't explored: it would be saved under the replay's name
+		if (folder == null || level == null || !ClientNav.inHell(mc) || net.thesmallthings.hellcraft.client.FlashbackCompat.watching()) {
 			evict();
 			return;
 		}
