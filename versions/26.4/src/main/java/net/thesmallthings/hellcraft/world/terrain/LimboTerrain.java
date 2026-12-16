@@ -501,7 +501,7 @@ public final class LimboTerrain {
 			}
 			return depth == 1 && y >= c.height - 1.5 ? Material.DIRT : strata(x, y, z, g);
 		}
-		boolean bare = c.pavement > 0.55 || slope > 1.4 || c.grike > 0 || y < c.ground - 3.5;
+		boolean bare = c.pavement > 0.55 || slope > 0.95 || c.grike > 0 || y < c.ground - 3.5;
 		if (!bare) {
 			if (depth == 0) {
 				return Material.GRASS;
