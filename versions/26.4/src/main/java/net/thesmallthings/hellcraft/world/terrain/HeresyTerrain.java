@@ -44,6 +44,8 @@ public final class HeresyTerrain {
 	private static final double BARROW_CELL = 120.0;
 	/** Fissures: how deep below the lower plate, and their lava (blocks above the floor). */
 	public static final int FISSURE_LAVA = 2;
+	/** The floor of every fissure: the fire under the whole city (below the lowest, most sunken plate). */
+	private static final int FIRE = 18;
 
 	public enum Material {
 		SOUL_SOIL, SOUL_SAND, BASALT, SMOOTH_BASALT, BLACKSTONE, BRICKS, CRACKED_BRICKS, MAGMA, GILDED
@@ -223,7 +225,8 @@ public final class HeresyTerrain {
 		if (fault < 0.33 && c.w > 0.6) {
 			c.fissure = c.w * (1.0 + 1.6 * (0.5 + 0.5 * perlin(x / 34, z / 34, SEED + 32)));
 			c.top = Math.min(own, c.other);
-			c.floor = c.top - 9 - 7 * cell(lo, hi, SEED + 33);
+			// every fissure goes down to the same fire, so its lava lies level and meets the next fissure's at a junction
+			c.floor = FIRE;
 		} else if (rise > 1.2 && c.edge < rise * 1.2 + 2) {
 			// ash banked against the higher plate's scarp in places (the ways up); elsewhere its edge hangs over
 			double bank = smoothstep(0.0, 0.25, perlin(x / 30, z / 30, SEED + 40) - 0.12);

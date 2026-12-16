@@ -103,6 +103,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("heresy")) {
 				heresy(context, server, connection);
+			} else if (wants("heresy_fissure")) {
+				below(context, server, connection, "heresy_fissure", polar(26.5, 2960), 10, 7, -9);
+				scarp(context, server, connection, "heresy_scarp", polar(21.75, 3026));
+				scarp(context, server, connection, "heresy_scarp_2", polar(18, 3188));
 			}
 			if (wants("violence")) {
 				violence(context, server, connection);
@@ -229,7 +233,8 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	private static void heresy(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
 		// a scarp hanging over the plate below, from the lower plate
-		below(context, server, connection, "heresy_scarp", polar(23.5, 2960), 22, 3, 10);
+		scarp(context, server, connection, "heresy_scarp", polar(21.75, 3026));
+		scarp(context, server, connection, "heresy_scarp_2", polar(18, 3188));
 		// a fissure with fire at the bottom, from its lip
 		below(context, server, connection, "heresy_fissure", polar(26.5, 2960), 10, 7, -9);
 		// a barrow's passage, from in front of it (its +u end)
@@ -238,6 +243,26 @@ public class ShowcaseTest implements FabricClientGameTest {
 		shot(context, server, connection, "minecraft:overworld", "heresy_barrow", bx + cos * 24, gh + 4, bz + sin * 24, bx, gh + 2, bz);
 		city(context, server, connection, "heresy_tombs", polar(20, 3150), 22, polar(21.5, 3040));
 		city(context, server, connection, "heresy_wide", polar(18, 3320), 45, polar(24, 2950));
+	}
+
+	/** A scarp seen from out on the plate below it: the view from whichever side is level with the spot's own ground. */
+	private static void scarp(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							  String name, double[] at) {
+		HeresyTerrain.Column c = HeresyTerrain.column(at[0], at[1]);
+		double best = 1e9, ex = at[0], ez = at[1], eh = c.ground;
+		for (int k = 0; k < 16; k++) {
+			double t = k * Math.PI / 8;
+			double x = at[0] + Math.cos(t) * 30, z = at[1] + Math.sin(t) * 30;
+			double h = HeresyTerrain.column(x, z).height;
+			double off = Math.abs(h - c.ground);
+			if (off < best) {
+				best = off;
+				ex = x;
+				ez = z;
+				eh = h;
+			}
+		}
+		shot(context, server, connection, "minecraft:overworld", name, ex, eh + 3, ez, at[0], c.height - 3, at[1]);
 	}
 
 	/** From whichever side of a spot is lowest, {@code dist} away and {@code up} above it, looking at the spot (+lookUp). */
