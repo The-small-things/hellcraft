@@ -23,6 +23,7 @@ import net.thesmallthings.hellcraft.world.Purgatory;
 import net.thesmallthings.hellcraft.world.Shades;
 import net.thesmallthings.hellcraft.world.feature.WatchtowerFeature;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
+import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
@@ -99,6 +100,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("gluttony")) {
 				gluttony(context, server, connection);
+			}
+			if (wants("heresy")) {
+				heresy(context, server, connection);
 			}
 			if (wants("violence")) {
 				violence(context, server, connection);
@@ -221,6 +225,44 @@ public class ShowcaseTest implements FabricClientGameTest {
 		blood(context, server, connection, "violence_butte", polar(16.7, 2195), 7, polar(16.21, 2245), 6);
 		blood(context, server, connection, "violence_dunes", polar(20, 2165), 12, polar(21.5, 2135), 0);
 		blood(context, server, connection, "violence_wide", polar(14, 2805), 40, polar(19, 2450), 0);
+	}
+
+	private static void heresy(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		// a scarp hanging over the plate below, from the lower plate
+		below(context, server, connection, "heresy_scarp", polar(23.5, 2960), 22, 3, 10);
+		// a fissure with fire at the bottom, from its lip
+		below(context, server, connection, "heresy_fissure", polar(26.5, 2960), 10, 7, -9);
+		// a barrow's passage, from in front of it (its +u end)
+		double bx = 3047, bz = 1353, cos = -0.46, sin = 0.89;
+		double gh = HeresyTerrain.column(bx, bz).ground;
+		shot(context, server, connection, "minecraft:overworld", "heresy_barrow", bx + cos * 24, gh + 4, bz + sin * 24, bx, gh + 2, bz);
+		city(context, server, connection, "heresy_tombs", polar(20, 3150), 22, polar(21.5, 3040));
+		city(context, server, connection, "heresy_wide", polar(18, 3320), 45, polar(24, 2950));
+	}
+
+	/** From whichever side of a spot is lowest, {@code dist} away and {@code up} above it, looking at the spot (+lookUp). */
+	private static void below(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							  String name, double[] at, double dist, double up, double lookUp) {
+		double best = 1e9, ex = at[0], ez = at[1];
+		for (int k = 0; k < 16; k++) {
+			double t = k * Math.PI / 8;
+			double x = at[0] + Math.cos(t) * dist, z = at[1] + Math.sin(t) * dist;
+			double h = HeresyTerrain.column(x, z).height;
+			if (h < best) {
+				best = h;
+				ex = x;
+				ez = z;
+			}
+		}
+		double ground = HeresyTerrain.column(at[0], at[1]).ground;
+		shot(context, server, connection, "minecraft:overworld", name, ex, best + up, ez, at[0], ground + lookUp, at[1]);
+	}
+
+	private static void city(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							 String name, double[] eye, double up, double[] look) {
+		double eh = HeresyTerrain.column(eye[0], eye[1]).height;
+		double lh = HeresyTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh, look[1]);
 	}
 
 	private static void blood(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
