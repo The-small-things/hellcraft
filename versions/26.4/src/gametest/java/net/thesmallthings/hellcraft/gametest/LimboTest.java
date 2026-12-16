@@ -28,8 +28,9 @@ public class LimboTest implements FabricClientGameTest {
 			connection.waitForChunksRender();
 			server.runCommand("gamemode spectator Player0");
 			double mid = (InfernoGeometry.outerRadius(Zone.LIMBO) + InfernoGeometry.outerRadius(Zone.LUST)) / 2;
-			// a quarter of the way round from the castle, out on the meadow
-			server.runCommand(String.format(Locale.ROOT, "tp Player0 0 %d %.1f 180 12", 150, mid));
+			// an eighth of the way round from the castles (one stands on every road), out on the downs
+			double diag = mid / Math.sqrt(2);
+			server.runCommand(String.format(Locale.ROOT, "tp Player0 %.1f %d %.1f 180 12", diag, 150, diag));
 			context.waitTicks(20);
 			connection.waitForChunksRender();
 			context.waitTicks(20);
