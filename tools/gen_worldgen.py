@@ -180,7 +180,7 @@ SURFACE = {
         patches("blackstone", (noise("minecraft:surface", 0.6), "raw_gold_block"), (noise("minecraft:surface", 0.3), "gilded_blackstone"),
                 (noise("minecraft:gravel", 0.3), "basalt")),
         "blackstone", "blackstone")),
-    "styx": layered(patches("mud", (noise("minecraft:surface_swamp", 0.2), "soul_soil")), "mud", "smooth_basalt"),
+    "styx": seq({"type": "hellcraft:styx"}, layered(patches("mud", (noise("minecraft:surface_swamp", 0.2), "soul_soil")), "mud", "smooth_basalt")),
     "walls_of_dis": layered("blackstone", "blackstone", "polished_blackstone"),
     # Violence's three rings follow their own terrain (world/terrain/ViolenceTerrain, which also takes the foot of Heresy's
     # cliff for the gorge's outer wall); the old patches stay under it and at the seams

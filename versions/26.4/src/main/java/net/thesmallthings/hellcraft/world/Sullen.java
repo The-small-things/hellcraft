@@ -1,5 +1,7 @@
 package net.thesmallthings.hellcraft.world;
 
+import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
+
 /**
  * Wrath's rule (L-V): the sullen lurk under the Styx. A spot every few blocks of the marsh's water hides one, the
  * same for server and client (the client shows its bubbles). Swim over one and hands drag you down; plank roads and
@@ -25,7 +27,8 @@ public final class Sullen {
 		}
 		int sx = cx * CELL + (int) Math.floorMod(h >> 8, CELL);
 		int sz = cz * CELL + (int) Math.floorMod(h >> 16, CELL);
-		if (InfernoGeometry.zoneAt(sx + 0.5, sz + 0.5) != Zone.STYX || InfernoGeometry.fluidAt(sx + 0.5, sz + 0.5) != InfernoGeometry.Fluid.WATER) {
+		if (InfernoGeometry.zoneAt(sx + 0.5, sz + 0.5) != Zone.STYX || InfernoGeometry.fluidAt(sx + 0.5, sz + 0.5) != InfernoGeometry.Fluid.WATER
+				|| StyxTerrain.dry(sx, sz)) {
 			return null;
 		}
 		return new int[]{sx, sz};

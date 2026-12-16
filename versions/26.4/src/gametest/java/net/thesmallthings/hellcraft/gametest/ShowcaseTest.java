@@ -23,10 +23,11 @@ import net.thesmallthings.hellcraft.world.Purgatory;
 import net.thesmallthings.hellcraft.world.Shades;
 import net.thesmallthings.hellcraft.world.feature.WatchtowerFeature;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LimboTerrain;
-import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
+import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
@@ -104,6 +105,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("limbo")) {
 				limbo(context, server, connection);
+			}
+			if (wants("styx")) {
+				styx(context, server, connection);
 			}
 			if (wants("castles")) {
 				// a Noble Castle on every road
@@ -258,6 +262,38 @@ public class ShowcaseTest implements FabricClientGameTest {
 		double eh = LimboTerrain.column(eye[0], eye[1]).height;
 		double lh = LimboTerrain.column(look[0], look[1]).ground;
 		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh + lookUp, look[1]);
+	}
+
+	private static void styx(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		double w = StyxTerrain.WATER;
+		// the fen from above: islands, creeks and channels
+		shot(context, server, connection, "minecraft:overworld", "styx_fen", 3660, w + 34, 1420, 3480, w, 1300);
+		// an undercut bank, from the channel beside it
+		shore(context, server, connection, "styx_bank", 3516, 1324);
+		shore(context, server, connection, "styx_bank_2", 3493, 1284);
+		// a quaking mat of roots floating off a shore
+		shot(context, server, connection, "minecraft:overworld", "styx_mat", 3556, w + 7, 1358, 3548, w - 1, 1348);
+		// a sullen's well, from over the water
+		shot(context, server, connection, "minecraft:overworld", "styx_well", 3342, w + 9, 1358, 3330, w - 6, 1358);
+		// the open water before Dis, tussocks and the walls in the fog
+		shot(context, server, connection, "minecraft:overworld", "styx_mere", 3420, w + 10, 1250, 3300, w + 4, 1200);
+	}
+
+	/** A bank seen from the water beside it, low over the surface. */
+	private static void shore(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							  String name, double x, double z) {
+		double best = 1e9, ex = x, ez = z;
+		for (int k = 0; k < 16; k++) {
+			double t = k * Math.PI / 8;
+			double px = x + Math.cos(t) * 8, pz = z + Math.sin(t) * 8;
+			double h = StyxTerrain.column(px, pz).height;
+			if (h < best) {
+				best = h;
+				ex = px;
+				ez = pz;
+			}
+		}
+		shot(context, server, connection, "minecraft:overworld", name, ex, StyxTerrain.WATER + 1.0, ez, x, StyxTerrain.WATER, z);
 	}
 
 	private static void heresy(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {

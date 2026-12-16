@@ -51,6 +51,7 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("lust"), net.thesmallthings.hellcraft.world.terrain.LustMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("gluttony"), net.thesmallthings.hellcraft.world.terrain.GluttonyMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("limbo"), net.thesmallthings.hellcraft.world.terrain.LimboMaterialRule.CODEC);
+		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("styx"), net.thesmallthings.hellcraft.world.terrain.StyxMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("heresy"), net.thesmallthings.hellcraft.world.terrain.HeresyMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("violence"), net.thesmallthings.hellcraft.world.terrain.ViolenceMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("circles"), InfernoBiomeSource.CODEC);

@@ -15,35 +15,13 @@ public final class Fen {
 	private Fen() {
 	}
 
-	/** The watchtowers stand this far inside the Styx's outer edge, to the right of each road (walking in). */
-	private static final double TOWER_INSET = 14;
-	private static final double TOWER_SIDE = 11;
 	/** Half the tower's width (it is 2 * HALF + 1 square) and its height to the platform. */
 	public static final int HALF = 3;
 	public static final int HEIGHT = 20;
 
 	/** Tower k's centre column (x, z), k by road (east, south, west, north). */
 	public static int[] tower(int k) {
-		double a = InfernoGeometry.ROAD_ANGLES[k];
-		double sideX = -Math.sin(a) * TOWER_SIDE;
-		double sideZ = Math.cos(a) * TOWER_SIDE;
-		// the circles' edges wobble: step in until the whole tower stands in the Fen
-		double r = InfernoGeometry.outerRadius(Zone.STYX) - TOWER_INSET;
-		while (r > InfernoGeometry.outerRadius(Zone.STYX) - 120 && !inFen(Math.cos(a) * r + sideX, Math.sin(a) * r + sideZ)) {
-			r -= 2;
-		}
-		return new int[]{(int) Math.floor(Math.cos(a) * r + sideX), (int) Math.floor(Math.sin(a) * r + sideZ)};
-	}
-
-	private static boolean inFen(double x, double z) {
-		for (int dx = -HALF - 2; dx <= HALF + 2; dx += HALF + 2) {
-			for (int dz = -HALF - 2; dz <= HALF + 2; dz += HALF + 2) {
-				if (InfernoGeometry.zoneAt(x + dx, z + dz) != Zone.STYX) {
-					return false;
-				}
-			}
-		}
-		return true;
+		return net.thesmallthings.hellcraft.world.terrain.StyxTerrain.tower(k);
 	}
 
 	public static int towers() {

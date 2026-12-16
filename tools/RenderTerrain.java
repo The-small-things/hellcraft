@@ -2,6 +2,7 @@ import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LimboTerrain;
+import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
@@ -19,7 +20,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery|limbo|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|limbo|styx|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -251,6 +252,40 @@ public class RenderTerrain {
 				case TERRACOTTA -> 0x985e43;
 				case RED_TERRACOTTA -> 0x8f3d2e;
 				case ORANGE_TERRACOTTA -> 0xa15325;
+			};
+		}
+	};
+
+	static final Recipe<StyxTerrain.Column> STYX = new Recipe<>() {
+		public StyxTerrain.Column column(double x, double z) {
+			return StyxTerrain.column(x, z);
+		}
+
+		public double height(StyxTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, StyxTerrain.Column c) {
+			return StyxTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, StyxTerrain.Column c) {
+			if (!StyxTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (StyxTerrain.material(x, y, z, depth, slope, c)) {
+				case MUD -> 0x3c3837;
+				case PACKED_MUD -> 0x8e6b50;
+				case ROOTS -> 0x4a3c2c;
+				case COARSE_DIRT -> 0x77553b;
+				case ROOTED_DIRT -> 0x90684c;
+				case PODZOL -> 0x4a3a1c;
+				case MOSS -> 0x4a5e26;
+				case SOUL_SOIL -> 0x4b3a2e;
+				case SOUL_SAND -> 0x5e4838;
+				case CLAY -> 0xa0a6b2;
+				case BOG_OAK -> 0x3a2a18;
+				case GRAVEL -> 0x837d7a;
 			};
 		}
 	};
@@ -519,6 +554,7 @@ public class RenderTerrain {
 			case "violence" -> build(VIOLENCE, n, cx, cz);
 			case "heresy" -> build(HERESY, n, cx, cz);
 			case "limbo" -> build(LIMBO, n, cx, cz);
+			case "styx" -> build(STYX, n, cx, cz);
 			default -> build(GREED, n, cx, cz);
 		};
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;

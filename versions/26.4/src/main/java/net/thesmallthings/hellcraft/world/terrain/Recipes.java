@@ -11,7 +11,7 @@ public final class Recipes {
 	private Recipes() {
 	}
 
-	private enum Which {NONE, LIMBO, LUST, GLUTTONY, GREED, HERESY, VIOLENCE, TREACHERY}
+	private enum Which {NONE, LIMBO, LUST, GLUTTONY, GREED, STYX, HERESY, VIOLENCE, TREACHERY}
 
 	private static Which which(double x, double z) {
 		Zone zone = InfernoGeometry.zoneAt(x, z);
@@ -20,6 +20,7 @@ public final class Recipes {
 			case LUST -> Which.LUST;
 			case GLUTTONY -> Which.GLUTTONY;
 			case GREED -> Which.GREED;
+			case STYX -> Which.STYX;
 			case PHLEGETHON, WOOD_OF_SUICIDES, BURNING_SANDS -> Which.VIOLENCE;
 			case HERESY -> ViolenceTerrain.inside(x, z) ? Which.VIOLENCE : Which.HERESY;
 			case COCYTUS, JUDECCA -> Which.TREACHERY;
@@ -34,6 +35,7 @@ public final class Recipes {
 			case LUST -> LustTerrain.blend(x, z);
 			case GLUTTONY -> GluttonyTerrain.blend(x, z);
 			case GREED -> GreedTerrain.blend(x, z);
+			case STYX -> StyxTerrain.blend(x, z);
 			case HERESY -> HeresyTerrain.blend(x, z);
 			case VIOLENCE -> ViolenceTerrain.blend(x, z);
 			case TREACHERY -> TreacheryTerrain.blend(x, z);
@@ -48,6 +50,7 @@ public final class Recipes {
 			case LUST -> LustTerrain.cached(x, z).height;
 			case GLUTTONY -> GluttonyTerrain.cached(x, z).height;
 			case GREED -> GreedTerrain.cached(x, z).height;
+			case STYX -> StyxTerrain.cached(x, z).height;
 			case HERESY -> HeresyTerrain.cached(x, z).height;
 			case VIOLENCE -> ViolenceTerrain.cached(x, z).height;
 			case TREACHERY -> TreacheryTerrain.cached(x, z).height;
@@ -71,6 +74,7 @@ public final class Recipes {
 				case LUST -> LustTerrain.blend(x, z);
 				case GLUTTONY -> GluttonyTerrain.blend(x, z);
 				case GREED -> GreedTerrain.blend(x, z);
+				case STYX -> StyxTerrain.blend(x, z);
 				case HERESY -> HeresyTerrain.blend(x, z);
 				case VIOLENCE -> ViolenceTerrain.blend(x, z);
 				case TREACHERY -> TreacheryTerrain.blend(x, z);
@@ -92,6 +96,9 @@ public final class Recipes {
 		}
 		if (last[2] == Which.HERESY.ordinal()) {
 			return b * HeresyTerrain.density(x, y, z, HeresyTerrain.cached(x, z));
+		}
+		if (last[2] == Which.STYX.ordinal()) {
+			return b * StyxTerrain.density(x, y, z, StyxTerrain.cached(x, z));
 		}
 		if (last[2] == Which.LUST.ordinal()) {
 			return b * LustTerrain.density(x, y, z, LustTerrain.cached(x, z));
