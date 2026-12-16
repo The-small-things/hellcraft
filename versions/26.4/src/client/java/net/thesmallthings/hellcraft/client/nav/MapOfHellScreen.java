@@ -671,7 +671,8 @@ public class MapOfHellScreen extends Screen {
 		} else {
 			lines.add(Component.literal(InfernoGeometry.regionName(x, z)));
 			if (NobleCastle.distance(x, z) < NobleCastle.STREAM_OUTER) {
-				lines.add(Component.literal("The Noble Castle: shades who talk, trade and give you Codex pages"));
+				lines.add(Component.literal(NobleCastle.site(x, z) == 0 ? "The Noble Castle: shades who talk, trade and give you Codex pages"
+						: "A Noble Castle: a safe green haven on the road (the shades live in the east road's castle)"));
 			}
 			lines.add(Component.literal(InfernoGeometry.circleAt(x, z).rule()).withColor(DIM));
 			String held = ClientNav.holder(InfernoGeometry.circleAt(x, z).depth());

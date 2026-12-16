@@ -179,7 +179,7 @@ public final class Shades {
 		BlockPos heart = new BlockPos(NobleCastle.X, 0, NobleCastle.Z);
 		boolean near = false;
 		for (ServerPlayer p : level.players()) {
-			double d = NobleCastle.distance(p.getX(), p.getZ());
+			double d = NobleCastle.distanceTo(0, p.getX(), p.getZ());
 			if (d < 128) {
 				near = true;
 			}

@@ -3,9 +3,10 @@ package net.thesmallthings.hellcraft.world;
 
 /**
  * Limbo's Noble Castle (L-I), the hub of Upper Hell: "a noble castle, seven times encircled by high walls, defended
- * round about by a fair rivulet" (Inferno IV). It stands on the east road, which runs through its seven gates; inside
- * is the only green meadow in Hell, and on a luminous mound at its heart the shades of the poets and philosophers
- * (Shades) talk, trade and hand out Codex pages.
+ * round about by a fair rivulet" (Inferno IV). One stands on each of the four roads, which run through its seven gates;
+ * inside is the only green meadow in Hell. On the luminous mound of the east road's castle (site 0) the shades of the
+ * poets and philosophers (Shades) talk, trade and hand out Codex pages; the other three are havens for the pilgrims
+ * on the other roads.
  * <p>
  * The geometry lives here so the worldgen (NobleCastleFeature), the map (MapPainter) and the tests agree.
  */
@@ -13,9 +14,12 @@ public final class NobleCastle {
 	private NobleCastle() {
 	}
 
-	/** The castle's heart, on the east road in the middle of Limbo. */
+	/** The east road's castle's heart (site 0, where the shades live), in the middle of Limbo. */
 	public static final int X = (int) Math.round(InfernoGeometry.scaled(2760));
 	public static final int Z = 0;
+	/** Every castle's heart, one on each road: east, south, west, north (the angles 0, 90, 180, 270 degrees). */
+	private static final int[][] SITES = {{X, 0}, {0, X}, {-X, 0}, {0, -X}};
+	public static final int COUNT = SITES.length;
 	public static final int WALLS = 7;
 	/** Wall k (0 innermost) stands at radius INNER + SPACING * k. */
 	private static final int INNER = 20;
@@ -50,8 +54,35 @@ public final class NobleCastle {
 		MOUND
 	}
 
+	public static int siteX(int k) {
+		return SITES[k][0];
+	}
+
+	public static int siteZ(int k) {
+		return SITES[k][1];
+	}
+
+	/** The castle nearest a column (the castles are thousands of blocks apart, so this is the one it can belong to). */
+	public static int site(double x, double z) {
+		if (Math.abs(x) >= Math.abs(z)) {
+			return x >= 0 ? 0 : 2;
+		}
+		return z >= 0 ? 1 : 3;
+	}
+
+	/** Distance to the nearest castle's heart. */
 	public static double distance(double x, double z) {
-		return Math.hypot(x - X, z - Z);
+		return distanceTo(site(x, z), x, z);
+	}
+
+	public static double distanceTo(int k, double x, double z) {
+		return Math.hypot(x - SITES[k][0], z - SITES[k][1]);
+	}
+
+	/** True along the road through the nearest castle (east and west roads run along z, north and south along x). */
+	public static boolean onRoadAxis(double x, double z) {
+		int k = site(x, z);
+		return k % 2 == 0 ? Math.abs(z - SITES[k][1]) <= GATE_HALF_WIDTH : Math.abs(x - SITES[k][0]) <= GATE_HALF_WIDTH;
 	}
 
 	public static double radius(int wall) {
@@ -76,18 +107,20 @@ public final class NobleCastle {
 
 	/** True on the four axes through the heart, where the gates and paths are. */
 	private static boolean onAxis(double x, double z) {
-		return Math.abs(x - X) <= GATE_HALF_WIDTH || Math.abs(z - Z) <= GATE_HALF_WIDTH;
+		int k = site(x, z);
+		return Math.abs(x - SITES[k][0]) <= GATE_HALF_WIDTH || Math.abs(z - SITES[k][1]) <= GATE_HALF_WIDTH;
 	}
 
 	/** True in a tower: on the innermost and outermost walls, at the four diagonals. */
 	private static boolean tower(double x, double z) {
 		double d = distance(x, z);
+		int site = site(x, z);
 		for (int k : new int[]{0, WALLS - 1}) {
 			double tr = radius(k);
 			for (int q = 0; q < 4; q++) {
 				double a = Math.PI / 4 + q * Math.PI / 2;
-				double tx = X + Math.cos(a) * tr;
-				double tz = Z + Math.sin(a) * tr;
+				double tx = SITES[site][0] + Math.cos(a) * tr;
+				double tz = SITES[site][1] + Math.sin(a) * tr;
 				if (Math.hypot(x - tx, z - tz) < 2.2 && Math.abs(d - tr) < 2.5) {
 					return true;
 				}
@@ -129,8 +162,9 @@ public final class NobleCastle {
 
 	/** 1 on the castle's level ground, fading to 0 around it (InfernoGeometry.roughness). */
 	static double levelling(double x, double z) {
-		double dx = x - X;
-		double dz = z - Z;
+		int k = site(x, z);
+		double dx = x - SITES[k][0];
+		double dz = z - SITES[k][1];
 		if (Math.abs(dx) > LEVEL + LEVEL_FADE || Math.abs(dz) > LEVEL + LEVEL_FADE) {
 			return 0;
 		}

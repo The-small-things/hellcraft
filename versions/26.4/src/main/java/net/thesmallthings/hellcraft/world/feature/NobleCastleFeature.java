@@ -21,7 +21,7 @@ import net.thesmallthings.hellcraft.world.NobleCastle;
 /**
  * Builds Limbo's Noble Castle (NobleCastle), chunk by chunk: seven tiers of pale stone walls with a gate on each
  * axis, round towers on the innermost and outermost walls, the rivulet around it, paths from gate to gate, and at
- * the heart a grassy mound under a quartz pavilion full of light. The east road runs through on its own paving.
+ * the heart a grassy mound under a quartz pavilion full of light. One stands on each road, which runs through on its own paving.
  */
 public record NobleCastleFeature() implements Feature {
 	public static final NobleCastleFeature INSTANCE = new NobleCastleFeature();
@@ -42,12 +42,15 @@ public record NobleCastleFeature() implements Feature {
 		int x0 = origin.getX() & ~15;
 		int z0 = origin.getZ() & ~15;
 		double reach = NobleCastle.STREAM_OUTER + 2;
-		double cx = Math.max(x0, Math.min(x0 + 15, NobleCastle.X));
-		double cz = Math.max(z0, Math.min(z0 + 15, NobleCastle.Z));
-		if (NobleCastle.distance(cx, cz) > reach) {
+		int site = NobleCastle.site(x0 + 8, z0 + 8);
+		int hx = NobleCastle.siteX(site);
+		int hz = NobleCastle.siteZ(site);
+		double cx = Math.max(x0, Math.min(x0 + 15, hx));
+		double cz = Math.max(z0, Math.min(z0 + 15, hz));
+		if (NobleCastle.distanceTo(site, cx, cz) > reach) {
 			return false;
 		}
-		int base = (int) Math.round(InfernoGeometry.baseHeight(NobleCastle.X, NobleCastle.Z));
+		int base = (int) Math.round(InfernoGeometry.baseHeight(hx, hz));
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		boolean placed = false;
 		for (int dx = 0; dx < 16; dx++) {
@@ -87,7 +90,7 @@ public record NobleCastleFeature() implements Feature {
 
 	/** Gravel paths from gate to gate along the axes; the east road (along z = 0) is paved by the road itself. */
 	private static void path(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int ground, int z) {
-		if (Math.abs(z + 0.5 - NobleCastle.Z) <= NobleCastle.GATE_HALF_WIDTH) {
+		if (NobleCastle.onRoadAxis(x + 0.5, z + 0.5)) {
 			return;
 		}
 		pos.set(x, ground - 1, z);
@@ -118,7 +121,7 @@ public record NobleCastleFeature() implements Feature {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
 			} else if (gate && y == ground + NobleCastle.GATE_HEIGHT) {
 				level.setBlock(pos, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 2);
-			} else if (gate && y == ground - 1 && Math.abs(z + 0.5 - NobleCastle.Z) > NobleCastle.GATE_HALF_WIDTH) {
+			} else if (gate && y == ground - 1 && !NobleCastle.onRoadAxis(x + 0.5, z + 0.5)) {
 				level.setBlock(pos, Blocks.DIRT_PATH.defaultBlockState(), 2);
 			} else if (!(gate && y == ground - 1)) {
 				level.setBlock(pos, brick(random), 2);
@@ -151,8 +154,9 @@ public record NobleCastleFeature() implements Feature {
 		double r = NobleCastle.radius(wall);
 		for (int q = 0; q < 4; q++) {
 			double a = Math.PI / 4 + q * Math.PI / 2;
-			int tx = (int) Math.floor(NobleCastle.X + Math.cos(a) * r);
-			int tz = (int) Math.floor(NobleCastle.Z + Math.sin(a) * r);
+			int site = NobleCastle.site(x, z);
+			int tx = (int) Math.floor(NobleCastle.siteX(site) + Math.cos(a) * r);
+			int tz = (int) Math.floor(NobleCastle.siteZ(site) + Math.sin(a) * r);
 			if (x == tx && z == tz) {
 				return true;
 			}
@@ -179,8 +183,9 @@ public record NobleCastleFeature() implements Feature {
 	 * pavilion of quartz pillars under a roof hung with froglights.
 	 */
 	private static void mound(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int ground, int z, int base) {
-		double ox = x + 0.5 - NobleCastle.X;
-		double oz = z + 0.5 - NobleCastle.Z;
+		int site = NobleCastle.site(x, z);
+		double ox = x + 0.5 - NobleCastle.siteX(site);
+		double oz = z + 0.5 - NobleCastle.siteZ(site);
 		double d = Math.hypot(ox, oz);
 		int rise = (int) Math.round(2.0 * Math.sqrt(Math.max(0, 1 - (d / NobleCastle.MOUND) * (d / NobleCastle.MOUND))));
 		for (int up = 0; up < rise; up++) {

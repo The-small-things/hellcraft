@@ -84,7 +84,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				int gate = InfernoGeometry.gateX();
 				shot(context, server, connection, o, "gate", gate + 70, 215, 30, gate - 20, 175, 0);
 				shot(context, server, connection, o, "road_lust", s(2520), 140, 10, s(2300), 110, 0);
-				castle(context, server, connection, true);
+				castle(context, server, connection, true, 0);
 				fen(context, server, connection);
 				shot(context, server, connection, o, "walls_of_dis", s(1500), 100, 40, s(1380), 85, 0);
 				damned(context, server, connection, Punishment.HERESY, 1240, 24, 9, 3.5);
@@ -105,6 +105,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wants("limbo")) {
 				limbo(context, server, connection);
 			}
+			if (wants("castles")) {
+				// a Noble Castle on every road
+				for (int k = 0; k < NobleCastle.COUNT; k++) {
+					castle(context, server, connection, true, k);
+				}
+			}
 			if (wants("heresy")) {
 				heresy(context, server, connection);
 			} else if (wants("heresy_fissure")) {
@@ -119,7 +125,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 				treachery(context, server, connection);
 			}
 			if (wants("court")) {
-				castle(context, server, connection, false);
+				castle(context, server, connection, false, 0);
 			}
 			if (wants("bosses")) {
 				// the guardians, each fighting a dummy in its own lair
@@ -390,13 +396,13 @@ public class ShowcaseTest implements FabricClientGameTest {
 
 	/** The Noble Castle from the air, or its court with the shades. */
 	private static void castle(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
-							   boolean aerial) {
-		int cx = NobleCastle.X;
-		int cz = NobleCastle.Z;
+							   boolean aerial, int site) {
+		int cx = NobleCastle.siteX(site);
+		int cz = NobleCastle.siteZ(site);
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", cx - 56, cz - 56, cx + 56, cz + 56));
 		int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx + 3, cz - 12));
 		if (aerial) {
-			shot(context, server, connection, "minecraft:overworld", "castle", cx + 70, ground + 30, cz + 58, cx, ground + 4, cz);
+			shot(context, server, connection, "minecraft:overworld", site == 0 ? "castle" : "castle_" + site, cx + 70, ground + 30, cz + 58, cx, ground + 4, cz);
 		} else {
 			server.computeOnServer(s -> Shades.ensure(s.overworld(), false));
 			shot(context, server, connection, "minecraft:overworld", "castle_court", cx + 4.5, ground + 3, cz - 17.5, cx, ground + 2, cz);
