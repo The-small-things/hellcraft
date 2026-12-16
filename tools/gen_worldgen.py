@@ -162,9 +162,10 @@ SURFACE = {
         patches("coarse_dirt", (noise("minecraft:gravel", 0.1), "gravel"), (noise("minecraft:surface", 0.4), "tuff")),
         "gravel", "tuff"),
     "acheron": layered(patches("gravel", (noise("minecraft:surface", 0.3), "clay"), (noise("minecraft:gravel", 0.15), "sand")), "gravel", "tuff"),
-    "limbo": layered(
+    # Limbo's own ground (world/terrain/LimboTerrain: downs, karst towers, pavements, dolines, tors); the old patches at the seams
+    "limbo": seq({"type": "hellcraft:limbo"}, layered(
         patches("grass_block", (noise("minecraft:calcite", 0.05), "calcite"), (noise("minecraft:surface", 0.5), "tuff")),
-        "dirt", "calcite", steep="calcite"),
+        "dirt", "calcite", steep="calcite")),
     "noble_castle": layered("grass_block", "dirt", "stone"),
     # Lust's rock follows its own terrain (world/terrain/LustTerrain); the old patches stay under it and at the seam
     "lust": seq({"type": "hellcraft:lust"}, layered(

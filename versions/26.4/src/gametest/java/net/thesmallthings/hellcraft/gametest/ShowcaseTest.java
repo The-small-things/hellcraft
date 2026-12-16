@@ -24,6 +24,7 @@ import net.thesmallthings.hellcraft.world.Shades;
 import net.thesmallthings.hellcraft.world.feature.WatchtowerFeature;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
+import net.thesmallthings.hellcraft.world.terrain.LimboTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
@@ -100,6 +101,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("gluttony")) {
 				gluttony(context, server, connection);
+			}
+			if (wants("limbo")) {
+				limbo(context, server, connection);
 			}
 			if (wants("heresy")) {
 				heresy(context, server, connection);
@@ -229,6 +233,25 @@ public class ShowcaseTest implements FabricClientGameTest {
 		blood(context, server, connection, "violence_butte", polar(16.7, 2195), 7, polar(16.21, 2245), 6);
 		blood(context, server, connection, "violence_dunes", polar(20, 2165), 12, polar(21.5, 2135), 0);
 		blood(context, server, connection, "violence_wide", polar(14, 2805), 40, polar(19, 2450), 0);
+	}
+
+	private static void limbo(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		downs(context, server, connection, "limbo_towers", polar(19.3, 6880), 6, polar(20, 6955), 18);
+		// a doline's throat, from its rim
+		double tx = 3925, tz = 5565;
+		double rim = LimboTerrain.column(tx + 14, tz).height;
+		shot(context, server, connection, "minecraft:overworld", "limbo_throat", tx + 14, rim + 3, tz, tx, rim - 14, tz);
+		downs(context, server, connection, "limbo_pavement", polar(20.6, 6990), 3, polar(20.8, 6975), -2);
+		downs(context, server, connection, "limbo_tor", polar(17.05, 6585), 3, polar(17.2, 6600), 3);
+		downs(context, server, connection, "limbo_valley", polar(10, 6930), 10, polar(10.4, 6900), 0);
+		downs(context, server, connection, "limbo_wide", polar(18, 7150), 50, polar(23, 6800), 0);
+	}
+
+	private static void downs(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							  String name, double[] eye, double up, double[] look, double lookUp) {
+		double eh = LimboTerrain.column(eye[0], eye[1]).height;
+		double lh = LimboTerrain.column(look[0], look[1]).ground;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh + lookUp, look[1]);
 	}
 
 	private static void heresy(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
