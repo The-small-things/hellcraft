@@ -113,6 +113,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 				shore(context, server, connection, "styx_bank_2", 3493, 1284);
 				shot(context, server, connection, "minecraft:overworld", "styx_mere", 3420, StyxTerrain.WATER + 10, 1250, 3300, StyxTerrain.WATER + 4, 1200);
 			}
+			if (wants("castle_court")) {
+				// the shades keep court in every castle: the south road's
+				castle(context, server, connection, false, 1);
+			}
 			if (wants("castles")) {
 				// a Noble Castle on every road
 				for (int k = 0; k < NobleCastle.COUNT; k++) {
@@ -445,8 +449,8 @@ public class ShowcaseTest implements FabricClientGameTest {
 		if (aerial) {
 			shot(context, server, connection, "minecraft:overworld", site == 0 ? "castle" : "castle_" + site, cx + 70, ground + 30, cz + 58, cx, ground + 4, cz);
 		} else {
-			server.computeOnServer(s -> Shades.ensure(s.overworld(), false));
-			shot(context, server, connection, "minecraft:overworld", "castle_court", cx + 4.5, ground + 3, cz - 17.5, cx, ground + 2, cz);
+			server.computeOnServer(s -> Shades.ensure(s.overworld(), site, false));
+			shot(context, server, connection, "minecraft:overworld", site == 0 ? "castle_court" : "castle_court_" + site, cx + 4.5, ground + 3, cz - 17.5, cx, ground + 2, cz);
 		}
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", cx - 56, cz - 56, cx + 56, cz + 56));
 	}

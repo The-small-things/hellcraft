@@ -4,9 +4,8 @@ package net.thesmallthings.hellcraft.world;
 /**
  * Limbo's Noble Castle (L-I), the hub of Upper Hell: "a noble castle, seven times encircled by high walls, defended
  * round about by a fair rivulet" (Inferno IV). One stands on each of the four roads, which run through its seven gates;
- * inside is the only green meadow in Hell. On the luminous mound of the east road's castle (site 0) the shades of the
- * poets and philosophers (Shades) talk, trade and hand out Codex pages; the other three are havens for the pilgrims
- * on the other roads.
+ * inside is the only green meadow in Hell. On the luminous mound of each the shades of the poets and philosophers
+ * (Shades) talk, trade and hand out Codex pages.
  * <p>
  * The geometry lives here so the worldgen (NobleCastleFeature), the map (MapPainter) and the tests agree.
  */
@@ -14,7 +13,7 @@ public final class NobleCastle {
 	private NobleCastle() {
 	}
 
-	/** The east road's castle's heart (site 0, where the shades live), in the middle of Limbo. */
+	/** The east road's castle's heart (site 0), in the middle of Limbo. */
 	public static final int X = (int) Math.round(InfernoGeometry.scaled(2760));
 	public static final int Z = 0;
 	/** Every castle's heart, one on each road: east, south, west, north (the angles 0, 90, 180, 270 degrees). */

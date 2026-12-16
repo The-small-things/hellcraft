@@ -43,8 +43,9 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * The shades of Limbo's Noble Castle (Inferno IV): the poets, the thinkers, the healers and the heroes who were born
- * before Christ, and live on in the only green place in Hell. Each lingers at its spot round the castle's mound
+ * The shades of Limbo's Noble Castles (Inferno IV): the poets, the thinkers, the healers and the heroes who were born
+ * before Christ, and live on in the only green places in Hell. All nine keep court in every castle (one on each road),
+ * so whichever road a pilgrim takes, they're there. Each lingers at its spot round the castle's mound
  * (Saladin alone, apart, by the outer wall). Right-click one: it says something worth knowing, gives you a Codex
  * page the first time if it has one, and trades for emeralds. They are kept in place by {@link #tick}.
  */
@@ -138,11 +139,11 @@ public final class Shades {
 		return EnchantmentHelper.createBook(new EnchantmentInstance(enchantment, lvl));
 	}
 
-	/** The block a shade stands at. */
-	public static BlockPos spot(ServerLevel level, Who who) {
+	/** The block a shade stands at in castle {@code site}. */
+	public static BlockPos spot(ServerLevel level, int site, Who who) {
 		double a = Math.toRadians(who.angle());
-		int x = (int) Math.floor(NobleCastle.X + Math.cos(a) * who.distance());
-		int z = (int) Math.floor(NobleCastle.Z + Math.sin(a) * who.distance());
+		int x = (int) Math.floor(NobleCastle.siteX(site) + Math.cos(a) * who.distance());
+		int z = (int) Math.floor(NobleCastle.siteZ(site) + Math.sin(a) * who.distance());
 		return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 	}
 
@@ -176,32 +177,47 @@ public final class Shades {
 		if (!HellWorldgen.isInferno(level)) {
 			return;
 		}
-		BlockPos heart = new BlockPos(NobleCastle.X, 0, NobleCastle.Z);
-		boolean near = false;
-		for (ServerPlayer p : level.players()) {
-			double d = NobleCastle.distanceTo(0, p.getX(), p.getZ());
-			if (d < 128) {
-				near = true;
+		boolean restock = server.getTickCount() % 12000 == 0;
+		for (int site = 0; site < NobleCastle.COUNT; site++) {
+			BlockPos heart = new BlockPos(NobleCastle.siteX(site), 0, NobleCastle.siteZ(site));
+			boolean near = false;
+			for (ServerPlayer p : level.players()) {
+				double d = NobleCastle.distanceTo(site, p.getX(), p.getZ());
+				if (d < 128) {
+					near = true;
+				}
+				if (d < NobleCastle.radius(NobleCastle.WALLS - 1) && !p.isSpectator()) {
+					CircleHazards.hintOnce(p, HINT, "Right-click a shade to talk: they give tips, Codex pages and trades for emeralds.");
+				}
 			}
-			if (d < NobleCastle.radius(NobleCastle.WALLS - 1) && !p.isSpectator()) {
-				CircleHazards.hintOnce(p, HINT, "Right-click a shade to talk: they give tips, Codex pages and trades for emeralds.");
+			if (near && level.isLoaded(heart)) {
+				ensure(level, site, restock);
 			}
-		}
-		if (near && level.isLoaded(heart)) {
-			ensure(level, server.getTickCount() % 12000 == 0);
 		}
 	}
 
-	/** Calls back any shade that is missing (where its spot is loaded), and restocks their wares if asked. Returns how many there are. */
+	/** Every castle's shades called back where their castle is loaded; returns how many are in the east road's castle (site 0). */
 	public static int ensure(ServerLevel level, boolean restock) {
-		BlockPos heart = new BlockPos(NobleCastle.X, 0, NobleCastle.Z);
+		int first = 0;
+		for (int site = 0; site < NobleCastle.COUNT; site++) {
+			int n = ensure(level, site, restock);
+			if (site == 0) {
+				first = n;
+			}
+		}
+		return first;
+	}
+
+	/** Calls back any shade of castle {@code site} that is missing (where its spot is loaded), and restocks their wares if asked. Returns how many there are. */
+	public static int ensure(ServerLevel level, int site, boolean restock) {
+		BlockPos heart = new BlockPos(NobleCastle.siteX(site), 0, NobleCastle.siteZ(site));
 		List<Shade> here = level.getEntitiesOfClass(Shade.class, new AABB(heart).inflate(64, 400, 64), Shade::isAlive);
 		int count = 0;
 		for (int i = 0; i < ALL.size(); i++) {
 			final int who = i;
 			Shade shade = here.stream().filter(s -> s.who() == who).findFirst().orElse(null);
 			if (shade == null) {
-				BlockPos spot = spot(level, ALL.get(i));
+				BlockPos spot = spot(level, site, ALL.get(i));
 				if (!level.isLoaded(spot)) {
 					continue;
 				}
@@ -238,7 +254,7 @@ public final class Shades {
 		return shade;
 	}
 
-	/** For the smoke test: the castle stands (stone bricks up its outermost wall), and its shades are there. */
+	/** For the smoke test: the east road's castle stands (stone bricks up its outermost wall), and its shades are there. */
 	public static String castleTest(ServerLevel level) {
 		double a = Math.toRadians(30);
 		int x = (int) Math.floor(NobleCastle.X + Math.cos(a) * NobleCastle.radius(NobleCastle.WALLS - 1));
@@ -252,7 +268,7 @@ public final class Shades {
 			}
 		}
 		level.getChunk(NobleCastle.X >> 4, NobleCastle.Z >> 4);
-		int shades = ensure(level, false);
+		int shades = ensure(level, 0, false);
 		return "Castle test: wall at " + x + " " + z + " has " + bricks + " stone bricks, standing=" + (bricks >= 6) + "; shades=" + shades + "/" + ALL.size()
 				+ "; " + selfTest();
 	}
