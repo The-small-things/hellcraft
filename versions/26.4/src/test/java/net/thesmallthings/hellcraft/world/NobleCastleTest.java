@@ -20,7 +20,7 @@ class NobleCastleTest {
 				assertEquals(InfernoGeometry.Fluid.NONE, InfernoGeometry.fluidAt(x, z), "a river runs into castle " + s + " at " + (int) x + ", " + (int) z);
 				assertEquals(s, NobleCastle.site(x, z));
 			}
-			assertTrue(InfernoGeometry.onRoad(hx + 0.5, hz + 0.5), "no road runs through castle " + s);
+			assertTrue(InfernoGeometry.onRoadLine(hx + 0.5, hz + 0.5), "no road runs through castle " + s);
 			assertTrue(NobleCastle.onRoadAxis(hx + 0.5, hz + 0.5));
 			// the road passes through a gate in every wall
 			int ux = s % 2 == 0 ? 1 : 0;
@@ -30,7 +30,7 @@ class NobleCastleTest {
 				assertEquals(NobleCastle.Part.GATE, NobleCastle.partAt(hx + 0.5 + ux * (r - 0.5), hz + 0.5 + uz * (r - 0.5)), "castle " + s + " wall " + wall);
 				assertEquals(NobleCastle.Part.GATE, NobleCastle.partAt(hx + 0.5 - ux * (r + 0.5), hz + 0.5 - uz * (r + 0.5)), "castle " + s + " wall " + wall);
 				double side = hx + 0.5 + ux * (r - 0.5);
-				assertTrue(InfernoGeometry.onRoad(side, hz + 0.5 + uz * (r - 0.5)), "castle " + s + "'s gate is off the road");
+				assertTrue(InfernoGeometry.onRoadLine(side, hz + 0.5 + uz * (r - 0.5)), "castle " + s + "'s gate is off the road");
 			}
 		}
 	}

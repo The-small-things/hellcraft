@@ -15,7 +15,7 @@ package net.thesmallthings.hellcraft.world;
  * of the twelve; the Walls of Dis are the exception, crossed only at their four gates. The four
  * Pilgrim Roads ({@link #ROAD_ANGLES}: east, south, west, north) follow four of those lines from the
  * Gate of Hell to the Well of Giants, on level ground (no detail noise) and over the rivers on
- * causeways.
+ * causeways. The roads are switched off for now ({@link #ROADS}): the lines and causeways remain.
  */
 public final class InfernoGeometry {
 	private InfernoGeometry() {
@@ -50,6 +50,16 @@ public final class InfernoGeometry {
 
 	/** The ways down every cliff are this far apart (radians): twelve, like the hours on a clock. */
 	public static final double WAY_DOWN_STEP = Math.PI / 6;
+	/**
+	 * Whether the four Pilgrim Roads are built (2026-12-17: off, at the owner's wish; the code stays for a change of mind).
+	 * Off, nothing paves them ({@code feature/PilgrimRoadFeature}) or clears over them ({@code RoadClearance}), the ground
+	 * along them is the circles' own (no levelling), set pieces, tombs and the damned no longer keep off them and the Map
+	 * of Hell draws none: {@link #roadFactor}, {@link #onRoad}, {@link #nearRoad} and {@link #roadLevel} all answer "no
+	 * road". The rivers keep their causeways on the four lines (the only crossings there), and the places laid out along
+	 * them (the gates of Dis, the Noble Castles, the Rests "by the road", Malacoda's ridge) stay where they are: ask
+	 * {@link #onRoadLine} for those.
+	 */
+	public static final boolean ROADS = false;
 	/** The four Pilgrim Roads: east (the spawn's gate), south, west and north. */
 	public static final double[] ROAD_ANGLES = {0, Math.PI / 2, Math.PI, -Math.PI / 2};
 	/**
@@ -338,7 +348,7 @@ public final class InfernoGeometry {
 		double r = Math.sqrt(x * x + z * z);
 		double theta = Math.atan2(z, x);
 		double ford = riverAt(re) != null && riverAt(re).zone == Zone.PHLEGETHON ? fordFactor(theta, r) : 0.0;
-		double flat = (1.0 - roadLevelling(theta, r)) * (1.0 - arenaLevelling(x, z)) * (1.0 - WindStreams.padLevelling(x, z))
+		double flat = (1.0 - roadLevelling(theta, r)) * (1.0 - crossingLevelling(theta, r, re)) * (1.0 - arenaLevelling(x, z)) * (1.0 - WindStreams.padLevelling(x, z))
 				* (1.0 - NobleCastle.levelling(x, z)) * (1.0 - ford) * (1.0 - SecretWays.levelling(x, z));
 		return 1.0 - flat;
 	}
@@ -426,9 +436,14 @@ public final class InfernoGeometry {
 		return roadShape(Math.atan2(z, x), r, ROAD_HALF_WIDTH, 0.5);
 	}
 
-	/** True on a road's paving. */
+	/** True on a road's paving (never while {@link #ROADS} is off). */
 	public static boolean onRoad(double x, double z) {
 		return roadFactor(x, z) >= 0.5;
+	}
+
+	/** True where a road's paving runs, or would run with {@link #ROADS} off: the line the gates and castles sit on. */
+	public static boolean onRoadLine(double x, double z) {
+		return roadLine(Math.atan2(z, x), Math.sqrt(x * x + z * z), ROAD_HALF_WIDTH, 0.5) >= 0.5;
 	}
 
 	/**
@@ -455,16 +470,43 @@ public final class InfernoGeometry {
 		return roadShape(theta, r, ROAD_LEVEL_HALF_WIDTH, ROAD_LEVEL_FADE);
 	}
 
+	/** How far either side of a river's own band its causeway keeps the ground level while the roads are off. */
+	private static final double CROSSING_REACH = 24.0;
+
+	/**
+	 * With the roads off, the causeways still need level ground where they cross a river, or a circle's own terrain would
+	 * cut them: the road's levelled strip, kept only across each river's band and {@link #CROSSING_REACH} either side.
+	 */
+	private static double crossingLevelling(double theta, double r, double re) {
+		if (ROADS) {
+			return 0.0;
+		}
+		double near = 0.0;
+		for (River river : RIVERS) {
+			Band b = bandFor(river.zone());
+			double out = Math.max(b.inner - re, re - b.outer);
+			near = Math.max(near, smoothstep(clamp(1.0 - out / CROSSING_REACH, 0.0, 1.0)));
+		}
+		return near > 0 ? near * roadLine(theta, r, ROAD_LEVEL_HALF_WIDTH, ROAD_LEVEL_FADE) : 0.0;
+	}
+
 	/** How level a road keeps the ground at a column (0 off the roads): Lust's wind pads keep off them. */
 	static double roadLevel(double x, double z) {
 		return roadLevelling(Math.atan2(z, x), Math.sqrt(x * x + z * z));
 	}
 
+	/** The rivers' causeways on the four road lines: kept with the roads off, as the only crossings there. */
 	private static double causeway(double theta, double r) {
-		return roadShape(theta, r, ROAD_HALF_WIDTH + 1.5, 2.0);
+		return roadLine(theta, r, ROAD_HALF_WIDTH + 1.5, 2.0);
 	}
 
+	/** A road's shape, or 0 everywhere while {@link #ROADS} is off. */
 	private static double roadShape(double theta, double r, double halfWidth, double fade) {
+		return ROADS ? roadLine(theta, r, halfWidth, fade) : 0.0;
+	}
+
+	/** 1 along a road's line (built or not), fading to 0 over {@code fade} beyond {@code halfWidth}. */
+	private static double roadLine(double theta, double r, double halfWidth, double fade) {
 		if (r > roadOuterRadius() + fade || r < roadInnerRadius() - fade) {
 			return 0.0;
 		}

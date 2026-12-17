@@ -105,9 +105,9 @@ public final class Guide {
 				"",
 				"Soul Anchor (from bosses and loot): keep it in your inventory. Next time you die, you come back where you died."));
 		pages.add(page("FINDING THE WAY",
-				"Four roads (east, south, west and north) run from the Gate of Hell down to the Well of Giants. Follow one and you can't get lost.",
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Four roads (east, south, west and north) run from the Gate of Hell down to the Well of Giants. Follow one and you can't get lost." : "Every cliff has a way down every 30 degrees, like the hours on a clock: a ramp to the circle below."),
 				"",
-				"Off the road, every cliff has a way down every 30 degrees, like the hours on a clock.",
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Off the road, every cliff has a way down every 30 degrees, like the hours on a clock." : "The rivers are crossed on causeways due east, south, west and north of the pit, and the Walls of Dis only at their four gates."),
 				"",
 				"The compass at the top of the screen points to the next way down (red arrow) and the nearest Rest (gold diamond).",
 				"",
@@ -117,19 +117,19 @@ public final class Guide {
 				"Lust: the white wind streams carry you down the circle (step in; sneak to let go)",
 				"Gluttony: the mud sinks you if you stand still (keep moving, or stand on roots, stone, planks)",
 				"Greed: gold draws hoarders that steal it (stash it, or kill them to get it back)",
-				"Wrath: hands drag you under where the Styx bubbles (keep to the roads, or take a boat)",
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Wrath: hands drag you under where the Styx bubbles (keep to the roads, or take a boat)" : "Wrath: hands drag you under where the Styx bubbles (keep to the causeways, or take a boat)"),
 				"Heresy: darkness (a roof)",
 				"Sands: falling fire (roof, water)",
 				"Fraud: invisible foes (watch for swirls)",
 				"Treachery: cold (leather, campfire); grey, cracked ice gives way into crevasses (go round it); Frostbites throw ice that freezes you"));
 		pages.add(page("THE NOBLE CASTLE",
-				"Halfway across Limbo, the east road runs through a castle of seven walls. Inside is the only green meadow in Hell.",
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Halfway across Limbo, the east road runs through a castle of seven walls. Inside is the only green meadow in Hell." : "Halfway across Limbo, due east, south, west and north of the pit, stand castles of seven walls. Inside is the only green meadow in Hell."),
 				"",
 				"The shades of the great poets and thinkers live there. Right-click one to talk: a tip, a page for your Codex, and trades for emeralds.",
 				"",
 				"Ovid sells potions for Lust's wind and the Styx; Aristotle an ender chest to keep gold from the hoarders."));
 		pages.add(page("THE FERRY",
-				"A watchtower stands on the Fen's shore beside each road, with two beacons on top.",
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "A watchtower stands on the Fen's shore beside each road, with two beacons on top." : "A watchtower stands on the Fen's shore due east, south, west and north of the pit, with two beacons on top."),
 				"",
 				"Light both (flint and steel) and a ferry comes out of the fog. Right-click it to board: it carries you across the Styx to the gate of Dis.",
 				"",
@@ -213,13 +213,13 @@ public final class Guide {
 				"",
 				"Don't sneak while riding: you'd let go."));
 		pages.add(page("SECRET WAYS",
-				"Off the roads, " + net.thesmallthings.hellcraft.world.SecretWays.PER_CIRCLE + " secret ways down hide in each circle from Limbo to "
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Off the roads, " : "Away from the ramps, ") + net.thesmallthings.hellcraft.world.SecretWays.PER_CIRCLE + " secret ways down hide in each circle from Limbo to "
 						+ "Malebolge (" + net.thesmallthings.hellcraft.world.SecretWays.count() + " in all). Each looks like part of its circle: a ruined well, a ring of "
 						+ "standing stones, a sinkhole, a vault's trapdoor, a whirlpool, an open tomb, a hollow tree, a sand funnel, a giant golden head.",
 				"",
 				"Watch for souls rising from a hole. Drop into it (or right-click it) and you float down to the next circle, unhurt.",
 				"",
-				"Found ones are marked on the Map of Hell (M). They're shortcuts only: the roads and ramps always go down too."));
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Found ones are marked on the Map of Hell (M). They're shortcuts only: the roads and ramps always go down too." : "Found ones are marked on the Map of Hell (M). They're shortcuts only: the ramps always go down too.")));
 		pages.add(page("STYLE",
 				"Bosses rank your STYLE: D C B A S SS SSS and HELLISH, shown on the right of the screen during the fight.",
 				"Hits fill the bar. Swap weapons: one used again and again goes stale. Crits, smashes, parries score extra.",

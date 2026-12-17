@@ -84,7 +84,7 @@ public final class Lessons {
 		lesson("compass", (p, s) -> s.playSeconds >= 120,
 				"The compass up top: the red arrow points to the nearest way down, the gold diamond to the nearest Virgil's Rest.");
 		lesson("map", (p, s) -> s.playSeconds >= 300,
-				"Press ", map, " for the Map of Hell. Follow one of the four Pilgrim Roads and you can't get lost.");
+				"Press ", map, (net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? " for the Map of Hell. Follow one of the four Pilgrim Roads and you can't get lost." : " for the Map of Hell. The red arrow on your compass always points to the nearest way down."));
 		lesson("vigil", (p, s) -> s.playSeconds >= 540 && p.getInventory().contains(BloodItems::isVigil),
 				"Right-click a Vigil Candle to light it: when you next die, you come back there instead of at the rim.");
 		lesson("beds", (p, s) -> p.getInventory().contains(ItemTags.BEDS),
