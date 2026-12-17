@@ -22,6 +22,7 @@ import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 import net.thesmallthings.hellcraft.world.Purgatory;
 import net.thesmallthings.hellcraft.world.Shades;
 import net.thesmallthings.hellcraft.world.feature.WatchtowerFeature;
+import net.thesmallthings.hellcraft.world.terrain.DarkWoodTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
@@ -30,6 +31,7 @@ import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.MalebolgeTerrain;
 import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
+import net.thesmallthings.hellcraft.world.terrain.VestibuleTerrain;
 import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
 import java.util.List;
@@ -103,6 +105,12 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("gluttony")) {
 				gluttony(context, server, connection);
+			}
+			if (wants("darkwood")) {
+				darkWood(context, server, connection);
+			}
+			if (wants("vestibule")) {
+				vestibule(context, server, connection);
 			}
 			if (wants("limbo")) {
 				limbo(context, server, connection);
@@ -264,6 +272,43 @@ public class ShowcaseTest implements FabricClientGameTest {
 		blood(context, server, connection, "violence_butte", polar(16.7, 2195), 7, polar(16.21, 2245), 6);
 		blood(context, server, connection, "violence_dunes", polar(20, 2165), 12, polar(21.5, 2135), 0);
 		blood(context, server, connection, "violence_wide", polar(14, 2805), 40, polar(19, 2450), 0);
+	}
+
+	private static void darkWood(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		// down a ravine from inside it: ledges overhanging the walls, boulders on the floor
+		wood(context, server, connection, "darkwood_ravine", new double[]{5878.7, 5263.9}, 8, new double[]{5890, 5285}, 4);
+		// a fin of rock leaning out of the hillside
+		wood(context, server, connection, "darkwood_fin", new double[]{7669, 3620}, 4, new double[]{7684.5, 3607.5}, 4);
+		// the crags at the rim, from the wood below
+		wood(context, server, connection, "darkwood_crags", polar(30, 8560), 6, polar(30.6, 8700), 20);
+		// over the trees from the Gate's side
+		wood(context, server, connection, "darkwood_wide", polar(35, 8300), 45, polar(38.5, 8020), 0);
+	}
+
+	private static void wood(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							 String name, double[] eye, double up, double[] look, double lookUp) {
+		double eh = DarkWoodTerrain.column(eye[0], eye[1]).height;
+		double lh = DarkWoodTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh + lookUp, look[1]);
+	}
+
+	private static void vestibule(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		// a hollow hornets' mound, through one of its holes
+		double mx = 6227.2, mz = 4376.0, foot = 142.8;
+		shot(context, server, connection, "minecraft:overworld", "vestibule_mound", mx + 0.715 * 13, foot + 5, mz - 0.699 * 13, mx, foot + 6, mz);
+		// the ruts circling the ring, along them
+		plain(context, server, connection, "vestibule_ruts", polar(33, 7700), 5, polar(35, 7700), 0);
+		// a pan of trodden mud
+		plain(context, server, connection, "vestibule_pan", polar(25.3, 7714), 7, new double[]{6963, 3254}, 0);
+		// from the Dark Wood's edge, down over the plain
+		wood(context, server, connection, "vestibule_wide", polar(34, 7905), 20, polar(35.5, 7640), 0);
+	}
+
+	private static void plain(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							  String name, double[] eye, double up, double[] look, double lookUp) {
+		double eh = VestibuleTerrain.column(eye[0], eye[1]).height;
+		double lh = VestibuleTerrain.column(look[0], look[1]).height;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], look[0], lh + lookUp, look[1]);
 	}
 
 	private static void limbo(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {

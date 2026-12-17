@@ -155,12 +155,14 @@ def layered(top, under, crust, crust_depth=24, under_depth=0, steep=None):
 
 
 SURFACE = {
-    "dark_wood": layered(
+    # the Dark Wood's own ground (world/terrain/DarkWoodTerrain: knolls, ravines, rock fins, mossy boulders, crags at the rim)
+    "dark_wood": seq({"type": "hellcraft:dark_wood"}, layered(
         patches("grass_block", (noise("minecraft:surface", 0.35), "podzol"), (noise("minecraft:surface", -1e9, -0.55), "coarse_dirt")),
-        "dirt", "stone", steep="stone"),
-    "vestibule": layered(
+        "dirt", "stone", steep="stone")),
+    # the Vestibule's own ground (world/terrain/VestibuleTerrain: trampled ruts, mud pans, the hornets' mounds)
+    "vestibule": seq({"type": "hellcraft:vestibule"}, layered(
         patches("coarse_dirt", (noise("minecraft:gravel", 0.1), "gravel"), (noise("minecraft:surface", 0.4), "tuff")),
-        "gravel", "tuff"),
+        "gravel", "tuff")),
     "acheron": layered(patches("gravel", (noise("minecraft:surface", 0.3), "clay"), (noise("minecraft:gravel", 0.15), "sand")), "gravel", "tuff"),
     # Limbo's own ground (world/terrain/LimboTerrain: downs, karst towers, pavements, dolines, tors); the old patches at the seams
     "limbo": seq({"type": "hellcraft:limbo"}, layered(
@@ -276,8 +278,7 @@ BIOMES = {
                     grass_color=0x3A5A2A, foliage_color=0x2A4A1A, grass_color_modifier="dark_forest"),
         sound=CAVE_MOOD, music="music.overworld.forest",
         features=["hellcraft:gate_wall", "minecraft:dark_forest_vegetation", "minecraft:patch_grass_forest", "minecraft:brown_mushroom_normal",
-                  "minecraft:red_mushroom_normal", "minecraft:patch_berry_common", "minecraft:ore_emerald", "minecraft:forest_rock",
-                  "hellcraft:sugar_cane"],
+                  "minecraft:red_mushroom_normal", "minecraft:patch_berry_common", "minecraft:ore_emerald", "hellcraft:sugar_cane"],
         monster=[spawn("zombie", 100), spawn("skeleton", 100), spawn("spider", 100), spawn("creeper", 80),
                  spawn("enderman", 10, 1, 2), spawn("witch", 5, 1, 1)],
         creature=[spawn("sheep", 12), spawn("pig", 10), spawn("chicken", 10), spawn("cow", 8), spawn("rabbit", 4, 2, 3),

@@ -4,18 +4,20 @@ import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
 
 /**
- * The circles with a terrain recipe of their own, picked by zone: {@link LimboTerrain} (Limbo), {@link LustTerrain} (Lust), {@link GluttonyTerrain} (Gluttony), {@link GreedTerrain} (Greed), {@link HeresyTerrain} (Heresy), {@link ViolenceTerrain} (Phlegethon, the Wood and the Sands), {@link MalebolgeTerrain} (Malebolge) and
+ * The circles with a terrain recipe of their own, picked by zone: {@link DarkWoodTerrain} (the Dark Wood), {@link VestibuleTerrain} (the Vestibule), {@link LimboTerrain} (Limbo), {@link LustTerrain} (Lust), {@link GluttonyTerrain} (Gluttony), {@link GreedTerrain} (Greed), {@link HeresyTerrain} (Heresy), {@link ViolenceTerrain} (Phlegethon, the Wood and the Sands), {@link MalebolgeTerrain} (Malebolge) and
  * {@link TreacheryTerrain} (Cocytus and Judecca). {@code InfernoDensity} asks here.
  */
 public final class Recipes {
 	private Recipes() {
 	}
 
-	private enum Which {NONE, LIMBO, LUST, GLUTTONY, GREED, STYX, HERESY, VIOLENCE, MALEBOLGE, TREACHERY}
+	private enum Which {NONE, DARK_WOOD, VESTIBULE, LIMBO, LUST, GLUTTONY, GREED, STYX, HERESY, VIOLENCE, MALEBOLGE, TREACHERY}
 
 	private static Which which(double x, double z) {
 		Zone zone = InfernoGeometry.zoneAt(x, z);
 		return switch (zone) {
+			case DARK_WOOD -> Which.DARK_WOOD;
+			case VESTIBULE -> Which.VESTIBULE;
 			case LIMBO -> Which.LIMBO;
 			case LUST -> Which.LUST;
 			case GLUTTONY -> Which.GLUTTONY;
@@ -32,6 +34,8 @@ public final class Recipes {
 	/** How far a recipe takes over from the shared terrain at a column: 0 to 1. */
 	public static double blend(int x, int z) {
 		return switch (which(x, z)) {
+			case DARK_WOOD -> DarkWoodTerrain.blend(x, z);
+			case VESTIBULE -> VestibuleTerrain.blend(x, z);
 			case LIMBO -> LimboTerrain.blend(x, z);
 			case LUST -> LustTerrain.blend(x, z);
 			case GLUTTONY -> GluttonyTerrain.blend(x, z);
@@ -48,6 +52,8 @@ public final class Recipes {
 	/** The recipe's surface height at a column (where {@link #blend} is above 0). */
 	public static double height(int x, int z) {
 		return switch (which(x, z)) {
+			case DARK_WOOD -> DarkWoodTerrain.cached(x, z).height;
+			case VESTIBULE -> VestibuleTerrain.cached(x, z).height;
 			case LIMBO -> LimboTerrain.cached(x, z).height;
 			case LUST -> LustTerrain.cached(x, z).height;
 			case GLUTTONY -> GluttonyTerrain.cached(x, z).height;
@@ -73,7 +79,9 @@ public final class Recipes {
 			last[1] = z;
 			last[2] = w.ordinal();
 			last[3] = switch (w) {
-				case LIMBO -> LimboTerrain.blend(x, z);
+				case DARK_WOOD -> DarkWoodTerrain.blend(x, z);
+			case VESTIBULE -> VestibuleTerrain.blend(x, z);
+			case LIMBO -> LimboTerrain.blend(x, z);
 				case LUST -> LustTerrain.blend(x, z);
 				case GLUTTONY -> GluttonyTerrain.blend(x, z);
 				case GREED -> GreedTerrain.blend(x, z);
@@ -94,6 +102,12 @@ public final class Recipes {
 		}
 		if (last[2] == Which.GLUTTONY.ordinal()) {
 			return b * GluttonyTerrain.density(x, y, z, GluttonyTerrain.cached(x, z));
+		}
+		if (last[2] == Which.DARK_WOOD.ordinal()) {
+			return b * DarkWoodTerrain.density(x, y, z, DarkWoodTerrain.cached(x, z));
+		}
+		if (last[2] == Which.VESTIBULE.ordinal()) {
+			return b * VestibuleTerrain.density(x, y, z, VestibuleTerrain.cached(x, z));
 		}
 		if (last[2] == Which.LIMBO.ordinal()) {
 			return b * LimboTerrain.density(x, y, z, LimboTerrain.cached(x, z));

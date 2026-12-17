@@ -1,17 +1,19 @@
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.DarkWoodTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GluttonyTerrain;
+import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LimboTerrain;
-import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
-import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
 import net.thesmallthings.hellcraft.world.terrain.MalebolgeTerrain;
+import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
+import net.thesmallthings.hellcraft.world.terrain.VestibuleTerrain;
 import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import javax.imageio.ImageIO;
 
 /**
  * Offline preview of a circle's terrain recipe ({@code world/terrain}): a voxel render (every block, overhangs and
@@ -21,7 +23,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery|limbo|styx|malebolge|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|limbo|darkwood|vestibule|styx|malebolge|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -149,6 +151,72 @@ public class RenderTerrain {
 				case ROOTED_DIRT -> 0x90684c;
 				case CLAY -> 0xa0a6b2;
 				case BONE -> 0xe0dcc8;
+			};
+		}
+	};
+
+	static final Recipe<DarkWoodTerrain.Column> DARK_WOOD = new Recipe<>() {
+		public DarkWoodTerrain.Column column(double x, double z) {
+			return DarkWoodTerrain.column(x, z);
+		}
+
+		public double height(DarkWoodTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, DarkWoodTerrain.Column c) {
+			return DarkWoodTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, DarkWoodTerrain.Column c) {
+			if (!DarkWoodTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (DarkWoodTerrain.material(x, y, z, depth, slope, c)) {
+				case GRASS -> 0x3e5a2c;
+				case PODZOL -> 0x5c4024;
+				case COARSE_DIRT -> 0x76553a;
+				case DIRT -> 0x86603e;
+				case ROOTED_DIRT -> 0x8a6448;
+				case MOSS -> 0x5a7030;
+				case STONE -> 0x7e7e7e;
+				case ANDESITE -> 0x888889;
+				case TUFF -> 0x6c6d66;
+				case COBBLE -> 0x7a7a7a;
+				case MOSSY_COBBLE -> 0x6e7a5e;
+				case GRAVEL -> 0x837d7a;
+			};
+		}
+	};
+
+	static final Recipe<VestibuleTerrain.Column> VESTIBULE = new Recipe<>() {
+		public VestibuleTerrain.Column column(double x, double z) {
+			return VestibuleTerrain.column(x, z);
+		}
+
+		public double height(VestibuleTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, VestibuleTerrain.Column c) {
+			return VestibuleTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, VestibuleTerrain.Column c) {
+			if (!VestibuleTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (VestibuleTerrain.material(x, y, z, depth, slope, c)) {
+				case COARSE_DIRT -> 0x76553a;
+				case DIRT -> 0x86603e;
+				case GRASS -> 0x7a7a60;
+				case GRAVEL -> 0x837d7a;
+				case TUFF -> 0x6c6d66;
+				case ANDESITE -> 0x888889;
+				case MUD -> 0x3c393c;
+				case PACKED_MUD -> 0x8e6b50;
+				case TERRACOTTA -> 0x985e43;
+				case HONEYCOMB -> 0xe5941e;
 			};
 		}
 	};
@@ -592,6 +660,8 @@ public class RenderTerrain {
 			case "violence" -> build(VIOLENCE, n, cx, cz);
 			case "heresy" -> build(HERESY, n, cx, cz);
 			case "limbo" -> build(LIMBO, n, cx, cz);
+			case "darkwood" -> build(DARK_WOOD, n, cx, cz);
+			case "vestibule" -> build(VESTIBULE, n, cx, cz);
 			case "styx" -> build(STYX, n, cx, cz);
 			case "malebolge" -> build(MALEBOLGE, n, cx, cz);
 			default -> build(GREED, n, cx, cz);
