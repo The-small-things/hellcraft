@@ -5,6 +5,7 @@ import net.thesmallthings.hellcraft.world.terrain.LimboTerrain;
 import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
 import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
+import net.thesmallthings.hellcraft.world.terrain.MalebolgeTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
@@ -20,7 +21,7 @@ import java.io.File;
  * <pre>
  * javac --release 21 -d build/tools -sourcepath src/main/java:&lt;stub with org.jetbrains.annotations.Nullable&gt; \
  *     src/main/java/net/thesmallthings/hellcraft/world/terrain/GreedTerrain.java ../../tools/RenderTerrain.java
- * java -cp build/tools RenderTerrain greed|treachery|limbo|styx|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
+ * java -cp build/tools RenderTerrain greed|treachery|limbo|styx|malebolge|lust|gluttony|heresy|violence out/ [angle degrees] [radius] [size]
  * </pre>
  */
 public class RenderTerrain {
@@ -290,6 +291,38 @@ public class RenderTerrain {
 		}
 	};
 
+	static final Recipe<MalebolgeTerrain.Column> MALEBOLGE = new Recipe<>() {
+		public MalebolgeTerrain.Column column(double x, double z) {
+			return MalebolgeTerrain.column(x, z);
+		}
+
+		public double height(MalebolgeTerrain.Column c) {
+			return c.height;
+		}
+
+		public double density(double x, double y, double z, MalebolgeTerrain.Column c) {
+			return MalebolgeTerrain.density(x, y, z, c);
+		}
+
+		public int colour(int x, int y, int z, int depth, double slope, MalebolgeTerrain.Column c) {
+			if (!MalebolgeTerrain.inside(x, z)) {
+				return 0x46464c; // another circle: not this recipe's
+			}
+			return switch (MalebolgeTerrain.material(x, y, z, depth, slope, c)) {
+				case DEEPSLATE -> 0x4d4d52;
+				case COBBLED_DEEPSLATE -> 0x58585c;
+				case TUFF -> 0x6c6d66;
+				case DRIPSTONE -> 0x866b5c;
+				case GRAVEL -> 0x837d7a;
+				case BLACKSTONE -> 0x2a2429;
+				case BASALT -> 0x50505a;
+				case MAGMA -> 0x9a4a1e;
+				case SCULK -> 0x0f2a33;
+				case SMOOTH_BASALT -> 0x48484e;
+			};
+		}
+	};
+
 	static final int WATER = 0x2c4c8c;
 	static final int LAVA = 0xc8401a;
 
@@ -350,6 +383,11 @@ public class RenderTerrain {
 				InfernoGeometry.Fluid kind = InfernoGeometry.fluidAt(x, z);
 				int fluid = kind == InfernoGeometry.Fluid.NONE ? Integer.MIN_VALUE : InfernoGeometry.fluidLevel(x, z) - 1;
 				int fluidColour = kind == InfernoGeometry.Fluid.LAVA ? LAVA : WATER;
+				double pitch = MalebolgeTerrain.pitchLevel(x, z);
+				if (!Double.isNaN(pitch)) {
+					fluid = (int) Math.floor(pitch);
+					fluidColour = 0x141012;
+				}
 				double fissure = HeresyTerrain.fissureFloor(x, z);
 				if (!Double.isNaN(fissure)) {
 					fluid = (int) Math.floor(fissure) + HeresyTerrain.FISSURE_LAVA;
@@ -555,6 +593,7 @@ public class RenderTerrain {
 			case "heresy" -> build(HERESY, n, cx, cz);
 			case "limbo" -> build(LIMBO, n, cx, cz);
 			case "styx" -> build(STYX, n, cx, cz);
+			case "malebolge" -> build(MALEBOLGE, n, cx, cz);
 			default -> build(GREED, n, cx, cz);
 		};
 		String tag = args[0] + "_" + (int) Math.round(Math.toDegrees(angle)) + "_" + (int) radius;

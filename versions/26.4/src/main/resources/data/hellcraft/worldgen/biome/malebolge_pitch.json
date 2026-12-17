@@ -102,7 +102,9 @@
       "minecraft:monster_room_deep",
       "hellcraft:blood_crypt"
     ],
-    [],
+    [
+      "hellcraft:malebolge_pitch"
+    ],
     [],
     [
       "minecraft:ore_dirt",
@@ -138,8 +140,7 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen",
-      "hellcraft:surface_delta"
+      "minecraft:glow_lichen"
     ],
     [
       "hellcraft:pilgrim_road",

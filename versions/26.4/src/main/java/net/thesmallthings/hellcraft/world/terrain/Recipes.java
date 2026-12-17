@@ -4,14 +4,14 @@ import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
 
 /**
- * The circles with a terrain recipe of their own, picked by zone: {@link LimboTerrain} (Limbo), {@link LustTerrain} (Lust), {@link GluttonyTerrain} (Gluttony), {@link GreedTerrain} (Greed), {@link HeresyTerrain} (Heresy), {@link ViolenceTerrain} (Phlegethon, the Wood and the Sands) and
+ * The circles with a terrain recipe of their own, picked by zone: {@link LimboTerrain} (Limbo), {@link LustTerrain} (Lust), {@link GluttonyTerrain} (Gluttony), {@link GreedTerrain} (Greed), {@link HeresyTerrain} (Heresy), {@link ViolenceTerrain} (Phlegethon, the Wood and the Sands), {@link MalebolgeTerrain} (Malebolge) and
  * {@link TreacheryTerrain} (Cocytus and Judecca). {@code InfernoDensity} asks here.
  */
 public final class Recipes {
 	private Recipes() {
 	}
 
-	private enum Which {NONE, LIMBO, LUST, GLUTTONY, GREED, STYX, HERESY, VIOLENCE, TREACHERY}
+	private enum Which {NONE, LIMBO, LUST, GLUTTONY, GREED, STYX, HERESY, VIOLENCE, MALEBOLGE, TREACHERY}
 
 	private static Which which(double x, double z) {
 		Zone zone = InfernoGeometry.zoneAt(x, z);
@@ -23,6 +23,7 @@ public final class Recipes {
 			case STYX -> Which.STYX;
 			case PHLEGETHON, WOOD_OF_SUICIDES, BURNING_SANDS -> Which.VIOLENCE;
 			case HERESY -> ViolenceTerrain.inside(x, z) ? Which.VIOLENCE : Which.HERESY;
+			case MALEBOLGE, MALEBOLGE_PITCH, MALEBOLGE_BLIGHT -> Which.MALEBOLGE;
 			case COCYTUS, JUDECCA -> Which.TREACHERY;
 			default -> Which.NONE;
 		};
@@ -38,6 +39,7 @@ public final class Recipes {
 			case STYX -> StyxTerrain.blend(x, z);
 			case HERESY -> HeresyTerrain.blend(x, z);
 			case VIOLENCE -> ViolenceTerrain.blend(x, z);
+			case MALEBOLGE -> MalebolgeTerrain.blend(x, z);
 			case TREACHERY -> TreacheryTerrain.blend(x, z);
 			case NONE -> 0;
 		};
@@ -53,6 +55,7 @@ public final class Recipes {
 			case STYX -> StyxTerrain.cached(x, z).height;
 			case HERESY -> HeresyTerrain.cached(x, z).height;
 			case VIOLENCE -> ViolenceTerrain.cached(x, z).height;
+			case MALEBOLGE -> MalebolgeTerrain.cached(x, z).height;
 			case TREACHERY -> TreacheryTerrain.cached(x, z).height;
 			case NONE -> InfernoGeometry.baseHeight(x, z);
 		};
@@ -77,6 +80,7 @@ public final class Recipes {
 				case STYX -> StyxTerrain.blend(x, z);
 				case HERESY -> HeresyTerrain.blend(x, z);
 				case VIOLENCE -> ViolenceTerrain.blend(x, z);
+				case MALEBOLGE -> MalebolgeTerrain.blend(x, z);
 				case TREACHERY -> TreacheryTerrain.blend(x, z);
 				case NONE -> 0;
 			};
@@ -99,6 +103,9 @@ public final class Recipes {
 		}
 		if (last[2] == Which.STYX.ordinal()) {
 			return b * StyxTerrain.density(x, y, z, StyxTerrain.cached(x, z));
+		}
+		if (last[2] == Which.MALEBOLGE.ordinal()) {
+			return b * MalebolgeTerrain.density(x, y, z, MalebolgeTerrain.cached(x, z));
 		}
 		if (last[2] == Which.LUST.ordinal()) {
 			return b * LustTerrain.density(x, y, z, LustTerrain.cached(x, z));

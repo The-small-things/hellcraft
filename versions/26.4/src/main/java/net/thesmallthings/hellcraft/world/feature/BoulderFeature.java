@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.terrain.MalebolgeTerrain;
 
 /** A rough half-buried boulder of any block (the "great weights" of Greed, ice in Cocytus, ...). */
 public record BoulderFeature(BlockState state) implements Feature {
@@ -29,7 +30,9 @@ public record BoulderFeature(BlockState state) implements Feature {
 		// not in a guardian's arena, nor on one of Cocytus's braziers
 		if (InfernoGeometry.nearLair(origin.getX(), origin.getZ(), InfernoGeometry.LAIR_CLEARANCE)
 				|| InfernoGeometry.nearRoad(origin.getX(), origin.getZ(), InfernoGeometry.ROAD_PADDING + 3)
-				|| BrazierFeature.near(origin.getX(), origin.getZ(), BRAZIER_CLEARANCE)) {
+				|| BrazierFeature.near(origin.getX(), origin.getZ(), BRAZIER_CLEARANCE)
+				// Malebolge's boulders lie on the ditches' floors, never on a ridge's path or a bridge
+				|| MalebolgeTerrain.inside(origin.getX(), origin.getZ()) && !MalebolgeTerrain.openGround(origin.getX(), origin.getZ())) {
 			return false;
 		}
 		BlockPos center = origin.below(1);

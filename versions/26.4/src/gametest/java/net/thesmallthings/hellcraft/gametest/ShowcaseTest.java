@@ -27,6 +27,7 @@ import net.thesmallthings.hellcraft.world.terrain.GreedTerrain;
 import net.thesmallthings.hellcraft.world.terrain.HeresyTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LimboTerrain;
 import net.thesmallthings.hellcraft.world.terrain.LustTerrain;
+import net.thesmallthings.hellcraft.world.terrain.MalebolgeTerrain;
 import net.thesmallthings.hellcraft.world.terrain.StyxTerrain;
 import net.thesmallthings.hellcraft.world.terrain.TreacheryTerrain;
 import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
@@ -135,6 +136,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("violence")) {
 				violence(context, server, connection);
+			}
+			if (wants("malebolge")) {
+				malebolge(context, server, connection);
 			}
 			if (wants("treachery")) {
 				treachery(context, server, connection);
@@ -306,6 +310,31 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 		}
 		shot(context, server, connection, "minecraft:overworld", name, ex, StyxTerrain.WATER + 2.2, ez, x, StyxTerrain.WATER, z);
+	}
+
+	private static void malebolge(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		// the ditches from above, ridges and bridges running in
+		look(context, server, connection, "malebolge_ditches", polar(43, 1700), 28, polar(35, 1560), -14);
+		// a bridge's arch over the pitch of the fifth ditch, from beside it on the floor
+		look(context, server, connection, "malebolge_bridge", polar(31.6, 1648), -16, polar(30, 1640), -10);
+		// the sixth ditch's fallen bridge, the rubble in its gap
+		look(context, server, connection, "malebolge_fallen", polar(31.5, 1560), 2, polar(30, 1560), -8);
+		// the pitch boiling, from its shore
+		look(context, server, connection, "malebolge_pitch", polar(50, 1903), -19, polar(51.2, 1880), -24);
+		// the round holes of the third ditch (the simonists'), floor and walls
+		look(context, server, connection, "malebolge_holes", polar(45, 1795), -17, polar(46, 1818), -14);
+		// a plain ditch's wall: tuff ledges, the undercut foot, scree
+		look(context, server, connection, "malebolge_wall", polar(55, 1712), -19, polar(55.7, 1752), -12);
+		// along a ridge's path, crags at its edges
+		look(context, server, connection, "malebolge_ridge", polar(65, 1760), 2.5, polar(66.4, 1760), 0.5);
+	}
+
+	/** A shot whose heights count from the ridges' level at each end (Malebolge's floors lie 22 to 24 below it). */
+	private static void look(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection,
+							 String name, double[] eye, double up, double[] at, double atUp) {
+		double eh = MalebolgeTerrain.column(eye[0], eye[1]).ridge;
+		double ah = MalebolgeTerrain.column(at[0], at[1]).ridge;
+		shot(context, server, connection, "minecraft:overworld", name, eye[0], eh + up, eye[1], at[0], ah + atUp, at[1]);
 	}
 
 	private static void heresy(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {

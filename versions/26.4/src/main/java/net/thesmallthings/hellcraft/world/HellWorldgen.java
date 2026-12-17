@@ -54,6 +54,7 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("styx"), net.thesmallthings.hellcraft.world.terrain.StyxMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("heresy"), net.thesmallthings.hellcraft.world.terrain.HeresyMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("violence"), net.thesmallthings.hellcraft.world.terrain.ViolenceMaterialRule.CODEC);
+		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, HellcraftMod.id("malebolge"), net.thesmallthings.hellcraft.world.terrain.MalebolgeMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("circles"), InfernoBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, HellcraftMod.id("forge"), ForgeDensity.MAP_CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, HellcraftMod.id("forge"), ForgeBiomeSource.CODEC);
@@ -61,6 +62,7 @@ public final class HellWorldgen {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("greed_mine"), net.thesmallthings.hellcraft.world.feature.GreedMineFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("gluttony_sink"), net.thesmallthings.hellcraft.world.feature.GluttonySinkFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("heresy_fissure"), net.thesmallthings.hellcraft.world.feature.HeresyFissureFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("malebolge_pitch"), net.thesmallthings.hellcraft.world.feature.MalebolgePitchFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("dis_wall"), DisWallFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("gate_wall"), GateWallFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, HellcraftMod.id("pilgrim_road"), PilgrimRoadFeature.CODEC);

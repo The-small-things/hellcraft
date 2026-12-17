@@ -96,7 +96,7 @@ public final class InfernoGeometry {
 	public static final int MALEBOLGE_SPOKES = 12;
 	public static final int MALEBOLGE_DITCHES = 10;
 	private static final double BRIDGE_HALF_WIDTH = 3.0;
-	private static final double DITCH_DEPTH = 14.0;
+	public static final double DITCH_DEPTH = 14.0;
 	/** Radius of the pit at the very centre where Lucifer is frozen (its rim). */
 	public static final double PIT_RADIUS = 42.0;
 	/** Its floor is level out to here, then slopes up to the rim: room to fight round the Emperor. */
@@ -521,7 +521,7 @@ public final class InfernoGeometry {
 	}
 
 	/** 0 on ridges and bridges, 1 on ditch floors. */
-	static double ditchTrough(double re, double theta) {
+	public static double ditchTrough(double re, double theta) {
 		Band b = bandFor(Zone.MALEBOLGE);
 		if (re > b.outer || re < b.inner) {
 			return 0.0;

@@ -44,7 +44,7 @@ CANON = {
     LOCAL: ["minecraft:amethyst_geode"],
     UG_STRUCT: ["minecraft:monster_room", "minecraft:monster_room_deep", "hellcraft:blood_crypt"],
     SURF_STRUCT: ["hellcraft:dis_wall", "hellcraft:burning_tomb", "hellcraft:altar_ruin", "hellcraft:feast_table", "hellcraft:vault",
-                  "hellcraft:giant_scales", "hellcraft:greed_mine", "hellcraft:gluttony_sink", "hellcraft:heresy_fissure", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
+                  "hellcraft:giant_scales", "hellcraft:greed_mine", "hellcraft:gluttony_sink", "hellcraft:heresy_fissure", "hellcraft:malebolge_pitch", "minecraft:desert_well", "hellcraft:sand_rock", "hellcraft:malebolge_cache",
                   "hellcraft:crevasse"],
     STRONGHOLDS: [],
     ORES: [
@@ -196,9 +196,9 @@ SURFACE = {
     "burning_sands": seq({"type": "hellcraft:violence"}, layered(
         patches("red_sand", (noise("minecraft:surface", 0.45), "netherrack"), (noise("minecraft:gravel", 0.4), "sand")),
         "red_sand", "red_sandstone", under_depth=2)),
-    "malebolge": layered(patches("blackstone", (noise("minecraft:surface", 0.3), "deepslate")), "deepslate", "deepslate"),
-    "malebolge_pitch": layered(patches("magma_block", (noise("minecraft:surface", 0.2), "blackstone")), "basalt", "basalt"),
-    "malebolge_blight": layered(patches("sculk", (noise("minecraft:surface", 0.4), "deepslate")), "deepslate", "deepslate"),
+    "malebolge": seq({"type": "hellcraft:malebolge"}, layered(patches("blackstone", (noise("minecraft:surface", 0.3), "deepslate")), "deepslate", "deepslate")),
+    "malebolge_pitch": seq({"type": "hellcraft:malebolge"}, layered(patches("magma_block", (noise("minecraft:surface", 0.2), "blackstone")), "basalt", "basalt")),
+    "malebolge_blight": seq({"type": "hellcraft:malebolge"}, layered(patches("sculk", (noise("minecraft:surface", 0.4), "deepslate")), "deepslate", "deepslate")),
     "well_of_giants": layered(patches("cobbled_deepslate", (noise("minecraft:surface", 0.2), "deepslate")), "deepslate", "deepslate"),
     # Treachery's ice follows its own terrain (world/terrain/TreacheryTerrain); the old patches stay under it and at the seam
     "cocytus": seq({"type": "hellcraft:treachery"}, layered(
@@ -422,7 +422,7 @@ BIOMES = {
         temp=2.0, rain=False, downfall=0.0,
         colors=dict(fog_color=0x1A0A0A, sky_color=0x0A0505, water_color=0x1A0A0A, water_fog_color=0x050000),
         particle=("minecraft:smoke", 0.01), sound=nether_sounds("basalt_deltas"), music="music.nether.basalt_deltas",
-        features=["hellcraft:surface_delta"],
+        features=["hellcraft:malebolge_pitch"],
         monster=[spawn("magma_cube", 60), spawn("blaze", 40, 1, 2), spawn("zombie", 30)],
     ),
     "malebolge_blight": dict(
@@ -565,6 +565,7 @@ CONFIGURED = {
     "gluttony_sink": {"type": "hellcraft:gluttony_sink", "config": {}},
     # fire at the bottom of Heresy's fissures (HeresyFissureFeature)
     "heresy_fissure": {"type": "hellcraft:heresy_fissure", "config": {}},
+    "malebolge_pitch": {"type": "hellcraft:malebolge_pitch", "config": {}},
     # Greed's gold in its own rock (vanilla's gold ore only replaces stone, and Greed is blackstone and basalt)
     "ore_gold_greed": {"type": "minecraft:ore", "config": {"size": 9, "discard_chance_on_air_exposure": 0.0, "targets": [
         {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:deepslate"}, "state": block("deepslate_gold_ore")},
@@ -626,6 +627,7 @@ PLACED = {
     "greed_mine": placed("hellcraft:greed_mine"),
     "gluttony_sink": placed("hellcraft:gluttony_sink"),
     "heresy_fissure": placed("hellcraft:heresy_fissure"),
+    "malebolge_pitch": placed("hellcraft:malebolge_pitch"),
     "ore_gold_greed": placed("hellcraft:ore_gold_greed", count(16), IN_SQUARE, height_range(-48, 110), BIOME),
     "giant_scales": placed("hellcraft:giant_scales", rarity(24), IN_SQUARE, heightmap("OCEAN_FLOOR"), BIOME),
     "watchtower": placed("hellcraft:watchtower"),
