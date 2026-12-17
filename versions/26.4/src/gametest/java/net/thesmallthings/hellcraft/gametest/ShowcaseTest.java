@@ -109,6 +109,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (wants("darkwood")) {
 				darkWood(context, server, connection);
 			}
+			if (wants("darkwood_rock")) {
+				wood(context, server, connection, "darkwood_fin", new double[]{7672, 3618}, 22, new double[]{7684.5, 3607.5}, 2);
+				wood(context, server, connection, "darkwood_crags", polar(30, 8500), 40, polar(30.5, 8700), 10);
+			}
 			if (wants("vestibule")) {
 				vestibule(context, server, connection);
 			}
@@ -277,10 +281,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 	private static void darkWood(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
 		// down a ravine from inside it: ledges overhanging the walls, boulders on the floor
 		wood(context, server, connection, "darkwood_ravine", new double[]{5878.7, 5263.9}, 8, new double[]{5890, 5285}, 4);
-		// a fin of rock leaning out of the hillside
-		wood(context, server, connection, "darkwood_fin", new double[]{7669, 3620}, 4, new double[]{7684.5, 3607.5}, 4);
-		// the crags at the rim, from the wood below
-		wood(context, server, connection, "darkwood_crags", polar(30, 8560), 6, polar(30.6, 8700), 20);
+		// a fin of rock leaning out of the hillside, from over the trees beside it
+		wood(context, server, connection, "darkwood_fin", new double[]{7672, 3618}, 22, new double[]{7684.5, 3607.5}, 2);
+		// the crags at the rim, from over the wood below them
+		wood(context, server, connection, "darkwood_crags", polar(30, 8500), 40, polar(30.5, 8700), 10);
 		// over the trees from the Gate's side
 		wood(context, server, connection, "darkwood_wide", polar(35, 8300), 45, polar(38.5, 8020), 0);
 	}

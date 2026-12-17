@@ -234,7 +234,7 @@ public final class VestibuleTerrain {
 		}
 		double foot = InfernoGeometry.baseHeight(mx, mz) + plain(mx, mz) - 1.5;
 		double height = (9 + 14 * cell(i, j, SEED + 35)) * (0.7 + 0.4 * cluster) * (0.6 + 0.4 * radius / 7);
-		boolean hollow = radius > 4.2 && cell(i, j, SEED + 36) < 0.6;
+		boolean hollow = radius > 4.2 && height >= 12 && cell(i, j, SEED + 36) < 0.6;
 		int holes = hollow ? 2 + (int) Math.floor(2 * cell(i, j, SEED + 37)) : 0;
 		double[] m = new double[8 + holes];
 		m[0] = mx;

@@ -471,9 +471,9 @@ public final class DarkWoodTerrain {
 				double f = fbm(x, z, 7, 2, SEED + 61);
 				return depth > 0 ? Material.GRAVEL : f < -0.2 ? Material.MOSSY_COBBLE : f < 0.2 ? Material.COARSE_DIRT : Material.GRAVEL;
 			}
-			if (depth == 0) {
-				// a ledge: moss and roots
-				return g < 0.7 ? Material.MOSS : Material.ROOTED_DIRT;
+			if (depth == 0 && fbm(x, z, 6, 2, SEED + 65) + 0.25 * (g - 0.5) > -0.05) {
+				// a ledge: moss in patches, bare rock between
+				return Material.MOSS;
 			}
 			return strata(x, y, z, g);
 		}
