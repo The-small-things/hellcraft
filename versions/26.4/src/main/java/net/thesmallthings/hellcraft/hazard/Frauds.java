@@ -173,7 +173,7 @@ public final class Frauds {
 
 	/** Malacoda's trick, once per soul: on a road where it crosses the fifth ridge. */
 	private static void malacoda(ServerLevel level, ServerPlayer p) {
-		if (p.isCreative() || CircleHazards.hinted(p, HINT_MALACODA) || !InfernoGeometry.onRoad(p.getX(), p.getZ())) {
+		if (p.isCreative() || CircleHazards.hinted(p, HINT_MALACODA) || !InfernoGeometry.onRoadLine(p.getX(), p.getZ())) {
 			return;
 		}
 		double angle = Math.atan2(p.getZ(), p.getX());

@@ -94,7 +94,7 @@ public final class MapPainter {
 		int castle = castle(x, z, scale, reach, c);
 		built |= castle != c;
 		c = castle;
-		if (roadNear(x, z, InfernoGeometry.ROAD_HALF_WIDTH + reach)) {
+		if (InfernoGeometry.ROADS && roadNear(x, z, InfernoGeometry.ROAD_HALF_WIDTH + reach)) {
 			return tint(ROAD, 0.95 + 0.1 * InfernoGeometry.fbm(x / 6, z / 6, 41));
 		}
 		if (built) {

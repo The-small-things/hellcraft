@@ -137,7 +137,7 @@ public final class LairLifts {
 		Zone zone = destination(g);
 		if (zone != null) {
 			Dialogue.notice(player, Component.literal(g.title + "'s way down is open to you: stand in the soul fire in the middle of the lair "
-					+ "for " + STAND + " seconds to go down to " + place(zone) + ". The roads and ramps are still there too.")
+					+ "for " + STAND + " seconds to go down to " + place(zone) + (net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? ". The roads and ramps are still there too." : ". The ramps are still there too."))
 					.withStyle(ChatFormatting.AQUA));
 		}
 	}

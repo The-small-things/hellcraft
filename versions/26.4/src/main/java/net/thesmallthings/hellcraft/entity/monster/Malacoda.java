@@ -140,8 +140,9 @@ public class Malacoda extends SoulMonster {
 				}
 				if (t == 20 && p != null) {
 					devils(level, p);
-					Dialogue.notice(p, Component.literal("Malacoda lied: there's no bridge here. Fight or run back to the road; the way down is the "
-							+ "road's bridge, broken or not.").withStyle(ChatFormatting.GOLD));
+					Dialogue.notice(p, Component.literal((net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Malacoda lied: there's no bridge here. Fight or run back to the road; the way down is the "
+							+ "road's bridge, broken or not." : "Malacoda lied: there's no bridge here. Fight or run back; the way down is "
+							+ "the bridge due east, south, west or north of the pit.")).withStyle(ChatFormatting.GOLD));
 				}
 				if (t >= MalacodaAnim.LAUGH.ticks + 10) {
 					next(Phase.LEAVE);

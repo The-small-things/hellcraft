@@ -121,7 +121,7 @@ public final class JournalHelp {
 		List<Topic> t = new ArrayList<>();
 		String about = "GETTING ABOUT";
 		t.add(new Topic(about, "Virgil's Rests", new ItemStack(Items.RESPAWN_ANCHOR), List.of(
-				"Virgil's Rests are safe rings of soul fire beside the roads, eight to a circle. No monster or torment comes into one.",
+				(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Virgil's Rests are safe rings of soul fire beside the roads, eight to a circle. No monster or torment comes into one." : "Virgil's Rests are safe rings of soul fire, eight to a circle. No monster or torment comes into one."),
 				"Step into a Rest's ring once and you remember it: from then on any Blood Altar can take you back there.",
 				"Name a Rest while you stand in it, so you know it again in the travel menu and on the Map of Hell (only you see your names)."),
 				List.of(cmd("/rest name <name>", "names the Rest you stand in (no name clears it)"),
