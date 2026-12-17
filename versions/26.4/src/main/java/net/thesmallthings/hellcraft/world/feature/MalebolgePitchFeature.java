@@ -5,13 +5,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BubbleColumnBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.thesmallthings.hellcraft.world.terrain.MalebolgeTerrain;
 
 /**
  * The pitch of Malebolge's pitch ditches (MalebolgeTerrain sinks a basin in their floors; this fills it): water, which
- * the pitch biome turns black, boiling over the magma on its bed. Runs once a chunk and touches only its own columns.
+ * the pitch biome turns black, boiling over the magma on its bed (bubble columns that drag down). Runs once a chunk and
+ * touches only its own columns.
  */
 public record MalebolgePitchFeature() implements Feature {
 	public static final MalebolgePitchFeature INSTANCE = new MalebolgePitchFeature();
@@ -40,13 +43,22 @@ public record MalebolgePitchFeature() implements Feature {
 					continue;
 				}
 				// down from the pitch's surface through the air to the bed
-				for (int y = (int) Math.floor(level0); y > level0 - 12; y--) {
-					if (!level.getBlockState(pos.set(x, y, z)).isAir()) {
-						break;
-					}
-					level.setBlock(pos, Blocks.WATER.defaultBlockState(), 2);
-					placed = true;
+				int top = (int) Math.floor(level0);
+				int bed = top;
+				while (bed > top - 12 && level.getBlockState(pos.set(x, bed, z)).isAir()) {
+					bed--;
 				}
+				if (bed == top) {
+					continue;
+				}
+				// over the magma it boils: a column of bubbles dragging down
+				BlockState fill = level.getBlockState(pos.set(x, bed, z)).is(Blocks.MAGMA_BLOCK)
+						? Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(BubbleColumnBlock.DRAG_DOWN, true)
+						: Blocks.WATER.defaultBlockState();
+				for (int y = bed + 1; y <= top; y++) {
+					level.setBlock(pos.set(x, y, z), fill, 2);
+				}
+				placed = true;
 			}
 		}
 		return placed;

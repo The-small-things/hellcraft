@@ -322,7 +322,8 @@ public class ShowcaseTest implements FabricClientGameTest {
 		// the pitch boiling, from its shore
 		look(context, server, connection, "malebolge_pitch", polar(50, 1903), -19, polar(51.2, 1880), -24);
 		// the round holes of the third ditch (the simonists'), floor and walls
-		look(context, server, connection, "malebolge_holes", polar(45, 1795), -17, polar(46, 1818), -14);
+		look(context, server, connection, "malebolge_holes", polar(45, 1800), -16, polar(45.3, 1830), -15);
+		look(context, server, connection, "malebolge_holes_floor", polar(47, 1800), -10, polar(47.4, 1795), -24);
 		// a plain ditch's wall: tuff ledges, the undercut foot, scree
 		look(context, server, connection, "malebolge_wall", polar(55, 1712), -19, polar(55.7, 1752), -12);
 		// along a ridge's path, crags at its edges

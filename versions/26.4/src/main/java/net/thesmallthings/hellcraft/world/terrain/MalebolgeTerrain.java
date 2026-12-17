@@ -314,7 +314,8 @@ public final class MalebolgeTerrain {
 			double end = GAP + 1.2 * perlin(x / 2, z / 2, SEED + 32);
 			c.gap = c.a < end;
 			double deckAt = c.ridge + 2.5 * (1 - (c.a / c.top) * (c.a / c.top));
-			c.rubble = deckAt - 0.9 - 1.6 * Math.max(0, 1 - c.a / GAP) - 1.3 * Math.max(0, c.a - GAP) - Math.max(0, best - 2.5)
+			// a steep heap under the gap: the stubs' arches stand clear of it either side
+			c.rubble = deckAt - 0.9 - 1.6 * Math.max(0, 1 - c.a / GAP) - 2.2 * Math.max(0, c.a - GAP) - 1.5 * Math.max(0, best - 2.5)
 					+ 0.6 * perlin(x / 3, z / 3, SEED + 33);
 		}
 	}
@@ -406,13 +407,17 @@ public final class MalebolgeTerrain {
 	}
 
 	private static Material floor(int x, int y, int z, int depth, double g, Column c) {
-		boolean scree = c.ground - c.floor > 1.2 || c.rubble > c.ground;
+		if (c.rubble > c.ground && y > c.ground) {
+			// the fallen bridge's rubble, fresh
+			return g < 0.45 ? Material.COBBLED_DEEPSLATE : g < 0.7 ? Material.TUFF : g < 0.92 ? Material.DEEPSLATE : Material.SCULK;
+		}
+		boolean scree = c.ground - c.floor > 1.2;
 		switch (c.kind) {
 			case PITCH -> {
 				if (depth == 0) {
 					if (!Double.isNaN(c.pitch) && y < c.pitch) {
 						// the pitch's bed: it boils over the magma
-						return fbm(x, z, 6, 2, SEED + 63) > 0.05 ? Material.MAGMA : g < 0.5 ? Material.BLACKSTONE : Material.BASALT;
+						return fbm(x, z, 6, 2, SEED + 63) > 0.3 ? Material.MAGMA : g < 0.7 ? Material.BLACKSTONE : Material.BASALT;
 					}
 					return g < 0.15 ? Material.MAGMA : g < 0.6 ? Material.BLACKSTONE : Material.BASALT;
 				}
