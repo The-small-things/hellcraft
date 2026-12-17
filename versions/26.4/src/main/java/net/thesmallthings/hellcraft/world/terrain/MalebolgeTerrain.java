@@ -420,6 +420,10 @@ public final class MalebolgeTerrain {
 	private static Material floor(int x, int y, int z, int depth, double g, Column c) {
 		if (c.rubble > c.ground && y > c.ground) {
 			// the fallen bridge's rubble, fresh
+			if (c.kind == Kind.BLIGHT && depth == 0) {
+				// the sculk has grown over it, the stone showing only in whole patches
+				return fbm(x, z, 5, 2, SEED + 65) < -0.3 ? Material.COBBLED_DEEPSLATE : Material.SCULK;
+			}
 			return g < 0.45 ? Material.COBBLED_DEEPSLATE : g < 0.7 ? Material.TUFF : g < 0.92 ? Material.DEEPSLATE : Material.SCULK;
 		}
 		boolean scree = c.ground - c.floor > 1.2;
@@ -440,7 +444,8 @@ public final class MalebolgeTerrain {
 					return c.hole > 2.2 ? Material.MAGMA : Material.DEEPSLATE;
 				}
 				if (depth == 0) {
-					return scree && g < 0.5 ? Material.COBBLED_DEEPSLATE : g < 0.75 ? Material.SCULK : Material.DEEPSLATE;
+					// sculk all over, the stone showing through only in whole patches (no sprinkle of single blocks)
+					return fbm(x, z, 7, 2, SEED + 66) < (scree ? -0.15 : -0.35) ? Material.COBBLED_DEEPSLATE : Material.SCULK;
 				}
 				return depth < 2 && g < 0.3 ? Material.SCULK : Material.DEEPSLATE;
 			}
