@@ -85,7 +85,7 @@ public final class VestibuleTerrain {
 
 	/** The plain before ruts and pans (a gentle swell). */
 	private static double plain(double x, double z) {
-		return 4 * fbm(x, z, 220, 3, SEED + 1) + 0.5 * fbm(x, z, 26, 2, SEED + 2);
+		return 2 * fbm(x, z, 260, 2, SEED + 1) + 0.25 * fbm(x, z, 26, 2, SEED + 2);
 	}
 
 	public static Column column(double x, double z) {
@@ -123,29 +123,23 @@ public final class VestibuleTerrain {
 	// ------------------------------------------------------------------ ruts
 
 	/**
-	 * How deep the trampled ruts are at a column: two sets of tracks running round the ring, each wandering, braiding with
-	 * the other, starting and stopping; a low bank thrown up either side.
+	 * How deep the trampled ruts are at a column: shallow tracks running round the ring, wandering, starting and stopping,
+	 * a low bank either side; only in the trampled stretches.
 	 */
 	private static double ruts(double x, double z, double re) {
-		double trampled = smoothstep(-0.6, -0.15, fbm(x, z, 260, 2, SEED + 4));
+		double trampled = smoothstep(-0.3, 0.15, fbm(x, z, 260, 2, SEED + 4));
 		if (trampled <= 0) {
 			return 0;
 		}
-		double theta = Math.atan2(z, x);
-		double arc = theta * re;
-		double total = 0;
-		for (int set = 0; set < 2; set++) {
-			double spacing = set == 0 ? 13 : 9;
-			double u = re + (set == 0 ? 10 : 15) * perlin(x / (set == 0 ? 260 : 170), z / (set == 0 ? 260 : 170), SEED + 5 + set);
-			double k = Math.floor(u / spacing);
-			double f = u / spacing - k;
-			// each track comes and goes along its length
-			double on = smoothstep(-0.35, 0.05, perlin(arc / 70, k * 1.7 + set * 31, SEED + 7));
-			double deep = (set == 0 ? 2.5 : 1.7) * (0.7 + 0.3 * perlin(arc / 25, k * 1.3, SEED + 8));
-			double rut = deep * bump(f, 0.5, set == 0 ? 0.24 : 0.2) - 0.7 * (bump(f, 0.22, 0.09) + bump(f, 0.78, 0.09));
-			total = set == 0 ? rut * on : Math.max(total, rut * on) + Math.min(0, rut * on) * 0.5;
-		}
-		return total * trampled;
+		double arc = Math.atan2(z, x) * re;
+		double spacing = 16;
+		double u = re + 10 * perlin(x / 260, z / 260, SEED + 5);
+		double k = Math.floor(u / spacing);
+		double f = u / spacing - k;
+		// each track comes and goes along its length
+		double on = smoothstep(-0.1, 0.3, perlin(arc / 70, k * 1.7, SEED + 7));
+		double deep = 1.3 * (0.7 + 0.3 * perlin(arc / 25, k * 1.3, SEED + 8));
+		return (deep * bump(f, 0.5, 0.2) - 0.3 * (bump(f, 0.26, 0.08) + bump(f, 0.74, 0.08))) * on * trampled;
 	}
 
 	// ------------------------------------------------------------------ pans
@@ -367,13 +361,13 @@ public final class VestibuleTerrain {
 				return fbm(x, z, 9, 2, SEED + 61) > 0.05 ? Material.GRAVEL : g < 0.15 ? Material.MUD : Material.COARSE_DIRT;
 			}
 			double p = fbm(x, z, 30, 2, SEED + 62);
-			if (p + 0.3 * (g - 0.5) > 0.42) {
+			if (p + 0.3 * (g - 0.5) > 0.5) {
 				return Material.TUFF;
 			}
 			if (p + 0.3 * (g - 0.5) < -0.4 && c.rut < 0.1) {
 				return Material.GRASS;
 			}
-			return g < 0.12 ? Material.GRAVEL : Material.COARSE_DIRT;
+			return g < 0.04 ? Material.GRAVEL : Material.COARSE_DIRT;
 		}
 		if (depth < 3) {
 			return c.rut > 0.6 ? Material.GRAVEL : Material.DIRT;
