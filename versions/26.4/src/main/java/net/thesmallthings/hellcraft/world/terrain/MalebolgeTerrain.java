@@ -345,6 +345,26 @@ public final class MalebolgeTerrain {
 		return h;
 	}
 
+	/** Blighted walls: the distance from the nearest hole's middle (about 1.5 at its edge), or a large number. */
+	private static double wallHole(Column c, double y) {
+		if (c.kind != Kind.BLIGHT || c.holeArc >= 2.4 || y <= c.floor + 2 || y >= c.ridge - 2) {
+			return 1e9;
+		}
+		double best = 1e9;
+		for (int j = 0; j < 4; j++) {
+			double yc = c.floor + 4 + 5.5 * j + 1.5 * (cell(c.holeColumn, j + 8 * c.ditch, SEED + 40) - 0.5);
+			if (yc > c.ridge - 3) {
+				break;
+			}
+			if (Math.abs(y - yc) > 2.4 || cell(c.holeColumn * 7 + j, c.ditch, SEED + 41) > 0.5) {
+				continue;
+			}
+			double into = c.a - (half(c, yc) + 0.4);
+			best = Math.min(best, Math.sqrt(c.holeArc * c.holeArc + (y - yc) * (y - yc) + into * into));
+		}
+		return best;
+	}
+
 	public static double density(double x, double y, double z, Column c) {
 		if (c.w <= 0) {
 			return c.height - y;
@@ -354,21 +374,8 @@ public final class MalebolgeTerrain {
 		if (c.bridge < c.wide + 1 && !c.gap) {
 			m = Math.max(m, Math.min(c.wide - c.bridge, Math.min(c.deck - y, y - c.under)));
 		}
-		if (c.kind == Kind.BLIGHT && c.holeArc < 1.7 && y > c.floor + 2 && y < c.ridge - 2) {
-			// the walls pierced like the floor: rows of round holes
-			for (int j = 0; j < 4; j++) {
-				double yc = c.floor + 4 + 5.5 * j + 1.5 * (cell(c.holeColumn, j + 8 * c.ditch, SEED + 40) - 0.5);
-				if (yc > c.ridge - 3) {
-					break;
-				}
-				if (Math.abs(y - yc) > 1.6 || cell(c.holeColumn * 7 + j, c.ditch, SEED + 41) > 0.5) {
-					continue;
-				}
-				double into = c.a - (half(c, yc) + 0.4);
-				double d = Math.sqrt(c.holeArc * c.holeArc + (y - yc) * (y - yc) + into * into);
-				m = Math.min(m, d - 1.5);
-			}
-		}
+		// the walls pierced like the floor: rows of round holes
+		m = Math.min(m, wallHole(c, y) - 1.5);
 		m = clamp(m, -6, 6);
 		return c.w * m + (1 - c.w) * (c.base - y);
 	}
@@ -399,6 +406,10 @@ public final class MalebolgeTerrain {
 		if (c.kind == Kind.PITCH && y < c.floor + 3) {
 			// scorched where the pitch boils
 			return g < 0.5 ? Material.BLACKSTONE : Material.BASALT;
+		}
+		if (c.kind == Kind.BLIGHT && c.holeArc < 2.4 && c.a > c.top - 12 && wallHole(c, y) < 2.4) {
+			// the flames at the back of each hole in the walls
+			return Material.MAGMA;
 		}
 		if (c.kind == Kind.BLIGHT && depth == 0 && perlin(x / 7.0 + y / 9.0, z / 7.0 - y / 11.0, SEED + 62) > 0.3) {
 			return Material.SCULK;

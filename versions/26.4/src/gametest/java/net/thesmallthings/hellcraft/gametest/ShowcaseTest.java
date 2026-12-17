@@ -139,6 +139,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 			}
 			if (wants("malebolge")) {
 				malebolge(context, server, connection);
+			} else if (wants("malebolge_pitch")) {
+				look(context, server, connection, "malebolge_pitch", polar(36, 1640), -20.5, polar(37.2, 1628), -24);
+				look(context, server, connection, "malebolge_holes", polar(45, 1800), -16, polar(45.3, 1830), -15);
 			}
 			if (wants("treachery")) {
 				treachery(context, server, connection);
@@ -320,7 +323,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		// the sixth ditch's fallen bridge, the rubble in its gap
 		look(context, server, connection, "malebolge_fallen", polar(31.5, 1560), 2, polar(30, 1560), -8);
 		// the pitch boiling, from its shore
-		look(context, server, connection, "malebolge_pitch", polar(50, 1903), -19, polar(51.2, 1880), -24);
+		look(context, server, connection, "malebolge_pitch", polar(36, 1640), -20.5, polar(37.2, 1628), -24);
 		// the round holes of the third ditch (the simonists'), floor and walls
 		look(context, server, connection, "malebolge_holes", polar(45, 1800), -16, polar(45.3, 1830), -15);
 		look(context, server, connection, "malebolge_holes_floor", polar(47, 1800), -10, polar(47.4, 1795), -24);
