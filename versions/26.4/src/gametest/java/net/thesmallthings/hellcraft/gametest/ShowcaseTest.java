@@ -113,6 +113,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				shore(context, server, connection, "styx_bank_2", 3493, 1284);
 				shot(context, server, connection, "minecraft:overworld", "styx_mere", 3420, StyxTerrain.WATER + 10, 1250, 3300, StyxTerrain.WATER + 4, 1200);
 			}
+			if (wants("styx_mat")) {
+				shot(context, server, connection, "minecraft:overworld", "styx_mat", 3556, StyxTerrain.WATER + 7, 1358, 3548, StyxTerrain.WATER - 1, 1348);
+			}
 			if (wants("castle_court")) {
 				// the shades keep court in every castle: the south road's
 				castle(context, server, connection, false, 1);
