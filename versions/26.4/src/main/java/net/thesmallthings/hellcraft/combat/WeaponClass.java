@@ -10,8 +10,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * What kind of weapon a stack is, for Hellcraft's combat: how it guards and swings. Vanilla's swords, axes and the mace,
  * and each hell weapon as its own kind; everything else (spears, tridents, tools, the Blood Pickaxe, bare hands) keeps
- * vanilla's ways: null. Every kind guards and parries (a vanilla weapon with a slightly longer parry window,
- * parryTicksVanillaBonus), but only the hell weapons swing in combos and roll ({@link #fights}), unless
+ * vanilla's ways: null. Only the hell weapons take part ({@link #fights}: combos, guard, parry, roll) unless
  * combatVanillaWeapons is on.
  */
 public enum WeaponClass {
@@ -44,8 +43,8 @@ public enum WeaponClass {
 	}
 
 	/**
-	 * Whether Hellcraft's whole combat takes this weapon (combos, heavy blows, the roll, the weight of its hits): a hell
-	 * weapon, or any weapon with combatVanillaWeapons on. A vanilla weapon otherwise only guards and parries.
+	 * Whether Hellcraft's combat takes this weapon (combos, heavy blows, guard and parry, the roll, the weight of its hits): a
+	 * hell weapon, or any weapon with combatVanillaWeapons on.
 	 */
 	public static boolean fights(ItemStack stack) {
 		WeaponClass kind = of(stack);

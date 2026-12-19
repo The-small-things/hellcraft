@@ -60,10 +60,9 @@ public final class Combat {
 	}
 
 	/**
-	 * Either side: does Hellcraft's whole combat take this player now? Only while it is on and they hold a hell weapon in
-	 * the main hand (any weapon with combatVanillaWeapons: WeaponClass.fights). Otherwise they fight as in vanilla: no combos
-	 * or roll (the Dash key is Sidestep's dash), and their blows have vanilla's weight and hurt cooldown; a vanilla sword,
-	 * axe or mace still guards and parries (combat/Guard).
+	 * Either side: does Hellcraft's combat take this player now? Only while it is on and they hold a hell weapon in the main
+	 * hand (any weapon with combatVanillaWeapons: WeaponClass.fights). Otherwise they fight as in vanilla: no combos, guard
+	 * or roll (the Dash key is Sidestep's dash; a shield still blocks), and their blows have vanilla's weight and hurt cooldown.
 	 */
 	public static boolean armed(Player player) {
 		boolean on = player.level().isClientSide() ? client.on() : on();

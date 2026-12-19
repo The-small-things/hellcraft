@@ -77,7 +77,7 @@ public class CombatTest implements FabricClientGameTest {
 
 	/**
 	 * By default (combatVanillaWeapons off) Hellcraft's combat is the hell weapons': an iron sword clicks as in vanilla (no
-	 * move), the Dash key doesn't roll with it, but it still guards, with a slightly longer parry window than a hell weapon.
+	 * move), and neither the Dash key nor right-click rolls or guards with it; a hell weapon's parry window is the longer one.
 	 */
 	private static void hellOnly(ClientGameTestContext context, TestSingleplayerContext world) {
 		world.getServer().runCommand("hellcraft config combatVanillaWeapons false");
@@ -105,15 +105,15 @@ public class CombatTest implements FabricClientGameTest {
 			throw new AssertionError("Dash with an iron sword shouldn't roll: moved " + (before[1] - after[1]) + ", stamina " + before[2]
 					+ " then " + after[2]);
 		}
-		// the guard still goes up
+		// no guard either
 		context.getInput().holdKey(options -> options.keyUse);
 		context.waitTicks(12);
 		boolean up = world.getServer().computeOnServer(server -> Guard.guarding(server.getPlayerList().getPlayerByName("Player0")));
 		context.getInput().releaseKey(options -> options.keyUse);
-		if (!up) {
-			throw new AssertionError("an iron sword should still raise its guard without a hell weapon's combat");
+		if (up) {
+			throw new AssertionError("an iron sword shouldn't raise a guard without combatVanillaWeapons");
 		}
-		// its parry window is the longer one (Guard.selfTest checks parryBonus while combatVanillaWeapons is off)
+		// a hell weapon's parry window is the longer one (Guard.selfTest checks parryBonus)
 		String self = world.getServer().computeOnServer(server -> net.thesmallthings.hellcraft.combat.Combat.selfTest());
 		if (!self.startsWith("Combat self-test OK")) {
 			throw new AssertionError(self);
