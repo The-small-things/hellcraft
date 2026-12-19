@@ -103,6 +103,7 @@ Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](ht
 
 | Option | Choices |
 |---|---|
+| **Circle size** | How wide Hell is: **Small** (5,250 blocks from the world border to Lucifer's pit), **Medium** (7,000), **Large** (8,750, the default) or **Huge** (10,500). Smaller circles suit a few friends; larger ones a big server. Worlds made before this option keep the size they were made at. |
 | **Pilgrim Roads** | **None** (the default): find the ramps with the red arrow on your compass; the causeways over the rivers stay. **Built**: the four paved roads from the Gate of Hell to the Well of Giants, with lantern posts and stairs. Worlds made before this option keep their roads. |
 | **Ground** | **Each circle its own** (the default): Greed's gold pits, Lust's wind-carved rock, Malebolge's ditches, Cocytus's crevasses and the rest. **Classic**: one gently rolling ground for every circle, lighter on slower computers. |
 | **Ruined altars** | On (the default) or off: ruined Blood Altars with a chest, safe camps you can travel to once found. |

@@ -448,7 +448,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft debug test waymarks`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
 - No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen; since 3.7 they sit on a faint dark plate (`PLATE`) with no shadow, so they read on a bright sky and under shader packs, and `onLoad` restyles older ones (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft debug test inscriptions` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
-- World options (2026-12-19): `world/WorldOptions` (`roads`, `ground` own|classic, `altar_ruins`, `wind` own|classic) are kept with the world in
+- World options (2026-12-19): `world/WorldOptions` (`circle_size`, `roads`, `ground` own|classic, `altar_ruins`, `wind` own|classic) are kept with the world in
   the overworld biome source's `options` field (`InfernoBiomeSource`, level.dat); the preset (gen_worldgen `INFERNO_GENERATOR26`) writes
   `DEFAULT`, a biome source without the field is a world from before (`OLDER`: roads on). `net/WindSync.choose` puts them in use on the
   overworld's LOAD (`WorldOptions.use`, log `Inferno world options: ...`; `wind` classic = `WindStreams.LEGACY` for a new world) and sends
@@ -459,6 +459,13 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   what is true either way (`Circle`, `Codex`, `Lessons`), the rest picks `roads() ? old : new` (`JournalHelp` rebuilds when it changes).
   Ground classic: every `world/terrain/*Terrain.inside` asks `Recipes.on()`, so terrain, materials and recipe features step aside together.
   `AltarRuinFeature` asks `altarRuins()`. `OptionsTest` (client) drives the screen and makes a world with every option changed (`world_options_*`).
+  Circle size = `InfernoGeometry.SCALE`, per world since 2026-12-19 (`world/MapScale`: `SIZES` 1.5/2.0/2.5/3.0, `DEFAULT` 2.5; `use(size)` sets SCALE
+  and calls every class's `rescale()` (fields once `static final` worked out from the size, now set there and in a `static { rescale(); }` at the
+  class's end) and `forget()` (places worked out the first time they're needed), and `MapMemo.forgetAll()` (per-thread caches: `MapMemo`, `ColumnCache`).
+  A new class with a value worked out from the map's size must join `MapScale.use`; the unit test `MapScaleTest` loads every class afresh at each
+  size and compares every static field and the world/terrain functions' answers with a change of size, so it fails on any value left behind.
+  A world saved without `circle_size` keeps `HellState.mapScale` (`WindSync.settle`). Client caches check the size themselves (`MapTexture`,
+  `MapOfHellScreen.prepareLabels`). `./gradlew test -Dhellcraft.mapScale=1.5` runs the unit tests at another size.
 - Client settings screen (2026-12-19): `client/settings/HellcraftSettingsScreen` (every `combat/anim/Settings` choice: animations, health bars,
   holidays, `screenShake` (CameraMixin skips the wingbeat, impact and HitFeel kicks), `limboGrey` (`LimboGrey.effect`), minimap + its screen),
   opened by Mod Menu (`client/compat/ModMenuEntry`, `modmenu` entrypoint; compile-only `modmenu_version`, put in the .mrpack and the mods zip by
@@ -613,8 +620,8 @@ Decided first (2026-10-12):
   mobs, models, cutscenes and HUD. Bosses use Minecraft's own keyframe animation system (no GeckoLib).
 - Medium world: radius about 3,500; since the 3.0 playtest every distance across the map is drawn at that size and
   multiplied by `InfernoGeometry.SCALE` (1.5: radius 5,250; 2.0 since 3.7 for a server of 50 to 100 players: radius 7,000, a new world; 2.5 (radius 8,750) since the owner asked for wider circles on 2026-12-07;
-  `HellState.mapScale` remembers a world's scale and `net/WindSync` warns operators when it differs) with `InfernoGeometry.scaled(...)`.
-  The smoke test reads SCALE from the source and writes places at the first size (`sc`). Lucifer's pit, arenas, cliffs,
+  each world's own since 2026-12-19, its circle size option: `world/MapScale`; `HellState.mapScale` remembers it for worlds made before) with `InfernoGeometry.scaled(...)`.
+  The smoke test reads the default size (`MapScale.DEFAULT`) from the source and writes places at the first size (`sc`). Lucifer's pit, arenas, cliffs,
   ramps and roads keep their size; tests and the smoke test use scaled coordinates too.
 - Keep lifesteal and ghosts, blood weapons and armour, style ranks and spoils, and the P's, Hall and Journey.
 - 1.21.1 is dropped for now (done: out of CI, `versions/26.4` self-contained, version 3.0.0).

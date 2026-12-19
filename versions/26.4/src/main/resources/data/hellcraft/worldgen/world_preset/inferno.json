@@ -10,7 +10,8 @@
             "roads": false,
             "ground": "own",
             "altar_ruins": true,
-            "wind": "own"
+            "wind": "own",
+            "circle_size": 2.5
           }
         },
         "settings": "hellcraft:inferno"

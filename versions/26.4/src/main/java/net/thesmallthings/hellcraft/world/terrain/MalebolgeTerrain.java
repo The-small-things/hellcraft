@@ -35,11 +35,11 @@ public final class MalebolgeTerrain {
 	private MalebolgeTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.MALEBOLGE);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.WELL_OF_GIANTS);
+	private static double OUTER;
+	private static double INNER;
 	/** One ditch and its share of the ridges either side (blocks). */
-	private static final double WIDTH = (OUTER - INNER) / InfernoGeometry.MALEBOLGE_DITCHES;
-	private static final double HALF = WIDTH / 2;
+	private static double WIDTH;
+	private static double HALF;
 	private static final double BLEND = 6.0;
 	private static final int SEED = 8101;
 	/** The sixth ditch, whose bridges fell. */
@@ -480,5 +480,18 @@ public final class MalebolgeTerrain {
 			return Material.SMOOTH_BASALT;
 		}
 		return g < 0.08 ? Material.COBBLED_DEEPSLATE : Material.DEEPSLATE;
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.MALEBOLGE);
+		INNER = InfernoGeometry.outerRadius(Zone.WELL_OF_GIANTS);
+		WIDTH = (OUTER - INNER) / InfernoGeometry.MALEBOLGE_DITCHES;
+		HALF = WIDTH / 2;
+		fakes = null;
+	}
+
+	static {
+		rescale();
 	}
 }

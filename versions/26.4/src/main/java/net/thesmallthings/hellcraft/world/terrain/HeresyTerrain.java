@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapMemo;
 import net.thesmallthings.hellcraft.world.ShrineSites;
 import net.thesmallthings.hellcraft.world.Zone;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.cell;
@@ -31,10 +32,10 @@ public final class HeresyTerrain {
 	private HeresyTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.HERESY);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.PHLEGETHON);
+	private static double OUTER;
+	private static double INNER;
 	/** Where Violence's gorge wall ends (ViolenceTerrain.HERESY_REACH) and this recipe may begin to fade in. */
-	private static final double GORGE_TOP = INNER + 14;
+	private static double GORGE_TOP;
 	private static final double BLEND = 12.0;
 	private static final int SEED = 7001;
 
@@ -257,7 +258,7 @@ public final class HeresyTerrain {
 	// ------------------------------------------------------------------ barrows
 
 	private static final double[] NONE = new double[0];
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> BARROWS = ThreadLocal.withInitial(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> BARROWS = MapMemo.of(java.util.HashMap::new);
 
 	private static void barrow(double x, double z, Column c) {
 		int ci = (int) Math.floor(x / BARROW_CELL), cj = (int) Math.floor(z / BARROW_CELL);
@@ -457,5 +458,16 @@ public final class HeresyTerrain {
 			case 6 -> g < 0.5 ? Material.BLACKSTONE : Material.BASALT;
 			default -> Material.BASALT;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.HERESY);
+		INNER = InfernoGeometry.outerRadius(Zone.PHLEGETHON);
+		GORGE_TOP = INNER + 14;
+	}
+
+	static {
+		rescale();
 	}
 }

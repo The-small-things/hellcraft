@@ -273,6 +273,11 @@ public final class Labyrinth {
 		return grid(k)[u][v - V_MIN];
 	}
 
+	/** The map's size changed ({@link MapScale}): the lairs moved, so their mazes are carved again. */
+	static synchronized void forget() {
+		java.util.Arrays.fill(GRID, null);
+	}
+
 	/** Lair k's layout, carved once: the maze, its landings and the ring round them. */
 	static boolean[][] grid(int k) {
 		if (GRID[k] == null) {

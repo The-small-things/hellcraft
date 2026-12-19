@@ -47,6 +47,11 @@ public final class LowerMonsters {
 	private static final int HERETICS_NEAR = 4;
 
 	/** The posts beside each ford: on both banks, a little to one side of the crossing, on firm ground. */
+	/** The map's size changed ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static synchronized void forget() {
+		posts = null;
+	}
+
 	public static synchronized List<Post> posts() {
 		if (posts != null) {
 			return posts;

@@ -779,7 +779,7 @@ INFERNO_GENERATOR = {"type": "minecraft:noise", "biome_source": {"type": "hellcr
 # 26.4: the world options a new world starts with (world/WorldOptions.DEFAULT; the create-world screen's Customize changes
 # them). Written out in full, since a biome source without them is a world made before they existed (it keeps its roads).
 INFERNO_GENERATOR26 = {"type": "minecraft:noise", "biome_source": {"type": "hellcraft:circles", "options": {
-    "roads": False, "ground": "own", "altar_ruins": True, "wind": "own"}}, "settings": "hellcraft:inferno"}
+    "roads": False, "ground": "own", "altar_ruins": True, "wind": "own", "circle_size": 2.5}}, "settings": "hellcraft:inferno"}
 
 CONFIGURED.update(CONFIGURED_37)
 PLACED.update(PLACED_37)

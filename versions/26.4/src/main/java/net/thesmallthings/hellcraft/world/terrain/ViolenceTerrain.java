@@ -34,12 +34,12 @@ public final class ViolenceTerrain {
 	}
 
 	/** Phlegethon's outer edge (the foot of Heresy's cliff), the Wood's outer edge, the Sands' and Malebolge's. */
-	private static final double P_OUT = InfernoGeometry.outerRadius(Zone.PHLEGETHON);
-	private static final double P_IN = InfernoGeometry.outerRadius(Zone.WOOD_OF_SUICIDES);
-	private static final double W_IN = InfernoGeometry.outerRadius(Zone.BURNING_SANDS);
-	private static final double S_IN = InfernoGeometry.outerRadius(Zone.MALEBOLGE);
+	private static double P_OUT;
+	private static double P_IN;
+	private static double W_IN;
+	private static double S_IN;
 	/** The recipe reaches this far up Heresy's cliff (Heresy's tombs keep 16 blocks off it). */
-	private static final double HERESY_REACH = P_OUT + 14;
+	private static double HERESY_REACH;
 	/** The blood's surface, and the banks a block above it. */
 	private static final double BLOOD = 26;
 	private static final double BANK = 27;
@@ -477,5 +477,18 @@ public final class ViolenceTerrain {
 			return Material.RED_SAND;
 		}
 		return Material.RED_SANDSTONE;
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		P_OUT = InfernoGeometry.outerRadius(Zone.PHLEGETHON);
+		P_IN = InfernoGeometry.outerRadius(Zone.WOOD_OF_SUICIDES);
+		W_IN = InfernoGeometry.outerRadius(Zone.BURNING_SANDS);
+		S_IN = InfernoGeometry.outerRadius(Zone.MALEBOLGE);
+		HERESY_REACH = P_OUT + 14;
+	}
+
+	static {
+		rescale();
 	}
 }

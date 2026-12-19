@@ -37,7 +37,7 @@ public final class TreacheryTerrain {
 	private TreacheryTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.COCYTUS);
+	private static double OUTER;
 	/** The recipe fades out this close to the cliff from the Well of Giants (its ways down and Antaeus's landing). */
 	private static final double EDGE_FADE = 60.0;
 	private static final double BLEND = 16.0;
@@ -45,7 +45,7 @@ public final class TreacheryTerrain {
 	private static final double LOWEST_AIR = -52;
 
 	/** Where the ice steps down: Caina to Antenora, Antenora to Ptolomea, Ptolomea to Judecca. */
-	private static final double[] STEPS = {InfernoGeometry.scaled(320), InfernoGeometry.scaled(215), InfernoGeometry.outerRadius(Zone.JUDECCA)};
+	private static double[] STEPS;
 	/** Each ring's ice above the funnel's own floor (Caina first, Judecca last). */
 	private static final double[] LEVELS = {9, 5, 1.5, 0};
 	private static final int STEP_SEED = 5001;
@@ -687,5 +687,15 @@ public final class TreacheryTerrain {
 			case 4 -> Material.SNOW_BLOCK;
 			default -> Material.PACKED_ICE;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.COCYTUS);
+		STEPS = new double[]{InfernoGeometry.scaled(320), InfernoGeometry.scaled(215), InfernoGeometry.outerRadius(Zone.JUDECCA)};
+	}
+
+	static {
+		rescale();
 	}
 }

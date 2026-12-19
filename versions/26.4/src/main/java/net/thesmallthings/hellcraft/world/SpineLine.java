@@ -9,11 +9,11 @@ public final class SpineLine {
 	}
 
 	/** Where a spine leaves the Well of Giants (distance from the centre). */
-	public static final int START = (int) Math.round(InfernoGeometry.scaled(450));
+	public static int START;
 	/** Where it reaches the rim of the pit. */
 	public static final int END = (int) InfernoGeometry.PIT_RADIUS + 4;
 	/** From here inward it is a staircase. */
-	public static final int STAIRS_FROM = (int) Math.round(InfernoGeometry.scaled(110));
+	public static int STAIRS_FROM;
 
 	/** The four spines' directions, in {@link Spine.Way}'s order: east, south, west, north. */
 	private static final int[][] AXES = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
@@ -46,5 +46,15 @@ public final class SpineLine {
 			}
 		}
 		return best;
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		START = (int) Math.round(InfernoGeometry.scaled(450));
+		STAIRS_FROM = (int) Math.round(InfernoGeometry.scaled(110));
+	}
+
+	static {
+		rescale();
 	}
 }

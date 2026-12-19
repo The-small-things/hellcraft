@@ -29,8 +29,8 @@ public final class StyxTerrain {
 	private StyxTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.STYX);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.WALLS_OF_DIS);
+	private static double OUTER;
+	private static double INNER;
 	private static final double EDGE_FADE = 30.0;
 	private static final double BLEND = 16.0;
 	private static final int SEED = 5501;
@@ -145,7 +145,7 @@ public final class StyxTerrain {
 	}
 
 	/** The ferries' lanes: from each watchtower to the water by its road's gate of Dis, and from each landing straight in. */
-	private static final double[][] LANES = lanes();
+	private static double[][] LANES;
 
 	private static double[][] lanes() {
 		java.util.List<double[]> out = new java.util.ArrayList<>();
@@ -444,5 +444,16 @@ public final class StyxTerrain {
 			case 5 -> Material.PACKED_MUD;
 			default -> g < 0.12 ? Material.ROOTS : Material.MUD;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.STYX);
+		INNER = InfernoGeometry.outerRadius(Zone.WALLS_OF_DIS);
+		LANES = lanes();
+	}
+
+	static {
+		rescale();
 	}
 }

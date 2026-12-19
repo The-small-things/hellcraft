@@ -23,7 +23,7 @@ import java.util.Locale;
  * screen (client settings/HellcraftSettingsScreen, {@code settings_screen}) and a setting changed on it.
  */
 public class OptionsTest implements FabricClientGameTest {
-	private static final WorldOptions CHOSEN = new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC);
+	private static final WorldOptions CHOSEN = new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC, 3.0);
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -47,6 +47,7 @@ public class OptionsTest implements FabricClientGameTest {
 		context.waitForScreen(InfernoOptionsScreen.class);
 		context.waitTicks(5);
 		context.takeScreenshot("world_options_screen");
+		context.clickScreenButton("Circle size");
 		context.clickScreenButton("Pilgrim Roads");
 		context.clickScreenButton("Ground");
 		context.clickScreenButton("Ruined altars");
@@ -82,15 +83,19 @@ public class OptionsTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = save.open()) {
 			check(world, "opened again");
 		}
+		// the tests after this one make worlds of the usual size, as a player would
+		context.runOnClient(mc -> WorldOptions.use(WorldOptions.DEFAULT));
 	}
 
 	private static void check(TestSingleplayerContext world, String when) {
 		String report = world.getServer().computeOnServer(server -> {
 			WorldOptions kept = WindSync.optionsOf(server.overworld());
-			return kept + " in use " + WorldOptions.current() + " roads " + InfernoGeometry.roads();
+			return kept + " in use " + WorldOptions.current() + " roads " + InfernoGeometry.roads() + " border radius "
+					+ InfernoGeometry.BORDER_RADIUS + " world border " + server.overworld().getWorldBorder().getSize();
 		});
 		boolean ok = world.getServer().computeOnServer(server -> CHOSEN.equals(WindSync.optionsOf(server.overworld()))
-				&& CHOSEN.equals(WorldOptions.current()) && InfernoGeometry.roads());
+				&& CHOSEN.equals(WorldOptions.current()) && InfernoGeometry.roads() && InfernoGeometry.BORDER_RADIUS == 10500
+				&& Math.abs(server.overworld().getWorldBorder().getSize() - 21000) < 1);
 		System.out.println("OPTIONSTEST " + when + ": " + report);
 		if (!ok) {
 			throw new AssertionError("The world's options aren't kept or in use once " + when + ": " + report);

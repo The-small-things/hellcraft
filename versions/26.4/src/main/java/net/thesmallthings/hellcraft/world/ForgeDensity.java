@@ -23,7 +23,7 @@ public record ForgeDensity(Mode mode) implements DensityFunction {
 	).apply(instance, ForgeDensity::new));
 
 	/** The last column asked for, per thread: the generator samples each column many times in a row. */
-	private static final ThreadLocal<double[]> LAST = ThreadLocal.withInitial(() -> new double[]{Double.NaN, Double.NaN, 0, 0, 0});
+	private static final MapMemo<double[]> LAST = MapMemo.of(() -> new double[]{Double.NaN, Double.NaN, 0, 0, 0});
 
 	static double[] column(int x, int z) {
 		double[] last = LAST.get();

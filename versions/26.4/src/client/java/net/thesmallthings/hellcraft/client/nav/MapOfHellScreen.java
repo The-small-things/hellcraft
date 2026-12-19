@@ -50,7 +50,9 @@ public class MapOfHellScreen extends Screen {
 	private static final int UNSEEN_FADE = 0x58CBB894;
 	private static final float MAX_ZOOM = 48;
 
-	private static final List<Navigation.Target> WAYS = Navigation.all();
+	private static List<Navigation.Target> ways = List.of();
+	/** The circle size the ways down and the labels were worked out for (a world of another size works them out again). */
+	private static double laidOutAt = Double.NaN;
 
 	/** Where the map was left, so it opens there again. */
 	private static float zoom = 1;
@@ -370,6 +372,11 @@ public class MapOfHellScreen extends Screen {
 	private static List<net.thesmallthings.hellcraft.world.Zone> labelZones;
 
 	private static synchronized void prepareLabels() {
+		if (laidOutAt != InfernoGeometry.SCALE) {
+			laidOutAt = InfernoGeometry.SCALE;
+			labels = null;
+			ways = Navigation.all();
+		}
 		if (labels != null) {
 			return;
 		}
@@ -693,7 +700,8 @@ public class MapOfHellScreen extends Screen {
 	/** Everything drawn on the map, nearest to the eye last. */
 	private List<Marker> markers(LocalPlayer player, boolean here) {
 		List<Marker> out = new ArrayList<>();
-		for (Navigation.Target way : WAYS) {
+		prepareLabels();
+		for (Navigation.Target way : ways) {
 			boolean ramp = way.label().equals("Way down");
 			String hint = switch (way.label()) {
 				case "Gate of Hell" -> "Through the wall to the shore of Acheron.";

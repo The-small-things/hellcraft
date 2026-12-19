@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapMemo;
 import net.thesmallthings.hellcraft.world.Zone;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.cell;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.fbm;
@@ -26,11 +27,11 @@ public final class DarkWoodTerrain {
 	private DarkWoodTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.BORDER_RADIUS;
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.VESTIBULE);
-	private static final double GATE = InfernoGeometry.GATE_WALL_RADIUS;
+	private static double OUTER;
+	private static double INNER;
+	private static double GATE;
 	/** Where the mountains at the rim begin (InfernoGeometry's own). */
-	private static final double MOUNTAINS = InfernoGeometry.BORDER_RADIUS - 100;
+	private static double MOUNTAINS;
 	private static final double BLEND = 12.0;
 	private static final int SEED = 1301;
 
@@ -239,10 +240,10 @@ public final class DarkWoodTerrain {
 	// ------------------------------------------------------------------ fins of rock
 
 	private static final double[] NONE = new double[0];
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> FINS = ThreadLocal.withInitial(java.util.HashMap::new);
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> BOULDERS = ThreadLocal.withInitial(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> FINS = MapMemo.of(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> BOULDERS = MapMemo.of(java.util.HashMap::new);
 
-	private static double[] memo(ThreadLocal<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean fin) {
+	private static double[] memo(MapMemo<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean fin) {
 		java.util.HashMap<Long, double[]> map = memo.get();
 		long key = (long) i << 32 ^ (j & 0xffffffffL);
 		double[] v = map.get(key);
@@ -527,5 +528,18 @@ public final class DarkWoodTerrain {
 			case 4 -> Material.TUFF;
 			default -> g < 0.08 ? Material.ANDESITE : Material.STONE;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.BORDER_RADIUS;
+		INNER = InfernoGeometry.outerRadius(Zone.VESTIBULE);
+		GATE = InfernoGeometry.GATE_WALL_RADIUS;
+		MOUNTAINS = InfernoGeometry.BORDER_RADIUS - 100;
+		spawnX = Double.NaN;
+	}
+
+	static {
+		rescale();
 	}
 }

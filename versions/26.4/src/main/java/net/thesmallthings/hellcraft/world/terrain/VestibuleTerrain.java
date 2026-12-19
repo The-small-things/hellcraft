@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapMemo;
 import net.thesmallthings.hellcraft.world.Zone;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.bump;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.cell;
@@ -24,8 +25,8 @@ public final class VestibuleTerrain {
 	private VestibuleTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.VESTIBULE);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.ACHERON);
+	private static double OUTER;
+	private static double INNER;
 	private static final double BLEND = 10.0;
 	private static final int SEED = 1401;
 
@@ -148,10 +149,10 @@ public final class VestibuleTerrain {
 	// ------------------------------------------------------------------ pans
 
 	private static final double[] NONE = new double[0];
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> PANS = ThreadLocal.withInitial(java.util.HashMap::new);
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> MOUNDS = ThreadLocal.withInitial(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> PANS = MapMemo.of(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> MOUNDS = MapMemo.of(java.util.HashMap::new);
 
-	private static double[] memo(ThreadLocal<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean pan) {
+	private static double[] memo(MapMemo<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean pan) {
 		java.util.HashMap<Long, double[]> map = memo.get();
 		long key = (long) i << 32 ^ (j & 0xffffffffL);
 		double[] v = map.get(key);
@@ -396,5 +397,15 @@ public final class VestibuleTerrain {
 	private static Material strata(int x, int y, int z, double g) {
 		double layer = y + fbm(x, z, 80, 2, SEED + 70);
 		return Math.floorMod((int) Math.floor(layer / 3.0), 3) == 1 ? Material.ANDESITE : Material.TUFF;
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.VESTIBULE);
+		INNER = InfernoGeometry.outerRadius(Zone.ACHERON);
+	}
+
+	static {
+		rescale();
 	}
 }

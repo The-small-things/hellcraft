@@ -56,7 +56,7 @@ public final class ShrineSites {
 	/** Rests keep this far from a guardian's lair (they slide inward along the road). */
 	private static final double LAIR_CLEARANCE = 56.0;
 	/** All the guardians' lairs (x, z). */
-	static final int[][] LAIRS = InfernoGeometry.LAIRS;
+	static int[][] LAIRS;
 	/** The four roads, in the order of ROAD_ANGLES. */
 	private static final String[] ROADS = {"east", "south", "west", "north"};
 	/** The Rests between the roads, a twelfth of the way round from each road (on a way down), named by their quarter. */
@@ -65,6 +65,11 @@ public final class ShrineSites {
 	private static final double BETWEEN_ANGLE = InfernoGeometry.WAY_DOWN_STEP;
 
 	private static List<Site> sites;
+
+	/** The map's size changed ({@link MapScale}). */
+	static synchronized void forget() {
+		sites = null;
+	}
 
 	public static synchronized List<Site> all() {
 		if (sites == null) {
@@ -159,5 +164,14 @@ public final class ShrineSites {
 		for (Site s : all()) {
 			System.out.println(s);
 		}
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		LAIRS = InfernoGeometry.LAIRS;
+	}
+
+	static {
+		rescale();
 	}
 }

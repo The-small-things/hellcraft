@@ -14,11 +14,11 @@ public final class NobleCastle {
 	}
 
 	/** The east road's castle's heart (site 0), in the middle of Limbo. */
-	public static final int X = (int) Math.round(InfernoGeometry.scaled(2760));
+	public static int X;
 	public static final int Z = 0;
 	/** Every castle's heart, one on each road: east, south, west, north (the angles 0, 90, 180, 270 degrees). */
-	private static final int[][] SITES = {{X, 0}, {0, X}, {-X, 0}, {0, -X}};
-	public static final int COUNT = SITES.length;
+	private static int[][] SITES;
+	public static final int COUNT = 4;
 	public static final int WALLS = 7;
 	/** Wall k (0 innermost) stands at radius INNER + SPACING * k. */
 	private static final int INNER = 20;
@@ -170,5 +170,15 @@ public final class NobleCastle {
 		double d = Math.sqrt(dx * dx + dz * dz);
 		double t = Math.max(0, Math.min(1, 1 - (d - LEVEL) / LEVEL_FADE));
 		return t * t * (3 - 2 * t);
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		X = (int) Math.round(InfernoGeometry.scaled(2760));
+		SITES = new int[][]{{X, 0}, {0, X}, {-X, 0}, {0, -X}};
+	}
+
+	static {
+		rescale();
 	}
 }

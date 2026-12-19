@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapMemo;
 import net.thesmallthings.hellcraft.world.ShrineSites;
 import net.thesmallthings.hellcraft.world.Zone;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.bump;
@@ -28,8 +29,8 @@ public final class GluttonyTerrain {
 	private GluttonyTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.GLUTTONY);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.GREED);
+	private static double OUTER;
+	private static double INNER;
 	private static final double EDGE_FADE = 40.0;
 	private static final double BLEND = 16.0;
 	private static final int SEED = 7001;
@@ -219,10 +220,10 @@ public final class GluttonyTerrain {
 
 	private static final double[] NONE = new double[0];
 	/** Each thread's mudflows and pocks worked out so far, by cell (they're asked for again by every column near them). */
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> LOBE_MEMO = ThreadLocal.withInitial(java.util.HashMap::new);
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> POCK_MEMO = ThreadLocal.withInitial(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> LOBE_MEMO = MapMemo.of(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> POCK_MEMO = MapMemo.of(java.util.HashMap::new);
 
-	private static double[] memo(ThreadLocal<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean pock) {
+	private static double[] memo(MapMemo<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean pock) {
 		java.util.HashMap<Long, double[]> map = memo.get();
 		long key = (long) i << 32 ^ (j & 0xffffffffL);
 		double[] v = map.get(key);
@@ -549,5 +550,15 @@ public final class GluttonyTerrain {
 			case 5 -> Material.MUD;
 			default -> Material.PACKED_MUD;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.GLUTTONY);
+		INNER = InfernoGeometry.outerRadius(Zone.GREED);
+	}
+
+	static {
+		rescale();
 	}
 }

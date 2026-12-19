@@ -44,6 +44,12 @@ public final class FraudSites {
 		return r;
 	}
 
+	/** The map's size changed ({@link MapScale}). */
+	static synchronized void forget() {
+		caches = null;
+		fakes = null;
+	}
+
 	public static synchronized List<Cache> caches() {
 		if (caches != null) {
 			return caches;

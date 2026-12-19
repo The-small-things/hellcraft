@@ -124,13 +124,25 @@ public final class SecretWays {
 	public static final int LANDING_RADIUS = 3;
 	private static final double FADE = 8.0;
 
-	/** Worked out once, the first time they are needed (after the rest of this class is set up). */
-	private static final class Holder {
-		static final List<Site> SITES = compute();
-	}
+	/** Worked out the first time they are needed (after the rest of this class is set up), again after the map's size changes. */
+	private static volatile List<Site> sites;
 
 	public static List<Site> all() {
-		return Holder.SITES;
+		List<Site> s = sites;
+		if (s == null) {
+			synchronized (SecretWays.class) {
+				s = sites;
+				if (s == null) {
+					sites = s = compute();
+				}
+			}
+		}
+		return s;
+	}
+
+	/** The map's size changed ({@link MapScale}). */
+	static synchronized void forget() {
+		sites = null;
 	}
 
 	public static int count() {

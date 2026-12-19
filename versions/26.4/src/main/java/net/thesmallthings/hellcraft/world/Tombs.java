@@ -57,6 +57,11 @@ public final class Tombs {
 	private static final java.util.concurrent.ConcurrentHashMap<Long, Object> CELLS = new java.util.concurrent.ConcurrentHashMap<>();
 	private static final Object EMPTY = new Object();
 
+	/** The map changed under the cells ({@link MapScale}, or the world's options). */
+	public static void forget() {
+		CELLS.clear();
+	}
+
 	/** The tomb in the cell holding (x, z), or null if the cell has none. */
 	public static Tomb inCell(int x, int z) {
 		int cx = Math.floorDiv(x, CELL);

@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapMemo;
 import net.thesmallthings.hellcraft.world.ShrineSites;
 import net.thesmallthings.hellcraft.world.Zone;
 import static net.thesmallthings.hellcraft.world.terrain.TerrainNoise.cell;
@@ -28,8 +29,8 @@ public final class LimboTerrain {
 	private LimboTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.LIMBO);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.LUST);
+	private static double OUTER;
+	private static double INNER;
 	private static final double BLEND = 12.0;
 	/** Acheron's water reaches this far into Limbo (InfernoGeometry's river margin): the ground keeps above it. */
 	private static final double SHORE = 120.0;
@@ -188,10 +189,10 @@ public final class LimboTerrain {
 	// ------------------------------------------------------------------ dolines
 
 	private static final double[] NONE = new double[0];
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> DOLINES = ThreadLocal.withInitial(java.util.HashMap::new);
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> TORS = ThreadLocal.withInitial(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> DOLINES = MapMemo.of(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> TORS = MapMemo.of(java.util.HashMap::new);
 
-	private static double[] memo(ThreadLocal<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean tor) {
+	private static double[] memo(MapMemo<java.util.HashMap<Long, double[]>> memo, int i, int j, boolean tor) {
 		java.util.HashMap<Long, double[]> map = memo.get();
 		long key = (long) i << 32 ^ (j & 0xffffffffL);
 		double[] v = map.get(key);
@@ -266,7 +267,7 @@ public final class LimboTerrain {
 	// ------------------------------------------------------------------ towers
 
 	private static final double TOWER_CELL = 44.0;
-	private static final ThreadLocal<java.util.HashMap<Long, double[]>> TOWERS = ThreadLocal.withInitial(java.util.HashMap::new);
+	private static final MapMemo<java.util.HashMap<Long, double[]>> TOWERS = MapMemo.of(java.util.HashMap::new);
 
 	private static void towers(double x, double z, Column c) {
 		int ci = (int) Math.floor(x / TOWER_CELL), cj = (int) Math.floor(z / TOWER_CELL);
@@ -532,5 +533,15 @@ public final class LimboTerrain {
 			case 5 -> g < 0.5 ? Material.TUFF : Material.ANDESITE;
 			default -> g < 0.06 ? Material.DIORITE : Material.STONE;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.LIMBO);
+		INNER = InfernoGeometry.outerRadius(Zone.LUST);
+	}
+
+	static {
+		rescale();
 	}
 }

@@ -18,14 +18,28 @@ public final class MapTexture {
 	}
 
 	public static final int SIZE = 1024;
-	/** The picture runs from -EXTENT to +EXTENT on both axes. */
-	public static final double EXTENT = InfernoGeometry.BORDER_RADIUS + 100;
+	/** The picture runs from -EXTENT to +EXTENT on both axes (as wide as the world's circles, {@link #prepare}). */
+	public static double EXTENT = InfernoGeometry.BORDER_RADIUS + 100;
 
 	private static CompletableFuture<int[]> painting;
 	private static CpuTexture texture;
+	/** The circle size painted at: a world of another size is painted again. */
+	private static double paintedAt = InfernoGeometry.SCALE;
 
-	/** Starts painting, if it hasn't started yet. */
+	/** Starts painting, if it hasn't started yet (or the world's circles are another size than the picture's). */
 	public static synchronized void prepare() {
+		if (paintedAt != InfernoGeometry.SCALE) {
+			paintedAt = InfernoGeometry.SCALE;
+			EXTENT = InfernoGeometry.BORDER_RADIUS + 100;
+			if (painting != null) {
+				painting.cancel(false);
+			}
+			painting = null;
+			if (texture != null) {
+				texture.close();
+				texture = null;
+			}
+		}
 		if (painting == null) {
 			painting = CompletableFuture.supplyAsync(MapTexture::paint);
 		}

@@ -26,6 +26,7 @@ import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 import net.thesmallthings.hellcraft.world.InfernoBiomeSource;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapScale;
 import net.thesmallthings.hellcraft.world.WindStreams;
 import net.thesmallthings.hellcraft.world.WorldOptions;
 import net.thesmallthings.hellcraft.world.Zone;
@@ -37,8 +38,9 @@ import java.util.function.UnaryOperator;
 /**
  * Picks this world's wind streams as the overworld loads (before any of Lust is generated, since their pads level the
  * ground): a new world draws its own from its seed and keeps them in HellState; a world made before 3.4 keeps the
- * first layout. Each player is told on joining (WindPayload), so their game blows the same streams. It also records the
- * map's scale a new world is made at (HellState.mapScale) and warns when an older world was made at another one.
+ * first layout. Each player is told on joining (WindPayload), so their game blows the same streams. It also puts the
+ * world's options in use first (WorldOptions, the circles' size among them: a world made before that option keeps the size
+ * it was made at, HellState.mapScale) and tells each player (WorldOptionsPayload).
  */
 public final class WindSync {
 	private WindSync() {
@@ -54,29 +56,8 @@ public final class WindSync {
 		}));
 		ServerPlayConnectionEvents.JOIN.register(Replay.join((handler, sender, server) -> {
 			send(handler.getPlayer());
-			warnScale(handler.getPlayer());
 		}));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
-	}
-
-	/** The scale this world was made at differs from this version's map: new chunks won't line up with the old. */
-	public static boolean scaleMismatch(ServerLevel overworld) {
-		HellState state = HellState.get(overworld.getServer());
-		return HellWorldgen.isInferno(overworld) && Math.abs(state.mapScale - InfernoGeometry.SCALE) > 1e-6;
-	}
-
-	private static String scaleWarning(ServerLevel overworld) {
-		HellState state = HellState.get(overworld.getServer());
-		return "This world was made with Hell drawn " + state.mapScale + " times its first size, but this version of Hellcraft draws it "
-				+ InfernoGeometry.SCALE + " times (radius " + InfernoGeometry.BORDER_RADIUS + "). New ground won't line up with the old: "
-				+ "start a new world, or keep playing this one on the Hellcraft version it was made with.";
-	}
-
-	private static void warnScale(ServerPlayer player) {
-		ServerLevel overworld = player.level().getServer().overworld();
-		if (scaleMismatch(overworld) && player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
-			Dialogue.notice(player, Component.literal(scaleWarning(overworld)).withStyle(ChatFormatting.RED));
-		}
 	}
 
 	/** The options this world was made with (kept in its overworld's biome source), or the defaults for a world that isn't Hell. */
@@ -87,29 +68,41 @@ public final class WindSync {
 
 	private static void choose(ServerLevel overworld) {
 		// the world's own options first: everything below (and every chunk) is made with them
-		WorldOptions options = optionsOf(overworld);
+		HellState state = HellState.get(overworld.getServer());
+		WorldOptions options = settle(optionsOf(overworld), state);
 		WorldOptions.use(options);
-		if (HellWorldgen.isInferno(overworld)) {
+		boolean inferno = HellWorldgen.isInferno(overworld);
+		if (inferno) {
 			HellcraftMod.LOGGER.info("Inferno world options: {}", options.describe());
 		}
-		HellState state = HellState.get(overworld.getServer());
 		if (!state.windChosen) {
 			boolean classic = options.wind() == WorldOptions.Wind.CLASSIC;
 			state.windSeed = classic ? WindStreams.LEGACY : WindStreams.seedFor(overworld.getSeed());
 			state.windChosen = true;
 			state.windVersion = classic ? 1 : WindStreams.VERSION;
+			state.setDirty();
+		}
+		if (inferno && Math.abs(state.mapScale - InfernoGeometry.SCALE) > 1e-9) {
 			state.mapScale = InfernoGeometry.SCALE;
 			state.setDirty();
 		}
-		if (scaleMismatch(overworld)) {
-			HellcraftMod.LOGGER.warn(scaleWarning(overworld));
-		} else {
-			HellcraftMod.LOGGER.info("Map of Hell: drawn {} times its first size, border radius {}", InfernoGeometry.SCALE, InfernoGeometry.BORDER_RADIUS);
-		}
+		HellcraftMod.LOGGER.info("Map of Hell: circles {} ({} times its first size), border radius {}", MapScale.name(InfernoGeometry.SCALE),
+				InfernoGeometry.SCALE, InfernoGeometry.BORDER_RADIUS);
 		apply(state);
 		HellcraftMod.LOGGER.info("Lust's wind: {} streams ({}{})", WindStreams.all().size(),
 				state.windSeed == WindStreams.LEGACY ? "the first layout, from before 3.4" : "this world's own",
 				state.windEdits != null ? ", changed by an operator" : state.windVersion >= 2 ? ", each blowing its own way" : "");
+	}
+
+	/**
+	 * A world's options with its circle size settled: a world made before the size was an option (0) keeps the size it was
+	 * made at (HellState.mapScale, kept since 3.7; 1.5 before that), and a brand-new one without it gets the default.
+	 */
+	static WorldOptions settle(WorldOptions options, HellState state) {
+		if (options.circleSize() > 0) {
+			return options;
+		}
+		return options.withCircleSize(state.windChosen && state.mapScale > 0 ? state.mapScale : MapScale.DEFAULT);
 	}
 
 	private static void apply(HellState state) {
@@ -135,18 +128,21 @@ public final class WindSync {
 	 * survive being saved (and that a world saved before options existed reads back with its roads).
 	 */
 	static String optionsTest(ServerLevel overworld) {
-		WorldOptions made = optionsOf(overworld);
+		WorldOptions made = settle(optionsOf(overworld), HellState.get(overworld.getServer()));
 		boolean inUse = made.equals(WorldOptions.current());
 		boolean roundTrip = true;
 		for (WorldOptions o : List.of(WorldOptions.DEFAULT, WorldOptions.OLDER,
-				new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC))) {
+				new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC, 1.5))) {
 			var json = WorldOptions.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, o).getOrThrow();
 			roundTrip &= WorldOptions.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow().equals(o);
 		}
 		WorldOptions older = WorldOptions.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).getOrThrow();
-		boolean ok = inUse && roundTrip && older.roads() && InfernoGeometry.roads() == made.roads();
+		boolean sized = Math.abs(InfernoGeometry.SCALE - made.circleSize()) < 1e-9
+				&& InfernoGeometry.BORDER_RADIUS == MapScale.radius(made.circleSize());
+		boolean ok = inUse && roundTrip && older.roads() && older.circleSize() == 0 && sized && InfernoGeometry.roads() == made.roads();
 		return (ok ? "World options test OK" : "World options test FAILED") + ": " + made.describe() + " (in use=" + inUse
-				+ ", saved and read back=" + roundTrip + ", an older world keeps its roads=" + older.roads() + ")";
+				+ ", saved and read back=" + roundTrip + ", an older world keeps its roads=" + older.roads() + " and size="
+				+ (older.circleSize() == 0) + ", map at that size=" + sized + ")";
 	}
 
 	// ------------------------------------------------------------------ /hellcraft wind

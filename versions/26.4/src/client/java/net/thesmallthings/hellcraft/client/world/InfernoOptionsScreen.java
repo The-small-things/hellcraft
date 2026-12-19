@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.world.InfernoBiomeSource;
+import net.thesmallthings.hellcraft.world.MapScale;
 import net.thesmallthings.hellcraft.world.WorldOptions;
 
 import java.util.List;
@@ -48,7 +49,21 @@ public final class InfernoOptionsScreen extends Screen {
 	@Override
 	protected void init() {
 		int left = width / 2 - WIDE / 2;
-		int top = Math.max(36, height / 2 - 70);
+		int top = Math.max(36, height / 2 - 82);
+		List<Double> sizes = new java.util.ArrayList<>();
+		for (double size : MapScale.SIZES) {
+			sizes.add(size);
+		}
+		double chosenSize = options.circleSize() > 0 ? options.circleSize() : MapScale.DEFAULT;
+		if (!sizes.contains(chosenSize)) {
+			sizes.add(chosenSize);
+		}
+		addRenderableWidget(CycleButton.builder((Double size) -> Component.literal(MapScale.name(size) + " (" + String.format(java.util.Locale.ROOT, "%,d", MapScale.radius(size)) + " to the pit)"),
+						chosenSize)
+				.withValues(sizes)
+				.withTooltip(size -> Tooltip.create(Component.literal(tip(size))))
+				.create(left, top, WIDE, 20, Component.literal("Circle size"), (b, size) -> options = options.withCircleSize(size)));
+		top += 24;
 		addRenderableWidget(CycleButton.booleanBuilder(Component.literal("Built"), Component.literal("None"), options.roads())
 				.withTooltip(on -> Tooltip.create(Component.literal(
 						"The four paved Pilgrim Roads from the Gate of Hell down to the Well of Giants, with lantern posts and stairs. "
@@ -81,6 +96,22 @@ public final class InfernoOptionsScreen extends Screen {
 		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + WIDE - buttonW, top + 112, buttonW, 20).build());
 	}
 
+	/** What a circle size means for play. */
+	static String tip(double size) {
+		String walk = "Walking from the Gate of Hell to Lucifer's pit is about " + String.format(java.util.Locale.ROOT, "%,d", (int) Math.round(3245 * size / 100) * 100)
+				+ " blocks. ";
+		if (size < 2) {
+			return walk + "Tight circles: you meet other players often. Good for a few friends.";
+		}
+		if (size < 2.5) {
+			return walk + "Room for a busy server without everyone in each other's way.";
+		}
+		if (size < 3) {
+			return walk + "The size Hellcraft is made for: wide circles with room for a big server (50 to 100 players).";
+		}
+		return walk + "The widest circles: long journeys between landmarks, a lot of ground to generate.";
+	}
+
 	/** Puts the options into the world being created. */
 	private void apply() {
 		parent.getUiState().updateDimensions(updater(options));
@@ -106,9 +137,9 @@ public final class InfernoOptionsScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
 		super.extractRenderState(g);
-		int top = Math.max(36, height / 2 - 70);
+		int top = Math.max(36, height / 2 - 82);
 		g.centeredText(font, title.getString(), width / 2, top - 24, 0xFFFFFFFF);
-		g.centeredText(font, "Kept with the world. Hover over an option to see what it does.", width / 2, top + 96, 0xFFA0A0A0);
+		g.centeredText(font, "Kept with the world. Hover over an option to see what it does.", width / 2, top + 120, 0xFFA0A0A0);
 	}
 
 	@Override

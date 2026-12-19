@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.MapMemo;
 import net.thesmallthings.hellcraft.world.WorldOptions;
 import net.thesmallthings.hellcraft.world.Zone;
 
@@ -78,7 +79,7 @@ public final class Recipes {
 	}
 
 	/** The last column asked for, per thread: {x, z, which, blend} (generation asks for every block of a column in a row). */
-	private static final ThreadLocal<double[]> LAST = ThreadLocal.withInitial(() -> new double[]{Double.NaN, Double.NaN, 0, 0});
+	private static final MapMemo<double[]> LAST = MapMemo.of(() -> new double[]{Double.NaN, Double.NaN, 0, 0});
 
 	/** The recipe's density for one block, already weighted by its blend (0 outside every recipe). */
 	public static double density(int x, int y, int z) {

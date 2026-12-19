@@ -25,11 +25,13 @@ public final class InfernoGeometry {
 	 * How much wider the map is than as first drawn (radius 3,500): every distance across it, the circles' radii, the
 	 * landmarks' places, is drawn at the old size and multiplied by this ({@link #scaled}). The 3.0 playtest found the circles
 	 * too narrow (1.5, radius 5,250); a server of 50 to 100 players needs more room still (2.0, radius 7,000, 3.7), and the
-	 * owner asked for wider circles again (2.5, radius 8,750, 3.7). Lucifer's
-	 * pit, the cliffs, ramps, roads and every arena keep their size; heights don't change. A world remembers the scale it was
-	 * made at (HellState.mapScale): new chunks only line up with old ones at that scale.
+	 * owner asked for wider circles again (2.5, radius 8,750, 3.7). Since 2026-12-19 it is each world's own, its circle size
+	 * ({@link WorldOptions#circleSize}): set only through {@link MapScale#use}, which works out again everything here (and
+	 * elsewhere) that depends on it ({@link #rescale}). Lucifer's pit, the cliffs, ramps, roads and every arena keep their
+	 * size; heights don't change. A world remembers the size it was made at (its options, and HellState.mapScale): new chunks
+	 * only line up with old ones at that size. The {@code hellcraft.mapScale} property sets the size classes start at (tests).
 	 */
-	public static final double SCALE = 2.5;
+	public static double SCALE = Double.parseDouble(System.getProperty("hellcraft.mapScale", "2.5"));
 
 	/** A distance across the map as first drawn, at today's size. */
 	public static double scaled(double r) {
@@ -37,9 +39,9 @@ public final class InfernoGeometry {
 	}
 
 	/** Radius of the world border; the Dark Wood climbs into mountains just before it. */
-	public static final int BORDER_RADIUS = (int) Math.round(3500 * SCALE);
+	public static int BORDER_RADIUS;
 	/** Where the Dark Wood starts climbing into the border mountains. */
-	private static final double MOUNTAINS_FROM = BORDER_RADIUS - 100;
+	private static double MOUNTAINS_FROM;
 
 	private static final double WOBBLE_AMPLITUDE = 28.0;
 	private static final double WOBBLE_SCALE = 1.0 / 240.0;
@@ -71,16 +73,14 @@ public final class InfernoGeometry {
 	 * the roads (45, 135, 225, 315 degrees): four tidy lines of lairs running in to the pit, as far from the roads as a
 	 * lair can be and clear of the ways down (every 30 degrees) and the Rests between the roads (30 degrees past a road).
 	 */
-	private static final double[][] LAIR_PLACES = {
-			{2425 * SCALE, 45, 0}, {2100 * SCALE, 45, 0}, {1800 * SCALE, 45, 0}, {1605 * SCALE, 45, 0}, {1360 * SCALE, 45, 0},
-			{1260 * SCALE, 45, 0}, {970 * SCALE, 45, 0}, {870 * SCALE, 45, 0}};
+	private static double[][] LAIR_PLACES;
 	/** How many lairs each guardian of Hell has. */
 	public static final int LAIRS_EACH = 4;
 	/**
 	 * Every lair (x, z): guardian i's lair k is {@code LAIRS[i * LAIRS_EACH + k]}, and lair 0 is its first (the one its
 	 * summon command and the tests use). Guardian and ShrineSites follow them (unit tests check).
 	 */
-	public static final int[][] LAIRS = lairs();
+	public static int[][] LAIRS;
 
 	private static int[][] lairs() {
 		int[][] out = new int[LAIR_PLACES.length * LAIRS_EACH][];
@@ -116,7 +116,7 @@ public final class InfernoGeometry {
 	/** Kept above y=-54, below which Minecraft floods open air with lava. */
 	public static final int PIT_FLOOR_Y = -52;
 
-	public static final double DIS_WALL_RADIUS = 1395.0 * SCALE;
+	public static double DIS_WALL_RADIUS;
 	public static final double DIS_WALL_HALF_THICKNESS = 3.5;
 	public static final int DIS_WALL_HEIGHT = 24;
 	public static final int DIS_TOWER_HEIGHT = 34;
@@ -151,25 +151,7 @@ public final class InfernoGeometry {
 		NONE
 	}
 
-	static final Band[] BANDS = {
-			new Band(Zone.DARK_WOOD, 3500 * SCALE, 3150 * SCALE, 172, 164, 7, 0, 0.12, Ways.CLOCK, 12),
-			new Band(Zone.VESTIBULE, 3150 * SCALE, 3010 * SCALE, 150, 142, 3, 0, 0.05, Ways.CLOCK, 12),
-			new Band(Zone.ACHERON, 3010 * SCALE, 2950 * SCALE, 118, 118, 1.5, 0, 0.0, Ways.CLOCK, 10),
-			new Band(Zone.LIMBO, 2950 * SCALE, 2600 * SCALE, 134, 126, 5, 0, 0.08, Ways.CLOCK, 10),
-			new Band(Zone.LUST, 2600 * SCALE, 2250 * SCALE, 108, 100, 4, 16, 0.9, Ways.CLOCK, 10),
-			new Band(Zone.GLUTTONY, 2250 * SCALE, 1950 * SCALE, 88, 84, 2.5, 0, 0.05, Ways.CLOCK, 10),
-			new Band(Zone.GREED, 1950 * SCALE, 1650 * SCALE, 72, 66, 6, 3, 0.15, Ways.CLOCK, 10),
-			new Band(Zone.STYX, 1650 * SCALE, 1410 * SCALE, 53, 52, 4, 0, 0.0, Ways.ROADS, 10),
-			new Band(Zone.WALLS_OF_DIS, 1410 * SCALE, 1380 * SCALE, 58, 58, 1, 0, 0.0, Ways.ROADS, 10),
-			new Band(Zone.HERESY, 1380 * SCALE, 1100 * SCALE, 44, 38, 4, 2, 0.25, Ways.CLOCK, 10),
-			new Band(Zone.PHLEGETHON, 1100 * SCALE, 1030 * SCALE, 18, 18, 1.5, 0, 0.0, Ways.CLOCK, 10),
-			new Band(Zone.WOOD_OF_SUICIDES, 1030 * SCALE, 910 * SCALE, 34, 33, 3, 0, 0.1, Ways.NONE, 30),
-			new Band(Zone.BURNING_SANDS, 910 * SCALE, 800 * SCALE, 33, 30, 6, 0, 0.0, Ways.CLOCK, 10),
-			new Band(Zone.MALEBOLGE, 800 * SCALE, 480 * SCALE, -2, -12, 2, 0, 0.1, Ways.CLOCK, 10),
-			new Band(Zone.WELL_OF_GIANTS, 480 * SCALE, 420 * SCALE, -13, -14, 2, 0, 0.6, Ways.CLOCK, 10),
-			new Band(Zone.COCYTUS, 420 * SCALE, 110 * SCALE, -38, -41, 0.8, 0, 0.0, Ways.NONE, 30),
-			new Band(Zone.JUDECCA, 110 * SCALE, 0 * SCALE, -42, -43, 0.6, 0, 0.0, Ways.NONE, 10),
-	};
+	static Band[] BANDS;
 
 	public enum Fluid {NONE, WATER, LAVA}
 
@@ -181,11 +163,7 @@ public final class InfernoGeometry {
 		}
 	}
 
-	private static final River[] RIVERS = {
-			new River(Zone.ACHERON, 125, Fluid.WATER, 100 * SCALE, 40 * SCALE),
-			new River(Zone.STYX, 55, Fluid.WATER, 100 * SCALE, 0),
-			new River(Zone.PHLEGETHON, 26, Fluid.LAVA, 60 * SCALE, 30 * SCALE),
-	};
+	private static River[] RIVERS;
 
 	// ------------------------------------------------------------------ radius & zones
 
@@ -681,7 +659,7 @@ public final class InfernoGeometry {
 	/** The Gate of Hell is a ring wall enclosing the Vestibule and Acheron, pierced by these gates. */
 	public static final int GATE_COUNT = 12;
 	/** Effective radius of the wall: just outside the Dark Wood's cliff and the ramps cut into it. */
-	public static final double GATE_WALL_RADIUS = 3245.0 * SCALE;
+	public static double GATE_WALL_RADIUS;
 	public static final double GATE_WALL_HALF_THICKNESS = 3.5;
 	public static final int GATE_WALL_HEIGHT = 18;
 	public static final int GATE_TOWER_HEIGHT = 26;
@@ -798,7 +776,7 @@ public final class InfernoGeometry {
 	}
 
 	/** Radius at which the chained giants stand. */
-	public static final double GIANT_RADIUS = 450.0 * SCALE;
+	public static double GIANT_RADIUS;
 
 	// ------------------------------------------------------------------ helpers
 
@@ -890,5 +868,46 @@ public final class InfernoGeometry {
 	static String roman(int n) {
 		String[] r = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 		return n >= 1 && n <= r.length ? r[n - 1] : Integer.toString(n);
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		BORDER_RADIUS = (int) Math.round(3500 * SCALE);
+		MOUNTAINS_FROM = BORDER_RADIUS - 100;
+		LAIR_PLACES = new double[][]{
+				{2425 * SCALE, 45, 0}, {2100 * SCALE, 45, 0}, {1800 * SCALE, 45, 0}, {1605 * SCALE, 45, 0}, {1360 * SCALE, 45, 0},
+				{1260 * SCALE, 45, 0}, {970 * SCALE, 45, 0}, {870 * SCALE, 45, 0}};
+		LAIRS = lairs();
+		DIS_WALL_RADIUS = 1395.0 * SCALE;
+		BANDS = new Band[]{
+				new Band(Zone.DARK_WOOD, 3500 * SCALE, 3150 * SCALE, 172, 164, 7, 0, 0.12, Ways.CLOCK, 12),
+				new Band(Zone.VESTIBULE, 3150 * SCALE, 3010 * SCALE, 150, 142, 3, 0, 0.05, Ways.CLOCK, 12),
+				new Band(Zone.ACHERON, 3010 * SCALE, 2950 * SCALE, 118, 118, 1.5, 0, 0.0, Ways.CLOCK, 10),
+				new Band(Zone.LIMBO, 2950 * SCALE, 2600 * SCALE, 134, 126, 5, 0, 0.08, Ways.CLOCK, 10),
+				new Band(Zone.LUST, 2600 * SCALE, 2250 * SCALE, 108, 100, 4, 16, 0.9, Ways.CLOCK, 10),
+				new Band(Zone.GLUTTONY, 2250 * SCALE, 1950 * SCALE, 88, 84, 2.5, 0, 0.05, Ways.CLOCK, 10),
+				new Band(Zone.GREED, 1950 * SCALE, 1650 * SCALE, 72, 66, 6, 3, 0.15, Ways.CLOCK, 10),
+				new Band(Zone.STYX, 1650 * SCALE, 1410 * SCALE, 53, 52, 4, 0, 0.0, Ways.ROADS, 10),
+				new Band(Zone.WALLS_OF_DIS, 1410 * SCALE, 1380 * SCALE, 58, 58, 1, 0, 0.0, Ways.ROADS, 10),
+				new Band(Zone.HERESY, 1380 * SCALE, 1100 * SCALE, 44, 38, 4, 2, 0.25, Ways.CLOCK, 10),
+				new Band(Zone.PHLEGETHON, 1100 * SCALE, 1030 * SCALE, 18, 18, 1.5, 0, 0.0, Ways.CLOCK, 10),
+				new Band(Zone.WOOD_OF_SUICIDES, 1030 * SCALE, 910 * SCALE, 34, 33, 3, 0, 0.1, Ways.NONE, 30),
+				new Band(Zone.BURNING_SANDS, 910 * SCALE, 800 * SCALE, 33, 30, 6, 0, 0.0, Ways.CLOCK, 10),
+				new Band(Zone.MALEBOLGE, 800 * SCALE, 480 * SCALE, -2, -12, 2, 0, 0.1, Ways.CLOCK, 10),
+				new Band(Zone.WELL_OF_GIANTS, 480 * SCALE, 420 * SCALE, -13, -14, 2, 0, 0.6, Ways.CLOCK, 10),
+				new Band(Zone.COCYTUS, 420 * SCALE, 110 * SCALE, -38, -41, 0.8, 0, 0.0, Ways.NONE, 30),
+				new Band(Zone.JUDECCA, 110 * SCALE, 0 * SCALE, -42, -43, 0.6, 0, 0.0, Ways.NONE, 10),
+		};
+		RIVERS = new River[]{
+				new River(Zone.ACHERON, 125, Fluid.WATER, 100 * SCALE, 40 * SCALE),
+				new River(Zone.STYX, 55, Fluid.WATER, 100 * SCALE, 0),
+				new River(Zone.PHLEGETHON, 26, Fluid.LAVA, 60 * SCALE, 30 * SCALE),
+		};
+		GATE_WALL_RADIUS = 3245.0 * SCALE;
+		GIANT_RADIUS = 450.0 * SCALE;
+	}
+
+	static {
+		rescale();
 	}
 }

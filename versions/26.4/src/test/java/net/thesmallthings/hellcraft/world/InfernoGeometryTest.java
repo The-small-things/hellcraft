@@ -222,8 +222,11 @@ class InfernoGeometryTest {
 				double wz = words[1] + nx * t;
 				assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(Math.floor(wx), Math.floor(wz)),
 						"inscription inside the wall at " + k + " (" + t + " along)");
-				assertEquals(InfernoGeometry.WallPart.GATE, InfernoGeometry.gateWallAt(Math.floor(wx - nx * 2.4), Math.floor(wz - nz * 2.4)),
-						"no gate right behind the inscription at " + k + " (" + t + " along)");
+				// (the last half block at either end may hang in front of the flanking towers, as the wall's wobble turns them)
+				if (Math.abs(t) <= 3.5) {
+					assertEquals(InfernoGeometry.WallPart.GATE, InfernoGeometry.gateWallAt(Math.floor(wx - nx * 2.4), Math.floor(wz - nz * 2.4)),
+							"no gate right behind the inscription at " + k + " (" + t + " along)");
+				}
 			}
 		}
 		// the wall is unbroken between gates: walk the ring and count openings

@@ -87,7 +87,12 @@ public final class Gatehouses {
 
 	private static List<Site> sites;
 
-	static List<Site> sites() {
+	/** The map's size changed ({@link MapScale}). */
+	static synchronized void forget() {
+		sites = null;
+	}
+
+	static synchronized List<Site> sites() {
 		if (sites == null) {
 			List<Site> out = new ArrayList<>();
 			for (int k = 0; k < InfernoGeometry.GATE_COUNT; k++) {

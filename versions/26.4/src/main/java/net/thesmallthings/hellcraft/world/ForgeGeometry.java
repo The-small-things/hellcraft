@@ -22,7 +22,7 @@ public final class ForgeGeometry {
 	}
 
 	/** The world border, scaled down by the Nether's 1:8. */
-	public static final double BORDER = InfernoGeometry.BORDER_RADIUS / 8.0;
+	public static double BORDER;
 	/** The lava sea: every open space below this fills with lava. */
 	public static final int LAVA = 32;
 	/** The Great Forge's mesa: its flat top is the floor Vulcan's hall stands on (GreatForge.FLOOR_Y). */
@@ -374,5 +374,14 @@ public final class ForgeGeometry {
 			}
 		}
 		return 0;
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		BORDER = InfernoGeometry.BORDER_RADIUS / 8.0;
+	}
+
+	static {
+		rescale();
 	}
 }

@@ -85,6 +85,10 @@ java {
 
 test {
 	useJUnitPlatform()
+	// ./gradlew test -Dhellcraft.mapScale=1.5 runs the map's tests at another circle size (world/MapScale)
+	if (System.getProperty("hellcraft.mapScale") != null) {
+		systemProperty "hellcraft.mapScale", System.getProperty("hellcraft.mapScale")
+	}
 }
 
 jar {

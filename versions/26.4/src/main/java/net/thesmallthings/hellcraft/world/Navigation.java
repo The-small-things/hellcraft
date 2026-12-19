@@ -17,7 +17,7 @@ public final class Navigation {
 	}
 
 	/** The Spines leave the Well of Giants this far from the centre (Spine.START). */
-	private static final double SPINE_START = Spine.START;
+	private static double SPINE_START;
 
 	/**
 	 * The nearest way down into the next circle: a ramp (one every 30 degrees on most cliffs), a gate (the Gate
@@ -94,5 +94,14 @@ public final class Navigation {
 			}
 		}
 		return best;
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		SPINE_START = Spine.START;
+	}
+
+	static {
+		rescale();
 	}
 }

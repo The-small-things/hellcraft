@@ -8,10 +8,10 @@ rm -f "$MODS_DIR"/*-sources.jar
 MC_VERSION=${MC_VERSION:-26.4}
 MC_IMAGE=${MC_IMAGE:-itzg/minecraft-server:java25}
 NAME=hellcraft-smoke
-# How many times its first size the map of Hell is drawn (InfernoGeometry.SCALE): places across the map below are written
+# How many times its first size the map of Hell is drawn (a new world's circle size, MapScale.DEFAULT): places across the map below are written
 # at the first size (radius 3,500) and scaled with sc; Lucifer's pit, the spines' decks and the arenas keep their size.
-SCALE=$(grep -oP 'public static final double SCALE = \K[0-9.]+' "$(dirname "$0")/../versions/26.4/src/main/java/net/thesmallthings/hellcraft/world/InfernoGeometry.java")
-[ -n "$SCALE" ] || { echo "Can't read InfernoGeometry.SCALE"; exit 1; }
+SCALE=$(grep -oP 'public static final double DEFAULT = \K[0-9.]+' "$(dirname "$0")/../versions/26.4/src/main/java/net/thesmallthings/hellcraft/world/MapScale.java")
+[ -n "$SCALE" ] || { echo "Can't read MapScale.DEFAULT"; exit 1; }
 sc() { awk -v r="$1" -v s="$SCALE" 'BEGIN { printf "%d", r * s }'; }
 # the smoke test's spot in Lust: a way down at 30 degrees, off the road
 LUST_X=$(awk -v s="$SCALE" 'BEGIN { printf "%d", 2500 * s * cos(3.14159265 / 6) }')
@@ -468,9 +468,9 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   # the Inferno world's options (create-world screen's Customize, kept in level.dat): a fresh world from the preset has its defaults
   options=$(rcon "hellcraft debug test worldoptions")
   echo "$options"
-  echo "$options" | grep -q "World options test OK: roads off, ground own, ruined altars on, Lust's wind own" || { echo "The world options are wrong"; exit 1; }
+  echo "$options" | grep -q "World options test OK: circles large (radius 8750), roads off, ground own, ruined altars on, Lust's wind own" || { echo "The world options are wrong"; exit 1; }
   docker logs "$NAME" > "$LOG" 2>&1 || true
-  grep -q "Inferno world options: roads off" "$LOG" || { echo "The world options weren't put in use as the overworld loaded"; exit 1; }
+  grep -q "Inferno world options: circles large (radius 8750), roads off" "$LOG" || { echo "The world options weren't put in use as the overworld loaded"; exit 1; }
   # Lust's wind can be reshaped by operators (3.7): reverse, move and add streams, sent intact
   wind=$(rcon "hellcraft debug test wind")
   echo "$wind"

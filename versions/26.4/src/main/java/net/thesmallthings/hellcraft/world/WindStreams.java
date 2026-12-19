@@ -326,11 +326,23 @@ public final class WindStreams {
 
 	/** Where the pads of worlds made before 3.4 lie (the secret ways were placed clear of them, and stay put). */
 	public static double[][] legacyPads() {
-		return LegacyPads.PADS;
+		double[][] pads = legacyPads;
+		if (pads == null) {
+			legacyPads = pads = padsOf(legacyPlans());
+		}
+		return pads;
 	}
 
-	private static final class LegacyPads {
-		static final double[][] PADS = padsOf(legacyPlans());
+	/** Worked out the first time they are needed (after the rest of this class is set up), again after the map's size changes. */
+	private static volatile double[][] legacyPads;
+
+	/** The map's size changed ({@link MapScale}): the streams are thrown again for it (an operator's own streams stay as they are). */
+	static synchronized void forget() {
+		legacyPads = null;
+		Layout l = layout;
+		if (l != null) {
+			layout = new Layout(l.seed, l.version, l.edited ? l.plans : null);
+		}
 	}
 
 	private static double[][] padsOf(List<Plan> plans) {

@@ -32,12 +32,12 @@ public final class LustTerrain {
 	private LustTerrain() {
 	}
 
-	private static final double OUTER = InfernoGeometry.outerRadius(Zone.LUST);
-	private static final double INNER = InfernoGeometry.outerRadius(Zone.GLUTTONY);
+	private static double OUTER;
+	private static double INNER;
 	private static final double EDGE_FADE = 50.0;
 	private static final double BLEND = 16.0;
 	/** The arc is measured at this radius, so moving straight out never moves along the wind. */
-	private static final double ARC = (OUTER + INNER) / 2;
+	private static double ARC;
 	/** How far (blocks downwind) a yardang's top leans out over its foot, per block of height. */
 	private static final double SHEAR = 0.45;
 	private static final int SEED = 6001;
@@ -356,5 +356,16 @@ public final class LustTerrain {
 			case 7 -> Material.SMOOTH_BASALT;
 			default -> Material.TUFF;
 		};
+	}
+
+	/** Works out everything here that depends on the map's size ({@link net.thesmallthings.hellcraft.world.MapScale}). */
+	public static void rescale() {
+		OUTER = InfernoGeometry.outerRadius(Zone.LUST);
+		INNER = InfernoGeometry.outerRadius(Zone.GLUTTONY);
+		ARC = (OUTER + INNER) / 2;
+	}
+
+	static {
+		rescale();
 	}
 }
