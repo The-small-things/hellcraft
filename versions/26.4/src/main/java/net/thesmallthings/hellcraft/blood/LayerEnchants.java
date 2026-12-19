@@ -82,8 +82,8 @@ public final class LayerEnchants {
 	// ------------------------------------------------------------------ Sidestep
 
 	private static void dash(ServerPlayer player, float x, float z) {
-		if (net.thesmallthings.hellcraft.combat.Combat.on()) {
-			// Hellcraft's combat: everyone rolls (combat/Dodge); Sidestep makes it cheaper, longer and safer
+		if (net.thesmallthings.hellcraft.combat.Combat.armed(player)) {
+			// Hellcraft's combat, with a hell weapon in hand: a roll (combat/Dodge); Sidestep makes it cheaper, longer and safer
 			net.thesmallthings.hellcraft.combat.Dodge.roll(player, x, z);
 			return;
 		}
@@ -92,8 +92,10 @@ public final class LayerEnchants {
 		}
 		int lvl = level(player, SIDESTEP);
 		if (lvl <= 0) {
-			CircleHazards.hintOnce(player, HINT_DASH, "To dash you need leggings enchanted with Sidestep. Wrath's watchtower caches, in the "
-					+ "Fen of Styx, sometimes hold the book.");
+			CircleHazards.hintOnce(player, HINT_DASH, net.thesmallthings.hellcraft.combat.Combat.on()
+					? "To roll, hold a hell weapon (the Bloodletter, the Reaper or the Tithe Axe). Without one, only leggings enchanted with "
+							+ "Sidestep dash; Wrath's watchtower caches, in the Fen of Styx, sometimes hold the book."
+					: "To dash you need leggings enchanted with Sidestep. Wrath's watchtower caches, in the Fen of Styx, sometimes hold the book.");
 			return;
 		}
 		long now = player.level().getGameTime();

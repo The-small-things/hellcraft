@@ -48,8 +48,9 @@ public final class DashKey {
 			double fz = Math.cos(yaw);
 			double x = fx * move.y + fz * move.x;
 			double z = fz * move.y - fx * move.x;
-			if (net.thesmallthings.hellcraft.combat.Combat.rules(true).on()) {
-				// Hellcraft's combat: everyone rolls, and the roll starts here and now (combat/RollControl)
+			if (net.thesmallthings.hellcraft.combat.Combat.armed(player)) {
+				// Hellcraft's combat, with a hell weapon in hand: a roll, started here and now (combat/RollControl); otherwise the
+				// server gives Sidestep's dash (blood/LayerEnchants.dash, which asks the same)
 				net.thesmallthings.hellcraft.client.combat.RollControl.tryRoll(mc, x, z);
 				continue;
 			}

@@ -167,9 +167,10 @@ public final class Moveset {
 		return kind == null ? null : SETS.get(kind);
 	}
 
+	/** The moves of the weapon in that stack: null for a vanilla weapon unless combatVanillaWeapons is on (WeaponClass.fights). */
 	@Nullable
 	public static Moveset of(ItemStack stack) {
-		return of(WeaponClass.of(stack));
+		return WeaponClass.fights(stack) ? of(WeaponClass.of(stack)) : null;
 	}
 
 	/** The move of this set with that animation, or null. */

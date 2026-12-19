@@ -220,10 +220,18 @@ public class HellConfig {
 	public double styleReachPerRank = 0.15;
 	// --- Combat (docs/COMBAT.md)
 	/**
-	 * Hellcraft's combat: a stamina bar, a dodge roll for everyone (the Dash key), guarding and parrying with weapons
-	 * (hold right-click), and weapons that swing in combos. Off: vanilla combat, and only Sidestep leggings dash.
+	 * Hellcraft's combat: a stamina bar, a dodge roll (the Dash key), guarding and parrying with weapons (hold
+	 * right-click), and weapons that swing in combos. Combos and the roll only with a hell weapon in hand (see
+	 * combatVanillaWeapons); vanilla swords, axes and the mace guard and parry. Off: vanilla combat for every weapon.
 	 */
 	public boolean combatOverhaul = true;
+	/**
+	 * Hellcraft's whole combat for vanilla swords, axes and the mace too (their own combos, heavy blows and the roll). Off
+	 * (the default since 2026-12-19, the owner's wish): only the hell weapons (the Bloodletter, the Reaper of Minos, the
+	 * Tithe Axe) swing in combos and roll; vanilla swords, axes and the mace only guard and parry; everything else, and
+	 * bare hands, fight as in vanilla.
+	 */
+	public boolean combatVanillaWeapons = false;
 	/** The most stamina a player holds. */
 	public int staminaMax = 100;
 	/** Stamina that comes back each tick, once it starts to. */
@@ -246,6 +254,11 @@ public class HellConfig {
 	public int parryTicks = 6;
 	/** The same against another player's blow: a tighter window, since players strike faster and less plainly. */
 	public int parryTicksPlayers = 3;
+	/**
+	 * Ticks added to the parry window for a vanilla sword, axe or mace, which only guards and parries (no combos or roll
+	 * without a hell weapon): this many against a monster's blow, half as many (rounded up) against a player's.
+	 */
+	public int parryTicksVanillaBonus = 2;
 	/**
 	 * Ticks after a player's blow lands during which the one struck can't be hurt again (vanilla: 10, half a second, which
 	 * swallowed the quicker blows of a combo). Applies to every blow a player strikes in melee; 10 is vanilla's.
@@ -583,6 +596,7 @@ public class HellConfig {
 		guardStaminaPerDamage = Math.max(0.0, guardStaminaPerDamage);
 		parryTicks = Math.max(0, parryTicks);
 		parryTicksPlayers = Math.max(0, parryTicksPlayers);
+		parryTicksVanillaBonus = Math.max(0, parryTicksVanillaBonus);
 		playerHitCooldownTicks = Math.max(0, Math.min(10, playerHitCooldownTicks));
 		parryStaggerTicks = Math.max(0, parryStaggerTicks);
 		parryCounterShare = Math.max(0, parryCounterShare);
