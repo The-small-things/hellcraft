@@ -448,6 +448,10 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft debug test waymarks`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
 - No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen; since 3.7 they sit on a faint dark plate (`PLATE`) with no shadow, so they read on a bright sky and under shader packs, and `onLoad` restyles older ones (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft debug test inscriptions` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
+- No roads (2026-12-17, the owner's wish, code kept): `InfernoGeometry.ROADS` false turns the Pilgrim Roads off: `PilgrimRoadFeature` and `RoadClearance`
+  do nothing, `roadFactor`/`onRoad`/`nearRoad`/`roadLevel` answer no road (so no levelling, keep-off or map drawing); the rivers keep their causeways
+  (`crossingLevelling` levels the line only across each river band); `onRoadLine` is the line itself (castles, gates, Malacoda's trick); player text picks
+  `ROADS ? old : new`. Set it true to bring them back.
 - Open roads and the wind your way (3.7, 2026-12-07): `world/RoadClearance` clears everything over the roads' paving and trees
   and growth `PADDING` 3 either side, on a chunk's first load after generation (noted in `CHUNK_LOAD`, cleared next tick, since
   neighbours' features can reach in after the road is paved); `keep` spares the walls' bands, the Noble Castle and the Rests;

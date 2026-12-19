@@ -93,7 +93,7 @@ class InfernoGeometryTest {
 		}
 	}
 
-	/** Every Pilgrim Road can be walked from the Gate of Hell to the Well of Giants: no step over one block, no water, no wall. */
+	/** Every Pilgrim Road (its line, with InfernoGeometry.ROADS off: no water, no wall) can be walked from the Gate of Hell to the Well of Giants: no step over one block, no water, no wall. */
 	@Test
 	void theRoadsCanBeWalkedFromTheGateToTheWell() {
 		for (double angle : InfernoGeometry.ROAD_ANGLES) {
@@ -101,13 +101,17 @@ class InfernoGeometryTest {
 			for (double r = InfernoGeometry.roadOuterRadius(); r >= InfernoGeometry.roadInnerRadius(); r -= 0.5) {
 				double x = Math.cos(angle) * r;
 				double z = Math.sin(angle) * r;
-				assertTrue(InfernoGeometry.onRoad(x, z), "off the road at r=" + r + " angle=" + angle);
+				assertTrue(InfernoGeometry.onRoadLine(x, z), "off the road at r=" + r + " angle=" + angle);
 				assertEquals(InfernoGeometry.Fluid.NONE, InfernoGeometry.fluidAt(x, z), "water on the road at r=" + r + " angle=" + angle);
 				InfernoGeometry.WallPart dis = InfernoGeometry.disWallAt(x, z);
 				assertTrue(dis == InfernoGeometry.WallPart.NONE || dis == InfernoGeometry.WallPart.GATE, "the Walls of Dis block the road at r=" + r);
 				InfernoGeometry.WallPart gate = InfernoGeometry.gateWallAt(x, z);
 				assertTrue(gate == InfernoGeometry.WallPart.NONE || gate == InfernoGeometry.WallPart.GATE, "the Gate of Hell blocks the road at r=" + r);
-				// the road's ground has no detail noise, so its height is the base height
+				// the road's ground has no detail noise, so its height is the base height (with the roads off, only the
+				// causeways and their walls are checked)
+				if (!InfernoGeometry.ROADS) {
+					continue;
+				}
 				long h = Math.round(InfernoGeometry.surfaceHeight(x, z, 1.0));
 				assertEquals(Math.round(InfernoGeometry.baseHeight(x, z)), h, "the road is not level at r=" + r);
 				if (prev != Long.MIN_VALUE) {
@@ -248,6 +252,6 @@ class InfernoGeometryTest {
 		int gx = InfernoGeometry.gateX();
 		assertTrue(InfernoGeometry.effectiveRadius(gx + 24, 0) > InfernoGeometry.GATE_WALL_RADIUS + 5);
 		assertEquals(InfernoGeometry.WallPart.NONE, InfernoGeometry.gateWallAt(gx + 24, 0));
-		assertTrue(InfernoGeometry.onRoad(gx + 24, 0), "spawn should be on the east road");
+		assertTrue(InfernoGeometry.onRoadLine(gx + 24, 0), "spawn should be on the east road");
 	}
 }

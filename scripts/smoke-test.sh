@@ -463,7 +463,8 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   road=$(rcon "hellcraft debug test road")
   echo "$road"
   echo "$road" | grep -q "covered=0" || { echo "Something hangs over the Pilgrim Road"; exit 1; }
-  echo "$road" | grep -qE "Road test: [1-9][0-9]* columns" || { echo "The road test found no road to check"; exit 1; }
+  # (InfernoGeometry.ROADS is off since 2026-12-17: the test then says so instead of counting columns)
+  echo "$road" | grep -qE "Road test: ([1-9][0-9]* columns|the roads are switched off)" || { echo "The road test found no road to check"; exit 1; }
   # Lust's wind can be reshaped by operators (3.7): reverse, move and add streams, sent intact
   wind=$(rcon "hellcraft debug test wind")
   echo "$wind"
