@@ -337,18 +337,18 @@ An altar is a **respawn anchor on a 3×3 of crying obsidian**. There is one at t
 
 ### Fighting (3.5 beta)
 
-Hellcraft has combat of its own, built to feel smooth: every move blends into the next instead of snapping, in first and third person alike. A server owner can turn it all off with `/hellcraft config combatOverhaul false` (vanilla combat comes back).
+Hellcraft has combat of its own, built to feel smooth: every move blends into the next instead of snapping, in first and third person alike. **It belongs to the hell weapons** (the Bloodletter, the Reaper of Minos and the Tithe Axe): combos, heavy blows, guarding, parrying and the dodge roll need one in your main hand. With anything else you fight as in vanilla (a shield still blocks). A hell weapon's parry window is two ticks longer against monsters and bosses, and against players who fight with an ordinary weapon. A server owner can give vanilla swords, axes and the mace the whole of it with `/hellcraft config combatVanillaWeapons true`, or turn it all off with `/hellcraft config combatOverhaul false` (vanilla combat comes back).
 
 **The controls** (change them under Options → Controls; Hellcraft's keys are in their own section):
 
 | Do this | With | What happens |
 |---|---|---|
-| **Click** attack | a sword, axe, mace or hell weapon | A swing: a short wind-up, then the blow lands on everything in its arc |
+| **Click** attack | a hell weapon | A swing: a short wind-up, then the blow lands on everything in its arc |
 | **Click again** as a swing ends | | The next move of the combo |
 | **Hold** attack | | A **heavy blow**: slower, about twice the damage, costs stamina |
-| **Hold** right-click | a weapon in your main hand | **Guard**: turns aside most of a blow from the front |
+| **Hold** right-click | a hell weapon in your main hand | **Guard**: turns aside most of a blow from the front |
 | Raise the guard **just before** a blow lands | | **Parry**: nothing gets through and the attacker reels |
-| **Dash** (Left Alt) | anything | **Dodge roll** the way you're moving (standing still: a hop back) |
+| **Dash** (Left Alt) | a hell weapon (anything else: Sidestep leggings' dash) | **Dodge roll** the way you're moving (standing still: a hop back) |
 | **R** | a hell weapon at full charge | Its **Blood Art** |
 | Sneak + right-click | a hell weapon | Its **Blood Oath** |
 
@@ -1086,7 +1086,7 @@ Each player's own settings, kept in their `config/hellcraft-client.json`:
 - ward length
 - toggles for hazards, titles and revenants
 - Lucifer's health (both forms), cooldowns and the heart-cap bonus
-- Hellcraft's combat (3.5): `combatOverhaul` (on), `staminaMax` (100), `staminaRegen` (1.6 a tick), `staminaRegenDelay` (16 ticks), `dodgeCost` (26), `dodgeCooldownTicks` (16), `dodgeDistance` (3.4 blocks), `dodgeInvulnerableTicks` (8), `guardBlock` (0.6), `guardStaminaPerDamage` (4), `parryTicks` (6), `parryStaggerTicks` (30), `guardBreakTicks` (30), `heavyCost` (22)
+- Hellcraft's combat (3.5): `combatOverhaul` (on), `combatVanillaWeapons` (off: only hell weapons swing in combos and roll), `parryTicksHellBonus` (2 ticks; against players only when they fight with an ordinary weapon), `staminaMax` (100), `staminaRegen` (1.6 a tick), `staminaRegenDelay` (16 ticks), `dodgeCost` (26), `dodgeCooldownTicks` (16), `dodgeDistance` (3.4 blocks), `dodgeInvulnerableTicks` (8), `guardBlock` (0.6), `guardStaminaPerDamage` (4), `parryTicks` (6), `parryStaggerTicks` (30), `guardBreakTicks` (30), `heavyCost` (22)
 - how fast the bosses fight and how hard they hit (3.0): `bossTempo` (0.7), `bossHeartScaling` (0.5), `luciferDamage` (1.0), `luciferTempo` (1.0)
 - the boss rules (2026-12-11): `bossWrath`, `bossWrathPerHit` (0.05), `bossWrathMax` (6), `bossNotches`, `bossHitCap` (30), `bossLastStand`; Lucifer's `luciferPartyHealth`, `luciferMortalWeapons` (0.5), `luciferArmourPierce` (0.4), `luciferTraitorWards`
 - what style ranks give from S up (3.6.1): `styleRankBonuses` (on), and per rank `styleSpeedPerRank` (0.03), `styleAttackSpeedPerRank` (0.04), `styleReachPerRank` (0.15 blocks)

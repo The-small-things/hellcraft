@@ -119,8 +119,8 @@ public final class Lessons {
 				"Your spoils follow your style rank: chain moves, parry, roll and don't get hit. (Journal: STYLE)");
 		// newer features: old souls hear of these too
 		Key dash = new Key("key.hellcraft.dash");
-		LESSONS.add(new Lesson("roll", true, (p, s) -> net.thesmallthings.hellcraft.combat.Combat.on() && s.playSeconds >= 45, new Object[]{
-				"Press ", dash, " to roll: blows pass through you mid-roll. It costs stamina, the gold bar over your hunger."}));
+		LESSONS.add(new Lesson("roll", true, (p, s) -> net.thesmallthings.hellcraft.combat.Combat.armed(p) && s.playSeconds >= 45, new Object[]{
+				"With a hell weapon in hand, press ", dash, " to roll: blows pass through you mid-roll. It costs stamina, the gold bar over your hunger."}));
 		LESSONS.add(new Lesson("swing", true, (p, s) -> net.thesmallthings.hellcraft.combat.Combat.on()
 				&& net.thesmallthings.hellcraft.combat.Moveset.of(p.getMainHandItem()) != null && s.playSeconds >= 10, new Object[]{
 				"Click again as a swing ends to chain the next, or hold for a heavy blow. (Journal: FIGHTING)"}));

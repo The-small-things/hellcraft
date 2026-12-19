@@ -14,6 +14,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.player.Player;
 import net.thesmallthings.hellcraft.blood.BloodAltar;
 import net.thesmallthings.hellcraft.blood.HellWeapons;
 import net.thesmallthings.hellcraft.config.HellConfig;
@@ -38,12 +39,34 @@ public final class Combat {
 	 * What this game's server said (client side: there is no server config to read). A single-player game runs both sides
 	 * in one JVM, where the server's own answer is the same thing.
 	 */
-	private static volatile CombatPayload client = new CombatPayload(false, 100, 0, 16, 3.4f, 0, 8);
+	private static volatile CombatPayload client = new CombatPayload(false, 100, 0, 16, 3.4f, 0, 8, false);
 	private static CombatPayload sent;
 
-	/** Server side: is Hellcraft's combat on? */
+	/**
+	 * Whether vanilla swords, axes and the mace take part (combatVanillaWeapons), for combat/WeaponClass.of, which is asked
+	 * on both sides without knowing which: kept here by the server's tick and by the rules a client is sent. A single-player
+	 * game runs both in one JVM, where the two agree.
+	 */
+	private static volatile boolean vanillaWeapons;
+
+	/** Server side: is Hellcraft's combat on? (It still takes part only with a hell weapon in hand: {@link #armed}.) */
 	public static boolean on() {
 		return HellConfig.get().combatOverhaul;
+	}
+
+	/** Either side: do vanilla swords, axes and the mace swing, guard and roll Hellcraft's way too? */
+	public static boolean vanillaWeapons() {
+		return vanillaWeapons;
+	}
+
+	/**
+	 * Either side: does Hellcraft's combat take this player now? Only while it is on and they hold a hell weapon in the main
+	 * hand (any weapon with combatVanillaWeapons: WeaponClass.fights). Otherwise they fight as in vanilla: no combos, guard
+	 * or roll (the Dash key is Sidestep's dash; a shield still blocks), and their blows have vanilla's weight and hurt cooldown.
+	 */
+	public static boolean armed(Player player) {
+		boolean on = player.level().isClientSide() ? client.on() : on();
+		return on && WeaponClass.fights(player.getMainHandItem());
 	}
 
 	/** Either side: the rules in force (the client's copy is what the server sent). */
@@ -53,15 +76,17 @@ public final class Combat {
 		}
 		HellConfig c = HellConfig.get();
 		return new CombatPayload(c.combatOverhaul, c.staminaMax, c.dodgeCost, c.dodgeCooldownTicks, (float) c.dodgeDistance, c.heavyCost,
-				c.dodgeInvulnerableTicks);
+				c.dodgeInvulnerableTicks, c.combatVanillaWeapons);
 	}
 
 	/** Client side: the server's rules arrived (or the game was left: off). */
 	public static void clientRules(CombatPayload rules) {
-		client = rules == null ? new CombatPayload(false, 100, 0, 16, 3.4f, 0, 8) : rules;
+		client = rules == null ? new CombatPayload(false, 100, 0, 16, 3.4f, 0, 8, false) : rules;
+		vanillaWeapons = client.vanillaWeapons();
 	}
 
 	public static void register() {
+		vanillaWeapons = HellConfig.get().combatVanillaWeapons;
 		PayloadTypeRegistry.clientboundPlay().register(CombatPayload.TYPE, CombatPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StaminaPayload.TYPE, StaminaPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MovePayload.TYPE, MovePayload.CODEC);
@@ -97,6 +122,7 @@ public final class Combat {
 	private static void tick(MinecraftServer server) {
 		// the rules changed (/hellcraft config): tell everyone
 		CombatPayload now = rules(false);
+		vanillaWeapons = now.vanillaWeapons();
 		if (!now.equals(sent)) {
 			sent = now;
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -115,8 +141,8 @@ public final class Combat {
 	 * target shows it (blood from flesh, chips from bone, sparks from stone and metal).
 	 */
 	private static void struck(LivingEntity target, DamageSource source, float base, float taken, boolean blocked) {
-		if (!on() || taken <= 0 || !(source.getDirectEntity() instanceof ServerPlayer attacker) || target == attacker
-				|| !(target.level() instanceof ServerLevel level)) {
+		if (taken <= 0 || !(source.getDirectEntity() instanceof ServerPlayer attacker) || target == attacker
+				|| !(target.level() instanceof ServerLevel level) || !armed(attacker)) {
 			return;
 		}
 		// a shorter hurt cooldown than vanilla's half second, so a combo's quicker blows land (playerHitCooldownTicks):

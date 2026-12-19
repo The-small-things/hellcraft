@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.blood.HellWeapons;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import org.jetbrains.annotations.Nullable;
 import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
 import net.thesmallthings.hellcraft.hazard.BossRules;
@@ -103,9 +104,24 @@ public final class Guard {
 		COUNTERED.remove(player.getUUID());
 	}
 
-	/** Whether this is a weapon one can guard with. */
+	/**
+	 * Extra parry ticks for a hell weapon's guard (parryTicksHellBonus): against a monster's or a boss's blow always, and
+	 * against a player's only while that player fights with an ordinary weapon (a hell weapon against a hell weapon is the
+	 * plain, tighter window). None for a vanilla weapon let in by combatVanillaWeapons.
+	 */
+	static int parryBonus(@Nullable WeaponClass kind, @Nullable Entity attacker) {
+		if (kind == null || !kind.hell()) {
+			return 0;
+		}
+		if (attacker instanceof Player player && HellWeapons.of(player.getMainHandItem()) != null) {
+			return 0;
+		}
+		return HellConfig.get().parryTicksHellBonus;
+	}
+
+	/** Whether this is a weapon one can guard with: a hell weapon (any weapon with combatVanillaWeapons: WeaponClass.fights). */
 	public static boolean guards(ItemStack stack) {
-		return WeaponClass.of(stack) != null;
+		return WeaponClass.fights(stack);
 	}
 
 	/** Holding a weapon's guard up (either side). */
@@ -164,6 +180,7 @@ public final class Guard {
 		boolean fresh = before == null || raised - before >= PARRY_LOCK;
 		// another player's blow is parried in a tighter window than a monster's
 		int window = attacker instanceof Player ? Math.min(config.parryTicks, config.parryTicksPlayers) : config.parryTicks;
+		window += parryBonus(kind, attacker);
 		if (fresh && since <= window) {
 			parried(player, level, attacker, damage);
 			wholeId = player.getId();
@@ -363,6 +380,12 @@ public final class Guard {
 			if (kind.guard <= 0) {
 				return kind + " can't guard";
 			}
+		}
+		// a hell weapon parries a monster's blow a little more easily; a vanilla weapon never gets the bonus
+		int bonus = HellConfig.get().parryTicksHellBonus;
+		if (parryBonus(WeaponClass.BLOODLETTER, null) != bonus || parryBonus(WeaponClass.TITHE_AXE, null) != bonus
+				|| parryBonus(WeaponClass.SWORD, null) != 0) {
+			return "a hell weapon's parry window should be parryTicksHellBonus longer, a vanilla weapon's not";
 		}
 		return "";
 	}

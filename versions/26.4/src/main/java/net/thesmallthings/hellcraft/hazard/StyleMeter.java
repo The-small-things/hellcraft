@@ -72,6 +72,8 @@ public final class StyleMeter {
 	private boolean finished;
 	private boolean died;
 	private int hits;
+	/** Hits struck with a move of Hellcraft's combat (a hell weapon's chain), for the advice. */
+	private int moveHits;
 	private int hitsTaken;
 	private int untouched;
 	private float flow = 1.0f;
@@ -115,6 +117,9 @@ public final class StyleMeter {
 		boolean melee = source.getDirectEntity() == player;
 		Moveset.Move move = melee && Combat.on() ? Swing.landingMove() : null;
 		String key = move != null ? move.anim().name() : weapon(player, source);
+		if (move != null) {
+			moveHits++;
+		}
 		float fresh = freshness.getOrDefault(key, 1.0f);
 		float points = 10.0f * fresh * Math.min(1.0f, dealt / 5.0f);
 		List<String> feats = new ArrayList<>();
@@ -318,11 +323,13 @@ public final class StyleMeter {
 				favourite = e.getKey();
 			}
 		}
-		if (Combat.on() && favourite != null && hits >= 6 && most > hits * 0.5) {
+		// fought mostly with a hell weapon's moves (Hellcraft's combat) or Minecraft's way (any other weapon)
+		boolean moves = Combat.on() && moveHits * 2 > hits;
+		if (moves && favourite != null && hits >= 6 && most > hits * 0.5) {
 			return "Most of your hits were the same move: play your weapon's chain through, mix in heavy blows, and parry or roll "
 					+ "through blows to build your multiplier.";
 		}
-		if (!Combat.on() && favourite != null && hits >= 6 && most > hits * 0.6) {
+		if (!moves && favourite != null && hits >= 6 && most > hits * 0.6) {
 			String with = switch (favourite) {
 				case "arrows", "projectiles" -> favourite;
 				case "thrown trident", "wind charge" -> favourite + "s";
@@ -336,7 +343,7 @@ public final class StyleMeter {
 		if (grade == Grade.top()) {
 			return "";
 		}
-		if (Combat.on()) {
+		if (moves) {
 			return "For " + grade.next().withArticle() + ": keep attacking, since style drains while you hold back. Finishers, heavy blows, "
 					+ "timed parries, ripostes and dodges through blows raise your multiplier; getting hit resets it.";
 		}

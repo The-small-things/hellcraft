@@ -149,21 +149,23 @@ public final class Guide {
 		boolean combat = net.thesmallthings.hellcraft.combat.Combat.on();
 		if (combat) {
 			pages.add(page("FIGHTING",
+					"Hell's way of fighting belongs to the hell weapons (the Bloodletter, the Reaper of Minos and the Tithe Axe): combos, heavy blows, guarding, parrying and the dodge roll need one in your main hand. With anything else you fight as in Minecraft (a shield still blocks).",
+					"",
 					"Stamina: the thin gold bar over your hunger. Rolling, guarding and heavy blows spend it; it comes back a moment after you stop.",
 					"",
-					"Swings: with a sword, an axe or a mace, the attack key swings the weapon and hits everything in its path, not just what's under the crosshair. The blow lands a moment after the click, when the weapon comes round. Only monsters and players are caught in the arc; anything else you must aim at.",
+					"Swings: with a hell weapon, the attack key swings it and hits everything in its path, not just what's under the crosshair. Only monsters and players are caught in the arc; anything else you must aim at.",
 					"",
-					"Combos: click again as a swing ends and the next move follows: a sword cuts, cuts back and thrusts; an axe chops and rips upward. The last move of a chain hits hardest.",
+					"Combos: click again as a swing ends and the next move follows. The last move of a chain hits hardest.",
 					"",
 					"Style in boss fights: each move goes stale if you repeat it, so play the chain through. Feats (finishers, heavy blows, timed parries, ripostes, dodges through a blow, counters) raise a multiplier up to x2; getting hit resets it.",
 					"",
 					"Heavy blow: hold the attack key instead of tapping it. It is slower, costs stamina and hits about twice as hard.",
 					"",
-					"Dodge roll: press Dash (Left Alt) to roll the way you're moving (standing still, you hop back). It costs stamina, and in the middle of the roll blows pass through you, a boss's too. Sidestep leggings make it cheaper, longer and safer.",
+					"Dodge roll: with a hell weapon in hand, press Dash (Left Alt) to roll the way you're moving (standing still, you hop back). It costs stamina, and in the middle of the roll blows pass through you, a boss's too. Sidestep leggings make it cheaper, longer and safer; without a hell weapon, they give their old dash instead.",
 					"",
-					"Guard: hold right-click with a sword, an axe, a mace or a hell weapon in your main hand (and nothing to use in the other). It turns aside most of a blow from the front, not arrows or blasts, and each blow costs stamina. Out of stamina, the guard breaks and the weapon is beaten down for a moment.",
+					"Guard: hold right-click with a hell weapon in your main hand (and nothing to use in the other). It turns aside most of a blow from the front, not arrows or blasts, and each blow costs stamina. Out of stamina, the guard breaks and the weapon is beaten down for a moment.",
 					"",
-					"Parry: raise the guard just before the blow lands. Nothing gets through, the attacker reels, you strike them back for most of a hit, and you get stamina back. A boss's white flash can be parried this way (with a shield too), and the parry hurts it.",
+					"Parry: raise the guard just before the blow lands. Nothing gets through, the attacker reels, you strike them back for most of a hit, and you get stamina back. A boss's white flash can be parried this way (with a shield too), and the parry hurts it. A hell weapon gives you a slightly longer moment to parry a monster's or a boss's blow, and a player's when they fight with an ordinary weapon.",
 					"",
 					"A shield still blocks everything and costs no stamina, but it is slower to raise."));
 		}

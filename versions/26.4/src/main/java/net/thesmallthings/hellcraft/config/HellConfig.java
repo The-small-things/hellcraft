@@ -220,10 +220,17 @@ public class HellConfig {
 	public double styleReachPerRank = 0.15;
 	// --- Combat (docs/COMBAT.md)
 	/**
-	 * Hellcraft's combat: a stamina bar, a dodge roll for everyone (the Dash key), guarding and parrying with weapons
-	 * (hold right-click), and weapons that swing in combos. Off: vanilla combat, and only Sidestep leggings dash.
+	 * Hellcraft's combat: a stamina bar, a dodge roll (the Dash key), guarding and parrying (hold right-click), and weapons
+	 * that swing in combos. Only with a hell weapon in hand (see combatVanillaWeapons); with anything else, vanilla combat
+	 * (shields still block) and only Sidestep leggings dash. Off: vanilla combat for every weapon.
 	 */
 	public boolean combatOverhaul = true;
+	/**
+	 * Hellcraft's combat for vanilla swords, axes and the mace too (their own combos, heavy blows, guards and the roll).
+	 * Off (the default since 2026-12-19, the owner's wish): only the hell weapons (the Bloodletter, the Reaper of Minos,
+	 * the Tithe Axe) swing in combos, guard, parry and roll; everything else, and bare hands, fight as in vanilla.
+	 */
+	public boolean combatVanillaWeapons = false;
 	/** The most stamina a player holds. */
 	public int staminaMax = 100;
 	/** Stamina that comes back each tick, once it starts to. */
@@ -246,6 +253,11 @@ public class HellConfig {
 	public int parryTicks = 6;
 	/** The same against another player's blow: a tighter window, since players strike faster and less plainly. */
 	public int parryTicksPlayers = 3;
+	/**
+	 * Ticks added to a hell weapon's parry window: against monsters and bosses (parryTicks), and against a player's blow
+	 * (parryTicksPlayers) while that player fights with an ordinary weapon (not against another hell weapon).
+	 */
+	public int parryTicksHellBonus = 2;
 	/**
 	 * Ticks after a player's blow lands during which the one struck can't be hurt again (vanilla: 10, half a second, which
 	 * swallowed the quicker blows of a combo). Applies to every blow a player strikes in melee; 10 is vanilla's.
@@ -583,6 +595,7 @@ public class HellConfig {
 		guardStaminaPerDamage = Math.max(0.0, guardStaminaPerDamage);
 		parryTicks = Math.max(0, parryTicks);
 		parryTicksPlayers = Math.max(0, parryTicksPlayers);
+		parryTicksHellBonus = Math.max(0, parryTicksHellBonus);
 		playerHitCooldownTicks = Math.max(0, Math.min(10, playerHitCooldownTicks));
 		parryStaggerTicks = Math.max(0, parryStaggerTicks);
 		parryCounterShare = Math.max(0, parryCounterShare);

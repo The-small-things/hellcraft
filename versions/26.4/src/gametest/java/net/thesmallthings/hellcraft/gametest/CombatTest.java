@@ -55,6 +55,10 @@ public class CombatTest implements FabricClientGameTest {
 			if (!self.startsWith("Combat self-test OK")) {
 				throw new AssertionError(self);
 			}
+			// by default only the hell weapons swing and roll (hellOnly checks that); the films and the checks of the mechanics
+			// below use vanilla weapons too, so they're let in until then
+			world.getServer().runCommand("hellcraft config combatVanillaWeapons true");
+			context.waitTicks(5);
 			film(context, world);
 			if (!System.getenv().getOrDefault("HELLCRAFT_COMBAT_FILM", "").isEmpty()) {
 				// tuning an animation: the films are all that's wanted
@@ -67,7 +71,63 @@ public class CombatTest implements FabricClientGameTest {
 			hellWeapons(context, world);
 			bloodArt(context, world);
 			overhead(context, world);
+			hellOnly(context, world);
 		}
+	}
+
+	/**
+	 * By default (combatVanillaWeapons off) Hellcraft's combat is the hell weapons': an iron sword clicks as in vanilla (no
+	 * move), and neither the Dash key nor right-click rolls or guards with it; a hell weapon's parry window is the longer one.
+	 */
+	private static void hellOnly(ClientGameTestContext context, TestSingleplayerContext world) {
+		world.getServer().runCommand("hellcraft config combatVanillaWeapons false");
+		world.getServer().runCommand("execute at Player0 run kill @e[type=!minecraft:player,distance=..40]");
+		world.getServer().runCommand("item replace entity Player0 weapon.mainhand with minecraft:iron_sword");
+		world.getServer().runCommand("effect give Player0 minecraft:instant_health 1 4 true");
+		context.waitTicks(40);
+		boolean vanilla = context.computeOnClient(client -> net.thesmallthings.hellcraft.combat.Combat.vanillaWeapons());
+		if (vanilla) {
+			throw new AssertionError("the client should have been told combatVanillaWeapons is off");
+		}
+		// a click: vanilla's swing, no move of Hellcraft's
+		context.getInput().pressKey(options -> options.keyAttack);
+		context.waitTicks(2);
+		if (playing(context) != null) {
+			throw new AssertionError("a click with an iron sword should be vanilla's, not the move " + playing(context));
+		}
+		context.waitTicks(20);
+		// the Dash key: no roll without a hell weapon (and no Sidestep: nothing at all)
+		double[] before = place(world);
+		context.getInput().pressKey(DashKey.DASH);
+		context.waitTicks(15);
+		double[] after = place(world);
+		if (Math.abs(before[1] - after[1]) > 0.5 || after[2] < before[2]) {
+			throw new AssertionError("Dash with an iron sword shouldn't roll: moved " + (before[1] - after[1]) + ", stamina " + before[2]
+					+ " then " + after[2]);
+		}
+		// no guard either
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(12);
+		boolean up = world.getServer().computeOnServer(server -> Guard.guarding(server.getPlayerList().getPlayerByName("Player0")));
+		context.getInput().releaseKey(options -> options.keyUse);
+		if (up) {
+			throw new AssertionError("an iron sword shouldn't raise a guard without combatVanillaWeapons");
+		}
+		// a hell weapon's parry window is the longer one (Guard.selfTest checks parryBonus)
+		String self = world.getServer().computeOnServer(server -> net.thesmallthings.hellcraft.combat.Combat.selfTest());
+		if (!self.startsWith("Combat self-test OK")) {
+			throw new AssertionError(self);
+		}
+		// with a hell weapon, all of it again: the first cut
+		world.getServer().runCommand("item replace entity Player0 weapon.mainhand with hellcraft:bloodletter");
+		context.waitTicks(20);
+		context.getInput().pressKey(options -> options.keyAttack);
+		context.waitTicks(2);
+		if (playing(context) == null) {
+			throw new AssertionError("a click with the Bloodletter should begin its first cut");
+		}
+		context.waitTicks(30);
+		world.getServer().runCommand("item replace entity Player0 weapon.mainhand with minecraft:iron_sword");
 	}
 
 	// ------------------------------------------------------------------------------------------------- films

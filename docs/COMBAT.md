@@ -89,6 +89,12 @@ push (stages below), checked with client-test screenshots before moving on.
 on `/hellcraft config` changes, so the client knows whether to take over the attack key. With `combatOverhaul` off,
 everything below falls back to vanilla (the Sidestep Dash behaves as it does now).
 
+**Hell weapons only (2026-12-19, the owner's wish):** combos, heavy blows, the guard and parry, the roll and the hits'
+weight and shorter hurt cooldown take a player only while a hell weapon is in their main hand (`Combat.armed`,
+`WeaponClass.fights`, `Moveset.of(stack)`, `Guard.guards`). A hell weapon's parry window is `parryTicksHellBonus` (2)
+longer against monsters and bosses, and against a player who isn't holding a hell weapon (`Guard.parryBonus`). `combatVanillaWeapons` (off) lets them in fully, as before; it
+rides in `CombatPayload.vanillaWeapons`. Without a hell weapon the Dash key is Sidestep's dash.
+
 ### Stamina (`combat/Stamina`, client `client/combat/StaminaHud`)
 In memory per player (not saved). Spent by dodges, heavy attacks and blows taken on guard; refills after a short pause.
 `net/StaminaPayload` only on change. Drawn as a thin bar over the hunger bar (blood-red, flashing when empty; hidden

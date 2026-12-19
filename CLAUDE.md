@@ -288,7 +288,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `bear` animation and `stone` prop in tools/art/damned.py), brought out by `Purgatory.penitents`/`bringOut` near players on a
   terrace (off `onAWayUp`, walkers turn back at stairs), sigh only, paler in `DamnedRenderer`; `ParadisoTest` films them in
   `purgatory_terrace_<k>`. `tools/art/render.py --hide <groups>` leaves out props the game hides.
-- 3.5 (beta), Hellcraft's combat (the plan and its state: `docs/COMBAT.md`; on unless `combatOverhaul` is off). Server, `combat/`:
+- 3.5 (beta), Hellcraft's combat (the plan and its state: `docs/COMBAT.md`; on unless `combatOverhaul` is off; since 2026-12-19 only with a hell weapon in the main hand: `Combat.armed`, `WeaponClass.fights`, `Moveset.of(stack)`, the Dash key otherwise Sidestep's dash; guard and parry too (`Guard.guards`), a hell weapon's window `parryTicksHellBonus` longer against monsters and players without a hell weapon (`Guard.parryBonus`); `combatVanillaWeapons` lets them in fully, sent in `CombatPayload`). Server, `combat/`:
   `Combat` (registration, the rules sent to clients as `net/CombatPayload`, `show` a move to watchers (`net/MovePayload`), `feel`
   (`net/FeelPayload`), blood/chips/sparks on a player's blow, `/hellcraft debug test combat`), `Stamina` (in memory; `net/StaminaPayload`),
   `Dodge` (the roll: the Dash key's `net/DashPayload`; the client moves itself, the server takes stamina and decides which blows miss,
