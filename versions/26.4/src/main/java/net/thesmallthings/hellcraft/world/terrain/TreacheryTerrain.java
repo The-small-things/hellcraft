@@ -80,6 +80,9 @@ public final class TreacheryTerrain {
 
 	/** True where this recipe shapes the ground. */
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		Zone zone = InfernoGeometry.zoneAt(x, z);
 		return zone == Zone.COCYTUS || zone == Zone.JUDECCA;
 	}

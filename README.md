@@ -99,6 +99,19 @@ Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](ht
 
 **Single player:** go to **Singleplayer → Create New World → World tab** and click **World Type** until it says **Inferno**. On the **Game** tab, turn on **Allow Commands** if you want the test commands below.
 
+**Customising the world (3.7):** with **World Type: Inferno** picked, press **Customize** beside it to choose how Hell is made. The choices are kept with the world:
+
+| Option | Choices |
+|---|---|
+| **Pilgrim Roads** | **None** (the default): find the ramps with the red arrow on your compass; the causeways over the rivers stay. **Built**: the four paved roads from the Gate of Hell to the Well of Giants, with lantern posts and stairs. Worlds made before this option keep their roads. |
+| **Ground** | **Each circle its own** (the default): Greed's gold pits, Lust's wind-carved rock, Malebolge's ditches, Cocytus's crevasses and the rest. **Classic**: one gently rolling ground for every circle, lighter on slower computers. |
+| **Ruined altars** | On (the default) or off: ruined Blood Altars with a chest, safe camps you can travel to once found. |
+| **Lust's wind** | **This world's own** (the default): 72 streams drawn from the seed, each blowing its own way. **Classic**: the 36 streams every world had before 3.4. |
+
+For a server, make the world in single player with the options you want and upload its folder (a dedicated server making a new world uses the defaults). Players joining get the world's options, so their map and compass match.
+
+**Your own settings (3.7):** with [Mod Menu](https://modrinth.com/mod/modmenu) (it comes in the .mrpack), open **Mods**, pick Hellcraft and press its config button; or type `/hellcraft-client settings` in game. It holds the animations, mob health bars, holiday hats, **screen shake** (boss blows, Lucifer's wingbeat and your own hits shaking the view), **grey Limbo** and the minimap, with a button for the minimap's own settings.
+
 ### Testing solo
 
 | Command | What it does |
@@ -993,6 +1006,7 @@ Each player's own settings, kept in their `config/hellcraft-client.json`:
 
 | Command | |
 |---|---|
+| `/hellcraft-client settings` | Opens Hellcraft's settings screen (also Mod Menu's config button): animations, health bars, holiday hats, screen shake, grey Limbo, minimap (3.7) |
 | `/hellcraft-client minimap [on\|off\|settings]` | Shows or hides the minimap, or opens its settings (also the Y key) (3.6.1) |
 | `/hellcraft-client healthbars [above\|side\|off]` | Where mobs' health bars go: over their heads, upright beside them, or hidden (3.5) |
 | `/hellcraft-client animations [on\|off]` | Hellcraft's animations for walking, running, jumping, bows, shields and food, in first and third person (3.5) |

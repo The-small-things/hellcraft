@@ -52,6 +52,9 @@ public final class HeresyTerrain {
 	}
 
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		return InfernoGeometry.zoneAt(x, z) == Zone.HERESY && InfernoGeometry.effectiveRadius(x, z) >= GORGE_TOP;
 	}
 

@@ -29,7 +29,7 @@ import net.thesmallthings.hellcraft.world.Zone;
  * leaves a gap (a stair there turns its back to it), and none stands by a drop,
  * a stone here and there sunk to a slab, cracked stones and broken edges. Where one circle's stone gives way to the next the two are mixed over a dozen blocks, never a
  * straight seam. Plants and trees are cleared off, and a lantern post stands every {@link #LAMP_EVERY} blocks on
- * alternating sides. Runs late, after trees and the walls. Builds nothing while {@link InfernoGeometry#ROADS} is off.
+ * alternating sides. Runs late, after trees and the walls. Builds nothing while {@link InfernoGeometry#roads()} is off (a world option).
  */
 public record PilgrimRoadFeature() implements Feature {
 	public static final PilgrimRoadFeature INSTANCE = new PilgrimRoadFeature();
@@ -94,7 +94,7 @@ public record PilgrimRoadFeature() implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-		if (!InfernoGeometry.ROADS) {
+		if (!InfernoGeometry.roads()) {
 			return false;
 		}
 		int x0 = origin.getX() & ~15;

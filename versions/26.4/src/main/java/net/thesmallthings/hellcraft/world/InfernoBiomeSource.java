@@ -17,21 +17,33 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Biome source {@code hellcraft:circles}: picks the biome of whichever ring of Hell a position falls in. */
+/**
+ * Biome source {@code hellcraft:circles}: picks the biome of whichever ring of Hell a position falls in. It also carries the
+ * world's {@link WorldOptions} (its {@code options} field), so they are saved with the world in level.dat.
+ */
 public class InfernoBiomeSource extends BiomeSource {
 	public static final MapCodec<InfernoBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			RegistryOps.retrieveGetter(Registries.BIOME)
+			RegistryOps.retrieveGetter(Registries.BIOME),
+			WorldOptions.FIELD.forGetter(InfernoBiomeSource::options)
 	).apply(instance, InfernoBiomeSource::new));
 
 	private final Map<Zone, Holder<Biome>> biomes = new EnumMap<>(Zone.class);
 	/** The Noble Castle's green meadow, inside Limbo. */
 	private final Holder<Biome> castle;
 
-	public InfernoBiomeSource(HolderGetter<Biome> getter) {
+	private final WorldOptions options;
+
+	public InfernoBiomeSource(HolderGetter<Biome> getter, WorldOptions options) {
+		this.options = options;
 		for (Zone zone : Zone.values()) {
 			biomes.put(zone, getter.getOrThrow(ResourceKey.create(Registries.BIOME, HellcraftMod.id(zone.id()))));
 		}
 		castle = getter.getOrThrow(ResourceKey.create(Registries.BIOME, HellcraftMod.id("noble_castle")));
+	}
+
+	/** How this world was asked to be made (see {@link WorldOptions}). */
+	public WorldOptions options() {
+		return options;
 	}
 
 	@Override

@@ -24,8 +24,10 @@ import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.util.Replay;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
+import net.thesmallthings.hellcraft.world.InfernoBiomeSource;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.WindStreams;
+import net.thesmallthings.hellcraft.world.WorldOptions;
 import net.thesmallthings.hellcraft.world.Zone;
 
 import java.util.ArrayList;
@@ -44,6 +46,7 @@ public final class WindSync {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(WindPayload.TYPE, WindPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(WorldOptionsPayload.TYPE, WorldOptionsPayload.CODEC);
 		ServerLevelEvents.LOAD.register(Replay.level((server, level) -> {
 			if (level.dimension() == Level.OVERWORLD) {
 				choose(level);
@@ -76,12 +79,25 @@ public final class WindSync {
 		}
 	}
 
+	/** The options this world was made with (kept in its overworld's biome source), or the defaults for a world that isn't Hell. */
+	public static WorldOptions optionsOf(ServerLevel overworld) {
+		return overworld.getChunkSource().getGenerator().getBiomeSource() instanceof InfernoBiomeSource inferno
+				? inferno.options() : WorldOptions.DEFAULT;
+	}
+
 	private static void choose(ServerLevel overworld) {
+		// the world's own options first: everything below (and every chunk) is made with them
+		WorldOptions options = optionsOf(overworld);
+		WorldOptions.use(options);
+		if (HellWorldgen.isInferno(overworld)) {
+			HellcraftMod.LOGGER.info("Inferno world options: {}", options.describe());
+		}
 		HellState state = HellState.get(overworld.getServer());
 		if (!state.windChosen) {
-			state.windSeed = WindStreams.seedFor(overworld.getSeed());
+			boolean classic = options.wind() == WorldOptions.Wind.CLASSIC;
+			state.windSeed = classic ? WindStreams.LEGACY : WindStreams.seedFor(overworld.getSeed());
 			state.windChosen = true;
-			state.windVersion = WindStreams.VERSION;
+			state.windVersion = classic ? 1 : WindStreams.VERSION;
 			state.mapScale = InfernoGeometry.SCALE;
 			state.setDirty();
 		}
@@ -106,9 +122,31 @@ public final class WindSync {
 	}
 
 	public static void send(ServerPlayer player) {
+		if (ServerPlayNetworking.canSend(player, WorldOptionsPayload.TYPE)) {
+			ServerPlayNetworking.send(player, WorldOptionsPayload.of(WorldOptions.current()));
+		}
 		if (ServerPlayNetworking.canSend(player, WindPayload.TYPE)) {
 			ServerPlayNetworking.send(player, payload());
 		}
+	}
+
+	/**
+	 * {@code /hellcraft debug test worldoptions}: the options this world was made with, that they're in use, and that they
+	 * survive being saved (and that a world saved before options existed reads back with its roads).
+	 */
+	static String optionsTest(ServerLevel overworld) {
+		WorldOptions made = optionsOf(overworld);
+		boolean inUse = made.equals(WorldOptions.current());
+		boolean roundTrip = true;
+		for (WorldOptions o : List.of(WorldOptions.DEFAULT, WorldOptions.OLDER,
+				new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC))) {
+			var json = WorldOptions.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, o).getOrThrow();
+			roundTrip &= WorldOptions.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow().equals(o);
+		}
+		WorldOptions older = WorldOptions.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).getOrThrow();
+		boolean ok = inUse && roundTrip && older.roads() && InfernoGeometry.roads() == made.roads();
+		return (ok ? "World options test OK" : "World options test FAILED") + ": " + made.describe() + " (in use=" + inUse
+				+ ", saved and read back=" + roundTrip + ", an older world keeps its roads=" + older.roads() + ")";
 	}
 
 	// ------------------------------------------------------------------ /hellcraft wind
@@ -156,6 +194,7 @@ public final class WindSync {
 				edit(ctx.getSource().getServer(), plans);
 				return reply(ctx.getSource(), "Stream " + i + " is gone; the ones after it moved up a number (" + plans.size() + " left).");
 			})), "wind"));
+		dispatcher.register(Tree.test("worldoptions", source -> optionsTest(source.getServer().overworld())));
 		dispatcher.register(Tree.under(Commands.literal("reroll")
 					.executes(ctx -> reroll(ctx.getSource(), ctx.getSource().getLevel().getRandom().nextLong()))
 					.then(Commands.argument("seed", LongArgument.longArg()).executes(ctx -> reroll(ctx.getSource(), LongArgument.getLong(ctx, "seed")))), "wind"));

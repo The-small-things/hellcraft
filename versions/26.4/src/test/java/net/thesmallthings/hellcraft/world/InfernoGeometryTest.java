@@ -93,7 +93,7 @@ class InfernoGeometryTest {
 		}
 	}
 
-	/** Every Pilgrim Road (its line, with InfernoGeometry.ROADS off: no water, no wall) can be walked from the Gate of Hell to the Well of Giants: no step over one block, no water, no wall. */
+	/** Every Pilgrim Road (its line, with InfernoGeometry.roads() off: no water, no wall) can be walked from the Gate of Hell to the Well of Giants: no step over one block, no water, no wall. */
 	@Test
 	void theRoadsCanBeWalkedFromTheGateToTheWell() {
 		for (double angle : InfernoGeometry.ROAD_ANGLES) {
@@ -109,7 +109,7 @@ class InfernoGeometryTest {
 				assertTrue(gate == InfernoGeometry.WallPart.NONE || gate == InfernoGeometry.WallPart.GATE, "the Gate of Hell blocks the road at r=" + r);
 				// the road's ground has no detail noise, so its height is the base height (with the roads off, only the
 				// causeways and their walls are checked)
-				if (!InfernoGeometry.ROADS) {
+				if (!InfernoGeometry.roads()) {
 					continue;
 				}
 				long h = Math.round(InfernoGeometry.surfaceHeight(x, z, 1.0));

@@ -54,6 +54,9 @@ public final class MalebolgeTerrain {
 	}
 
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		return InfernoGeometry.zoneAt(x, z).circle() == Zone.MALEBOLGE.circle() && InfernoGeometry.effectiveRadius(x, z) <= OUTER
 				&& InfernoGeometry.effectiveRadius(x, z) >= INNER;
 	}

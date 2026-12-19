@@ -16,13 +16,17 @@ import java.nio.file.Path;
  * `side` or `off`) places the mobs' health bars (layer/MobHealthBars): /hellcraft-client healthbars above|side|off.
  * `holidays` (on by default) shows the monsters' holiday accessories (client holiday/HolidayLayer): /hellcraft-client holidays on|off.
  * The minimap's settings (client hud/Minimap) live here too, under `minimap*`: /hellcraft-client minimap, or its settings
- * screen.
+ * screen. `screenShake` (on by default) lets boss blows, Lucifer's wingbeat and your own hits shake and kick the view
+ * (mixin/CameraMixin); `limboGrey` (on by default) drains Limbo of colour (layer/LimboGrey). Every setting is on the
+ * settings screen (client settings/HellcraftSettingsScreen: Mod Menu's config button, or /hellcraft-client settings).
  */
 public final class Settings {
 	private static boolean loaded;
 	private static boolean smooth = true;
 	private static HealthBars bars = HealthBars.ABOVE;
 	private static boolean holidays = true;
+	private static boolean screenShake = true;
+	private static boolean limboGrey = true;
 	private static final MapPrefs minimap = new MapPrefs();
 
 	/** The minimap's settings (client hud/Minimap). Change a field, then call {@link #save()}. */
@@ -122,6 +126,28 @@ public final class Settings {
 		save();
 	}
 
+	public static boolean screenShake() {
+		load();
+		return screenShake;
+	}
+
+	public static void setScreenShake(boolean on) {
+		load();
+		screenShake = on;
+		save();
+	}
+
+	public static boolean limboGrey() {
+		load();
+		return limboGrey;
+	}
+
+	public static void setLimboGrey(boolean on) {
+		load();
+		limboGrey = on;
+		save();
+	}
+
 	private static Path file() {
 		return FabricLoader.getInstance().getConfigDir().resolve("hellcraft-client.json");
 	}
@@ -143,6 +169,8 @@ public final class Settings {
 			if (json.has("holidays")) {
 				holidays = json.get("holidays").getAsBoolean();
 			}
+			screenShake = bool(json, "screenShake", screenShake);
+			limboGrey = bool(json, "limboGrey", limboGrey);
 			if (json.has("minimap") && json.get("minimap").isJsonObject()) {
 				JsonObject m = json.getAsJsonObject("minimap");
 				minimap.on = bool(m, "on", minimap.on);
@@ -195,6 +223,8 @@ public final class Settings {
 		json.addProperty("smoothAnimations", smooth);
 		json.addProperty("healthBars", bars.name().toLowerCase(java.util.Locale.ROOT));
 		json.addProperty("holidays", holidays);
+		json.addProperty("screenShake", screenShake);
+		json.addProperty("limboGrey", limboGrey);
 		JsonObject m = new JsonObject();
 		m.addProperty("on", minimap.on);
 		m.addProperty("rotate", minimap.rotate);

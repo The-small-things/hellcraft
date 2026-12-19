@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.world.terrain;
 
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
+import net.thesmallthings.hellcraft.world.WorldOptions;
 import net.thesmallthings.hellcraft.world.Zone;
 
 /**
@@ -9,6 +10,15 @@ import net.thesmallthings.hellcraft.world.Zone;
  */
 public final class Recipes {
 	private Recipes() {
+	}
+
+	/**
+	 * Whether this world uses the circles' own ground at all (the world option {@code ground}: "classic" leaves every circle
+	 * on the shared rolling noise). Each recipe's {@code inside} asks, so its terrain, materials and the features that follow
+	 * it all step aside together.
+	 */
+	public static boolean on() {
+		return WorldOptions.current().ground() == WorldOptions.Ground.OWN;
 	}
 
 	private enum Which {NONE, DARK_WOOD, VESTIBULE, LIMBO, LUST, GLUTTONY, GREED, STYX, HERESY, VIOLENCE, MALEBOLGE, TREACHERY}

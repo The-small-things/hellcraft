@@ -157,6 +157,9 @@ public class HellcraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(DialoguePayload.TYPE, (payload, context) -> DialogueHud.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.TrialPayload.TYPE,
 				(payload, context) -> net.thesmallthings.hellcraft.client.layer.TrialLights.receive(payload));
+		// the options this world was made with (roads or none, ...): the Map of Hell, the compass and the Journal follow them
+		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.WorldOptionsPayload.TYPE,
+				(payload, context) -> net.thesmallthings.hellcraft.world.WorldOptions.use(payload.options()));
 		// this world's wind streams in Lust (kept until the next world says otherwise: a single-player server may still be
 		// generating chunks with them as it shuts down)
 		ClientPlayNetworking.registerGlobalReceiver(net.thesmallthings.hellcraft.net.WindPayload.TYPE,
@@ -175,6 +178,8 @@ public class HellcraftClient implements ClientModInitializer {
 		});
 
 		// finding the way: the circle cards, the compass, and the keys for the Map of Hell and the Journal
+		// Hellcraft's settings screen (Mod Menu's config button, /hellcraft-client settings)
+		net.thesmallthings.hellcraft.client.settings.HellcraftSettingsScreen.register();
 		NavKeys.register();
 		DashKey.register();
 		net.thesmallthings.hellcraft.client.combat.CombatClient.register();

@@ -71,6 +71,11 @@ public final class CombatClient {
 		// each player's own choice: Hellcraft's animations for getting about and using items, or vanilla's
 		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
 				net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("hellcraft-client")
+						// every setting on one screen (also Mod Menu's config button)
+						.then(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("settings").executes(ctx -> {
+							net.thesmallthings.hellcraft.client.settings.HellcraftSettingsScreen.openSoon();
+							return 1;
+						}))
 						.then(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("animations")
 								.executes(ctx -> animations(ctx.getSource(), null))
 								.then(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("on")

@@ -19,6 +19,9 @@
 		],
 		"client": [
 			"net.thesmallthings.hellcraft.client.HellcraftClient"
+		],
+		"modmenu": [
+			"net.thesmallthings.hellcraft.client.compat.ModMenuEntry"
 		]
 	},
 	"mixins": [
@@ -37,5 +40,8 @@
 		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }

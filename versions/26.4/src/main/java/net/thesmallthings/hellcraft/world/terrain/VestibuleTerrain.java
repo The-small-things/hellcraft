@@ -37,6 +37,9 @@ public final class VestibuleTerrain {
 	}
 
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		return InfernoGeometry.zoneAt(x, z) == Zone.VESTIBULE;
 	}
 

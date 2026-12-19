@@ -57,6 +57,9 @@ public final class ViolenceTerrain {
 	public enum Ring {GORGE, WOOD, SANDS}
 
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		Zone zone = InfernoGeometry.zoneAt(x, z);
 		return zone == Zone.PHLEGETHON || zone == Zone.WOOD_OF_SUICIDES || zone == Zone.BURNING_SANDS
 				|| zone == Zone.HERESY && InfernoGeometry.effectiveRadius(x, z) < HERESY_REACH;

@@ -96,6 +96,9 @@ public final class GreedTerrain {
 
 	/** True where this recipe shapes the ground. */
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		return InfernoGeometry.zoneAt(x, z) == Zone.GREED;
 	}
 

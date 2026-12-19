@@ -48,6 +48,9 @@ public final class StyxTerrain {
 	}
 
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		return InfernoGeometry.zoneAt(x, z) == Zone.STYX;
 	}
 

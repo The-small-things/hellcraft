@@ -72,14 +72,16 @@ public abstract class CameraMixin {
 			return;
 		}
 		// Lucifer's wingbeat throws the view about for a moment (the player's own aim is untouched)
-		float[] shake = WingbeatFx.shake(partialTicks);
+		// (unless the player turned screen shake off in Hellcraft's settings)
+		boolean shakes = net.thesmallthings.hellcraft.client.combat.anim.Settings.screenShake();
+		float[] shake = shakes ? WingbeatFx.shake(partialTicks) : new float[2];
 		// and so does a boss's blow landing close by
-		float[] blow = Impacts.shake(partialTicks);
+		float[] blow = shakes ? Impacts.shake(partialTicks) : new float[2];
 		if (shake[0] != 0 || shake[1] != 0 || blow[0] != 0 || blow[1] != 0) {
 			setRotation(yRot() + shake[0] + blow[0], xRot() + shake[1] + blow[1]);
 		}
 		// a blow landing, a parry, a roll: the view kicks and settles (combat/HitFeel)
-		float[] feel = HitFeel.camera(partialTicks);
+		float[] feel = shakes ? HitFeel.camera(partialTicks) : new float[3];
 		if (feel[0] != 0 || feel[1] != 0) {
 			setRotation(yRot() + feel[1], xRot() + feel[0]);
 		}

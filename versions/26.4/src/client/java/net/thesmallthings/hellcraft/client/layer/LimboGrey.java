@@ -31,7 +31,7 @@ public final class LimboGrey {
 
 	/** The effect to draw this frame, or null. */
 	public static @Nullable Identifier effect(Minecraft mc) {
-		if (!ClientNav.inHell(mc) || mc.player == null) {
+		if (!ClientNav.inHell(mc) || mc.player == null || !net.thesmallthings.hellcraft.client.combat.anim.Settings.limboGrey()) {
 			return null;
 		}
 		double x = mc.player.getX();

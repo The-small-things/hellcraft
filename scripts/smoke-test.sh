@@ -463,8 +463,14 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   road=$(rcon "hellcraft debug test road")
   echo "$road"
   echo "$road" | grep -q "covered=0" || { echo "Something hangs over the Pilgrim Road"; exit 1; }
-  # (InfernoGeometry.ROADS is off since 2026-12-17: the test then says so instead of counting columns)
+  # (new worlds have no roads since 2026-12-17, a world option: the test then says so instead of counting columns)
   echo "$road" | grep -qE "Road test: ([1-9][0-9]* columns|the roads are switched off)" || { echo "The road test found no road to check"; exit 1; }
+  # the Inferno world's options (create-world screen's Customize, kept in level.dat): a fresh world from the preset has its defaults
+  options=$(rcon "hellcraft debug test worldoptions")
+  echo "$options"
+  echo "$options" | grep -q "World options test OK: roads off, ground own, ruined altars on, Lust's wind own" || { echo "The world options are wrong"; exit 1; }
+  docker logs "$NAME" > "$LOG" 2>&1 || true
+  grep -q "Inferno world options: roads off" "$LOG" || { echo "The world options weren't put in use as the overworld loaded"; exit 1; }
   # Lust's wind can be reshaped by operators (3.7): reverse, move and add streams, sent intact
   wind=$(rcon "hellcraft debug test wind")
   echo "$wind"

@@ -45,6 +45,9 @@ public final class DarkWoodTerrain {
 	}
 
 	public static boolean inside(double x, double z) {
+		if (!Recipes.on()) {
+			return false;
+		}
 		return InfernoGeometry.zoneAt(x, z) == Zone.DARK_WOOD;
 	}
 

@@ -5,7 +5,13 @@
       "generator": {
         "type": "minecraft:noise",
         "biome_source": {
-          "type": "hellcraft:circles"
+          "type": "hellcraft:circles",
+          "options": {
+            "roads": false,
+            "ground": "own",
+            "altar_ruins": true,
+            "wind": "own"
+          }
         },
         "settings": "hellcraft:inferno"
       }

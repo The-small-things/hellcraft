@@ -58,7 +58,7 @@ public final class RoadClearance {
 
 	public static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register(Replay.chunk((level, chunk, generated) -> {
-			if (!InfernoGeometry.ROADS || level.dimension() != Level.OVERWORLD || !HellWorldgen.isInferno(level) || !touchesRoad(chunk.getPos())) {
+			if (!InfernoGeometry.roads() || level.dimension() != Level.OVERWORLD || !HellWorldgen.isInferno(level) || !touchesRoad(chunk.getPos())) {
 				return;
 			}
 			HellState state = HellState.get(level.getServer());
@@ -172,8 +172,8 @@ public final class RoadClearance {
 	 * within 24 blocks above it), the walls, castle and Rests aside.
 	 */
 	public static String selfTest(ServerLevel level) {
-		if (!InfernoGeometry.ROADS) {
-			return "Road test: the roads are switched off (InfernoGeometry.ROADS), nothing to check, covered=0";
+		if (!InfernoGeometry.roads()) {
+			return "Road test: the roads are switched off (InfernoGeometry.roads()), nothing to check, covered=0";
 		}
 		int columns = 0;
 		int covered = 0;

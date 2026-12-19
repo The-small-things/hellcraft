@@ -776,6 +776,10 @@ DIMENSION_TYPE = {
 }
 
 INFERNO_GENERATOR = {"type": "minecraft:noise", "biome_source": {"type": "hellcraft:circles"}, "settings": "hellcraft:inferno"}
+# 26.4: the world options a new world starts with (world/WorldOptions.DEFAULT; the create-world screen's Customize changes
+# them). Written out in full, since a biome source without them is a world made before they existed (it keeps its roads).
+INFERNO_GENERATOR26 = {"type": "minecraft:noise", "biome_source": {"type": "hellcraft:circles", "options": {
+    "roads": False, "ground": "own", "altar_ruins": True, "wind": "own"}}, "settings": "hellcraft:inferno"}
 
 CONFIGURED.update(CONFIGURED_37)
 PLACED.update(PLACED_37)
@@ -1261,7 +1265,7 @@ def main26():
     write(os.path.join(hc, "world_clock", "villager_day.json"), VILLAGER_CLOCK26)
     write(os.path.join(hc, "tags", "timeline", "in_inferno.json"), IN_INFERNO26)
     write(os.path.join(hc, "worldgen", "world_preset", "inferno.json"), {"dimensions": {
-        "minecraft:overworld": {"type": "hellcraft:inferno", "generator": INFERNO_GENERATOR},
+        "minecraft:overworld": {"type": "hellcraft:inferno", "generator": INFERNO_GENERATOR26},
         "minecraft:the_end": {"type": "minecraft:the_end", "generator": {
             "type": "minecraft:noise", "biome_source": {"type": "minecraft:the_end"}, "settings": "minecraft:end"}},
         # the Forge of Dis: the Nether built from scratch (gen_realms.py, ForgeGeometry.java)

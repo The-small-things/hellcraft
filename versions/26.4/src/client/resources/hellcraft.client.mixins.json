@@ -19,7 +19,8 @@
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"ScreenMixin",
-		"TitleScreenMixin"
+		"TitleScreenMixin",
+		"WorldCreationUiStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -654,7 +654,7 @@ public class JournalScreen extends Screen {
 			wrap(out, "NEXT STEP", HEADING);
 			Navigation.Target next = Navigation.wayDown(x, z);
 			wrap(out, step(next, x, z), TEXT);
-			wrap(out, (net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "The red arrow on your compass points there. The roads (north, south, east and west) lead all the way down." : "The red arrow on your compass points there."), DIM);
+			wrap(out, (net.thesmallthings.hellcraft.world.InfernoGeometry.roads() ? "The red arrow on your compass points there. The roads (north, south, east and west) lead all the way down." : "The red arrow on your compass points there."), DIM);
 			out.add(new Line(FormattedCharSequence.EMPTY, TEXT));
 
 			ShrineSites.Site rest = ShrineSites.nearest(x, z);
@@ -676,7 +676,7 @@ public class JournalScreen extends Screen {
 		}
 		wrap(out, "SECRET WAYS", HEADING);
 		wrap(out, "Secret ways found: " + SecretMarks.count() + " of " + net.thesmallthings.hellcraft.world.SecretWays.count()
-				+ (net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? ". Hidden shortcuts off the roads, one circle down each; found ones are on the Map of Hell." : ". Hidden shortcuts, one circle down each; found ones are on the Map of Hell."), SecretMarks.count() > 0 ? TEXT : DIM);
+				+ (net.thesmallthings.hellcraft.world.InfernoGeometry.roads() ? ". Hidden shortcuts off the roads, one circle down each; found ones are on the Map of Hell." : ". Hidden shortcuts, one circle down each; found ones are on the Map of Hell."), SecretMarks.count() > 0 ? TEXT : DIM);
 		out.add(new Line(FormattedCharSequence.EMPTY, TEXT));
 
 		wrap(out, "GUARDIANS", HEADING);
@@ -694,8 +694,8 @@ public class JournalScreen extends Screen {
 		String away = away(x, z, next.x(), next.z());
 		return switch (next.label()) {
 			case "Lucifer's pit" -> "Lucifer's pit is " + away + ". This is the bottom of Hell.";
-			case "Gate of Hell" -> "Go " + away + (net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? " to the nearest Gate of Hell, then follow the road to the shore of Acheron." : " to the nearest Gate of Hell, then on to the shore of Acheron.");
-			case "Gate of Dis" -> "Go " + away + (net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? " to a gate in the Walls of Dis. The causeways on the roads cross the marsh." : " to a gate in the Walls of Dis. The causeways due east, south, west and north cross the marsh.");
+			case "Gate of Hell" -> "Go " + away + (net.thesmallthings.hellcraft.world.InfernoGeometry.roads() ? " to the nearest Gate of Hell, then follow the road to the shore of Acheron." : " to the nearest Gate of Hell, then on to the shore of Acheron.");
+			case "Gate of Dis" -> "Go " + away + (net.thesmallthings.hellcraft.world.InfernoGeometry.roads() ? " to a gate in the Walls of Dis. The causeways on the roads cross the marsh." : " to a gate in the Walls of Dis. The causeways due east, south, west and north cross the marsh.");
 			case "The Spine" -> "Go " + away + " to the top of a Spine: a long stair down to the ice.";
 			default -> "Go " + away + " to the nearest way down: a ramp into " + below(next) + ".";
 		};

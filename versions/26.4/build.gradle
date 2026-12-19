@@ -14,6 +14,8 @@ base {
 
 repositories {
 	mavenCentral()
+	// Mod Menu (its config button opens Hellcraft's settings; optional at runtime)
+	maven { url = 'https://maven.terraformersmc.com/releases/' }
 }
 
 def root = rootDir.toPath().resolve('../..').normalize().toFile()
@@ -54,6 +56,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// compiled against only: players who have Mod Menu get a config button (client compat/ModMenuEntry)
+	clientCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
 
 	testImplementation platform("org.junit:junit-bom:5.11.4")
 	testImplementation "org.junit.jupiter:junit-jupiter"

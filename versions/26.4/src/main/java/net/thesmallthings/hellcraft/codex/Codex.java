@@ -323,7 +323,7 @@ public final class Codex {
 	public static final Entry HARPY = new Entry("harpy", "THE HARPIES", "the Wood of the Suicides",
 			List.of("Women's heads on great birds' bodies, the harpies roost in the dead trees of the suicides and feed on their leaves.",
 					"They come when the trees scream."),
-			List.of((net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "Break a branch, a thorn or a bush and a tree screams at once. Run off the road, or push through the branches without sneaking, and the trees scream soon after: sneak through the Wood and they stay asleep." : "Break a branch, a thorn or a bush and a tree screams at once. Run, or push through the branches without sneaking, and the trees scream soon after: sneak through the Wood and they stay asleep."),
+			List.of("Break a branch, a thorn or a bush and a tree screams at once. Run, or push through the branches without sneaking, and the trees scream soon after: sneak through the Wood and they stay asleep.",
 					"They wheel overhead, then stoop: their talons leave you slowed. Hit them as they come in."),
 			"Broad wings have they, and human necks and faces, feet with claws, and their great belly feathered; they make lament upon the strange trees.",
 			"Inferno XIII");
@@ -350,7 +350,7 @@ public final class Codex {
 					"Their captain is Malacoda, Evil Tail. He's friendly, helpful, and he lies."),
 			List.of("Red line from a devil to you: it is aiming its hook. Step off the line before it throws, or it drags you to its claws.",
 					"Hit one while it aims and its throw is spoiled.",
-					(net.thesmallthings.hellcraft.world.InfernoGeometry.ROADS ? "If a devil offers to show you a better way, don't believe it. The road's bridges are the way down." : "If a devil offers to show you a better way, don't believe it. The standing bridges are the way down.")),
+					"If a devil offers to show you a better way, don't believe it. The standing bridges are the way down."),
 			"\"Let not one of you be wicked!\" ... and he had made a trumpet of his rump.",
 			"Inferno XXI");
 

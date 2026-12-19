@@ -448,10 +448,22 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   widgets drawn over the map) and draws pins, `CompassHud` points to the followed one; `/hellcraft debug test waymarks`,
   `WaymarkTest` films it all: `journal_*`, `waymark_*`).
 - No signs (3.7): `util/Inscriptions` puts every landmark's words in the world as vanilla text displays (tag `hellcraft_inscription`, no hit box, full bright, no panel, shadowed): `carve` hangs them over a block, turning to face the viewer (VERTICAL billboard), `erase` takes them away (needs the entities loaded: `watched`), `fixed` sets them flat into a wall and works in worldgen; since 3.7 they sit on a faint dark plate (`PLATE`) with no shadow, so they read on a bright sky and under shader packs, and `onLoad` restyles older ones (the Gate of Hell's inscription, `GateWallFeature` at `InfernoGeometry.gateInscriptionSpot`). Private setters through `mixin/DisplayAccess` and `mixin/TextDisplayAccess`. `/hellcraft debug test inscriptions` (smoke test); `MapTest` films `inscription_gate`, `inscription_altar`. Never place a sign block for the mod's own text.
-- No roads (2026-12-17, the owner's wish, code kept): `InfernoGeometry.ROADS` false turns the Pilgrim Roads off: `PilgrimRoadFeature` and `RoadClearance`
-  do nothing, `roadFactor`/`onRoad`/`nearRoad`/`roadLevel` answer no road (so no levelling, keep-off or map drawing); the rivers keep their causeways
-  (`crossingLevelling` levels the line only across each river band); `onRoadLine` is the line itself (castles, gates, Malacoda's trick); player text picks
-  `ROADS ? old : new`. Set it true to bring them back.
+- World options (2026-12-19): `world/WorldOptions` (`roads`, `ground` own|classic, `altar_ruins`, `wind` own|classic) are kept with the world in
+  the overworld biome source's `options` field (`InfernoBiomeSource`, level.dat); the preset (gen_worldgen `INFERNO_GENERATOR26`) writes
+  `DEFAULT`, a biome source without the field is a world from before (`OLDER`: roads on). `net/WindSync.choose` puts them in use on the
+  overworld's LOAD (`WorldOptions.use`, log `Inferno world options: ...`; `wind` classic = `WindStreams.LEGACY` for a new world) and sends
+  `net/WorldOptionsPayload` on join; `/hellcraft debug test worldoptions` (smoke test). Client `world/InfernoOptionsScreen` is the Inferno type's
+  Customize screen (vanilla's editor map is fixed: `mixin/WorldCreationUiStateMixin`; `updater(options)` builds the new overworld generator).
+  `InfernoGeometry.roads()` replaces the old `ROADS` constant: off, `PilgrimRoadFeature` and `RoadClearance` do nothing, `roadFactor`/`onRoad`/
+  `nearRoad`/`roadLevel` answer no road, the rivers keep their causeways, `onRoadLine` is the line itself; text built once at class load says
+  what is true either way (`Circle`, `Codex`, `Lessons`), the rest picks `roads() ? old : new` (`JournalHelp` rebuilds when it changes).
+  Ground classic: every `world/terrain/*Terrain.inside` asks `Recipes.on()`, so terrain, materials and recipe features step aside together.
+  `AltarRuinFeature` asks `altarRuins()`. `OptionsTest` (client) drives the screen and makes a world with every option changed (`world_options_*`).
+- Client settings screen (2026-12-19): `client/settings/HellcraftSettingsScreen` (every `combat/anim/Settings` choice: animations, health bars,
+  holidays, `screenShake` (CameraMixin skips the wingbeat, impact and HitFeel kicks), `limboGrey` (`LimboGrey.effect`), minimap + its screen),
+  opened by Mod Menu (`client/compat/ModMenuEntry`, `modmenu` entrypoint; compile-only `modmenu_version`, put in the .mrpack and the mods zip by
+  `scripts/package-singleplayer.sh`) and `/hellcraft-client settings`. `OptionsTest` films `settings_screen` and checks Mod Menu's button when
+  Mod Menu is in `HELLCRAFT_EXTRA_MODS`.
 - Open roads and the wind your way (3.7, 2026-12-07): `world/RoadClearance` clears everything over the roads' paving and trees
   and growth `PADDING` 3 either side, on a chunk's first load after generation (noted in `CHUNK_LOAD`, cleared next tick, since
   neighbours' features can reach in after the road is paved); `keep` spares the walls' bands, the Noble Castle and the Rests;
