@@ -241,7 +241,10 @@ public class MapTest implements FabricClientGameTest {
 				context.waitTicks(20);
 				context.takeScreenshot(shot.name());
 			}
-			roadDents(context, server, connection);
+			if (InfernoGeometry.roads()) {
+				// (no paving, so no dents, while the roads are switched off)
+				roadDents(context, server, connection);
+			}
 			context.runOnClient(client -> {
 				if (client.gui.hud.isHidden()) {
 					client.gui.hud.toggle();
