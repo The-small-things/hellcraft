@@ -191,7 +191,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `/hellcraft debug test lifts`); `Codex.RUMOURS` (each guardian of Hell says something about Lucifer as it falls, and the
   `emperor` Codex page fills in, REVAMP L1); `ForgeOfDis.chainLifts` (the Foundry pillars' chain-lifts); the relics as real items (`HellItems.relic`).
 - 3.1: the title screen (client `title/HellTitle` with `mixin/TitleScreenMixin` (logo, splash, version) and
-  `mixin/ScreenMixin` (red glow and embers over every menu's panorama); the logo is `gen_textures.py` `title_logo` (two texels a GUI pixel: `hellcraft.png` 512x128 over `hellcraft_flames.png`, 16 looping frames, `HellTitle.LOGO_FRAMES`), the
+  `mixin/ScreenMixin` (red glow and embers over every menu's panorama); the logo is `tools/art/title_logo.py`, run by `gen_textures.py` `title_logo` (HELLCRAFT with each letter one circle of Hell in its own shape; two texels a GUI pixel: three layers `hellcraft_back.png`, `hellcraft.png`, `hellcraft_front.png`, each 512x128 per frame, 16 looping frames stacked downward, `HellTitle.LOGO_FRAMES`; per-column random numbers so moving letters don't reshuffle the rest), the
   panorama of Hell is painted by `tools/art/panorama.py` (a ray-marched heightfield of the funnel, Lucifer in the pit) into
   `assets/minecraft/textures/gui/title/background`; `TitleTest` screenshots it, `HELLCRAFT_PANORAMA=1` also films in-game
   panoramas, which came out as fog); boss blows erupt as their mark lands (client `danger/Impacts`, from `DangerMarks.tick`;

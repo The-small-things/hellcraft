@@ -25,10 +25,11 @@ public final class HellTitle {
 	}
 
 	private static final Identifier LOGO = HellcraftMod.id("textures/gui/title/hellcraft.png");
-	private static final Identifier LOGO_FLAMES = HellcraftMod.id("textures/gui/title/hellcraft_flames.png");
+	private static final Identifier LOGO_BACK = HellcraftMod.id("textures/gui/title/hellcraft_back.png");
+	private static final Identifier LOGO_FRONT = HellcraftMod.id("textures/gui/title/hellcraft_front.png");
 	/** The logo's flames rise above the letters: the texture starts this far above where Minecraft's logo would. */
 	private static final int FLAMES = 12;
-	/** The logo is drawn at two texels to a GUI pixel; its flames (behind it) loop through this many frames stacked downward. */
+	/** The logo (tools/art/title_logo.py) is drawn at two texels to a GUI pixel, in three layers that loop through this many frames stacked downward. */
 	private static final int LOGO_FRAMES = 16;
 	private static final int FRAME_MILLIS = 70;
 	private static final Component GATE = Component.literal("Lasciate ogne speranza, voi ch'intrate");
@@ -60,7 +61,7 @@ public final class HellTitle {
 		return Component.literal(SPLASHES.get(ThreadLocalRandom.current().nextInt(SPLASHES.size())));
 	}
 
-	/** In place of Minecraft's logo: HELLCRAFT, burning (gen_textures.py title_logo), and the gate's words under it. */
+	/** In place of Minecraft's logo: HELLCRAFT, a circle of Hell to each letter (tools/art/title_logo.py), and the gate's words under it. */
 	public static void logo(GuiGraphicsExtractor g, int width, float alpha) {
 		int x = width / 2 - 128;
 		int y = 30 - FLAMES;
@@ -68,8 +69,9 @@ public final class HellTitle {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(0.5F);
-		g.blit(GuiPipeline.TEXTURED, LOGO_FLAMES, 0, 0, 0.0F, frame * 128.0F, 512, 128, 512, 128 * LOGO_FRAMES, ARGB.white(alpha));
-		g.blit(GuiPipeline.TEXTURED, LOGO, 0, 0, 0.0F, 0.0F, 512, 128, 512, 128, ARGB.white(alpha));
+		for (Identifier layer : new Identifier[] {LOGO_BACK, LOGO, LOGO_FRONT}) {
+			g.blit(GuiPipeline.TEXTURED, layer, 0, 0, 0.0F, frame * 128.0F, 512, 128, 512, 128 * LOGO_FRAMES, ARGB.white(alpha));
+		}
 		g.pose().popMatrix();
 		Font font = Minecraft.getInstance().font;
 		int glow = (int) (200 + 55 * Math.sin(Util.getMillis() / 700.0));
