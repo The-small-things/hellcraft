@@ -86,7 +86,7 @@ public final class WindSync {
 			state.mapScale = InfernoGeometry.SCALE;
 			state.setDirty();
 		}
-		HellcraftMod.LOGGER.info("Map of Hell: circles {} ({} times its first size), border radius {}", MapScale.name(InfernoGeometry.SCALE),
+		HellcraftMod.LOGGER.info("Map of Hell: circles {} ({} times its first size), border radius {}", MapScale.label(InfernoGeometry.SCALE),
 				InfernoGeometry.SCALE, InfernoGeometry.BORDER_RADIUS);
 		apply(state);
 		HellcraftMod.LOGGER.info("Lust's wind: {} streams ({}{})", WindStreams.all().size(),
@@ -100,7 +100,7 @@ public final class WindSync {
 	 */
 	static WorldOptions settle(WorldOptions options, HellState state) {
 		if (options.circleSize() > 0) {
-			return options;
+			return options.withCircleSize(MapScale.clamp(options.circleSize()));
 		}
 		return options.withCircleSize(state.windChosen && state.mapScale > 0 ? state.mapScale : MapScale.DEFAULT);
 	}
@@ -132,16 +132,18 @@ public final class WindSync {
 		boolean inUse = made.equals(WorldOptions.current());
 		boolean roundTrip = true;
 		for (WorldOptions o : List.of(WorldOptions.DEFAULT, WorldOptions.OLDER,
-				new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC, 1.5))) {
+				new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC, 2.35, false, false, false))) {
 			var json = WorldOptions.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, o).getOrThrow();
 			roundTrip &= WorldOptions.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow().equals(o);
+			roundTrip &= WorldOptionsPayload.of(o).options().equals(o);
 		}
 		WorldOptions older = WorldOptions.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).getOrThrow();
 		boolean sized = Math.abs(InfernoGeometry.SCALE - made.circleSize()) < 1e-9
 				&& InfernoGeometry.BORDER_RADIUS == MapScale.radius(made.circleSize());
-		boolean ok = inUse && roundTrip && older.roads() && older.circleSize() == 0 && sized && InfernoGeometry.roads() == made.roads();
+		boolean everything = older.secretWays() && older.tombFire() && older.wallRooms() && older.altarRuins();
+		boolean ok = inUse && roundTrip && older.roads() && everything && older.circleSize() == 0 && sized && InfernoGeometry.roads() == made.roads();
 		return (ok ? "World options test OK" : "World options test FAILED") + ": " + made.describe() + " (in use=" + inUse
-				+ ", saved and read back=" + roundTrip + ", an older world keeps its roads=" + older.roads() + " and size="
+				+ ", saved and read back=" + roundTrip + ", an older world keeps its roads=" + older.roads() + ", the rest=" + everything + " and size="
 				+ (older.circleSize() == 0) + ", map at that size=" + sized + ")";
 	}
 

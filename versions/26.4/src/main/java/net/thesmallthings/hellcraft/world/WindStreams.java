@@ -36,8 +36,9 @@ public final class WindStreams {
 	public static final long LEGACY = 0L;
 	/** Streams in a world made since 3.4 (some may be dropped where no pad fits; in practice none are). */
 	public static final int COUNT = 72;
-	/** The layout a new world gets: 1 = every stream spirals in (3.4 to 3.7), 2 = each blows its own way (3.7). */
-	public static final int VERSION = 2;
+	/** The layout a new world gets: 1 = every stream spirals in (3.4 to 3.7), 2 = each blows its own way (3.7),
+	 * 3 = the same, kept inside Lust's wobbling edges at any circle size (3.7, with the circle size option). */
+	public static final int VERSION = 3;
 	/** Streams in a world made before. */
 	public static final int LEGACY_COUNT = 36;
 	/** Over how many blocks of its path a stream climbs from its pad to its cruise (an updraft), and comes down at the end. */
@@ -412,7 +413,7 @@ public final class WindStreams {
 					double ease = 0.6 + rng.nextDouble() * 0.5;
 					double cruise = 28 + rng.nextDouble() * 12;
 					Plan p = new Plan(r0, a0, r1, a1, bend, waves, ease, cruise);
-					if (!fits(p, width) || !padFree(p.r0(), p.a0(), taken) || !padFree(p.r1(), p.a1(), taken)) {
+					if (!fits(p, width, version) || !padFree(p.r0(), p.a0(), taken) || !padFree(p.r1(), p.a1(), taken)) {
 						continue;
 					}
 					taken.add(new double[]{Math.cos(a0) * r0, Math.sin(a0) * r0});
@@ -426,10 +427,21 @@ public final class WindStreams {
 	}
 
 	/** The stream stays inside the circle all the way (its bends don't carry it over the rim or the cliff). */
-	private static boolean fits(Plan p, double width) {
+	private static boolean fits(Plan p, double width, int version) {
 		for (int i = 0; i <= 32; i++) {
 			double r = p.radius(i / 32.0);
 			if (r > lustOuter() - 12 || r < lustInner() + 18) {
+				return false;
+			}
+		}
+		// layout 3: the circle's edges wobble, so the stream's line (and its pads) must stay in Lust where the edge does too
+		// (at circle sizes other than the default, layout 2 could carry a stream over the rim)
+		for (int i = 0; version >= 3 && i <= 96; i++) {
+			double t = i / 96.0;
+			double r = p.radius(t);
+			double a = p.angle(t);
+			double re = InfernoGeometry.effectiveRadius(Math.cos(a) * r, Math.sin(a) * r);
+			if (re > lustOuter() - 6 || re < lustInner() + 8) {
 				return false;
 			}
 		}

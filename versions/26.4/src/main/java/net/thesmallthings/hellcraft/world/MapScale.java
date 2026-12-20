@@ -14,6 +14,7 @@ import net.thesmallthings.hellcraft.world.terrain.VestibuleTerrain;
 import net.thesmallthings.hellcraft.world.terrain.ViolenceTerrain;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -27,7 +28,15 @@ public final class MapScale {
 	private MapScale() {
 	}
 
-	/** The sizes offered, smallest first, and what each is called on the create-world screen. */
+	/**
+	 * The smallest and largest sizes a world may have, and the step between (the create-world screen's slider). Below 1.5 the
+	 * lairs and secret ways have no room; above 3.0 the compass's way down and Lust's wind were not made for it (unit tests
+	 * at 1.0, 1.25, 3.5 and 4.0 failed; at every step tried from 1.5 to 3.0 they pass).
+	 */
+	public static final double MIN = 1.5;
+	public static final double MAX = 3.0;
+	public static final double STEP = 0.05;
+	/** The sizes with names, smallest first, and what each is called on the create-world screen. */
 	public static final double[] SIZES = {1.5, 2.0, 2.5, 3.0};
 	public static final String[] NAMES = {"Small", "Medium", "Large", "Huge"};
 	/** A new world's size (since 2026-12-07, when the owner asked for wider circles). */
@@ -45,14 +54,35 @@ public final class MapScale {
 		return (int) Math.round(3500 * size);
 	}
 
-	/** The name of a size ("Large"), or its number if it isn't one of {@link #SIZES}. */
+	/** The name of a size ("Large"), or "Custom" if it isn't one of {@link #SIZES}. */
 	public static String name(double size) {
 		for (int i = 0; i < SIZES.length; i++) {
 			if (Math.abs(SIZES[i] - size) < 1e-6) {
 				return NAMES[i];
 			}
 		}
-		return size + "x";
+		return "Custom";
+	}
+
+	/** A size as its name, with its number if it has no name ("Large", "Custom 2.35x"). */
+	public static String label(double size) {
+		String n = name(size);
+		return n.equals("Custom") ? n + " " + number(size) : n;
+	}
+
+	/** A size as a number ("2.35x"). */
+	public static String number(double size) {
+		String s = String.format(Locale.ROOT, "%.2f", size);
+		if (s.endsWith("0")) {
+			s = s.substring(0, s.length() - 1);
+		}
+		return s + "x";
+	}
+
+	/** A size brought into {@link #MIN}..{@link #MAX} and onto a {@link #STEP} (a hand-edited level.dat, an old client). */
+	public static double clamp(double size) {
+		double c = Math.max(MIN, Math.min(MAX, size));
+		return Math.round(c * 20) / 20.0; // STEP 0.05, kept exact for the sizes with names
 	}
 
 	/** Also told when the size changes (the client's map and minimap caches). */

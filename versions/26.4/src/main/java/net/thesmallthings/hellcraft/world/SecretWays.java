@@ -145,6 +145,12 @@ public final class SecretWays {
 		sites = null;
 	}
 
+	/** True if this world was made with its secret ways (a world option). Off, their sites are still worked out, so whatever
+	 * keeps clear of them stays put, but none is built, carries anyone or shows on the map. */
+	public static boolean on() {
+		return WorldOptions.current().secretWays();
+	}
+
 	public static int count() {
 		return all().size();
 	}

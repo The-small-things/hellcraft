@@ -468,7 +468,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   # the Inferno world's options (create-world screen's Customize, kept in level.dat): a fresh world from the preset has its defaults
   options=$(rcon "hellcraft debug test worldoptions")
   echo "$options"
-  echo "$options" | grep -q "World options test OK: circles large (radius 8750), roads off, ground own, ruined altars on, Lust's wind own" || { echo "The world options are wrong"; exit 1; }
+  echo "$options" | grep -q "World options test OK: circles large (radius 8750), roads off, ground own, ruined altars on, Lust's wind own, secret ways on, tomb fire on, wall rooms on" || { echo "The world options are wrong"; exit 1; }
   docker logs "$NAME" > "$LOG" 2>&1 || true
   grep -q "Inferno world options: circles large (radius 8750), roads off" "$LOG" || { echo "The world options weren't put in use as the overworld loaded"; exit 1; }
   # Lust's wind can be reshaped by operators (3.7): reverse, move and add streams, sent intact

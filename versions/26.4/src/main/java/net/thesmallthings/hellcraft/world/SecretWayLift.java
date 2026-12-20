@@ -77,7 +77,7 @@ public final class SecretWayLift {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && protectedNow(p)));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || level.dimension() != Level.OVERWORLD || sp.isSpectator()
-					|| !HellConfig.get().secretWays || CARRIED.containsKey(sp.getUUID())) {
+					|| !HellConfig.get().secretWays || !SecretWays.on() || CARRIED.containsKey(sp.getUUID())) {
 				return InteractionResult.PASS;
 			}
 			BlockPos at = hit.getBlockPos();
@@ -141,7 +141,7 @@ public final class SecretWayLift {
 				}
 			}
 		}
-		if (server.getTickCount() % 5 != 0 || !HellConfig.get().secretWays || !HellWorldgen.isInferno(level)) {
+		if (server.getTickCount() % 5 != 0 || !HellConfig.get().secretWays || !SecretWays.on() || !HellWorldgen.isInferno(level)) {
 			return;
 		}
 		boolean ambient = server.getTickCount() % 20 == 0;
@@ -330,9 +330,9 @@ public final class SecretWayLift {
 			long n = SecretWays.all().stream().filter(s -> s.kind() == k).count();
 			kinds.append(' ').append(k.name().toLowerCase(Locale.ROOT)).append('=').append(n);
 		}
-		String built = "skipped";
+		String built = SecretWays.on() ? "skipped" : "switched off in this world";
 		ServerLevel level = server.overworld();
-		if (HellWorldgen.isInferno(level)) {
+		if (HellWorldgen.isInferno(level) && SecretWays.on()) {
 			SecretWays.Site s = SecretWays.all().getFirst();
 			int mx = s.worldX(s.kind().mouthF(), 0);
 			int mz = s.worldZ(s.kind().mouthF(), 0);

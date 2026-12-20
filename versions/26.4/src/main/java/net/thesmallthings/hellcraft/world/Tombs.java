@@ -150,6 +150,9 @@ public final class Tombs {
 
 	/** True when (x, z) is in a blasting tomb's reach at this time. */
 	public static Tomb blastingAt(double x, double z, long gameTime) {
+		if (!WorldOptions.current().tombFire()) {
+			return null;
+		}
 		for (Tomb t : within((int) Math.floor(x) - 4, (int) Math.floor(z) - 4, (int) Math.floor(x) + 4, (int) Math.floor(z) + 4)) {
 			if (t.blasting(gameTime) && Math.hypot(t.centreX() - x, t.centreZ() - z) <= REACH) {
 				return t;

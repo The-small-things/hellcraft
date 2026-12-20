@@ -23,7 +23,8 @@ import java.util.Locale;
  * screen (client settings/HellcraftSettingsScreen, {@code settings_screen}) and a setting changed on it.
  */
 public class OptionsTest implements FabricClientGameTest {
-	private static final WorldOptions CHOSEN = new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC, 3.0);
+	private static final WorldOptions CHOSEN = new WorldOptions(true, WorldOptions.Ground.CLASSIC, false, WorldOptions.Wind.CLASSIC, 2.25,
+			false, false, false);
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -47,11 +48,26 @@ public class OptionsTest implements FabricClientGameTest {
 		context.waitForScreen(InfernoOptionsScreen.class);
 		context.waitTicks(5);
 		context.takeScreenshot("world_options_screen");
-		context.clickScreenButton("Circle size");
+		// a click on the slider's middle: 2.25x, a size with no name
+		context.runOnClient(mc -> {
+			for (var child : mc.gui.screen().children()) {
+				if (child instanceof net.minecraft.client.gui.components.AbstractSliderButton slider) {
+					slider.onClick(new net.minecraft.client.input.MouseButtonEvent(slider.getX() + slider.getWidth() / 2.0, slider.getY() + 10,
+							new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+					slider.onRelease(new net.minecraft.client.input.MouseButtonEvent(slider.getX() + slider.getWidth() / 2.0, slider.getY() + 10,
+							new net.minecraft.client.input.MouseButtonInfo(0, 0)));
+					return;
+				}
+			}
+			throw new AssertionError("The Customize screen has no circle size slider");
+		});
 		context.clickScreenButton("Pilgrim Roads");
 		context.clickScreenButton("Ground");
 		context.clickScreenButton("Ruined altars");
 		context.clickScreenButton("Lust's wind");
+		context.clickScreenButton("Secret ways");
+		context.clickScreenButton("Tomb fire");
+		context.clickScreenButton("Rooms in walls");
 		context.waitTicks(2);
 		context.takeScreenshot("world_options_changed");
 		context.clickScreenButton("Done");
@@ -94,8 +110,8 @@ public class OptionsTest implements FabricClientGameTest {
 					+ InfernoGeometry.BORDER_RADIUS + " world border " + server.overworld().getWorldBorder().getSize();
 		});
 		boolean ok = world.getServer().computeOnServer(server -> CHOSEN.equals(WindSync.optionsOf(server.overworld()))
-				&& CHOSEN.equals(WorldOptions.current()) && InfernoGeometry.roads() && InfernoGeometry.BORDER_RADIUS == 10500
-				&& Math.abs(server.overworld().getWorldBorder().getSize() - 21000) < 1);
+				&& CHOSEN.equals(WorldOptions.current()) && InfernoGeometry.roads() && InfernoGeometry.BORDER_RADIUS == 7875 && !net.thesmallthings.hellcraft.world.SecretWays.on()
+				&& Math.abs(server.overworld().getWorldBorder().getSize() - 15750) < 1);
 		System.out.println("OPTIONSTEST " + when + ": " + report);
 		if (!ok) {
 			throw new AssertionError("The world's options aren't kept or in use once " + when + ": " + report);

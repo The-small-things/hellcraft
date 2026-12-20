@@ -214,7 +214,7 @@ public final class Guide {
 						+ "below to go back up.",
 				"",
 				"Don't sneak while riding: you'd let go."));
-		pages.add(page("SECRET WAYS",
+		if (net.thesmallthings.hellcraft.world.SecretWays.on()) pages.add(page("SECRET WAYS",
 				(net.thesmallthings.hellcraft.world.InfernoGeometry.roads() ? "Off the roads, " : "Away from the ramps, ") + net.thesmallthings.hellcraft.world.SecretWays.PER_CIRCLE + " secret ways down hide in each circle from Limbo to "
 						+ "Malebolge (" + net.thesmallthings.hellcraft.world.SecretWays.count() + " in all). Each looks like part of its circle: a ruined well, a ring of "
 						+ "standing stones, a sinkhole, a vault's trapdoor, a whirlpool, an open tomb, a hollow tree, a sand funnel, a giant golden head.",

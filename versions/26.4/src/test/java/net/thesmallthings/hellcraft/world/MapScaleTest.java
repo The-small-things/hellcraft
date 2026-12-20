@@ -280,6 +280,22 @@ class MapScaleTest {
 	}
 
 	@Test
+	void customIsAsIfFresh() throws Exception {
+		sameAsFresh(2.35);
+	}
+
+	@Test
+	void sizesSnapToTheSlider() {
+		org.junit.jupiter.api.Assertions.assertEquals(2.5, MapScale.clamp(2.5));
+		org.junit.jupiter.api.Assertions.assertEquals(2.35, MapScale.clamp(2.3501));
+		org.junit.jupiter.api.Assertions.assertEquals(MapScale.MIN, MapScale.clamp(0.4));
+		org.junit.jupiter.api.Assertions.assertEquals(MapScale.MAX, MapScale.clamp(9));
+		org.junit.jupiter.api.Assertions.assertEquals("Large", MapScale.label(2.5));
+		org.junit.jupiter.api.Assertions.assertEquals("Custom 2.35x", MapScale.label(2.35));
+		org.junit.jupiter.api.Assertions.assertEquals("Custom 2.4x", MapScale.label(2.4));
+	}
+
+	@Test
 	void hugeIsAsIfFresh() throws Exception {
 		sameAsFresh(3.0);
 	}

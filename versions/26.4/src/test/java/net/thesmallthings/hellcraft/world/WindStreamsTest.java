@@ -58,7 +58,8 @@ class WindStreamsTest {
 	@Test
 	void padsKeepClearOfEverything() {
 		for (long worldSeed : SEEDS) {
-			WindStreams.use(WindStreams.seedFor(worldSeed));
+			// layouts 1 and 2 belong to worlds made before the circle size option, so only at the default size
+			WindStreams.use(WindStreams.seedFor(worldSeed), oldLayouts() ? 1 : WindStreams.VERSION, null);
 			double[][] pads = WindStreams.pads();
 			for (int i = 0; i < pads.length; i++) {
 				double x = pads[i][0];
@@ -80,7 +81,7 @@ class WindStreamsTest {
 
 	@Test
 	void streamsStayInLustAndCanBeRidden() {
-		WindStreams.use(WindStreams.seedFor(42L));
+		WindStreams.use(WindStreams.seedFor(42L), oldLayouts() ? 1 : WindStreams.VERSION, null);
 		for (WindStreams.Stream s : WindStreams.all()) {
 			for (int i = 0; i < s.size(); i++) {
 				double x = s.x()[i];
@@ -132,5 +133,10 @@ class WindStreamsTest {
 		for (double[] g : ground) {
 			assertEquals(1.0, WindStreams.padLevelling(g[0], g[1]), 1e-9);
 		}
+	}
+
+	/** True at the default circle size, the only size worlds with wind layouts 1 and 2 were made at. */
+	private static boolean oldLayouts() {
+		return InfernoGeometry.SCALE == MapScale.DEFAULT;
 	}
 }

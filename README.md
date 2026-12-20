@@ -103,11 +103,14 @@ Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](ht
 
 | Option | Choices |
 |---|---|
-| **Circle size** | How wide Hell is: **Small** (5,250 blocks from the world border to Lucifer's pit), **Medium** (7,000), **Large** (8,750, the default) or **Huge** (10,500). Smaller circles suit a few friends; larger ones a big server. Worlds made before this option keep the size they were made at. |
+| **Circle size** | How wide Hell is, on a slider: any size from 5,250 blocks from the world border to Lucifer's pit to 10,500, in small steps, with **Small** (5,250), **Medium** (7,000), **Large** (8,750, the default) and **Huge** (10,500) marked on the way. Smaller circles suit a few friends; larger ones a big server. Worlds made before this option keep the size they were made at. |
 | **Pilgrim Roads** | **None** (the default): find the ramps with the red arrow on your compass; the causeways over the rivers stay. **Built**: the four paved roads from the Gate of Hell to the Well of Giants, with lantern posts and stairs. Worlds made before this option keep their roads. |
 | **Ground** | **Each circle its own** (the default): Greed's gold pits, Lust's wind-carved rock, Malebolge's ditches, Cocytus's crevasses and the rest. **Classic**: one gently rolling ground for every circle, lighter on slower computers. |
 | **Ruined altars** | On (the default) or off: ruined Blood Altars with a chest, safe camps you can travel to once found. |
 | **Lust's wind** | **This world's own** (the default): 72 streams drawn from the seed, each blowing its own way. **Classic**: the 36 streams every world had before 3.4. |
+| **Secret ways** | On (the default) or off: the 27 hidden shortcuts down, three in each circle from Limbo to Malebolge. |
+| **Tomb fire** | On (the default) or off: Heresy's open tombs blast fire in turn. Off, the tombs and their chests are still there but never blast, for an easier Heresy. |
+| **Rooms in walls** | On (the default) or off: rooms, stairs and watch towers inside the walls of the Gate of Hell and Dis, and two towers at every gate, built as players come near. Off, the walls stay solid. |
 
 For a server, make the world in single player with the options you want and upload its folder (a dedicated server making a new world uses the defaults). Players joining get the world's options, so their map and compass match.
 

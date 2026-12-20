@@ -595,7 +595,7 @@ public final class WallRooms {
 
 	/** Builds the bays players are near (once each; a bay left out is marked as decided too). */
 	public static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 10 != 7) {
+		if (server.getTickCount() % 10 != 7 || !WorldOptions.current().wallRooms()) {
 			return;
 		}
 		// a few bays at a time, on ground already loaded (3.7: a crowd at the wall built twenty at once, and generated their

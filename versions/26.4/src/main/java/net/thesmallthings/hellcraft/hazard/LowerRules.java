@@ -27,6 +27,7 @@ import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Shrines;
 import net.thesmallthings.hellcraft.world.Spine;
 import net.thesmallthings.hellcraft.world.Tombs;
+import net.thesmallthings.hellcraft.world.WorldOptions;
 import net.thesmallthings.hellcraft.world.Zone;
 
 import java.util.HashMap;
@@ -94,7 +95,7 @@ public final class LowerRules {
 				continue;
 			}
 			Zone zone = InfernoGeometry.zoneAt(p.getX(), p.getZ());
-			if (zone == Zone.HERESY) {
+			if (zone == Zone.HERESY && WorldOptions.current().tombFire()) {
 				int x = (int) Math.floor(p.getX());
 				int z = (int) Math.floor(p.getZ());
 				tombs.addAll(Tombs.within(x - TOMB_RANGE, z - TOMB_RANGE, x + TOMB_RANGE, z + TOMB_RANGE));

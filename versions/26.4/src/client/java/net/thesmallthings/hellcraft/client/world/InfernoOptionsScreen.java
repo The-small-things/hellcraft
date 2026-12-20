@@ -1,6 +1,7 @@
 package net.thesmallthings.hellcraft.client.world;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -8,6 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.PresetEditor;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
@@ -21,7 +23,9 @@ import net.thesmallthings.hellcraft.world.InfernoBiomeSource;
 import net.thesmallthings.hellcraft.world.MapScale;
 import net.thesmallthings.hellcraft.world.WorldOptions;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The Inferno world type's "Customize" screen on the create-world screen: the {@link WorldOptions} a new world is made
@@ -34,7 +38,10 @@ public final class InfernoOptionsScreen extends Screen {
 	/** What the create-world screen's Customize button opens for the Inferno world type. */
 	public static final PresetEditor EDITOR = InfernoOptionsScreen::new;
 
-	private static final int WIDE = 260;
+	/** The screen's width: the circle size slider across it, the other options in two columns under it. */
+	private static final int WIDE = 310;
+	private static final int COLUMN = (WIDE - 10) / 2;
+	private static final int ROWS = 4;
 
 	private final CreateWorldScreen parent;
 	private WorldOptions options;
@@ -46,70 +53,131 @@ public final class InfernoOptionsScreen extends Screen {
 		this.options = made != null ? made : WorldOptions.DEFAULT;
 	}
 
+	private int top() {
+		return Math.max(36, height / 2 - 92);
+	}
+
 	@Override
 	protected void init() {
 		int left = width / 2 - WIDE / 2;
-		int top = Math.max(36, height / 2 - 82);
-		List<Double> sizes = new java.util.ArrayList<>();
-		for (double size : MapScale.SIZES) {
-			sizes.add(size);
-		}
-		double chosenSize = options.circleSize() > 0 ? options.circleSize() : MapScale.DEFAULT;
-		if (!sizes.contains(chosenSize)) {
-			sizes.add(chosenSize);
-		}
-		addRenderableWidget(CycleButton.builder((Double size) -> Component.literal(MapScale.name(size) + " (" + String.format(java.util.Locale.ROOT, "%,d", MapScale.radius(size)) + " to the pit)"),
-						chosenSize)
-				.withValues(sizes)
-				.withTooltip(size -> Tooltip.create(Component.literal(tip(size))))
-				.create(left, top, WIDE, 20, Component.literal("Circle size"), (b, size) -> options = options.withCircleSize(size)));
-		top += 24;
-		addRenderableWidget(CycleButton.booleanBuilder(Component.literal("Built"), Component.literal("None"), options.roads())
+		int top = top();
+		double chosenSize = MapScale.clamp(options.circleSize() > 0 ? options.circleSize() : MapScale.DEFAULT);
+		options = options.withCircleSize(chosenSize);
+		addRenderableWidget(new SizeSlider(left, top, WIDE, chosenSize));
+		top += 30;
+		List<CycleButton<?>> toggles = new ArrayList<>();
+		toggles.add(CycleButton.booleanBuilder(Component.literal("Built"), Component.literal("None"), options.roads())
 				.withTooltip(on -> Tooltip.create(Component.literal(
 						"The four paved Pilgrim Roads from the Gate of Hell down to the Well of Giants, with lantern posts and stairs. "
 								+ "Without them you find the ramps with the red arrow on your compass. The causeways over the rivers are there either way.")))
-				.create(left, top, WIDE, 20, Component.literal("Pilgrim Roads"), (b, on) -> options = options.withRoads(on)));
-		addRenderableWidget(CycleButton.builder((WorldOptions.Ground g) -> Component.literal(g == WorldOptions.Ground.OWN ? "Each circle its own" : "Classic"),
+				.create(0, 0, COLUMN, 20, Component.literal("Pilgrim Roads"), (b, on) -> options = options.withRoads(on)));
+		toggles.add(CycleButton.builder((WorldOptions.Ground g) -> Component.literal(g == WorldOptions.Ground.OWN ? "Own" : "Classic"),
 						options.ground())
 				.withValues(List.of(WorldOptions.Ground.values()))
 				.withTooltip(g -> Tooltip.create(Component.literal(g == WorldOptions.Ground.OWN
 						? "Every circle has ground of its own: Greed's gold pits, Lust's wind-carved rock, Malebolge's ditches, Cocytus's crevasses and the rest."
 						: "Every circle shares one gently rolling ground, as Hell had before each got its own. Lighter on slower computers.")))
-				.create(left, top + 24, WIDE, 20, Component.literal("Ground"), (b, g) -> options = options.withGround(g)));
-		addRenderableWidget(CycleButton.onOffBuilder(options.altarRuins())
+				.create(0, 0, COLUMN, 20, Component.literal("Ground"), (b, g) -> options = options.withGround(g)));
+		toggles.add(CycleButton.onOffBuilder(options.altarRuins())
 				.withTooltip(on -> Tooltip.create(Component.literal(
 						"Ruined Blood Altars scattered through the circles, each with a chest. A found one is a safe camp and a place to travel to.")))
-				.create(left, top + 48, WIDE, 20, Component.literal("Ruined altars"), (b, on) -> options = options.withAltarRuins(on)));
-		addRenderableWidget(CycleButton.builder((WorldOptions.Wind w) -> Component.literal(w == WorldOptions.Wind.OWN ? "This world's own" : "Classic"),
+				.create(0, 0, COLUMN, 20, Component.literal("Ruined altars"), (b, on) -> options = options.withAltarRuins(on)));
+		toggles.add(CycleButton.builder((WorldOptions.Wind w) -> Component.literal(w == WorldOptions.Wind.OWN ? "Own" : "Classic"),
 						options.wind())
 				.withValues(List.of(WorldOptions.Wind.values()))
 				.withTooltip(w -> Tooltip.create(Component.literal(w == WorldOptions.Wind.OWN
 						? "Lust's wind streams are drawn from the world's seed (72 of them, each blowing its own way)."
 						: "Lust's wind streams are the first 36, the same in every world, as before 3.4.")))
-				.create(left, top + 72, WIDE, 20, Component.literal("Lust's wind"), (b, w) -> options = options.withWind(w)));
+				.create(0, 0, COLUMN, 20, Component.literal("Lust's wind"), (b, w) -> options = options.withWind(w)));
+		toggles.add(CycleButton.onOffBuilder(options.secretWays())
+				.withTooltip(on -> Tooltip.create(Component.literal(
+						"27 hidden shortcuts down, three in each circle from Limbo to Malebolge: a ruined well, a sinkhole, an open tomb and more. "
+								+ "Drop in and you float down to the next circle. Off, the circles have none.")))
+				.create(0, 0, COLUMN, 20, Component.literal("Secret ways"), (b, on) -> options = options.withSecretWays(on)));
+		toggles.add(CycleButton.onOffBuilder(options.tombFire())
+				.withTooltip(on -> Tooltip.create(Component.literal(
+						"Heresy's open tombs blast fire in turn, with a red circle to warn which is next. Off, the tombs and their chests are "
+								+ "still there but never blast: an easier Heresy.")))
+				.create(0, 0, COLUMN, 20, Component.literal("Tomb fire"), (b, on) -> options = options.withTombFire(on)));
+		toggles.add(CycleButton.onOffBuilder(options.wallRooms())
+				.withTooltip(on -> Tooltip.create(Component.literal(
+						"Rooms, stairs and watch towers inside the walls of the Gate of Hell and Dis, and two towers at every gate, built as "
+								+ "players come near. Off, the walls stay solid.")))
+				.create(0, 0, COLUMN, 20, Component.literal("Rooms in walls"), (b, on) -> options = options.withWallRooms(on)));
+		for (int i = 0; i < toggles.size(); i++) {
+			CycleButton<?> b = toggles.get(i);
+			b.setPosition(left + (i / ROWS) * (COLUMN + 10), top + (i % ROWS) * 24);
+			addRenderableWidget(b);
+		}
 
-		int buttonW = (WIDE - 8) / 2;
+		int buttonY = top + ROWS * 24 + 18;
+		int buttonW = (WIDE - 10) / 2;
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
 			apply();
 			onClose();
-		}).bounds(left, top + 112, buttonW, 20).build());
-		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + WIDE - buttonW, top + 112, buttonW, 20).build());
+		}).bounds(left, buttonY, buttonW, 20).build());
+		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + WIDE - buttonW, buttonY, buttonW, 20).build());
+	}
+
+	/** The circle size: any size from MapScale.MIN to MAX in steps of MapScale.STEP, named where a size has a name. */
+	private final class SizeSlider extends AbstractSliderButton {
+		private static final int STEPS = (int) Math.round((MapScale.MAX - MapScale.MIN) / MapScale.STEP);
+
+		SizeSlider(int x, int y, int w, double size) {
+			super(x, y, w, 20, Component.empty(), fraction(size));
+			updateMessage();
+		}
+
+		private static double fraction(double size) {
+			return (size - MapScale.MIN) / (MapScale.MAX - MapScale.MIN);
+		}
+
+		private double size() {
+			return MapScale.clamp(MapScale.MIN + value * (MapScale.MAX - MapScale.MIN));
+		}
+
+		@Override
+		protected void setValue(double v) {
+			// snap to a step, so the handle sits where the size is
+			super.setValue(fraction(MapScale.clamp(MapScale.MIN + Math.clamp(v, 0.0, 1.0) * (MapScale.MAX - MapScale.MIN))));
+		}
+
+		@Override
+		public boolean keyPressed(KeyEvent event) {
+			if (canChangeValue && (event.isLeft() || event.isRight())) {
+				setValue(value + (event.isLeft() ? -1.0 : 1.0) / STEPS);
+				return true;
+			}
+			return super.keyPressed(event);
+		}
+
+		@Override
+		protected void updateMessage() {
+			double size = size();
+			setMessage(Component.literal("Circle size: " + MapScale.label(size) + " (" + String.format(Locale.ROOT, "%,d", MapScale.radius(size)) + " to the pit)"));
+			setTooltip(Tooltip.create(Component.literal(tip(size))));
+		}
+
+		@Override
+		protected void applyValue() {
+			options = options.withCircleSize(size());
+		}
 	}
 
 	/** What a circle size means for play. */
 	static String tip(double size) {
-		String walk = "Walking from the Gate of Hell to Lucifer's pit is about " + String.format(java.util.Locale.ROOT, "%,d", (int) Math.round(3245 * size / 100) * 100)
+		String walk = "Walking from the Gate of Hell to Lucifer's pit is about " + String.format(Locale.ROOT, "%,d", (int) Math.round(3245 * size / 100) * 100)
 				+ " blocks. ";
-		if (size < 2) {
+		if (size < 1.85) {
 			return walk + "Tight circles: you meet other players often. Good for a few friends.";
 		}
-		if (size < 2.5) {
+		if (size < 2.35) {
 			return walk + "Room for a busy server without everyone in each other's way.";
 		}
-		if (size < 3) {
-			return walk + "The size Hellcraft is made for: wide circles with room for a big server (50 to 100 players).";
+		if (size < 2.7) {
+			return walk + "About the size Hellcraft is made for (Large, 2.5x): wide circles with room for a big server (50 to 100 players).";
 		}
-		return walk + "The widest circles: long journeys between landmarks, a lot of ground to generate.";
+		return walk + "Very wide circles: long journeys between landmarks, a lot of ground to generate.";
 	}
 
 	/** Puts the options into the world being created. */
@@ -137,9 +205,9 @@ public final class InfernoOptionsScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
 		super.extractRenderState(g);
-		int top = Math.max(36, height / 2 - 82);
+		int top = top();
 		g.centeredText(font, title.getString(), width / 2, top - 24, 0xFFFFFFFF);
-		g.centeredText(font, "Kept with the world. Hover over an option to see what it does.", width / 2, top + 120, 0xFFA0A0A0);
+		g.centeredText(font, "Kept with the world. Hover over an option to see what it does.", width / 2, top + 30 + ROWS * 24 + 4, 0xFFA0A0A0);
 	}
 
 	@Override

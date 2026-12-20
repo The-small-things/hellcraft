@@ -283,7 +283,7 @@ public final class Gatehouses {
 	}
 
 	public static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 40 != 23) {
+		if (server.getTickCount() % 40 != 23 || !WorldOptions.current().wallRooms()) {
 			return;
 		}
 		ServerLevel level = server.overworld();

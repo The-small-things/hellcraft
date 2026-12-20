@@ -44,6 +44,9 @@ public record SecretWayFeature() implements Feature {
 
 	@Override
 	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+		if (!SecretWays.on()) {
+			return false;
+		}
 		int x0 = origin.getX() & ~15;
 		int z0 = origin.getZ() & ~15;
 		boolean placed = false;
