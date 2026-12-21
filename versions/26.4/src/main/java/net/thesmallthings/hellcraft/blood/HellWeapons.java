@@ -235,9 +235,10 @@ public final class HellWeapons {
 		CHARGE.put(player.getUUID(), now);
 		sync(player);
 		if (now >= FULL) {
+			boolean guest = net.thesmallthings.hellcraft.guest.Guests.is(player);
 			// the hotbar shows it: a blood aura round every hell weapon's slot (client hud/BloodAura), not a glint
-			Dialogue.status(player, Component.literal("Fully charged: press ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
-					.append(Component.keybind("key.hellcraft.blood_art").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD))
+			Dialogue.status(player, Component.literal(guest ? "Fully charged: " : "Fully charged: press ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+					.append((guest ? Component.literal("right-click") : Component.keybind("key.hellcraft.blood_art")).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD))
 					.append(Component.literal(" for its Blood Art!").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
 			player.level().playSound(null, player.blockPosition(), HellSounds.WEAPON_ART_READY.value(), SoundSource.PLAYERS, 0.6f, 1.2f);
 		} else {
@@ -308,8 +309,9 @@ public final class HellWeapons {
 			swearOath(player, weapon);
 			return InteractionResult.SUCCESS;
 		}
-		if (net.thesmallthings.hellcraft.combat.Combat.on() && weapon != Weapon.BLOOD_PICKAXE) {
-			// Hellcraft's combat: right-click guards (combat/Guard); the Blood Art is struck from the guard (art())
+		if (net.thesmallthings.hellcraft.combat.Combat.on() && weapon != Weapon.BLOOD_PICKAXE && !net.thesmallthings.hellcraft.guest.Guests.is(player)) {
+			// Hellcraft's combat: right-click guards (combat/Guard); the Blood Art is struck from the guard (art()). A guest has
+			// neither the guard nor the key, so their right-click looses it
 			return InteractionResult.PASS;
 		}
 		if (charge(player) < FULL) {

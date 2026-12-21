@@ -188,8 +188,9 @@ public final class BloodEvents {
 			BloodItems.give(player, new ItemStack(Items.BREAD, 5));
 			Fairness.welcome(player, soul);
 			// the rest Virgil teaches as the soul plays (Lessons); the Journal's key is in the chat for anyone who wants it now
-			player.sendSystemMessage(Component.literal("Welcome to Hell. Virgil will show you the way as you go; press ").withStyle(ChatFormatting.GOLD)
-					.append(Component.keybind("key.hellcraft.journal").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+			player.sendSystemMessage(Component.literal("Welcome to Hell. Virgil will show you the way as you go; "
+							+ (net.thesmallthings.hellcraft.guest.Guests.is(player) ? "type " : "press ")).withStyle(ChatFormatting.GOLD)
+					.append((net.thesmallthings.hellcraft.guest.Guests.is(player) ? Component.literal("/guide") : Component.keybind("key.hellcraft.journal")).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
 					.append(Component.literal(" for the Pilgrim's Journal at any time.").withStyle(ChatFormatting.GOLD)));
 		}
 		if (soul.kit < 1 && !soul.ghost) {

@@ -591,6 +591,10 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   danger=$(rcon "hellcraft debug test danger")
   echo "$danger"
   echo "$danger" | grep -q "bypasses shields: true" || { echo "Unblockable boss blows can be blocked"; exit 1; }
+  # guests (docs/BEDROCK.md): every block, item, sound and creature of ours has a vanilla stand-in for players without the mod
+  guests=$(rcon "hellcraft debug test guests")
+  echo "$guests"
+  echo "$guests" | grep -q "Guests OK (setting: off;" || { echo "Something of Hellcraft's has no vanilla stand-in for guests"; exit 1; }
   # the circle guardians: wake each one, give it something to fight, run every attack, then slay it
   declare -A ATTACKS=([minos]="strike tail sentence coil verdict" [cerberus]="bite maws filth howl charge heads" [plutus]="fist gold lunge pape coins" \
                       [phlegyas]="oar sweep wave grab hands backwash" \

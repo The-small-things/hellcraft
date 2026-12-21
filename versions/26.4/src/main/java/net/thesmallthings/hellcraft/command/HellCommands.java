@@ -110,10 +110,14 @@ public final class HellCommands {
 		net.thesmallthings.hellcraft.hazard.Champions.registerCommands(dispatcher);
 
 		// the Journal (J) holds the Guide: this opens it, for anyone who'd rather type
+		// (a page's number or title is for players without the mod, who read it as a book)
 		dispatcher.register(Commands.literal("guide").executes(ctx -> {
-			MapSync.openJournal(ctx.getSource().getPlayerOrException());
+			MapSync.openJournal(ctx.getSource().getPlayerOrException(), "");
 			return 1;
-		}));
+		}).then(Commands.argument("page", StringArgument.greedyString()).executes(ctx -> {
+			MapSync.openJournal(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "page"));
+			return 1;
+		})));
 
 		// for everyone: how reviving works, who is dead, and the revive itself next to an altar
 		dispatcher.register(Commands.literal("revive")
@@ -638,6 +642,7 @@ public final class HellCommands {
 		dispatcher.register(Tree.test("damned", s -> net.thesmallthings.hellcraft.hazard.Torments.selfTest(s.getServer().overworld())));
 		dispatcher.register(Tree.test("gear", s -> LayerEnchants.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("antaeus", s -> AntaeusCleft.selfTest(s.getServer().overworld())));
+		dispatcher.register(Tree.test("guests", s -> net.thesmallthings.hellcraft.guest.Guests.selfTest(s.getServer().overworld())));
 		dispatcher.register(Tree.test("danger", s -> Danger.selfTest(s.getLevel())));
 		dispatcher.register(Tree.test("spoils", s -> BossSpoils.selfTest() + "; " + StyleMeter.selfTest() + "; " + BossModel.selfTest()));
 		dispatcher.register(Tree.test("whiteroom", s -> WhiteRoom.selfTest(s.getServer())));

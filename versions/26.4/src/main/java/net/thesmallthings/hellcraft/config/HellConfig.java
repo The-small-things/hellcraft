@@ -324,6 +324,11 @@ public class HellConfig {
 	/** Landmark protection (world/Protection): Rests, the walls and gates, lairs, the Noble Castle and the Hall can't be broken or built on. */
 	public boolean protectLandmarks = true;
 	/**
+	 * Players without the mod (guest/Guests): "off" turns them away, "bedrock" lets in Bedrock players (through Geyser and
+	 * Floodgate), "all" any plain Java client too. They see vanilla stand-ins for Hellcraft's blocks, items and creatures.
+	 */
+	public String guests = "off";
+	/**
 	 * Who may use each /hellcraft command (command/Staff): "moderator" (op level 1), "gamemaster" (2), "admin" (3) or "owner" (4),
 	 * by its first word, e.g. {"perf": "moderator", "sethearts": "owner"}. Commands not listed keep Hellcraft's own levels.
 	 */
@@ -560,6 +565,7 @@ public class HellConfig {
 		farmSpotKillsToHalve = Math.max(1, farmSpotKillsToHalve);
 		farmMemoryMinutes = Math.max(0.1, farmMemoryMinutes);
 		farmIndirectShare = Math.max(0, Math.min(1, farmIndirectShare));
+		guests = net.thesmallthings.hellcraft.guest.Guests.setting(guests);
 		if (commandLevels == null) {
 			commandLevels = new java.util.LinkedHashMap<>();
 		}
