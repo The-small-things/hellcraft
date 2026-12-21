@@ -5,9 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.config.HellConfig;
@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 
 /**
@@ -82,19 +83,58 @@ public final class HallOfTheDamned {
 		build(server);
 	}
 
-	/** Builds (or rebuilds) the Hall; returns where its first pillar stands. */
+	/** The Hall's blocks, for taking it away. */
+	static final Set<Block> OWN = Set.of(Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE,
+			Blocks.POLISHED_BLACKSTONE_BRICK_WALL, Blocks.SOUL_CAMPFIRE, Blocks.SKELETON_SKULL, Blocks.PLAYER_HEAD);
+
+	/** The ground the Hall covers, its first pillar's words at {@code base}. */
+	static SpawnGround.Plot plot(BlockPos base) {
+		return new SpawnGround.Plot(base.getX() - 3, base.getZ() - 2, base.getX() + SPACING * (BOARDS.size() - 1) + 3, base.getZ() + 2, base.getY(), 3);
+	}
+
+	/** Builds (or rebuilds) the Hall on the ground; returns where its first pillar stands. */
 	public static BlockPos build(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		HellState state = HellState.get(server);
-		// north of the spawn (which is 24 blocks outside the Gate), facing it
-		int x0 = InfernoGeometry.gateX() + 24 - SPACING * 2;
-		int z = -9;
+		if (state.hall != null) {
+			BlockPos base = state.hall.pos();
+			level.getChunk(base.getX() >> 4, base.getZ() >> 4);
+			return move(server, SpawnGround.under(level, plot(base)));
+		}
 		int y = Integer.MIN_VALUE;
 		for (int i = 0; i < BOARDS.size(); i++) {
-			level.getChunk((x0 + i * SPACING) >> 4, z >> 4);
-			y = Math.max(y, ground(level, x0 + i * SPACING, z));
+			y = Math.max(y, SpawnGround.floor(level, x0() + i * SPACING, Z));
 		}
+		return buildAt(server, y);
+	}
+
+	/** Takes the Hall away from where it stands, words and all, and builds it again at {@code y}. */
+	static BlockPos move(MinecraftServer server, int y) {
+		ServerLevel level = server.overworld();
+		HellState.GlobalSpot old = HellState.get(server).hall;
+		if (old != null && old.pos().getY() != y) {
+			SpawnGround.raze(level, plot(old.pos()), 3, OWN);
+			for (int i = 0; i < BOARDS.size(); i++) {
+				Inscriptions.erase(level, old.pos().offset(i * SPACING, 0, 0));
+			}
+		}
+		return buildAt(server, y);
+	}
+
+	/** North of the spawn (which is 24 blocks outside the Gate), facing it. */
+	private static final int Z = -9;
+
+	private static int x0() {
+		return InfernoGeometry.gateX() + 24 - SPACING * 2;
+	}
+
+	static BlockPos buildAt(MinecraftServer server, int y) {
+		ServerLevel level = server.overworld();
+		HellState state = HellState.get(server);
+		int x0 = x0();
+		int z = Z;
 		int x1 = x0 + SPACING * (BOARDS.size() - 1);
+		SpawnGround.prepare(level, plot(new BlockPos(x0, y, z)), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
 		// a floor of blackstone, cleared above; the pillars stand on its back row, their standings in glowing words in front
 		for (int x = x0 - 3; x <= x1 + 3; x++) {
 			for (int dz = -2; dz <= 2; dz++) {
@@ -125,10 +165,6 @@ public final class HallOfTheDamned {
 		refresh(server);
 		HellcraftMod.LOGGER.info("The Hall of the Damned at {} {} {}", x0, y, z);
 		return state.hall.pos();
-	}
-
-	private static int ground(ServerLevel level, int x, int z) {
-		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	}
 
 	/** Once a minute: rewrites the boards' words and heads when the standings have changed. */

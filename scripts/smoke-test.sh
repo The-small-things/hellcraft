@@ -268,6 +268,14 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   words=$(rcon "hellcraft debug test inscriptions" || true)
   echo "$words"
   echo "$words" | grep -q "Inscriptions OK" || { echo "Hellcraft's inscriptions (the words in place of signs) don't work"; exit 1; }
+  # the landmarks by the spawn stand on the earth, not on a tree, and ones an older version left in the air come down
+  rcon "forceload add $((hx - 16)) $((hz - 16)) $((hx + 32)) $((hz + 32))" > /dev/null
+  sleep 5
+  spawnground=$(rcon "hellcraft debug test spawnground" || true)
+  echo "$spawnground"
+  echo "$spawnground" | grep -q "Spawn ground OK" || { echo "The landmarks by the spawn don't stand on the ground"; exit 1; }
+  rcon "forceload remove $((hx - 16)) $((hz - 16)) $((hx + 32)) $((hz + 32))" > /dev/null
+  rcon "forceload add $hx $hz" > /dev/null
   board=$(rcon "hellcraft hall" || true)
   echo "$board"
   for heading in "MOST HEARTS" "TOP PRESTIGE" "LUCIFER SLAIN" "GUARDIANS SLAIN" "MOST DAMNED"; do
