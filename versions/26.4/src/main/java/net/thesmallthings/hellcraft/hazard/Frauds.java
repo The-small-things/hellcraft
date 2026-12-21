@@ -60,7 +60,6 @@ public final class Frauds {
 	private static final double MIMIC_RANGE = 40;
 	private static final double FAKE_BUILD_RANGE = 96;
 	private static final double FAKE_TRAP = 7;
-	private static final int THIEVES_NEAR = 3;
 	private static final int DEVILS_NEAR = 3;
 	static final int HINT_MALACODA = 36;
 	static final int HINT_DEVILS = 38;
@@ -91,7 +90,7 @@ public final class Frauds {
 						setMimic(level, c.id(), BlockPos.containing(c.x(), 0, c.z()), c.facing());
 					}
 				}
-				if (server.getTickCount() % 100 == 7 && level.getRandom().nextFloat() < 0.3f) {
+				if (server.getTickCount() % 100 == 7 && level.getRandom().nextFloat() < 0.15f) {
 					thiefNear(level, p);
 				}
 				if (server.getTickCount() % 100 == 47 && level.getRandom().nextFloat() < 0.35f) {
@@ -203,7 +202,7 @@ public final class Frauds {
 	}
 
 	private static void thiefNear(ServerLevel level, ServerPlayer p) {
-		if (level.getEntitiesOfClass(Thief.class, new AABB(p.blockPosition()).inflate(40)).size() >= THIEVES_NEAR) {
+		if (level.getEntitiesOfClass(Thief.class, new AABB(p.blockPosition()).inflate(40)).size() >= HellConfig.get().thievesNear) {
 			return;
 		}
 		for (int tries = 0; tries < 6; tries++) {
@@ -315,7 +314,7 @@ public final class Frauds {
 		}
 		Dialogue.notice(victim, Component.literal("It's a trap: this Rest is a fake! Malebolge lies. The real Rests are on your compass (the gold diamond).")
 				.withStyle(ChatFormatting.RED));
-		CircleHazards.hintOnce(victim, HINT_FRAUD, "In Malebolge some chests are mimics, thieves snatch from your pack, and a Rest that isn't on your compass is a trap.");
+		CircleHazards.hintOnce(victim, HINT_FRAUD, "In Malebolge some chests are mimics, thieves snatch from your pack (a Warding Censer in your hand keeps them off), and a Rest that isn't on your compass is a trap.");
 		MapSync.unlockCodex(victim, "mimic");
 		MapSync.unlockCodex(victim, "thief");
 		HellcraftMod.LOGGER.info("Fake Rest {} sprung by {}", f.id(), victim.getGameProfile().name());

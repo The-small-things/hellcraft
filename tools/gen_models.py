@@ -23,6 +23,7 @@ FLAT_ITEMS = {
     "vigil_candle": "minecraft:item/generated",
     "soul_anchor": "minecraft:item/generated",
     "blood_vial": "minecraft:item/generated",
+    "warding_censer": "minecraft:item/generated",
     "pilgrim_shell": "minecraft:item/generated",
     "halo": "minecraft:item/generated",
     "seraph_wings": "minecraft:item/generated",
@@ -481,7 +482,7 @@ def gear():
 # missing.
 ITEM_NAMES = {
     "blood_heart": "Blood Heart", "blood_fragment": "Blood Fragment", "lucifers_bane": "Lucifer's Bane",
-    "vigil_candle": "Vigil Candle", "soul_anchor": "Soul Anchor", "blood_vial": "Blood Vial", "pilgrim_shell": "Pilgrim's Shell",
+    "vigil_candle": "Vigil Candle", "soul_anchor": "Soul Anchor", "blood_vial": "Blood Vial", "warding_censer": "Warding Censer", "pilgrim_shell": "Pilgrim's Shell",
     "keys_of_peter": "The Keys of Peter", "ariadnes_thread": "Ariadne's Thread",
     "halo": "Halo", "seraph_wings": "Seraph Wings", "beatrices_rose": "Beatrice's Rose",
     "blood_ore": "Blood Ore", "deepslate_blood_ore": "Deepslate Blood Ore",
@@ -531,6 +532,8 @@ def item_recipes():
     shaped = [
         ("vigil_brazier", ["IFI", "BSB"], {"I": "minecraft:iron_ingot", "F": "hellcraft:blood_fragment", "B": "minecraft:iron_bars",
                                             "S": "minecraft:soul_campfire"}, 1),
+        ("warding_censer", [" C ", "FTF", "IFI"], {"C": "minecraft:iron_chain", "F": "hellcraft:blood_fragment", "T": "minecraft:soul_torch",
+                                                    "I": "minecraft:iron_ingot"}, 1),
         ("brimstone_vent", ["KFK", "KMK", "KKK"], {"K": "minecraft:blackstone", "F": "hellcraft:blood_fragment", "M": "minecraft:magma_block"}, 2),
         ("snare", ["S S", " F ", "S S"], {"S": "minecraft:string", "F": "hellcraft:blood_fragment"}, 4),
         ("judgement_bell", [" C ", "GFG", "G G"], {"C": "minecraft:iron_chain", "G": "minecraft:gold_ingot", "F": "hellcraft:blood_fragment"}, 1),

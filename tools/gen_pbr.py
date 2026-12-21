@@ -40,6 +40,7 @@ PROFILES = [
     ("block/snare.png", "plant"),
     ("item/infernal_blood_*", "infernal"),
     ("item/blood_vial.png", "blood"),
+    ("item/warding_censer.png", "candle"),
     ("item/blood_heart.png", "blood"),
     ("item/blood_fragment.png", "blood"),
     ("item/blood_*", "blood_gear"),

@@ -51,6 +51,8 @@ public final class Settings {
 		public boolean players = true;
 		public boolean monsters = true;
 		public boolean animals = true;
+		/** The damned of Hell and the penitents of Purgatory, as small faded heads. */
+		public boolean damned = true;
 		public boolean waymarks = true;
 
 		/**
@@ -179,6 +181,7 @@ public final class Settings {
 				minimap.players = bool(m, "players", minimap.players);
 				minimap.monsters = bool(m, "monsters", minimap.monsters);
 				minimap.animals = bool(m, "animals", minimap.animals);
+				minimap.damned = bool(m, "damned", minimap.damned);
 				minimap.waymarks = bool(m, "waymarks", minimap.waymarks);
 				if (m.has("size")) {
 					minimap.size = Math.max(MapPrefs.MIN_SIZE, Math.min(MapPrefs.MAX_SIZE, m.get("size").getAsInt()));
@@ -237,6 +240,7 @@ public final class Settings {
 		m.addProperty("players", minimap.players);
 		m.addProperty("monsters", minimap.monsters);
 		m.addProperty("animals", minimap.animals);
+		m.addProperty("damned", minimap.damned);
 		m.addProperty("waymarks", minimap.waymarks);
 		json.add("minimap", m);
 		try {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:iron_chain",
+    "F": "hellcraft:blood_fragment",
+    "T": "minecraft:soul_torch",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " C ",
+    "FTF",
+    "IFI"
+  ],
+  "result": {
+    "id": "hellcraft:warding_censer"
+  }
+}

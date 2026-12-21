@@ -495,6 +495,12 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   blood armour. Chainlands bridges: wall-post railings (`ChainedIslandFeature.bridge`). Maps: `ClientNav.realm` (minimap tag, Map of Hell banner
   and the ring above you in the Nether). Style panel: `StyleMeter` resends every second; `HudLayout.register(..., fallback)` and
   `StylePanel.measureCompact` (rank and meter only) when the full plate finds no room; `place` also tries sideways from each height it passed.
+- After 3.7.0 (2026-12-22): `blood/Censer` (the Warding Censer: `wards` asked by `mixin/MobMixin` at the head of `Mob.canAttack`, which every way a mob
+  picks or keeps a target goes through; `tick` backs mobs off and burns it; `lesser` says which kinds); `entity/monster/Thief` takes `share` of a
+  `stealable` stack, glows, flees under sprint speed, `ROBBED` grace; `/hellcraft debug test censer` (smoke test). The damned on the minimap
+  (`MapPrefs.damned`) are drawn from `textures/gui/damned_head.png`, made with Xaero's Minimap's icon for them (`assets/xaerominimap/entity/icon`) by
+  `tools/gen_map_icons.py` (after gen_bosses). `ThievesTest` films it all (with Xaero's jar in `HELLCRAFT_EXTRA_MODS`, `minimap_xaero` too; locally
+  run it with `SDL_VIDEO_FORCE_EGL=1`).
 - Holidays (3.7, looks only): `holiday/Holiday` (the calendar: windows, Easter, each holiday's accessories, `selfTest`), `holiday/Holidays`
   (the server's date or an operator's pin, `/hellcraft holiday <name>|auto|none`, `debug test holiday`, `net/HolidayPayload` on join and on change, config
   `holidayAccessories`, `holidayBosses`), client `holiday/ClientHoliday` (`/hellcraft-client holidays on|off`, `anim/Settings.holidays`) and

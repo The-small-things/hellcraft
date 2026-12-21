@@ -339,8 +339,9 @@ public final class Codex {
 	public static final Entry THIEF = new Entry("thief", "THE THIEVES", "Souls of the Seventh Ditch",
 			List.of("The thieves run naked through Malebolge, their hands bound behind them with serpents.",
 					"They snatch what they can and run."),
-			List.of("A thief's grab takes a stack from your pack (never the item in your hand, nor your armour).",
-					"It keeps what it took until it dies: chase it down. A bow helps."),
+			List.of("A thief's grab takes a few of one thing from your pack (never gear, Blood Hearts or anything else that doesn't stack, nor what's in your hand).",
+					"It keeps what it took until it dies, and glows while it has it: sprint and you'll catch it. A bow helps.",
+					"A Warding Censer in either hand keeps thieves away from you."),
 			"With serpents were their hands behind them bound, which through the loins thrust forward tail and head.",
 			"Inferno XXIV");
 

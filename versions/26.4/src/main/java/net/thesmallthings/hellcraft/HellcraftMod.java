@@ -190,6 +190,7 @@ public class HellcraftMod implements ModInitializer {
 			Perf.time("Contracts", net.thesmallthings.hellcraft.blood.Contracts::tick, server);
 			Perf.time("Firsts", net.thesmallthings.hellcraft.blood.Firsts::tick, server);
 			Perf.time("Mercy", net.thesmallthings.hellcraft.blood.Mercy::tick, server);
+			Perf.time("Censer", net.thesmallthings.hellcraft.blood.Censer::tick, server);
 			Perf.time("Wards", net.thesmallthings.hellcraft.blood.Wards::tick, server);
 			Perf.time("Duels", net.thesmallthings.hellcraft.blood.Duels::tick, server);
 			Perf.time("MalebrancheHunt", net.thesmallthings.hellcraft.hazard.MalebrancheHunt::tick, server);

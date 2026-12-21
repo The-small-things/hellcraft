@@ -47,13 +47,16 @@ import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 import net.thesmallthings.hellcraft.world.ShrineSites;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 
 /**
  * The minimap, after Xaero's Minimap: the ground around you as a map draws it (MinimapScan), in a circle or a square, in a
  * corner of the screen (top left by default; HudLayout keeps it clear of everything else). It turns with you (forward is up)
  * or keeps north up; the N on its rim always shows north. On it: other players (white), monsters (red), bosses (a large red
- * mark), animals (yellow), and with height: what is far above or below you is fainter. Your waymarks, the Rests you have
+ * mark), animals (yellow), the damned (their own faces, small and pale), and with height: what is far above or below you is fainter. Your waymarks, the Rests you have
  * found and the next way down (in Hell), and where you last died (anywhere), each pinned to the rim when off the map.
  * Under it, your coordinates. It knows every realm: Hell's circles tint its rim, the Forge of Dis is always seen as caves
  * (it has a roof), Purgatory and Paradiso have their own colours. Underground it switches to a cave view on its own.
@@ -72,6 +75,11 @@ public final class Minimap implements HudElement {
 			NavKeys.CATEGORY));
 	public static final KeyMapping SETTINGS = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hellcraft.minimap_settings", InputConstants.KEY_Y,
 			NavKeys.CATEGORY));
+
+	private static final Identifier DAMNED_HEAD = HellcraftMod.id("textures/gui/damned_head.png");
+	/** Its size in texels. */
+	private static final int DAMNED_W = 14;
+	private static final int DAMNED_H = 14;
 
 	/** Under the map: one line of coordinates. */
 	private static final int TEXT = 11;
@@ -180,6 +188,12 @@ public final class Minimap implements HudElement {
 	/** For the client test: show the heads without holding Tab. */
 	public static boolean forceHeads;
 	private static int headsDrawn;
+	private static int damnedDrawn;
+
+	/** For the client test: how many of the damned the last frame drew. */
+	public static int damnedDrawn() {
+		return damnedDrawn;
+	}
 
 	/** For the client test: how many heads the last frame drew. */
 	public static int headsDrawn() {
@@ -565,16 +579,21 @@ public final class Minimap implements HudElement {
 		boolean heads = heads(mc);
 		int gs = guiScale();
 		headsDrawn = 0;
+		damnedDrawn = 0;
 		net.minecraft.world.phys.AABB around = self.getBoundingBox().inflate(reach, 96, reach);
-		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, around)) {
+		// the damned first, so they lie under anything that matters more
+		List<LivingEntity> found = new ArrayList<>(mc.level.getEntitiesOfClass(LivingEntity.class, around));
+		found.sort(Comparator.comparing(e -> !(e instanceof Damned)));
+		for (LivingEntity e : found) {
 			if (e == self || e.isRemoved() || e.isInvisible() || !(e instanceof Mob || e instanceof Player)
-					|| e instanceof Damned || e instanceof Shade || e instanceof Angel || e instanceof Mimic m && m.dormant()) {
+					|| e instanceof Shade || e instanceof Angel || e instanceof Mimic m && m.dormant()) {
 				continue;
 			}
 			boolean boss = e instanceof BossEntity || e instanceof EnderDragon || e instanceof WitherBoss;
 			boolean player = e instanceof Player;
+			boolean damned = e instanceof Damned;
 			boolean monster = !player && (boss || e instanceof Enemy);
-			if (player && !p.players || monster && !p.monsters || !player && !monster && !p.animals) {
+			if (player && !p.players || monster && !p.monsters || damned && !p.damned || !player && !monster && !damned && !p.animals) {
 				continue;
 			}
 			Vec3 at = e.getPosition(partial);
@@ -597,6 +616,12 @@ public final class Minimap implements HudElement {
 			}
 			float dy = (float) Math.abs(at.y - pos.y);
 			float a = dy < 8 ? 1f : Math.max(0.35f, 1f - (dy - 8) / 24f);
+			if (damned) {
+				// always their own faces, so they aren't taken for something to fight
+				soul(g, cx + sx, cy + sy, gs, ARGB.color(a * 0.8f, 0x0C1018));
+				damnedDrawn++;
+				continue;
+			}
 			if (heads && MobHeads.draw(g, e, cx + sx, cy + sy, boss ? 12 : 8, gs, partial, ticks,
 					boss ? ARGB.color(a, 0xB01010) : player ? ARGB.color(a, 0xE8E8E8) : ARGB.color(a * 0.8f, 0x000000))) {
 				headsDrawn++;
@@ -624,6 +649,18 @@ public final class Minimap implements HudElement {
 				break;
 			}
 		}
+	}
+
+	/** One of the damned: its face (tools/gen_map_icons.py) on the screen's pixel grid, each texel a whole number of pixels. */
+	private static void soul(GuiGraphicsExtractor g, float x, float y, int gs, int backing) {
+		int k = Math.max(1, 7 * gs / DAMNED_H);
+		int left = Math.round(x * gs) - DAMNED_W * k / 2;
+		int top = Math.round(y * gs) - DAMNED_H * k / 2;
+		g.pose().pushMatrix();
+		g.pose().scale(1f / gs, 1f / gs);
+		g.fill(left - 1, top - 1, left + DAMNED_W * k + 1, top + DAMNED_H * k + 1, backing);
+		g.blit(DAMNED_HEAD, left, top, left + DAMNED_W * k, top + DAMNED_H * k, 0, 1, 0, 1);
+		g.pose().popMatrix();
 	}
 
 	/** You: a white arrow in the middle, pointing up when the map turns with you, or the way you face when north is up. */

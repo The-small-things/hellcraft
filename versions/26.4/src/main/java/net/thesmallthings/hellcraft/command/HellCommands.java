@@ -624,6 +624,8 @@ public final class HellCommands {
 		dispatcher.register(Tree.test("wings", s -> net.thesmallthings.hellcraft.blood.Relics.wingsTest()));
 		dispatcher.register(Tree.test("mending", s -> net.thesmallthings.hellcraft.world.ParadisoRestore.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("blocks", s -> net.thesmallthings.hellcraft.block.BlockUses.selfTest(s.getServer())));
+		dispatcher.register(Tree.test("censer", s -> net.thesmallthings.hellcraft.blood.Censer.selfTest(s.getServer().overworld())
+				+ "; " + net.thesmallthings.hellcraft.entity.monster.Thief.selfTest()));
 		dispatcher.register(Tree.test("altarscreen", s -> net.thesmallthings.hellcraft.blood.AltarScreens.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("maplayers", s -> net.thesmallthings.hellcraft.net.MapLayers.selfTest()));
 		dispatcher.register(Tree.test("crypt", s -> net.thesmallthings.hellcraft.world.feature.BloodCryptFeature.selfTest(s.getServer().overworld(), 5638, 2052)));

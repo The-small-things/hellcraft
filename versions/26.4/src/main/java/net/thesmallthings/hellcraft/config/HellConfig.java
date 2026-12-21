@@ -401,6 +401,16 @@ public class HellConfig {
 	public int brazierMinutes = 20;
 	/** No monster appears within this many blocks of a lit Vigil Brazier. */
 	public int brazierRadius = 24;
+	/** A Warding Censer keeps lesser monsters this many blocks from whoever holds it (0 = it does nothing). */
+	public int censerRadius = 8;
+	/** Monsters born with more health than this ignore a Warding Censer. */
+	public int censerMaxHealth = 40;
+	/** The most of one stack a thief of Malebolge takes. It never takes gear or anything else that doesn't stack. */
+	public int thiefStealMax = 8;
+	/** Seconds after a theft before any thief can rob the same soul again. */
+	public int thiefGraceSeconds = 60;
+	/** Thieves about one soul in Malebolge at most (0 = none prowl; a fake Rest's trap still brings its two). */
+	public int thievesNear = 2;
 	/** How far a Bell of Judgement shows the invisible, and how often it rings. */
 	public int bellRadius = 32;
 	public int bellCooldownSeconds = 30;

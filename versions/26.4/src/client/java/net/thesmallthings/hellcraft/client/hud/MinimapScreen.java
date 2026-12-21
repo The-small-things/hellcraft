@@ -45,12 +45,13 @@ public final class MinimapScreen extends Screen {
 		choices.add(new Choice(() -> "Players: " + onOff(p.players), () -> p.players = !p.players));
 		choices.add(new Choice(() -> "Monsters: " + onOff(p.monsters), () -> p.monsters = !p.monsters));
 		choices.add(new Choice(() -> "Animals: " + onOff(p.animals), () -> p.animals = !p.animals));
+		choices.add(new Choice(() -> "The damned: " + onOff(p.damned), () -> p.damned = !p.damned));
 		choices.add(new Choice(() -> "Waymarks and Rests: " + onOff(p.waymarks), () -> p.waymarks = !p.waymarks));
 
 		int columnW = 150;
 		int gap = 6;
 		int left = width / 2 - columnW - gap / 2;
-		int top = Math.max(30, height / 2 - 80);
+		int top = Math.max(30, height / 2 - 86);
 		for (int i = 0; i < choices.size(); i++) {
 			Choice c = choices.get(i);
 			Button b = Button.builder(Component.literal(c.label().get()), btn -> {
@@ -58,11 +59,11 @@ public final class MinimapScreen extends Screen {
 				Settings.save();
 				btn.setMessage(Component.literal(c.label().get()));
 			}).build();
-			b.setRectangle(columnW, 20, left + (i % 2) * (columnW + gap), top + (i / 2) * 24);
+			b.setRectangle(columnW, 20, left + (i % 2) * (columnW + gap), top + (i / 2) * 22);
 			addRenderableWidget(b);
 		}
 		Button done = Button.builder(Component.literal("Done"), btn -> onClose()).build();
-		done.setRectangle(columnW, 20, width / 2 - columnW / 2, top + ((choices.size() + 1) / 2) * 24 + 8);
+		done.setRectangle(columnW, 20, width / 2 - columnW / 2, top + ((choices.size() + 1) / 2) * 22 + 6);
 		addRenderableWidget(done);
 	}
 

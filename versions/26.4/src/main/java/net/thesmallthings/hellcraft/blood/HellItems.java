@@ -81,6 +81,19 @@ public final class HellItems {
 					line("A glass bottle and 3 Blood Fragments make one.", ChatFormatting.DARK_GRAY)))
 			.stacksTo(16)
 			.rarity(Rarity.UNCOMMON));
+	/** The Warding Censer: held, it keeps lesser monsters off (Censer). */
+	public static final Item WARDING_CENSER = register("warding_censer", new Item.Properties()
+			.component(DataComponents.ITEM_NAME, Component.literal("Warding Censer").withStyle(ChatFormatting.AQUA))
+			.component(DataComponents.LORE, lore(
+					line("Hold it in either hand: thieves and other", ChatFormatting.GRAY),
+					line("lesser monsters keep away from you.", ChatFormatting.GRAY),
+					line("Strike one and it comes for you all the same.", ChatFormatting.GOLD),
+					line("Bosses and champions ignore it.", ChatFormatting.GOLD),
+					line("Burns only while it keeps something off.", ChatFormatting.DARK_GRAY),
+					line("Mend it with Blood Fragments at an anvil.", ChatFormatting.DARK_GRAY)))
+			.durability(Censer.SECONDS)
+			.repairable(BLOOD_FRAGMENT)
+			.rarity(Rarity.UNCOMMON));
 	/** The Pilgrimage's reward: given to whoever walks from the Gate of Hell to Purgatory without dying (Pilgrimage). */
 	public static final Item PILGRIM_SHELL = register("pilgrim_shell", new Item.Properties()
 			.component(DataComponents.ITEM_NAME, Component.literal("Pilgrim's Shell").withStyle(ChatFormatting.GOLD))
@@ -256,6 +269,7 @@ public final class HellItems {
 					output.accept(BloodItems.heart(1));
 					output.accept(BloodItems.fragment(1));
 					output.accept(new ItemStack(BLOOD_VIAL));
+					output.accept(new ItemStack(WARDING_CENSER));
 					output.accept(new ItemStack(BLOOD_ORE));
 					output.accept(new ItemStack(DEEPSLATE_BLOOD_ORE));
 					output.accept(new ItemStack(HOARDED_GOLD));

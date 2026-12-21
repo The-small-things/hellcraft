@@ -169,6 +169,27 @@ art("blood_vial", {"o": "1a0c10", "k": "5a3a22", "K": "8a6038", "g": "b8d0d8", "
     "................",
 ])
 
+# the Warding Censer: a pierced iron thurible on its chain, soul fire inside, a curl of pale smoke
+art("warding_censer", {"o": "0e0c12", "k": "3a3a46", "I": "5a5a6a", "i": "84849a", "j": "b8b8ca", "f": "3cc4e4", "F": "8ff0ff", "c": "e8ffff",
+                       "s": "b4c4cc", "S": "dce8ec"}, [
+    ".......oo.......",
+    "......ojio......",
+    ".......oo.......",
+    "......okjo...S..",
+    ".......oo...sS..",
+    "......ojko..s...",
+    ".....ooooo...s..",
+    "....ojiiIko..S..",
+    "...ojiIIIkko.s..",
+    "...oooooooooS...",
+    "..ojfFoFcoFfko..",
+    "..oifcoFFofFko..",
+    "..oiiIIIIIkkko..",
+    "...oiIIIIkkko...",
+    "....ookkkkoo....",
+    "......oooo......",
+])
+
 # the Pilgrim's Shell: a scallop, the pilgrim's badge, ribbed and sun-bleached, lit from the upper left, a red cross at its hinge
 art("pilgrim_shell", {"o": "4a2a10", "1": "8a5a28", "2": "b8843c", "3": "d8aa60", "4": "f0d090", "5": "fff0c8", "r": "8a1010", "R": "d83030"}, [
     "................",

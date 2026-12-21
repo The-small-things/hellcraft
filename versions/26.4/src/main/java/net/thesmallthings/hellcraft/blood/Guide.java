@@ -104,6 +104,14 @@ public final class Guide {
 				"Vigil Candle (craft: torch, bone, string): right-click to light it where you stand. Next time you die, you respawn there.",
 				"",
 				"Soul Anchor (from bosses and loot): keep it in your inventory. Next time you die, you come back where you died."));
+		pages.add(page("KEEPING MONSTERS OFF",
+				"Warding Censer (craft: an iron chain, 2 iron ingots, 3 Blood Fragments and a soul torch): hold it in either hand and thieves and other lesser monsters stay " + c.censerRadius + " blocks away from you.",
+				"",
+				"It burns only while it is keeping something off: " + Censer.SECONDS / 60 + " minutes in all. Mend it with Blood Fragments at an anvil.",
+				"",
+				"A monster you strike comes for you all the same for 10 seconds. Bosses, champions and the biggest monsters ignore it, and those with bows can still shoot from further off.",
+				"",
+				"Vigil Brazier: for a camp or a base. Feed it Blood Fragments and no monster appears within " + c.brazierRadius + " blocks while it burns."));
 		pages.add(page("FINDING THE WAY",
 				(net.thesmallthings.hellcraft.world.InfernoGeometry.roads() ? "Four roads (east, south, west and north) run from the Gate of Hell down to the Well of Giants. Follow one and you can't get lost." : "Every cliff has a way down every 30 degrees, like the hours on a clock: a ramp to the circle below."),
 				"",
