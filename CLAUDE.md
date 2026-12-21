@@ -527,6 +527,10 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   `InfernoGeometry` is the one source of the map's shape (bands, roads, ramps, rivers, walls); `Navigation` (the
   next way down) and `MapPainter` (the Map of Hell's colours, shared with `tools/RenderMap.java`) work from it
   alone, so the client draws the compass and the map without asking the server.
+- `world/SpawnGround` (after 3.7.0): the earth under trees for the landmarks by the spawn (the heightmaps count trunks and huge mushroom caps:
+  use `SpawnGround.floor`, not `getHeight`, in the Dark Wood); `prepare` cuts trees and lays a footing; `settle` moves a Hall, Pilgrims' Stone, Gate
+  altar (with the respawns set there) or spawn point that hangs in the air in an older world, once per server run when their chunks and entities
+  are loaded. `/hellcraft debug test spawnground` (smoke test).
 - `music/BossMusic`: Lucifer's tracks, shipped in the mod (made with ElevenLabs since 2026-11-19, see tools/audio).
 - `net/`: `Dialogue` (every line of text on a player's screen: one message box above the hotbar, `client/dialogue/DialogueHud`,
   one style for all; kinds `SPEECH` (`say`), `TIP` (`tip`, paced by `mayTip`: never mid-fight (`Lessons.inFight`, any realm via

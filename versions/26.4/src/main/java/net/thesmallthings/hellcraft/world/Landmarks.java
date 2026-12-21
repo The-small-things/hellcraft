@@ -15,6 +15,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
@@ -23,8 +24,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelData;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
+import net.thesmallthings.hellcraft.util.Inscriptions;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * One-time construction of the Inferno's landmarks the first time the server starts on a fresh
@@ -61,10 +64,11 @@ public final class Landmarks {
 		// the Gate of Hell itself is a ring wall built by worldgen (GateWallFeature); spawn just outside its +X gate
 		int gateX = InfernoGeometry.gateX();
 		int gateY = surface(level, gateX, 0);
-		BlockPos spawn = new BlockPos(gateX + 24, surface(level, gateX + 24, 0), 0);
+		BlockPos spawn = new BlockPos(gateX + 24, SpawnGround.floor(level, gateX + 24, 0), 0);
 		clear(level, spawn.getX() - 2, spawn.getY(), spawn.getZ() - 2, spawn.getX() + 2, spawn.getY() + 3, spawn.getZ() + 2);
 		level.setRespawnData(LevelData.RespawnData.of(level.dimension(), spawn, 90.0f, 0.0f));
-		int altarY = surface(level, gateX + 14, 9);
+		int altarY = SpawnGround.floor(level, gateX + 14, 9);
+		SpawnGround.prepare(level, altarPlot(new BlockPos(gateX + 14, altarY, 9)), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
 		buildAltar(level, gateX + 14, altarY, 9);
 		state.starterAltar = new HellState.GlobalSpot(level.dimension(), new BlockPos(gateX + 14, altarY, 9));
 
@@ -113,6 +117,38 @@ public final class Landmarks {
 				}
 			}
 		}
+	}
+
+	/** The Gate's altar's blocks, for taking it away. */
+	static final Set<Block> ALTAR = Set.of(Blocks.CRYING_OBSIDIAN, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.RESPAWN_ANCHOR,
+			Blocks.POLISHED_BLACKSTONE_BRICK_WALL, Blocks.SOUL_LANTERN);
+
+	/** The ground the Gate's altar covers. */
+	static SpawnGround.Plot altarPlot(BlockPos altar) {
+		return new SpawnGround.Plot(altar.getX() - 2, altar.getZ() - 2, altar.getX() + 2, altar.getZ() + 2, altar.getY(), 1);
+	}
+
+	/** Moves the Gate's altar to {@code y} (its charge kept), and with it every respawn set there. */
+	static void moveAltar(ServerLevel level, int y) {
+		HellState state = HellState.get(level.getServer());
+		HellState.GlobalSpot old = state.starterAltar;
+		BlockPos from = old.pos();
+		BlockPos to = from.atY(y);
+		BlockState anchor = level.getBlockState(from);
+		SpawnGround.raze(level, altarPlot(from), 1, ALTAR);
+		Inscriptions.erase(level, from.north(2));
+		SpawnGround.prepare(level, altarPlot(to), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+		buildAltar(level, to.getX(), y, to.getZ());
+		if (anchor.is(Blocks.RESPAWN_ANCHOR)) {
+			level.setBlock(to, anchor, 3);
+		}
+		state.starterAltar = new HellState.GlobalSpot(old.dimension(), to);
+		for (HellState.Soul soul : state.souls().values()) {
+			if (old.equals(soul.altar)) {
+				soul.altar = state.starterAltar;
+			}
+		}
+		state.setDirty();
 	}
 
 	private static void buildAltar(ServerLevel level, int x, int ground, int z) {

@@ -243,6 +243,7 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.blood.Lessons.register();
 		net.thesmallthings.hellcraft.hazard.Glow.register();
 		net.thesmallthings.hellcraft.world.PilgrimStone.register();
+		net.thesmallthings.hellcraft.world.SpawnGround.register();
 		// last: staff levels go on /hellcraft once every module has added its words
 		net.thesmallthings.hellcraft.command.Staff.register();
 

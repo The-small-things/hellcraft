@@ -643,6 +643,7 @@ public final class HellCommands {
 		dispatcher.register(Tree.test("danger", s -> Danger.selfTest(s.getLevel())));
 		dispatcher.register(Tree.test("spoils", s -> BossSpoils.selfTest() + "; " + StyleMeter.selfTest() + "; " + BossModel.selfTest()));
 		dispatcher.register(Tree.test("whiteroom", s -> WhiteRoom.selfTest(s.getServer())));
+		dispatcher.register(Tree.test("spawnground", s -> net.thesmallthings.hellcraft.world.SpawnGround.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("inscriptions", s -> net.thesmallthings.hellcraft.util.Inscriptions.selfTest(s.getServer())));
 		dispatcher.register(Tree.test("prestige", s -> Prestige.selfTest()));
 		dispatcher.register(Tree.test("spine", s -> Spine.selfTest(s.getServer().overworld())));

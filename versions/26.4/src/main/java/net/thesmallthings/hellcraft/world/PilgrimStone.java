@@ -12,10 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LecternBlock;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.blood.HellState;
 import net.thesmallthings.hellcraft.blood.Pilgrimage;
@@ -25,6 +25,7 @@ import net.thesmallthings.hellcraft.util.Replay;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The Pilgrims' Stone, across the road from the Hall of the Damned: a lectern where a pilgrimage begins (Pilgrimage.ask),
@@ -65,19 +66,47 @@ public final class PilgrimStone {
 		build(server);
 	}
 
-	/** Builds (or rebuilds) the Stone south of the road by the spawn; returns where its lectern stands. */
+	/** The Stone's blocks, for taking it away. */
+	static final Set<Block> OWN = Set.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS,
+			Blocks.STONE_BRICK_WALL, Blocks.LANTERN, Blocks.CAMPFIRE, Blocks.LECTERN);
+
+	/** The ground the Stone covers, its lectern at {@code lectern}. */
+	static SpawnGround.Plot plot(BlockPos lectern) {
+		return new SpawnGround.Plot(lectern.getX() - 5, lectern.getZ() - 2, lectern.getX() + 5, lectern.getZ() + 2, lectern.getY(), 3);
+	}
+
+	/** Takes the Stone away from where it stands, words and all, and builds it again at {@code y}. */
+	static BlockPos move(MinecraftServer server, int y) {
+		ServerLevel level = server.overworld();
+		HellState.GlobalSpot old = HellState.get(server).pilgrimStone;
+		if (old != null && old.pos().getY() != y) {
+			SpawnGround.raze(level, plot(old.pos()), 3, OWN);
+			for (BlockPos words : List.of(old.pos().south(), old.pos().offset(-3, 0, 0), old.pos().offset(3, 0, 0))) {
+				Inscriptions.erase(level, words);
+			}
+		}
+		return buildAt(server, y);
+	}
+
+	/** Builds the Stone on the ground south of the road by the spawn; returns where its lectern stands. */
 	public static BlockPos build(MinecraftServer server) {
+		int x0 = InfernoGeometry.gateX() + 21;
+		int y = Integer.MIN_VALUE;
+		for (int x = x0; x <= x0 + 10; x += 2) {
+			y = Math.max(y, SpawnGround.floor(server.overworld(), x, Z));
+		}
+		return buildAt(server, y);
+	}
+
+	private static final int Z = 10;
+
+	static BlockPos buildAt(MinecraftServer server, int y) {
 		ServerLevel level = server.overworld();
 		HellState state = HellState.get(server);
-		int gate = InfernoGeometry.gateX();
-		int x0 = gate + 21;
-		int x1 = gate + 31;
-		int z = 10;
-		int y = Integer.MIN_VALUE;
-		for (int x = x0; x <= x1; x += 2) {
-			level.getChunk(x >> 4, z >> 4);
-			y = Math.max(y, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
-		}
+		int x0 = InfernoGeometry.gateX() + 21;
+		int x1 = x0 + 10;
+		int z = Z;
+		SpawnGround.prepare(level, plot(new BlockPos((x0 + x1) / 2, y, z)), Blocks.STONE_BRICKS.defaultBlockState());
 		// a floor of worn stone bricks, cleared above
 		for (int x = x0; x <= x1; x++) {
 			for (int dz = -2; dz <= 2; dz++) {
