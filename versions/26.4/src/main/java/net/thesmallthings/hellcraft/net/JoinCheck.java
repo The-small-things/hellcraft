@@ -13,7 +13,8 @@ import java.util.function.Consumer;
 /**
  * Players need Hellcraft on their own computer, at the same version as the server. While a player joins,
  * the server sends its version and waits for the client's; a client without the mod, or with another
- * version, is turned away with a message saying what to install.
+ * version, is turned away with a message saying what to install, unless the server takes guests (guest/Guests: Bedrock
+ * players, who can't install it).
  */
 public final class JoinCheck {
 	private JoinCheck() {
@@ -30,6 +31,8 @@ public final class JoinCheck {
 		ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
 			if (ServerConfigurationNetworking.canSend(handler, VersionPayload.TYPE)) {
 				handler.addTask(new Task());
+			} else if (net.thesmallthings.hellcraft.guest.Guests.admit(handler)) {
+				HellcraftMod.LOGGER.info("Letting in a guest without Hellcraft");
 			} else {
 				HellcraftMod.LOGGER.info("Turned away a player without Hellcraft installed");
 				handler.disconnect(missing());

@@ -588,6 +588,14 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   Hellcraft's server side does nothing in a replay; register new ones through it. Client `FlashbackCompat.watching()`: recorded
   cutscenes are ignored, `CameraMixin` leaves the camera alone (no shakes), and every Hellcraft HUD element (register them
   wrapped in `FlashbackCompat.hud(...)`) and the mob health bars draw nothing during a replay.
+- Guests (2026-12-21, the groundwork for Bedrock players; `docs/BEDROCK.md`): config `guests` off (default) | bedrock (Geyser players, told by
+  Floodgate) | all (any plain client). `guest/Guests` admits them (`JoinCheck`, Fabric's registry sync skipped) and marks the connection
+  (a `PacketContext` key); `Guests.writing()` is true only while a packet is encoded for a guest, and every translation in `mixin/guest/` asks it
+  first, so players with the mod get the same bytes as before. `StandIns` (blocks, items, sounds; loaded lazily, never a static `Items.X`
+  there), `GuestEntities` (creature -> vanilla one, scaled; only data values both classes inherit are sent, learnt at the head of
+  `ServerEntity.sendPairingData`; a right-click on a boss's further hit box uses the item in hand), `GuestMarks` (danger marks as dust),
+  `GuestJournal` (`/guide [page]` as a written book). **A new block or creature needs a stand-in**: `/hellcraft debug test guests` (smoke test) fails
+  without one. Text that names a key needs a guest's wording (`Guests.is(player)`). Tested with a plain 26.4 client, not yet through Geyser.
 - `codex/Codex`: the boss entries (who, how to fight, a quote); opened on meeting a boss (`MapSync.unlockCodex`) and
   read in the Journal.
 - Phase 3 (Upper Hell): `blood/Fairness` (sanctuary, newcomer grace, Cain's Mark); `hazard/LayerRules` (Lust's wind,

@@ -126,6 +126,7 @@ public class HellcraftMod implements ModInitializer {
 		net.thesmallthings.hellcraft.world.RoadClearance.register();
 		net.thesmallthings.hellcraft.world.OldRooms.register();
 		Danger.register();
+		net.thesmallthings.hellcraft.guest.Guests.register();
 		CutsceneManager.register();
 		net.thesmallthings.hellcraft.command.Bots.register();
 		net.thesmallthings.hellcraft.blood.Sins.register();

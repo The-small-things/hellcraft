@@ -18,7 +18,26 @@
 		"EntityTrackingMixin",
 		"LevelChunkMixin",
 		"StackedItemContentsMixin",
-		"ServerPlaceRecipeMixin"
+		"ServerPlaceRecipeMixin",
+		"guest.BlockMixin",
+		"guest.ClientboundAddEntityPacketMixin",
+		"guest.ClientboundLevelEventPacketMixin",
+		"guest.ClientboundSetEntityDataPacketMixin",
+		"guest.ClientboundUpdateTagsPacketMixin",
+		"guest.ItemStackMixin",
+		"guest.ItemStackTemplateMixin",
+		"guest.MappedRegistryMixin",
+		"guest.PaletteMixin",
+		"guest.PalettedContainerDataMixin",
+		"guest.PlayerChunkSenderMixin",
+		"guest.RegistryMixin",
+		"guest.RegistrySyncManagerMixin",
+		"guest.ServerConfigurationPacketListenerImplMixin",
+		"guest.ServerEntityMixin",
+		"guest.SoundEventMixin",
+		"guest.SynchedEntityDataAccess",
+		"guest.TagNetworkSerializationMixin",
+		"guest.TranslatableContentsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

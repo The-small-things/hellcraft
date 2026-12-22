@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.command.Tree;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.guest.Guests;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
@@ -33,6 +34,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
@@ -69,6 +71,11 @@ public final class Lessons {
 	/** When each soul was last taught (game time), and when it joined. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 	private static final Map<UUID, Long> JOINED = new HashMap<>();
+
+	/** Lessons about keys, the HUD and moves that need the mod: a guest (guest/Guests) isn't given them. */
+	private static final Set<String> MOD_ONLY = Set.of("compass", "map", "waymarks", "roll", "swing", "guard");
+	private static final Object[] GUEST_JOURNAL = {
+			"Type /guide for your Journal: how everything down here works. /circle tells you where you are."};
 
 	private static void lesson(String id, BiPredicate<ServerPlayer, HellState.Soul> due, Object... text) {
 		LESSONS.add(new Lesson(id, false, due, text));
@@ -167,7 +174,11 @@ public final class Lessons {
 			}
 			soul.playSeconds++;
 			LinkedHashSet<String> queue = QUEUE.computeIfAbsent(p.getUUID(), k -> new LinkedHashSet<>());
+			boolean guest = Guests.is(p);
 			for (Lesson l : LESSONS) {
+				if (guest && MOD_ONLY.contains(l.id())) {
+					continue;
+				}
 				if (!soul.lessons.contains(l.id()) && !queue.contains(l.id())) {
 					try {
 						if (l.due().test(p, soul)) {
@@ -221,7 +232,7 @@ public final class Lessons {
 	private static void teach(ServerPlayer p, HellState.Soul soul, Lesson l) {
 		soul.lessons.add(l.id());
 		HellState.get(p.level().getServer()).setDirty();
-		Dialogue.tip(p, "Virgil", ChatFormatting.GOLD, text(l.text()));
+		Dialogue.tip(p, "Virgil", ChatFormatting.GOLD, text(Guests.is(p) && l.id().equals("journal") ? GUEST_JOURNAL : l.text()));
 		p.level().playSound(null, p.blockPosition(), HellSounds.UI_LESSON.value(), SoundSource.PLAYERS, 0.8f, 0.97f);
 	}
 

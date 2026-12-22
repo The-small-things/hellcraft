@@ -108,11 +108,16 @@ public final class Dialogue {
 		send(player, Kind.NOTICE, "", colour == null ? NOTICE : colour.getValue(), line, false);
 	}
 
+	/** The longest line vanilla's action bar shows whole on a small screen (it doesn't wrap): longer ones go to a guest's chat. */
+	private static final int ACTION_BAR = 75;
+
 	/** A quick word that replaces the last at once (what the action bar was for): a meter, a countdown, "Parried!". */
 	public static void status(ServerPlayer player, Component line) {
 		if (ServerPlayNetworking.canSend(player, DialoguePayload.TYPE)) {
 			TextColor colour = line.getStyle().getColor();
 			ServerPlayNetworking.send(player, new DialoguePayload(Kind.STATUS.ordinal(), "", colour == null ? NOTICE : colour.getValue(), line, false));
+		} else if (line.getString().length() > ACTION_BAR) {
+			player.sendSystemMessage(line);
 		} else {
 			player.sendOverlayMessage(line);
 		}

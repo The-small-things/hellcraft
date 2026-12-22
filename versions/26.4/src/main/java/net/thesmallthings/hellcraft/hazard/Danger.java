@@ -12,8 +12,13 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.guest.GuestMarks;
+import net.thesmallthings.hellcraft.guest.Guests;
 import net.thesmallthings.hellcraft.net.DangerPayload;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The danger language (P6): the same colours mean the same thing on every boss.
@@ -110,6 +115,7 @@ public final class Danger {
 	/** Takes a mark away early (the boss died, the attack was cut short). */
 	public static void clear(ServerLevel level, int id, Vec3 near) {
 		DangerPayload payload = new DangerPayload(id, 0, Shape.CLEAR.ordinal(), near.x, near.y, near.z, 0, 0, 0, 0, -1, 0, true);
+		GuestMarks.clear(id);
 		for (ServerPlayer p : level.players()) {
 			if (p.position().distanceToSqr(near) < AUDIENCE * AUDIENCE && ServerPlayNetworking.canSend(p, DangerPayload.TYPE)) {
 				ServerPlayNetworking.send(p, payload);
@@ -185,12 +191,20 @@ public final class Danger {
 		int id = nextId++;
 		DangerPayload payload = new DangerPayload(id, colour.ordinal(), shape.ordinal(), at.x, at.y, at.z, (float) size, (float) width, (float) angle,
 				warnTicks, follow == null ? -1 : follow.getId(), followTicks, quiet);
+		List<ServerPlayer> guests = new ArrayList<>();
 		for (ServerPlayer p : level.players()) {
-			if (p.position().distanceToSqr(at) < AUDIENCE * AUDIENCE && ServerPlayNetworking.canSend(p, DangerPayload.TYPE)) {
+			if (p.position().distanceToSqr(at) >= AUDIENCE * AUDIENCE) {
+				continue;
+			}
+			if (ServerPlayNetworking.canSend(p, DangerPayload.TYPE)) {
 				ServerPlayNetworking.send(p, payload);
+				CircleHazards.hintOnce(p, HINT_BITS + colour.ordinal(), colour.meaning);
+			} else if (Guests.is(p)) {
+				guests.add(p);
 				CircleHazards.hintOnce(p, HINT_BITS + colour.ordinal(), colour.meaning);
 			}
 		}
+		GuestMarks.show(id, level, colour, shape, at, size, width, angle, warnTicks, follow, followTicks, guests);
 		return id;
 	}
 }

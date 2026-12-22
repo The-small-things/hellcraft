@@ -53,14 +53,16 @@ public final class MapSync {
 		// a quick word, not a notice: it comes as a boss wakes, when there's no time to read
 		Dialogue.status(player, Component.literal("Codex: " + entry.title().charAt(0) + entry.title().substring(1).toLowerCase(java.util.Locale.ROOT)
 				+ " (").withStyle(ChatFormatting.GOLD)
-				.append(Component.keybind("key.hellcraft.journal").withStyle(ChatFormatting.YELLOW))
+				.append((net.thesmallthings.hellcraft.guest.Guests.is(player) ? Component.literal("/guide") : Component.keybind("key.hellcraft.journal")).withStyle(ChatFormatting.YELLOW))
 				.append(Component.literal(")").withStyle(ChatFormatting.GOLD)));
 		send(player);
 	}
 
-	/** Opens the Journal on the player's screen (/guide). */
-	public static void openJournal(ServerPlayer player) {
-		if (ServerPlayNetworking.canSend(player, OpenJournalPayload.TYPE)) {
+	/** Opens the Journal on the player's screen (/guide); for a guest, a book of the page asked for (or the contents). */
+	public static void openJournal(ServerPlayer player, String page) {
+		if (net.thesmallthings.hellcraft.guest.Guests.is(player)) {
+			net.thesmallthings.hellcraft.guest.GuestJournal.open(player, page);
+		} else if (ServerPlayNetworking.canSend(player, OpenJournalPayload.TYPE)) {
 			ServerPlayNetworking.send(player, OpenJournalPayload.INSTANCE);
 		} else {
 			player.sendSystemMessage(Component.literal("The Journal needs Hellcraft on your side too: install it, then press J."));
