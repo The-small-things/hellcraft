@@ -58,11 +58,11 @@ public final class HellEntities {
 
 	/** Cerberus, the Great Worm, guardian of Gluttony (CerberusFight). */
 	public static final EntityType<CerberusEntity> CERBERUS = register("cerberus",
-			EntityType.Builder.of(CerberusEntity::new, MobCategory.MONSTER).sized(4.2f, 4.4f).eyeHeight(3.8f).fireImmune().clientTrackingRange(16));
+			EntityType.Builder.of(CerberusEntity::new, MobCategory.MONSTER).sized(4.2f, 4.4f).eyeHeight(3.8f).fireImmune().clientTrackingRange(16).updateInterval(1));
 
 	/** Plutus, the Great Enemy, guardian of Greed (PlutusFight). */
 	public static final EntityType<PlutusEntity> PLUTUS = register("plutus",
-			EntityType.Builder.of(PlutusEntity::new, MobCategory.MONSTER).sized(3.0f, 5.6f).eyeHeight(4.8f).fireImmune().clientTrackingRange(16));
+			EntityType.Builder.of(PlutusEntity::new, MobCategory.MONSTER).sized(3.0f, 5.6f).eyeHeight(4.8f).fireImmune().clientTrackingRange(16).updateInterval(1));
 
 	/** A great coin of the Mint, rolling (Plutus's fury). */
 	public static final EntityType<RollingCoin> ROLLING_COIN = register("rolling_coin",
@@ -142,16 +142,16 @@ public final class HellEntities {
 
 	/** Vulcan, smith of the gods, at the Great Forge of Dis in the Nether (VulcanFight). */
 	public static final EntityType<VulcanEntity> VULCAN = register("vulcan",
-			EntityType.Builder.of(VulcanEntity::new, MobCategory.MONSTER).sized(2.6f, 5.8f).eyeHeight(5.0f).fireImmune().clientTrackingRange(16));
+			EntityType.Builder.of(VulcanEntity::new, MobCategory.MONSTER).sized(2.6f, 5.8f).eyeHeight(5.0f).fireImmune().clientTrackingRange(16).updateInterval(1));
 	/** The Seraph of the Primum Mobile, Paradiso's guardian (SeraphFight). */
 	public static final EntityType<SeraphEntity> SERAPH = register("seraph",
-			EntityType.Builder.of(SeraphEntity::new, MobCategory.MONSTER).sized(2.4f, 6.4f).eyeHeight(5.4f).fireImmune().clientTrackingRange(16));
+			EntityType.Builder.of(SeraphEntity::new, MobCategory.MONSTER).sized(2.4f, 6.4f).eyeHeight(5.4f).fireImmune().clientTrackingRange(16).updateInterval(1));
 	/** A Cyclops of the quarries, a mini-boss at a camp in the Cyclops Quarries of the Forge of Dis (CyclopsCampFeature). */
 	public static final EntityType<CyclopsEntity> CYCLOPS = register("cyclops",
-			EntityType.Builder.of(CyclopsEntity::new, MobCategory.MONSTER).sized(2.0f, 4.4f).eyeHeight(3.8f).fireImmune().clientTrackingRange(12));
+			EntityType.Builder.of(CyclopsEntity::new, MobCategory.MONSTER).sized(2.0f, 4.4f).eyeHeight(3.8f).fireImmune().clientTrackingRange(12).updateInterval(1));
 	/** The Minotaur, the Infamy of Crete, on the ruined slope down to the river of blood (MinotaurFight). */
 	public static final EntityType<MinotaurEntity> MINOTAUR = register("minotaur",
-			EntityType.Builder.of(MinotaurEntity::new, MobCategory.MONSTER).sized(2.4f, 5.6f).eyeHeight(4.9f).fireImmune().clientTrackingRange(16));
+			EntityType.Builder.of(MinotaurEntity::new, MobCategory.MONSTER).sized(2.4f, 5.6f).eyeHeight(4.9f).fireImmune().clientTrackingRange(16).updateInterval(1));
 
 	/** Geryon, the Image of Fraud, at the brink of the great cliff (GeryonFight). */
 	public static final EntityType<GeryonEntity> GERYON = register("geryon",

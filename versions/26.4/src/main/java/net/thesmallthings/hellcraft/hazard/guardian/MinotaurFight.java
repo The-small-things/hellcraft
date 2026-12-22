@@ -71,7 +71,6 @@ final class MinotaurFight extends GuardianFight {
 	private boolean enraged;
 	/** A roll took him past its mark this charge (onDodged). */
 	private boolean overshot;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 	private Vec3 chargeDir;
 	private int chargeUntil = -1;

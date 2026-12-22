@@ -23,7 +23,8 @@ public enum SeraphAnim implements BossAnim {
 	STAGGER(40, false, Map.of()),
 	PHASE(52, false, Map.of("flare", 24)),
 	HURT(6, false, Map.of()),
-	DEATH(88, false, Map.of("yield", 24, "rise", 52));
+	DEATH(88, false, Map.of("yield", 24, "rise", 52)),
+	DANCE(60, false, Map.of("flash1", 8, "hit1", 16, "flash2", 22, "hit2", 30, "flash3", 36, "hit3", 47, "next", 57));
 
 	public final int ticks;
 	public final boolean looping;

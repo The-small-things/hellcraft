@@ -12,11 +12,13 @@ import net.thesmallthings.hellcraft.entity.boss.gen.MinosAnim;
 public class MinosModel extends EntityModel<MinosRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(HellcraftMod.id("minos"), "main");
 
+	private final BossRig rig;
 	private final KeyframeAnimation[] animations = new KeyframeAnimation[MinosAnim.values().length];
 	private final ModelPart head;
 
 	public MinosModel(ModelPart root) {
 		super(root);
+		this.rig = BossRig.of("minos", root, MinosRenderer.SCALE);
 		for (MinosAnim anim : MinosAnim.values()) {
 			animations[anim.ordinal()] = MinosAnimations.of(anim).bake(root);
 		}
@@ -34,5 +36,6 @@ public class MinosModel extends EntityModel<MinosRenderState> {
 		}
 		// struck: a flinch over whatever it is doing
 		Flinch.apply(animations[MinosAnim.HURT.ordinal()], state.flinch);
+		PoseFlow.settle(state, allParts(), rig);
 	}
 }

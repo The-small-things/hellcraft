@@ -21,7 +21,11 @@ public enum MinotaurAnim implements BossAnim {
 	PHASE(60, false, Map.of("bite", 12, "roar", 38)),
 	INTRO(100, false, Map.of("rise", 40, "roar", 58)),
 	HURT(8, false, Map.of()),
-	DEATH(60, false, Map.of("fall", 36));
+	DEATH(60, false, Map.of("fall", 36)),
+	RUSH(60, false, Map.of("flash1", 7, "hit1", 15, "flash2", 20, "hit2", 28, "flash3", 33, "hit3", 42, "next", 54)),
+	KICK(30, false, Map.of("flash1", 6, "hit1", 14, "next", 25)),
+	LEAP(42, false, Map.of("flash1", 10, "hit1", 23, "next", 37)),
+	HOP(17, false, Map.of("land", 10));
 
 	public final int ticks;
 	public final boolean looping;

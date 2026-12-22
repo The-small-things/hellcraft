@@ -1,6 +1,8 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
@@ -56,11 +58,20 @@ public class PhlegyasRenderer extends MobRenderer<PhlegyasEntity, PhlegyasRender
 		state.warning = phlegyas.warning();
 		state.hasRedOverlay = phlegyas.hurtTime > 0;
 		state.flinch = Flinch.since(phlegyas, partialTick);
+		PoseFlow.extract(phlegyas, state, state.states, PhlegyasAnim.HURT.ordinal(), PhlegyasAnim.IDLE.ordinal(), PhlegyasAnim.WALK.ordinal(), true);
 	}
 
 	@Override
 	protected void scale(PhlegyasRenderState state, PoseStack poseStack) {
+		BossRig.lean(state, poseStack);
 		poseStack.scale(SCALE, SCALE, SCALE);
+	}
+
+	/** Its body, then the streaks of what it swings. */
+	@Override
+	public void submit(PhlegyasRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submit(state, poseStack, collector, camera);
+		BossRig.submit(state, poseStack, collector);
 	}
 
 	@Override

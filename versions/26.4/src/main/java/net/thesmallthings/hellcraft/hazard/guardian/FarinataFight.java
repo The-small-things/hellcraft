@@ -66,7 +66,6 @@ final class FarinataFight extends GuardianFight {
 	/** Where each soul stood TRAIL ticks ago (for foresee()). */
 	private final java.util.Map<java.util.UUID, java.util.ArrayDeque<Vec3>> trail = new java.util.HashMap<>();
 	private boolean enraged;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 
 	FarinataFight(GuardianContext ctx) {

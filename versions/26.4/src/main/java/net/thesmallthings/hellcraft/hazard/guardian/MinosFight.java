@@ -82,7 +82,6 @@ final class MinosFight extends GuardianFight {
 	private int cycle;
 	private boolean enraged;
 	/** Until this tick he keeps the direction he chose (a telegraphed blow doesn't turn to follow you). */
-	private int lockedUntil;
 	/** Until this tick he is judging: nothing hurries him. */
 	private int judgingUntil;
 	private int staggerUntil = -1;

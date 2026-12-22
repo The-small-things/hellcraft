@@ -82,7 +82,6 @@ final class VulcanFight extends GuardianFight {
 	private int nextStoke = -1;
 	private int quenchedUntil = -1;
 	private int heatTold = -1000;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 	private int nextSeams = -1;
 

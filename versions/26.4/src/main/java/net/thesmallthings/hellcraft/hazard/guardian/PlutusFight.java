@@ -86,7 +86,6 @@ final class PlutusFight extends GuardianFight {
 	/** Act III's scattered hoard: piles of gold he waddles to scoop up (and souls scatter by standing on them). */
 	private final List<Vec3> piles = new ArrayList<>();
 	private int nextScatter;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 
 	PlutusFight(GuardianContext ctx) {

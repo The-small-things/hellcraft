@@ -5,6 +5,7 @@ import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.thesmallthings.hellcraft.client.render.boss.PoseFlow;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -53,6 +54,7 @@ public class SoulMonsterModel extends EntityModel<SoulMonsterRenderState> {
 		}
 		if (state.deathTime > 0) {
 			death.apply(state.death, state.ageInTicks);
+			PoseFlow.settle(state, allParts(), null);
 			return;
 		}
 		if (walk != null) {
@@ -64,5 +66,6 @@ public class SoulMonsterModel extends EntityModel<SoulMonsterRenderState> {
 		}
 		attack.apply(state.attack, state.ageInTicks);
 		hurt.apply(state.hurt, state.ageInTicks);
+		PoseFlow.settle(state, allParts(), null);
 	}
 }

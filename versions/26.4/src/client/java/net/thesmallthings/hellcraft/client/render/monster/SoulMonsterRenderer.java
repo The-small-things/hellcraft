@@ -8,9 +8,11 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.util.ARGB;
 import net.thesmallthings.hellcraft.HellcraftMod;
 import net.thesmallthings.hellcraft.client.holiday.HolidayLayer;
+import net.thesmallthings.hellcraft.client.render.boss.PoseFlow;
 import net.thesmallthings.hellcraft.entity.monster.SoulMonster;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,6 +74,7 @@ public class SoulMonsterRenderer<T extends SoulMonster> extends MobRenderer<T, S
 		state.hurt.copyFrom(monster.hurt);
 		state.death.copyFrom(monster.death);
 		state.special.copyFrom(monster.special);
+		PoseFlow.extract(monster, state, new AnimationState[]{state.hurt, state.idle, state.attack, state.special, state.death}, 0, 1, -1, true);
 	}
 
 	@Override

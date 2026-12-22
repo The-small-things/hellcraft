@@ -1,6 +1,8 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -29,6 +31,9 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 	private final int animations;
 	/** The least block light it's drawn with, however dark its spot (the Fallen Seraph shines; the Emperor looms). */
 	private int minLight;
+	/** Its poses run into each other (PoseFlow); its body swings round and leans. Off for the giants whose riders and weak points follow their keys. */
+	private boolean flows = true;
+	private boolean turns = true;
 
 	public AnimatedBossRenderer(EntityRendererProvider.Context context, String name, List<AnimationDefinition> anims, int walk, float scale,
 								float shadow, float gaze, String... headPath) {
@@ -41,6 +46,7 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 		this.texture = HellcraftMod.id("textures/entity/" + name + ".png");
 		this.scale = scale;
 		this.animations = anims.size();
+		getModel().rig(BossRig.of(name, getModel().root(), scale));
 		Identifier glowTexture = HellcraftMod.id("textures/entity/" + name + "_glow.png");
 		if (context.getResourceManager().getResource(glowTexture).isPresent()) {
 			RenderType glow = RenderTypes.eyes(glowTexture);
@@ -56,6 +62,18 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 	/** It flinches with this animation (its "hurt") when struck. */
 	public AnimatedBossRenderer<T> flinch(int hurt) {
 		getModel().flinch(hurt);
+		return this;
+	}
+
+	/** Its keyframes alone (Antaeus and Geryon as carriers: their riders sit where the keys say). */
+	public AnimatedBossRenderer<T> still() {
+		this.flows = false;
+		return this;
+	}
+
+	/** Its poses flow, but its body is where the server turned it (the Emperor: his weak points ride on it). */
+	public AnimatedBossRenderer<T> planted() {
+		this.turns = false;
 		return this;
 	}
 
@@ -92,11 +110,23 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 		state.partHidden = boss.partHidden();
 		state.hasRedOverlay = boss.hurtTime > 0;
 		state.flinch = Flinch.since(boss, partialTick);
+		state.flow = null;
+		if (flows) {
+			PoseFlow.extract(boss, state, state.states, boss.index("HURT"), boss.index("IDLE"), boss.walkIndex(), turns);
+		}
 	}
 
 	@Override
 	protected void scale(AnimatedBossRenderState state, PoseStack poseStack) {
+		BossRig.lean(state, poseStack);
 		poseStack.scale(scale, scale, scale);
+	}
+
+	/** Its body, then the streaks of what it swings. */
+	@Override
+	public void submit(AnimatedBossRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submit(state, poseStack, collector, camera);
+		BossRig.submit(state, poseStack, collector);
 	}
 
 	@Override

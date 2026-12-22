@@ -11,7 +11,7 @@ code over the animations the bosses already have, without moving a single event 
 
 Left alone: entrances (their cutscenes frame them), Antaeus (his hand carries riders along a fixed path), the Emperor's
 blows (his hands land on the danger marks; his breathing, flinch and slump are done), the combined animations of
-attack_anims.py, positions (lunges and leaps match the server's movement), and the face bones of face_rig.py.
+attack_anims.py, the strings of blows of flow_anims.py (their feet are placed), positions (lunges and leaps match the server's movement), and the face bones of face_rig.py.
 
 Safe to re-run: the first run keeps each animation's own rotation keys in the .bbmodel (`hellcraft_expressive`), and every
 run starts again from those. Run after attack_anims.py and before face_rig.py; then tools/gen_bosses.py.
@@ -76,7 +76,7 @@ def process(doc, model):
     for anim in doc["animations"]:
         short = anim["name"].split(".")[-1]
         kind = face_rig.kind(short)
-        if kind is None or short == "intro" or short in COMBINED:
+        if kind is None or short == "intro" or short in COMBINED or anim.get("hellcraft_flow"):
             continue
         if model == "emperor" and short not in EMPEROR_ONLY:
             continue

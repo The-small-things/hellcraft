@@ -1,11 +1,10 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.AnimationState;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 
 /** What AnimatedBossRenderer draws from: every animation's state, the danger warning, and whether it's busy. */
-public class AnimatedBossRenderState extends LivingEntityRenderState {
+public class AnimatedBossRenderState extends FlowingRenderState {
 	public final AnimationState[] states;
 	public BossEntity.Warning warning = BossEntity.Warning.NONE;
 	public boolean acting;

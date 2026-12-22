@@ -1,6 +1,8 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
@@ -57,11 +59,20 @@ public class PlutusRenderer extends MobRenderer<PlutusEntity, PlutusRenderState,
 		state.acting = plutus.acting();
 		state.hasRedOverlay = plutus.hurtTime > 0;
 		state.flinch = Flinch.since(plutus, partialTick);
+		PoseFlow.extract(plutus, state, state.states, PlutusAnim.HURT.ordinal(), PlutusAnim.IDLE.ordinal(), PlutusAnim.WALK.ordinal(), true);
 	}
 
 	@Override
 	protected void scale(PlutusRenderState state, PoseStack poseStack) {
+		BossRig.lean(state, poseStack);
 		poseStack.scale(SCALE, SCALE, SCALE);
+	}
+
+	/** Its body, then the streaks of what it swings. */
+	@Override
+	public void submit(PlutusRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submit(state, poseStack, collector, camera);
+		BossRig.submit(state, poseStack, collector);
 	}
 
 	@Override

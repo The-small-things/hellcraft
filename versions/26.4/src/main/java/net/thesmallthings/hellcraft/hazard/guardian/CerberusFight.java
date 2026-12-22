@@ -83,7 +83,6 @@ final class CerberusFight extends GuardianFight {
 
 	private boolean enraged;
 	/** Until this tick he keeps the direction he chose (a telegraphed blow doesn't turn to follow you). */
-	private int lockedUntil;
 	private int staggerUntil = -1;
 	private final List<Puddle> puddles = new ArrayList<>();
 	/** A charge under way: its direction, and the tick it ends. */

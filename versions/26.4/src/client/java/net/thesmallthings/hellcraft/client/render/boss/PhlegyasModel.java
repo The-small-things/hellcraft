@@ -12,11 +12,13 @@ import net.thesmallthings.hellcraft.entity.boss.gen.PhlegyasAnim;
 public class PhlegyasModel extends EntityModel<PhlegyasRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(HellcraftMod.id("phlegyas"), "main");
 
+	private final BossRig rig;
 	private final KeyframeAnimation[] animations = new KeyframeAnimation[PhlegyasAnim.values().length];
 	private final ModelPart head;
 
 	public PhlegyasModel(ModelPart root) {
 		super(root);
+		this.rig = BossRig.of("phlegyas", root, PhlegyasRenderer.SCALE);
 		for (PhlegyasAnim anim : PhlegyasAnim.values()) {
 			animations[anim.ordinal()] = PhlegyasAnimations.of(anim).bake(root);
 		}
@@ -34,5 +36,6 @@ public class PhlegyasModel extends EntityModel<PhlegyasRenderState> {
 		}
 		// struck: a flinch over whatever it is doing
 		Flinch.apply(animations[PhlegyasAnim.HURT.ordinal()], state.flinch);
+		PoseFlow.settle(state, allParts(), rig);
 	}
 }

@@ -70,7 +70,6 @@ final class PhlegyasFight extends GuardianFight {
 	private static final float HANDS_DAMAGE = 5.0f;
 
 	private boolean enraged;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 
 	PhlegyasFight(GuardianContext ctx) {

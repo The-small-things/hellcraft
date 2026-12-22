@@ -72,6 +72,11 @@ public abstract class BossEntity extends Monster {
 		entityData.set(DATA_ANIMATION, (++sequence << 8) | id);
 	}
 
+	/** Plays one of its own animations (server side), whichever boss it is. */
+	public void play(BossAnim anim) {
+		playAnimation(anim.ordinal());
+	}
+
 	/** The last animation the server started, or -1. */
 	public int animation() {
 		int value = entityData.get(DATA_ANIMATION);

@@ -59,6 +59,14 @@ public class AnimatedBossModel extends EntityModel<AnimatedBossRenderState> {
 		return this;
 	}
 
+	/** What hangs from it and what it swings, or null. */
+	@Nullable
+	private BossRig rig;
+
+	void rig(BossRig rig) {
+		this.rig = rig;
+	}
+
 	/** A part hidden while the boss says so (the Emperor's eyes while he sleeps), or null. */
 	@Nullable
 	private ModelPart hideablePart;
@@ -97,5 +105,6 @@ public class AnimatedBossModel extends EntityModel<AnimatedBossRenderState> {
 		if (hurt >= 0) {
 			Flinch.apply(animations[hurt], state.flinch);
 		}
+		PoseFlow.settle(state, allParts(), rig);
 	}
 }

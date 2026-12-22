@@ -24,7 +24,11 @@ public enum CerberusAnim implements BossAnim {
 	PHASE(60, false, Map.of("roar", 22, "slam", 46)),
 	INTRO(120, false, Map.of("rise", 16, "roar", 86)),
 	HURT(7, false, Map.of()),
-	DEATH(72, false, Map.of("fall", 32));
+	DEATH(72, false, Map.of("fall", 32)),
+	POUNCE(40, false, Map.of("flash1", 10, "hit1", 22, "next", 35)),
+	MAUL(58, false, Map.of("flash1", 8, "hit1", 16, "flash2", 22, "hit2", 30, "flash3", 35, "hit3", 44, "next", 54)),
+	LASH(34, false, Map.of("flash1", 7, "hit1", 16, "next", 29)),
+	HOP(17, false, Map.of("land", 10));
 
 	public final int ticks;
 	public final boolean looping;

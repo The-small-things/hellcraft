@@ -23,7 +23,8 @@ public enum MinosAnim implements BossAnim {
 	PHASE(64, false, Map.of("roar", 20)),
 	HURT(7, false, Map.of()),
 	DEATH(70, false, Map.of("fall", 32)),
-	JUDGE(12, false, Map.of("count", 9));
+	JUDGE(12, false, Map.of("count", 9)),
+	REND(62, false, Map.of("flash1", 8, "hit1", 16, "flash2", 23, "hit2", 31, "flash3", 38, "hit3", 48, "next", 59));
 
 	public final int ticks;
 	public final boolean looping;

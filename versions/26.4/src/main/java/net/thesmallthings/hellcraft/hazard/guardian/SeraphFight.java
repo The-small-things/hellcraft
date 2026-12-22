@@ -79,7 +79,6 @@ final class SeraphFight extends GuardianFight {
 
 	private boolean enraged;
 	private int closedTold = -1000;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 	private int nextTurn = -1;
 

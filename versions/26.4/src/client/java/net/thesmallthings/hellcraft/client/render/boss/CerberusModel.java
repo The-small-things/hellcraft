@@ -15,11 +15,13 @@ import net.thesmallthings.hellcraft.entity.boss.gen.CerberusAnim;
 public class CerberusModel extends EntityModel<CerberusRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(HellcraftMod.id("cerberus"), "main");
 
+	private final BossRig rig;
 	private final KeyframeAnimation[] animations = new KeyframeAnimation[CerberusAnim.values().length];
 	private final ModelPart[] necks;
 
 	public CerberusModel(ModelPart root) {
 		super(root);
+		this.rig = BossRig.of("cerberus", root, CerberusRenderer.SCALE);
 		for (CerberusAnim anim : CerberusAnim.values()) {
 			animations[anim.ordinal()] = CerberusAnimations.of(anim).bake(root);
 		}
@@ -43,5 +45,6 @@ public class CerberusModel extends EntityModel<CerberusRenderState> {
 		}
 		// struck: a flinch over whatever it is doing
 		Flinch.apply(animations[CerberusAnim.HURT.ordinal()], state.flinch);
+		PoseFlow.settle(state, allParts(), rig);
 	}
 }

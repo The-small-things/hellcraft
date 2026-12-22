@@ -1,6 +1,8 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
@@ -56,11 +58,20 @@ public class CerberusRenderer extends MobRenderer<CerberusEntity, CerberusRender
 		state.acting = cerberus.acting();
 		state.hasRedOverlay = cerberus.hurtTime > 0;
 		state.flinch = Flinch.since(cerberus, partialTick);
+		PoseFlow.extract(cerberus, state, state.states, CerberusAnim.HURT.ordinal(), CerberusAnim.IDLE.ordinal(), CerberusAnim.WALK.ordinal(), true);
 	}
 
 	@Override
 	protected void scale(CerberusRenderState state, PoseStack poseStack) {
+		BossRig.lean(state, poseStack);
 		poseStack.scale(SCALE, SCALE, SCALE);
+	}
+
+	/** Its body, then the streaks of what it swings. */
+	@Override
+	public void submit(CerberusRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		super.submit(state, poseStack, collector, camera);
+		BossRig.submit(state, poseStack, collector);
 	}
 
 	@Override

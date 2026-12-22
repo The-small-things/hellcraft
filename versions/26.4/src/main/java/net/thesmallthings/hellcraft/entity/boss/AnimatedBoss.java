@@ -36,7 +36,8 @@ public abstract class AnimatedBoss extends BossEntity {
 		this.walk = index("WALK");
 	}
 
-	private int index(String name) {
+	/** The place of the animation of this name, or -1. */
+	public int index(String name) {
 		for (BossAnim a : anims) {
 			if (a.name().equals(name)) {
 				return a.ordinal();

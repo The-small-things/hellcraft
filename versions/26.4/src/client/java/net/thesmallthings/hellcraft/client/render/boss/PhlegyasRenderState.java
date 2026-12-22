@@ -1,11 +1,10 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.AnimationState;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.PhlegyasAnim;
 
-public class PhlegyasRenderState extends LivingEntityRenderState {
+public class PhlegyasRenderState extends FlowingRenderState {
 	public final AnimationState[] states = new AnimationState[PhlegyasAnim.values().length];
 	public BossEntity.Warning warning = BossEntity.Warning.NONE;
 	/** How fast each animation plays (BossEntity.speedOf). */

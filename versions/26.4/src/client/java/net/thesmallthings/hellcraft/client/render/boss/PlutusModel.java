@@ -12,11 +12,13 @@ import net.thesmallthings.hellcraft.entity.boss.gen.PlutusAnim;
 public class PlutusModel extends EntityModel<PlutusRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(HellcraftMod.id("plutus"), "main");
 
+	private final BossRig rig;
 	private final KeyframeAnimation[] animations = new KeyframeAnimation[PlutusAnim.values().length];
 	private final ModelPart head;
 
 	public PlutusModel(ModelPart root) {
 		super(root);
+		this.rig = BossRig.of("plutus", root, PlutusRenderer.SCALE);
 		for (PlutusAnim anim : PlutusAnim.values()) {
 			animations[anim.ordinal()] = PlutusAnimations.of(anim).bake(root);
 		}
@@ -38,5 +40,6 @@ public class PlutusModel extends EntityModel<PlutusRenderState> {
 		}
 		// struck: a flinch over whatever it is doing
 		Flinch.apply(animations[PlutusAnim.HURT.ordinal()], state.flinch);
+		PoseFlow.settle(state, allParts(), rig);
 	}
 }

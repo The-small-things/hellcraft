@@ -330,16 +330,16 @@ public class HellcraftClient implements ClientModInitializer {
 		renderer(HellEntities.GERYON, context -> new AnimatedBossRenderer<>(context, "geryon", GeryonAnimations.all(), -1, 1.0f,
 				2.0f, 0.4f, "root", "chest", "neck", "head").flinch(GeryonAnim.HURT.ordinal()));
 		renderer(HellEntities.GERYON_CARRIER, context -> new AnimatedBossRenderer<>(context, "geryon", GeryonAnimations.all(), -1,
-				1.0f, 2.0f, 0.0f));
+				1.0f, 2.0f, 0.0f).still());
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("antaeus"), AntaeusMesh::createLayer);
-		renderer(HellEntities.ANTAEUS, context -> new AnimatedBossRenderer<>(context, "antaeus", AntaeusAnimations.all(), -1,
+		renderer(HellEntities.ANTAEUS, context -> new AnimatedBossRenderer<AntaeusEntity>(context, "antaeus", AntaeusAnimations.all(), -1,
 				AntaeusEntity.SCALE / 2, 0.0f, 0.0f) {
 			// his arm reaches far past his feet: don't hide him when only his hand is in view
 			@Override
 			protected AABB getBoundingBoxForCulling(AntaeusEntity entity, float partialTicks) {
 				return super.getBoundingBoxForCulling(entity, partialTicks).inflate(16);
 			}
-		});
+		}.still());
 		// Lucifer: the Fallen Seraph, and the Emperor (his eyes shut while he sleeps; seen from far across the pit)
 		ModelLayerRegistry.registerModelLayer(AnimatedBossRenderer.layer("fallen_seraph"), FallenSeraphMesh::createLayer);
 		renderer(HellEntities.FALLEN_SERAPH, context -> new AnimatedBossRenderer<>(context, "fallen_seraph",
@@ -355,7 +355,7 @@ public class HellcraftClient implements ClientModInitializer {
 			};
 			r.getModel().hideable("root", "upper", "neck", "head", "eyes");
 			r.flinch(EmperorAnim.HURT.ordinal());
-			return r.minLight(12);
+			return r.minLight(12).planted();
 		});
 		renderer(HellEntities.EMPEROR_WEAK_POINT, NoopRenderer::new);
 		// a boss's hit boxes beyond its main one (BossPart): nothing to draw, the boss's model is there

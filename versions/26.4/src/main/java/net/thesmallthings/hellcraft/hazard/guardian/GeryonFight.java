@@ -76,7 +76,6 @@ final class GeryonFight extends GuardianFight {
 	private static final int FALSE_BOW = 70;
 
 	private boolean enraged;
-	private int lockedUntil;
 	private int staggerUntil = -1;
 	/** Where he's flying to for his blow, until when; null: he swims his circle. */
 	@Nullable
