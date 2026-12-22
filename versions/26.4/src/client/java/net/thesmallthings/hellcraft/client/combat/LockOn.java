@@ -22,7 +22,9 @@ import net.thesmallthings.hellcraft.client.combat.anim.Settings;
 import net.thesmallthings.hellcraft.client.cutscene.CutscenePlayer;
 import net.thesmallthings.hellcraft.client.render.FxQuads;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
+import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
 import net.thesmallthings.hellcraft.entity.boss.EmperorWeakPoint;
+import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
 import net.thesmallthings.hellcraft.entity.monster.Mimic;
 import net.thesmallthings.hellcraft.entity.npc.Damned;
 import net.thesmallthings.hellcraft.entity.npc.Shade;
@@ -137,6 +139,12 @@ public final class LockOn {
 		}
 	}
 
+	/** Whether the key could take this foe (for the client tests). */
+	public static boolean canLock(Entity e) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && lockable(e, player);
+	}
+
 	public static void tick(Minecraft mc) {
 		LocalPlayer player = mc.player;
 		age++;
@@ -185,6 +193,10 @@ public final class LockOn {
 
 	private static boolean lockable(Entity e, LocalPlayer player) {
 		if (!e.isAlive() || e.isRemoved() || e.isInvisible() || e instanceof Player || e instanceof Damned || e instanceof Shade) {
+			return false;
+		}
+		if (e instanceof EmperorEntity emperor && emperor.animation() == EmperorAnim.DORMANT.ordinal()) {
+			// he sleeps in the ice while the Fallen Seraph fights
 			return false;
 		}
 		if (e instanceof BossEntity || e instanceof EmperorWeakPoint) {
