@@ -87,7 +87,7 @@ import java.util.UUID;
  * Champions of the circles: now and then a named, stronger soul of a circle walks near the pilgrims passing through
  * (roughly one per circle every 15-25 minutes that someone spends there, at most one alive per circle), something for
  * a server to hunt once its bosses are beaten. Each is its circle's own monster, named for someone Dante meets there,
- * with one to three affixes in its name ("Filippo Argenti, Burning and Swift"). It glows, has a boss bar near it, and
+ * with one or two affixes in its name ("Filippo Argenti, Burning and Swift"). It glows, has a boss bar near it, and
  * the whole server hears when one walks and when it falls; whoever dealt it the most damage takes its Blood Fragments,
  * maybe its circle's enchanted book, and a heap of experience. Never in a lair, a Rest, Lucifer's pit or near the
  * spawn. Tunables: champions, championMinMinutes, championMaxMinutes, championHealth, championDamage,
@@ -168,8 +168,8 @@ public final class Champions {
 				kind("Paolo, Ever Blown", HellEntities.LOVERS)));
 		KINDS.put(Circle.GLUTTONY, List.of(kind("Ciacco the Swollen", HellEntities.GLUTTON), kind("Forese the Starving", HellEntities.GLUTTON),
 				kind("Bonagiunta of the Feast", HellEntities.GLUTTON)));
-		KINDS.put(Circle.GREED, List.of(kind("Plutus's Treasurer", EntityTypes.PIGLIN_BRUTE, Items.GOLDEN_AXE),
-				kind("the Tonsured Miser", EntityTypes.PIGLIN_BRUTE, Items.GOLDEN_AXE), kind("the Cardinal Who Squandered", EntityTypes.PIGLIN_BRUTE, Items.GOLDEN_AXE)));
+		KINDS.put(Circle.GREED, List.of(kind("Plutus's Treasurer", EntityTypes.PIGLIN_BRUTE, Items.GOLDEN_SWORD),
+				kind("the Tonsured Miser", EntityTypes.PIGLIN_BRUTE, Items.GOLDEN_SWORD), kind("the Cardinal Who Squandered", EntityTypes.PIGLIN_BRUTE, Items.GOLDEN_SWORD)));
 		KINDS.put(Circle.WRATH, List.of(kind("Filippo Argenti", HellEntities.WRATHFUL), kind("the Sullen One of the Styx", HellEntities.WRATHFUL),
 				kind("the Gurgler in the Mire", HellEntities.WRATHFUL)));
 		KINDS.put(Circle.HERESY, List.of(kind("the Epicurean", HellEntities.HERETIC), kind("Cavalcante, Who Asks for His Son", HellEntities.HERETIC),
@@ -458,7 +458,7 @@ public final class Champions {
 			return;
 		}
 		live.blinkAt = -1;
-		live.nextBlink = t + 160 + level.getRandom().nextInt(80);
+		live.nextBlink = t + 240 + level.getRandom().nextInt(80);
 		if (target == null || !target.isAlive()) {
 			return;
 		}
@@ -516,16 +516,16 @@ public final class Champions {
 		}
 		Entity champion = source.getEntity();
 		if (hitter.has(Affix.BURNING)) {
-			entity.igniteForSeconds(4);
+			entity.igniteForSeconds(2);
 		}
 		if (hitter.has(Affix.FROZEN)) {
-			entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), champion);
-			entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), 120));
-			Frost.chill(entity, 60);
+			entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), champion);
+			entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), 80));
+			Frost.chill(entity, 40);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, entity.getX(), entity.getY() + 1, entity.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
 		}
 		if (hitter.has(Affix.VAMPIRIC) && champion instanceof LivingEntity living) {
-			living.heal(taken * 0.6f + 1.0f);
+			living.heal(taken * 0.4f);
 			level.sendParticles(BloodAltar.BLOOD, entity.getX(), entity.getY() + 1, entity.getZ(), 12, 0.3, 0.5, 0.3, 0);
 			level.sendParticles(BloodAltar.BLOOD, living.getX(), living.getY() + 1.2, living.getZ(), 12, 0.4, 0.6, 0.4, 0);
 		}
@@ -536,7 +536,7 @@ public final class Champions {
 				bolt.setVisualOnly(true);
 				level.addFreshEntity(bolt);
 			}
-			entity.hurtServer(level, level.damageSources().lightningBolt(), 3.0f);
+			entity.hurtServer(level, level.damageSources().lightningBolt(), 2.0f);
 		}
 	}
 
@@ -605,7 +605,7 @@ public final class Champions {
 		return EnchantmentHelper.createBook(new EnchantmentInstance(holder, 1 + level.getRandom().nextInt(Math.max(1, max))));
 	}
 
-	/** Splitting: two weaker copies where it fell (they split no further, and carry no spoils). */
+	/** Splitting: two weaker copies where it fell (they hit no harder than their kind, split no further, and carry no spoils). */
 	private static void split(ServerLevel level, Mob dead, Live live) {
 		for (int i = 0; i < 2; i++) {
 			Entity made = dead.getType().create(level, EntitySpawnReason.EVENT);
@@ -617,9 +617,8 @@ public final class Champions {
 			echo.addTag(ECHO_TAG);
 			echo.addTag(TOUCHED);
 			equip(echo, kindOf(live));
-			setBase(echo, Attributes.MAX_HEALTH, Math.max(10.0, dead.getMaxHealth() * 0.2));
+			setBase(echo, Attributes.MAX_HEALTH, Math.max(10.0, dead.getMaxHealth() * 0.15));
 			echo.setHealth(echo.getMaxHealth());
-			scaleDamage(echo, live.circle);
 			echo.setCustomName(Component.literal("A shard of " + live.name).withStyle(colour(live.circle)));
 			echo.setCustomNameVisible(true);
 			echo.setGlowingTag(true);
@@ -719,9 +718,9 @@ public final class Champions {
 				&& level.isLoaded(new BlockPos(x, 0, z));
 	}
 
-	/** One to three affixes: more the deeper the circle. */
+	/** One affix, or (half the time, from Greed down) two. */
 	private static List<Affix> randomAffixes(ServerLevel level, Circle circle) {
-		int count = 1 + (circle.depth() >= 4 && level.getRandom().nextBoolean() ? 1 : 0) + (circle.depth() >= 7 && level.getRandom().nextBoolean() ? 1 : 0);
+		int count = 1 + (circle.depth() >= 4 && level.getRandom().nextBoolean() ? 1 : 0);
 		List<Affix> pool = new ArrayList<>(List.of(Affix.values()));
 		List<Affix> out = new ArrayList<>();
 		while (out.size() < count && !pool.isEmpty()) {
@@ -775,7 +774,7 @@ public final class Champions {
 		setBase(mob, Attributes.FOLLOW_RANGE, 40.0);
 		AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
 		if (armour != null) {
-			armour.setBaseValue(armour.getBaseValue() + 4.0);
+			armour.setBaseValue(armour.getBaseValue() + 2.0);
 		}
 		AttributeInstance knockback = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
 		if (knockback != null) {
@@ -784,11 +783,11 @@ public final class Champions {
 		// daylight doesn't burn a champion, and fire doesn't burn a Burning one
 		mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
 		if (affixes.contains(Affix.SWIFT)) {
-			multiply(mob, Attributes.MOVEMENT_SPEED, 0.4);
-			multiply(mob, Attributes.FLYING_SPEED, 0.4);
+			multiply(mob, Attributes.MOVEMENT_SPEED, 0.2);
+			multiply(mob, Attributes.FLYING_SPEED, 0.2);
 		}
 		if (affixes.contains(Affix.HARDENED)) {
-			mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 1, false, false));
+			mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
 		}
 		if (affixes.contains(Affix.WARDED)) {
 			// arrows from players do as little as they do to a boss (BossRules, bossProjectileDamage)
@@ -829,7 +828,7 @@ public final class Champions {
 	private static void scaleDamage(Mob mob, Circle circle) {
 		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
 		if (damage != null) {
-			damage.setBaseValue(damage.getBaseValue() * Math.max(1.0, HellConfig.get().championDamage) * (1.0 + 0.05 * circle.depth()));
+			damage.setBaseValue(damage.getBaseValue() * Math.max(0.1, HellConfig.get().championDamage) * (1.0 + 0.05 * circle.depth()));
 		}
 	}
 
@@ -947,7 +946,7 @@ public final class Champions {
 			made++;
 			Live live = LIVE.get(mob.getUUID());
 			String name = mob.getCustomName() == null ? "" : mob.getCustomName().getString();
-			if (live == null || !name.startsWith(live.name) || live.affixes.isEmpty() || live.affixes.size() > 3
+			if (live == null || !name.startsWith(live.name) || live.affixes.isEmpty() || live.affixes.size() > 2
 					|| !live.affixes.stream().allMatch(a -> name.contains(a.title) && mob.entityTags().contains(AFFIX_TAG + a.id()))) {
 				wrong.add(circle.name().toLowerCase(Locale.ROOT) + " name/affixes (" + name + ")");
 			}
