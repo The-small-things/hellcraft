@@ -5,39 +5,41 @@
 A Fabric mod for Minecraft **26.4** that reshapes the overworld into Dante's *Inferno*. The world is a funnel of nine circles terracing down to frozen Cocytus. The rules are Lifesteal SMP, where **blood is fuel** and **hell is full**.
 
 **What it is, in short:**
-- **A world built as Hell.** The overworld is a funnel of nine circles, 10,500 blocks across, terracing down from the Dark Wood to Lucifer frozen in the ice at 0, 0. Every circle has its own land, a rule to play with (a wind that carries you, mud that swallows you, tombs that blast fire), its own monsters and the damned suffering its punishment.
+- **A world built as Hell.** The overworld is a funnel of nine circles, 17,500 blocks across (you choose the size), terracing down from the Dark Wood to Lucifer frozen in the ice at 0, 0. Every circle has its own land, a rule to play with (a wind that carries you, mud that swallows you, tombs that blast fire), its own monsters and the damned suffering its punishment.
 - **Lifesteal.** Kill a player, take a heart. Lose your last heart and you become a ghost until friends buy you back at a Blood Altar.
-- **Bosses worth learning.** Eight circle guardians, Vulcan in the Nether, the Seraph in Paradiso and Lucifer himself, each on an animated body, fighting in one shared **danger language**: red on the ground means get out, white means block or parry now, purple means jump or roll.
-- **Combat of its own (3.5).** Weapons swing in arcs and chain into combos; a stamina bar, a dodge roll, a guard and a parry with any weapon; every player animated smoothly in first and third person.
+- **Bosses worth learning.** Eight circle guardians that fight in three acts and kneel for a finishing blow, Vulcan in the Nether, the Seraph in Paradiso and Lucifer himself, each on an animated body, fighting in one shared **danger language**: red on the ground means get out, white means block or parry now, purple means jump or roll.
+- **Combat of its own.** The hell weapons swing in arcs and chain into combos, with a stamina bar, a dodge roll, a guard and a parry that strikes back; every player is animated smoothly in first and third person.
+- **Room for a crowd.** Built for 50 to 100 players: companies, two warring sides, contracts, duels, a market, wards and a hunt.
 - **Beyond Hell.** Climb out to Purgatory's mountain, then up through the nine spheres of Paradiso to the Celestial Rose.
 
-**Versions.** The latest release is **3.6.2**; a beta, when there is one, is newer and still changing (see [Install it](#install-it)). Every player installs Hellcraft too, at the same version as the server. What came in each version: [Version history](#version-history).
+**Versions.** The latest release is **3.7.2**, for Minecraft 26.4; a beta, when there is one, is newer and still changing (see [Install it](#install-it)). Every player installs Hellcraft too, at the same version as the server. **Coming from 3.6 or older, make a new world**; a 3.7.0 or 3.7.1 world carries on. What came in each version: [Version history](#version-history).
 
-### New in 3.6.2
-- **A sharper, more detailed minimap:** every block is drawn with its own texture's colour, tinted by the biome like the game does (grass, leaves and water take each place's colours), lit from the north-west, and always a whole number of screen pixels (8, 6, 4, 3, 2 or 1 a block, or 2 and 4 blocks a pixel), so it stays crisp and nothing shimmers as you walk.
-- **Hold Tab to see heads:** players, monsters and animals show their own faces on the minimap instead of dots, as in Xaero's.
+### New in 3.7.2
+- **Everything is in the creative menu:** the Hellcraft tab now has every item and block, Vulcan's Anvil, the Slag Crust and the Keys of Peter included. There is still only one set of Keys: ones taken in creative become the real set if nobody has them, and crumble if somebody does.
+- **Every circle's enchantment can be farmed,** from its monsters, its champion and its guardian. See [The circles' enchantments](#the-circles-enchantments-30).
+- **More watchtowers in Wrath,** here and there across the Fen, each with a cache (in ground nobody has explored yet).
 
-### New in 3.6.1
-- **A HELLISH rank above SSS**, a restyled STYLE panel (slanted, the rank letter popping up on a rank gained and shaking on one lost, the HELLISH letter burning), and **ranks that make you better**: from S up, each rank gives a little more speed, attack speed and reach while you hold it. See [Style in boss fights](#the-circle-guardians-263).
-- **A blood aura on a hell weapon whose Blood Art is ready**, on its hotbar slot, instead of the enchantment glint.
-- **A thin Blood Oath meter** resting on the stamina bar: it drains over the oath and fills back up while it cools down.
-- **A minimap** in a corner of the screen (Y for its settings): round or square, north up or turning with you, zoom, a cave view, players, monsters and animals as dots, Rests, waymarks and the way down. See [The minimap](#the-minimap-361).
-- **The HUD keeps out of its own way:** the style panel, compass, message box, stamina and oath meters, the pilgrim timer and the minimap each have a place, and slide aside rather than draw over each other or over boss bars, effects and the hotbar.
+### New in 3.7.1
+- **Better sounds, and switches for them:** 191 sound effects replaced by better takes, and a Sounds page in Hellcraft's settings to turn off all of them or one kind.
+- **Gentler champions and thieves,** and a **Warding Censer** that keeps lesser monsters away (under [Keeping the mighty in check](#keeping-the-mighty-in-check)).
+- **The damned on your minimap,** and an icon for them in Xaero's Minimap.
+- **Blood Altars open whatever you're holding,** and the recipe book counts worn, enchanted and renamed tools.
+- **Fixed:** Blood Crypts built on their side, candles in mess rooms and floating leaderboards at spawn. Existing worlds mend themselves.
 
-### New in 3.5
-- **Hellcraft's own combat.** Swords, axes, maces and the hell weapons swing in arcs that hit everything in their path, chain into combos and have a held heavy blow. A **stamina** bar, a **dodge roll** (Left Alt) that blows pass through and that shrinks you under a block high, a **guard** with any weapon (right-click) and a timed **parry**. Your guard cuts a swing or a roll short, so you rarely wait for an animation (heavy weapons commit once their blow lands). All in [Fighting](#fighting-35-beta).
-- **Every player moves smoothly.** Walking, sprinting, sneaking, jumping, falling and landing are animated in step with your feet; bows draw back, shields brace, food goes to the mouth. In first person your weapon sways with your stride and every swing stays in view. See [How players move](#how-players-move-35-beta).
-- **Lucifer rebuilt.** The Fallen Seraph duels like a swordsman (flurries, feints, dives, a counter stance, blinks behind you) and the Three-Faced Emperor swats, claps and sends shockwaves; both have a **posture bar** to break. See [The fight](#the-fight-30).
-- **Fights you can hear.** Every danger mark sounds as it comes (red a low horn, white a bright ring on the moment to parry, purple a sour whine), and Lucifer's blows each have their own sound.
-- **Style that rewards skill.** Each move of your chain goes stale on its own, and parries, dodges and finishers raise a multiplier up to x2.
-- **Found altars and safe camps (3.4.1).** Any Blood Altar you find is a place to travel to, and the ruined ones keep monsters away.
-
+### New in 3.7
+- **Minecraft 26.4,** and a bigger Hell where every circle has ground of its own. [Customise the world](#install-it) when you make it: its size, roads, ground, wind and more.
+- **Built for a big server:** companies, Guelphs and Ghibellines, the contracts board, the Bazaar, duels, Blood Wards, steeds, the Malebranche hunt and the Chronicle. See [Keeping the mighty in check](#keeping-the-mighty-in-check) and [A big server](#a-big-server-37).
+- **Bosses that fight back:** three acts, openings, last stands and finishing blows, and a Lucifer who can't be beaten in iron. See [The circle guardians](#the-circle-guardians) and [Lucifer](#lucifer).
+- **Combat belongs to the hell weapons,** light blows land at once, and a parry strikes back. See [Fighting](#fighting).
+- **New places and blocks:** [Blood Crypts and caves](#under-hell-37), [four blocks with uses](#blocks-with-uses-37), and Vulcan's forges throughout the Nether.
+- **Paradiso made plain:** each trial's lights show with a beam and the compass points the way.
+- **Comfort:** a settings screen (Mod Menu), Virgil's Help in the Journal, [shader packs](#install-it), [holiday hats](#holidays-37), and commands grouped by topic with `/hellcraft help`.
 
 ## Screenshots
 
 ![The Gate of Hell](docs/showcase/01_gate.jpg)
 
-**The descent:** the Pilgrim Road into Lust, Limbo's Noble Castle and its court, the Fen of Styx, the Walls of Dis, the burning tombs of Heresy, the Spine and Cocytus.
+**The descent:** a Pilgrim Road into Lust (roads are a world option since 3.7), Limbo's Noble Castle and its court, the Fen of Styx, the Walls of Dis, the burning tombs of Heresy, the Spine and Cocytus.
 
 <p align="center">
   <a href="docs/showcase/02_road_lust.jpg"><img src="docs/showcase/02_road_lust.jpg" width="32%" alt="road lust"></a>
@@ -75,20 +77,22 @@ A Fabric mod for Minecraft **26.4** that reshapes the overworld into Dante's *In
   <a href="docs/showcase/24_seraph_gloria.jpg"><img src="docs/showcase/24_seraph_gloria.jpg" width="32%" alt="seraph gloria"></a>
 </p>
 
-*Taken in game by the client test `ShowcaseTest`, with no HUD and no shaders. Click a picture for the full size. How the mod and these pictures were made: [How Hellcraft was made](#how-hellcraft-was-made).*
+*Taken in game by the client test `ShowcaseTest`, with no HUD and no shaders, before 3.7 gave each circle its own ground. Click a picture for the full size. How the mod and these pictures were made: [How Hellcraft was made](#how-hellcraft-was-made).*
 
 ### The Map of Hell
 
 ![map](docs/inferno_map.png)
 
+*A new world at the default size, with no roads.*
+
 ## Install it
 
-Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](https://github.com/the-small-things/hellcraft/releases). The next version, **3.5**, is there too as a **beta**: newer, still changing, and refreshed whenever it changes. A server and its players need the same version.
+Grab **Hellcraft 3.7.2** from the repo's [latest release](https://github.com/the-small-things/hellcraft/releases/latest). The [Releases page](https://github.com/the-small-things/hellcraft/releases) may also have a **beta**: newer, still changing, and refreshed whenever it changes. A server and its players need the same version.
 
-- **Modrinth App or Prism Launcher (easiest):** download `Hellcraft-<version>-mc26.4.mrpack` and import it as a modpack. That installs the right Minecraft, Fabric Loader and Fabric API for you. Use this to play single player **and** to join a Hellcraft server.
+- **Modrinth App or Prism Launcher (easiest):** download `Hellcraft-<version>-mc26.4.mrpack` and import it as a modpack. That installs the right Minecraft, Fabric Loader, Fabric API and Mod Menu for you. Use this to play single player **and** to join a Hellcraft server.
 - **Official Minecraft Launcher:** download `hellcraft-<version>-mc26.4-mods.zip` and follow the `INSTALL.txt` inside. In short:
   1. Install Fabric Loader for Minecraft 26.4 with the [Fabric installer](https://fabricmc.net/use/installer/).
-  2. Put both jars in `.minecraft/mods`.
+  2. Put the jars from the zip in `.minecraft/mods`.
   3. Play the `fabric-loader-26.4` profile.
 
 **Joining a server:** your Hellcraft must be the same version as the server's. If it isn't, or you don't have it, the server tells you which version to install.
@@ -154,19 +158,20 @@ You need `LEVEL_TYPE=hellcraft:inferno` (`level-type=hellcraft:inferno` in `serv
 
 ### A big server (3.7)
 
-Hellcraft 3.7 is built for 50 to 100 players: the map is 14,000 blocks across, each guardian's lairs fight on their own, and fair play has rules for a crowd (see [Keeping the mighty in check](#keeping-the-mighty-in-check-263)). Give the server at least 8 GB (`MEMORY=8G`) and pre-generate the world before opening it, or exploring players will lag everyone.
+Hellcraft 3.7 is built for 50 to 100 players: the map is 17,500 blocks across, each guardian's lairs fight on their own, and fair play has rules for a crowd (see [Keeping the mighty in check](#keeping-the-mighty-in-check)). Give the server at least 8 GB (`MEMORY=8G`) and pre-generate the world before opening it, or exploring players will lag everyone.
 
 - **Lucifer one party at a time.** The pit takes 12 souls a fight (`luciferPartyCap`, 0 for no limit): when it seals, the first 12 down (those turned away last time first) fight, and the rest are set down outside the wall and told their place in line for the next.
 - **Staff levels.** Every `/hellcraft` command needs one of the server's four op levels. **Moderators (op level 1)** only look: `/hellcraft player <player>` (hearts, side, company, deaths, combat, Cain's Mark and where they are), `help`, `staff`, `perf`, `where`, `protect here`, `hall` and `bounty`. **Gamemasters (2)** get the bosses, spawns, teleports, building and `debug`. **Admins (3)** get everything that changes players or the server: `give`, `revive`, a player's hearts, resets and strips, live settings, stand-in bots, Discord. Move any command with `commandLevels` in the config, by its words, for example `"commandLevels": {"goto": "moderator", "player hearts": "owner"}`; `/hellcraft staff` lists the levels in force.
 - **Landmarks can't be griefed.** It's anarchy, but the places everyone needs stay whole: nobody can break blocks of, or place blocks, water, lava, fire or end crystals in, Virgil's Rests (12 blocks round the altar), the Gate of Hell and the Walls of Dis (their walls, towers and gates, and the gatehouses beside each gate), the guardians' lairs, the Noble Castle and the Hall of the Damned. Their chests, doors and altars still work, and underground (a crypt, a mine) is anyone's. Players in creative and operators (gamemaster level) build freely. `/hellcraft protect here` says what's protected where you stand; `protectLandmarks` false turns it off.
 - **How is it doing?** `/hellcraft perf` shows the whole server's tick and how long each of Hellcraft's systems takes (`/hellcraft perf reset` starts the averages again). `/hellcraft debug bots 50` walks 50 stand-in players round Hell to see how the server copes, `/hellcraft debug bots stop` sends them away (`scripts/load-test.sh` does it for 10, 25, 50 and 100 and prints the numbers).
+- **Players without the mod (3.7.1, experimental).** `/hellcraft config guests all` lets plain Java players join, with vanilla look-alikes for Hellcraft's blocks, items and creatures; `off` (the default) turns them away. They have no compass, map, roll or guard. It's the groundwork for Bedrock players, who can't join yet: that waits for Geyser to support Minecraft 26.4 (see [docs/BEDROCK.md](docs/BEDROCK.md)).
 - **Named by the first:** the first soul into each circle, the first to slay each guardian (named in glowing words beside the lair's own, in the lair they slew it in), the first to beat Lucifer, to climb out to Purgatory, to reach the Empyrean and to finish the Pilgrimage are named for it for good. The whole server hears it, and `/chronicle firsts` lists them.
 - **The Chronicle:** everything the whole server is told (guardians slain, Lucifer beaten, bounties, ghosts, records, the Keys of Peter changing hands) is kept with the world. Anyone can read it with `/chronicle` (`/chronicle 2` for older news).
 - **Discord news:** the Chronicle can be posted to a Discord channel as it happens. In Discord, open the channel's settings (or Server Settings), then **Integrations**, **Webhooks**, **New Webhook**, pick the channel and **Copy Webhook URL**. In the game (as an operator, or in the server console without the slash): `/hellcraft config discordWebhook <the URL>`, then `/hellcraft debug discord` to post a test line. `discordName` sets the name it posts under. Nobody is ever pinged. To stop it: `/hellcraft config discordWebhook none`.
 
 ## The shape of Hell
 
-The world is a disc 17,500 blocks across, with the world border at radius 8,750 (3.7: drawn two and a half times its first size, room for a server of 50 to 100 players with wide circles; a fresh world is needed, and an older world keeps playing on the version it was made with). You spawn at the rim, in the Dark Wood, just outside the **Gate of Hell**: a black wall that rings the whole Vestibule and Acheron. It is crowned with towers of soul fire and pierced by 12 gates, each bearing Dante's inscription in great glowing letters over its opening, centred between the gatehouse towers and turned to the wall's face: the poem's opening lines (*Per me si va ne la città dolente...*) small in old blood, *Lasciate ogne speranza, voi ch'intrate* large in fresh red, "Abandon all hope, ye who enter here" in ash over the lintel, and a row of wither skulls along it. **No signs (3.7):** Hellcraft's landmarks (the Rests and Blood Altars, the lairs, the Hall of the Damned and the Pilgrims' Stone, Purgatory's stair and streams, the Hellforge, the Spines, Antaeus's stops, the Bazaar's stalls) say what they are in glowing words that hang in the air and turn to face you, readable from any side and at night; they can't be broken. Every gate opens onto a slope down into the Vestibule. **The gatehouses (3.2):** every gate here and in the Walls of Dis has two great round towers beside it, with a door off the gate's passage. Inside, a spiral stair climbs round the walls through a carpeted, furnished room on every floor: a guard room, a library, a mess hall, an armoury, a shrine, and a war room at the top of the wall with a door onto the walk over the gate (3.4: where the stair would block that door, it opens on the tower's far side instead, onto a walk along the wall top). The stair goes on up to the roof and its fire. The Gate of Hell's towers are black and grey, of dark oak; Dis's are red and black, of crimson. They're built the first time someone comes near each gate, so an older world gets them too. Walking toward 0, 0 always leads down. Each circle sits on a terrace below the last, separated by cliffs.
+The world is a disc 17,500 blocks across, with the world border at radius 8,750. That is the default size: a new world can be anything from 10,500 to 21,000 across (see [Customising the world](#install-it)), and distances on this page are for the default. Since 3.7 every circle also has ground of its own, from Limbo's limestone towers and Lust's wind-carved ridges to Malebolge's deep ditches and Cocytus's crevasses. You spawn at the rim, in the Dark Wood, just outside the **Gate of Hell**: a black wall that rings the whole Vestibule and Acheron. It is crowned with towers of soul fire and pierced by 12 gates, each bearing Dante's inscription in great glowing letters over its opening, centred between the gatehouse towers and turned to the wall's face: the poem's opening lines (*Per me si va ne la città dolente...*) small in old blood, *Lasciate ogne speranza, voi ch'intrate* large in fresh red, "Abandon all hope, ye who enter here" in ash over the lintel, and a row of wither skulls along it. **No signs (3.7):** Hellcraft's landmarks (the Rests and Blood Altars, the lairs, the Hall of the Damned and the Pilgrims' Stone, Purgatory's stair and streams, the Hellforge, the Spines, Antaeus's stops, the Bazaar's stalls) say what they are in glowing words that hang in the air and turn to face you, readable from any side and at night; they can't be broken. Every gate opens onto a slope down into the Vestibule. **The gatehouses (3.2):** every gate here and in the Walls of Dis has two great round towers beside it, with a door off the gate's passage. Inside, a spiral stair climbs round the walls through a carpeted, furnished room on every floor: a guard room, a library, a mess hall, an armoury, a shrine, and a war room at the top of the wall with a door onto the walk over the gate (3.4: where the stair would block that door, it opens on the tower's far side instead, onto a walk along the wall top). The stair goes on up to the roof and its fire. The Gate of Hell's towers are black and grey, of dark oak; Dis's are red and black, of crimson. They're built the first time someone comes near each gate, so an older world gets them too. Walking toward 0, 0 always leads down. Each circle sits on a terrace below the last, separated by cliffs.
 
 **The walls, lived in (3.2).** Both walls (the Gate of Hell's, and the Walls of Dis) are rooms from end to end. Every ten blocks along the wall there's a door at its foot, on Hell's side: inside, a stack of rooms built into the wall's thickness, a newel stair (a stone stair winding round a post) climbing through every floor, barred windows looking out. Floors are 8 blocks apart (counted down from the wall's top, so neighbouring rooms on Dis share their heights), which leaves 7 blocks of room, and every floor is open wide over the stair below so you never hit your head climbing it. Every eighth bay is a **watch tower**: a square tower standing out from both faces of the wall and nine blocks above it, with the same stair from its door up through its rooms to a floor level with the wall's top (doors open onto the walk there, wherever the wall meets the tower) and on to an open, crenellated top with a watch fire. Wherever the rooms have been built, the top of the wall is a walk, clear between a parapet on each face, from tower to tower.
 
@@ -174,11 +179,13 @@ The world is a disc 17,500 blocks across, with the world border at radius 8,750 
 
 The rooms are built as players come near (within about a hundred blocks), so an older world gets them as you walk the walls. A bay with water at its door is left out, and the stretch beside each gate belongs to its gatehouse towers.
 
-**You can't get lost (3.0).** Four **Pilgrim Roads** (east, south, west and north) run from the Gate of Hell all the way to the Well of Giants. Each is paved in its circle's own stone and lit by lantern posts, worn like an old ruin (3.3: wherever the ground steps, the top of the step breaks into a ragged band of stairs and slabs at every angle, so you walk up it half a step at a time; dents worn in the paving, which hold water in Gluttony's rain and lava on the Burning Sands (mind your step there); here and there a sunken stone), causeways over the rivers and a gate through the Walls of Dis. Since 3.7 the roads have open sky: nothing hangs over the paving (trees, ledges and the like are cleared as the ground is made, and growth is kept off three blocks either side), except where a road passes through the walls' gates and the Noble Castle. Off the road, every cliff has **a way down every 30 degrees**, like the hours on a clock (12 in all); only the Walls of Dis must be passed through their four gates, on the roads. The Wood of the Suicides and Cocytus have no cliff at all: the ground just slopes down. See [Finding your way](#finding-your-way-30) for the compass, the Map of Hell and the Journal.
+**You can't get lost.** Every cliff has **a way down every 30 degrees**, like the hours on a clock (12 in all), and the **red arrow** on your compass points to the nearest. Only the Walls of Dis must be passed through their four gates, at the east, south, west and north. The Wood of the Suicides and Cocytus have no cliff at all: the ground just slopes down. Causeways cross the rivers on those same four lines. See [Finding your way](#finding-your-way-30) for the compass, the Map of Hell and the Journal.
+
+**The Pilgrim Roads (a world option since 3.7, off by default).** Choose **Pilgrim Roads: Built** when you make the world and four paved roads (east, south, west and north) run from the Gate of Hell to the Well of Giants, each in its circle's own stone, lit by lantern posts and worn like an old ruin, with stairs where the ground steps and open sky above. Worlds made before the option keep theirs. **Where this page says "the east road" and the like, a world without roads has just that line across the map:** the Rests, watchtowers and gates described beside a road stand there all the same.
 
 | Ring | Circle | Land | Its torment |
 |---|---|---|---|
-| Dark Wood | – | Dark oak forest rising into mountains at the border. Animals, wolves, and (on 26.4) only a few monsters, so new players can find their feet. The Gate of Hell's wall runs along its inner edge. | – |
+| Dark Wood | – | Dark oak forest rising into mountains at the border. Animals, wolves, and only a few monsters, so new players can find their feet. The Gate of Hell's wall runs along its inner edge. | – |
 | Vestibule & Acheron | – | Grey gravel plain. The river Acheron. Bees stand in for the stinging wasps. | – |
 | **Limbo** | I | The Grey Meadow (3.0): pale grass, calcite and birch in a mist, and (3.1) no colour at all: the world drains to grey as you walk in, and colour comes back only on the Noble Castle's green. The only villages in Hell, trail ruins, and the **Noble Castle** on the east road ([below](#the-noble-castle-30)). No fighting other players. | none: Limbo is only longing |
 | **Lust** | II | The Storm Canyons: jagged tuff and deepslate spires with amethyst and crying obsidian. Breezes. Overhead, the souls whirl in vast flocks like starlings (3.0). | The wind is a road: white streams carry you down the circle |
@@ -188,14 +195,14 @@ The rooms are built as players come near (within about a hundred blocks), so an 
 | Walls of Dis | – | A ring wall of blackstone brick with burning towers and 4 gates, each between two gatehouse towers you can climb. Lived in all the way round: rooms in the wall, watch towers along it, a walk on top. | – |
 | **Heresy** | VI | Soul sand and basalt, with fields of burning open tombs. Blazes, wither skeletons. | Pulses of Darkness |
 | **Violence** | VII | Phlegethon, a river of lava with crimson banks, where skeleton "centaurs" ride skeleton horses. The Wood of the Suicides (a thicket of gnarled trees, black thorns, webs). The Burning Sands. | Breaking the trees hurts you. Fire rains on the sands. |
-| **Fraud** | VIII | Malebolge: 10 concentric ditches crossed by 12 stone bridges. The ditch floors are pitch (magma and lava deltas) or blight (sculk). Ancient cities lie below. | 25% of monsters are invisible (26.4: 20%, never creepers, and they give themselves away with a swirl of particles) |
+| **Fraud** | VIII | Malebolge: 10 concentric ditches crossed by 12 stone bridges. The ditch floors are pitch (magma and lava deltas) or blight (sculk). Ancient cities lie below. | 20% of monsters are invisible (never creepers, and they give themselves away with a swirl of particles) |
 | Well of Giants | – | Nimrod and Ephialtes stand chained. Antaeus, unchained, stands in the ice below and carries souls down (3.0). | – |
 | **Treachery** | IX | Cocytus, a frozen lake of packed and blue ice, with braziers scattered across it. At the very centre is Lucifer's pit, and in it the Emperor, asleep. | The cold builds while you're away from fire, faster toward the centre (3.0). Light the braziers: they stay lit for everyone. Leather armor protects, as in vanilla. |
 
 At the bottom of the world waits **Lucifer** (see [below](#lucifer)).
 
-**Supplies (26.4).** The Dark Wood is where pilgrims get ready: villages (plains and taiga, with farms, fletchers and librarians) and wandering traders are found there as well as in Limbo. Hell's dusk never ends, so villagers keep a clock of their own: a 10-minute day of work (they take jobs at job-site blocks as usual), a meeting at the bell, then about 3 minutes of idle time, which is when they breed (as in vanilla, they need free beds and enough food: bread, carrots, potatoes or beetroot). Their trades restock every 10 minutes. Oak and dark oak leaves drop apples six times as often as in vanilla. Sugar cane grows by the water in the Dark Wood, the Acheron, Limbo, Gluttony and the Styx, and the Acheron's banks have sand. Loot worth the detour:
-- **Virgil's Rests** ([below](#virgils-rests-263)): a supply chest beside each road a third of the way into every circle, and four more between the roads
+**Supplies.** The Dark Wood is where pilgrims get ready: villages (plains and taiga, with farms, fletchers and librarians) and wandering traders are found there as well as in Limbo. Hell's dusk never ends, so villagers keep a clock of their own: a 10-minute day of work (they take jobs at job-site blocks as usual), a meeting at the bell, then about 3 minutes of idle time, which is when they breed (as in vanilla, they need free beds and enough food: bread, carrots, potatoes or beetroot). Their trades restock every 10 minutes. Oak and dark oak leaves drop apples six times as often as in vanilla. Sugar cane grows by the water in the Dark Wood, the Acheron, Limbo, Gluttony and the Styx, and the Acheron's banks have sand. Loot worth the detour:
+- **Virgil's Rests** ([below](#virgils-rests)): a supply chest beside each road a third of the way into every circle, and four more between the roads
 - **Ruined Blood Altars** (twice as common as before): arrows, books, a Vigil Candle, sometimes an enchanted book
 - **Heretics' tombs**: one in four hides a chest of forbidden books (enchanted books of level 15-30, paper, lapis, bottles o' enchanting)
 - **Circle guardians**: 2 Blood Hearts, fragments, a Soul Anchor, 2 level-30 enchanted books and more
@@ -207,9 +214,9 @@ Some other rules of Hell:
 - It is always dusk, so monsters never burn.
 - Beds explode and respawn anchors don't work.
 - Monsters get tougher the deeper you go.
-- The monster mob cap is 1.75× vanilla on 1.21.1 (vanilla on 26.4, where the circles are gentler; see [the torments](#the-torments-of-the-circles)).
+- The monster cap is vanilla's (`monsterCapMultiplier` changes it).
 - A card names each circle as you enter it, and says what it does to you and the gear to bring.
-- Each circle has its own ambience (26.4): the wasps of the Vestibule, Charon's oar on the Acheron, the sighs of Limbo, the hurricane of Lust, rain in Gluttony, chinking gold in Greed, the bubbling Styx, crackling tombs, boiling blood, far-off screams in Malebolge and creaking ice in Cocytus. Turn it off with `circleAmbience`.
+- Each circle has its own ambience: the wasps of the Vestibule, Charon's oar on the Acheron, the sighs of Limbo, the hurricane of Lust, rain in Gluttony, chinking gold in Greed, the bubbling Styx, crackling tombs, boiling blood, far-off screams in Malebolge and creaking ice in Cocytus. Turn it off with `circleAmbience`.
 
 ### The Noble Castle (3.0)
 
@@ -259,17 +266,17 @@ A small map of the ground around you, in a corner of the screen (top left at fir
 
 ## Blood is fuel
 
-New players start with 5 bread and 2 **Vigil Candles** (26.4), and chat points them to the **Pilgrim's Journal** (J): its pages are Virgil's guide to hearts, blood, reviving, the circles, the weapons, the spines and Lucifer, with numbers that follow your config. `/guide` opens it too. (3.0: the written guide book is gone.)
+New players start with 5 bread and 2 **Vigil Candles**, and chat points them to the **Pilgrim's Journal** (J): its pages are Virgil's guide to hearts, blood, reviving, the circles, the weapons, the spines and Lucifer, with numbers that follow your config. `/guide` opens it too. (3.0: the written guide book is gone.)
 
-**Hearts show next to every name in the player list** (26.4). Once someone has cast Lucifer down, a **Hall of the Damned** sidebar lists every slayer and how many times they won. Toggle these with `tabListHearts` and `sidebarHall`.
+**Hearts show next to every name in the player list**. Once someone has cast Lucifer down, a **Hall of the Damned** sidebar lists every slayer and how many times they won. Toggle these with `tabListHearts` and `sidebarHall`.
 
-**The Hall of the Damned monument** (26.4) stands just north of the spawn.
+**The Hall of the Damned monument** stands just north of the spawn.
 - Five blackstone pillars: **Most Hearts**, **P's Burned**, **Lucifer Slain**, **Guardians Slain** and **Most Damned** (most deaths).
 - Each pillar is signed with its top three and crowned with the leader's head.
 - It updates every minute. `/hellcraft hall` shows the same standings in chat.
 - Turn it off with `hallMonument`.
 
-**Dante's Journey** (26.4) is Hellcraft's own advancement tab. It follows the poem:
+**Dante's Journey** is Hellcraft's own advancement tab. It follows the poem:
 - the Dark Wood, then each of the nine circles to Judecca;
 - the eight guardians of Hell (Minos, Cerberus, Plutus, Phlegyas, the Furies, Farinata, the Minotaur, Geryon), then Lucifer, and a guardian Unbound after him;
 - the climb out to Purgatory, the Keys of Peter on its seventh terrace, and the Seven P's;
@@ -281,12 +288,12 @@ New players start with 5 bread and 2 **Vigil Candles** (26.4), and chat points t
 
 - **Hearts.** You start with 10 hearts and can hold up to 20.
   - Killing a player steals one of their hearts.
-  - **26.4: only players take hearts.** Dying to monsters, lava, falls or the circles costs your items and XP like vanilla, never a heart. Set `pveDeathsCostHearts` to bring back the old rule.
-  - 1.21.1 (or with `pveDeathsCostHearts`): dying to anything else costs a heart too, and it drops as a **Blood Heart** where you fell, so you can go back for it.
+  - **Only players take hearts.** Dying to monsters, lava, falls or the circles costs your items and XP like vanilla, never a heart. Set `pveDeathsCostHearts` to bring back the old rule.
+  - With `pveDeathsCostHearts`, dying to anything else costs a heart too, and it drops as a **Blood Heart** where you fell, so you can go back for it.
 - **Blood Ore (3.7).** Small veins of crystallised blood in the rock, about half as common as diamonds and found at the same depths (most near y -8), in stone and in deepslate. Its faint red glow gives it away in a dark cave. Mine it with an iron pickaxe or better for 1 or 2 **Blood Fragments** (more with Fortune; Silk Touch keeps the ore). It is three times as rich under **Phlegethon**, the river of blood.
 - **Blood Heart**. Right-click to gain a heart. `/withdraw [n]` turns your own hearts into Blood Hearts you can trade.
-- **Blood Fragment**. Hostile mobs killed by players drop fragments. The chance rises from 5% in the outer circles to about 19% in Cocytus (26.4; 2% to 12% on 1.21.1). Right-click with 8 in one stack (`fragmentsPerHeart`) to clot them into a Blood Heart.
-- **A way back (26.4).** Two one-time respawn items:
+- **Blood Fragment**. Hostile mobs killed by players drop fragments. The chance rises from 5% in the outer circles to about 19% in Cocytus. **Farming thins it (3.7):** the chance falls as your recent kills pile up, faster if they're all in one spot, and recovers over about 15 minutes (`farmDecay`). Right-click with 8 in one stack (`fragmentsPerHeart`) to clot them into a Blood Heart.
+- **A way back.** Two one-time respawn items:
   - **Vigil Candle** (craft: torch + bone + string). Right-click to light it where you stand. Your next death wakes you beside it, then it's gone. One lit candle at a time.
   - **Soul Anchor** (every circle guardian drops one; rare in deep loot). Carry it. If you die, you rise again at the last solid ground near where you fell, with a few seconds of protection, and it breaks. Your dropped items are right there.
   - Neither works in Lucifer's pit. On respawn the anchor goes first, then the candle, then a bound altar.
@@ -318,7 +325,7 @@ Dropping to 10 hearts makes you easier to kill until you fill up again; that's t
 
 `/hellcraft player <player> prestige [set <n>]` shows or sets a rank. Turn the whole system off with `prestige`.
 
-### The Blood Heart HUD (26.4)
+### The Blood Heart HUD
 
 Hellcraft draws your health bar with its own hearts: dark, glistening blood with a drop running off the point (in hardcore, ember-lit black blood), rimmed in the colour of your prestige rank. Turn it off with `heartHud`.
 
@@ -326,7 +333,7 @@ Hellcraft draws your health bar with its own hearts: dark, glistening blood with
 
 An altar is a **respawn anchor on a 3×3 of crying obsidian**. There is one at the Gate of Hell, and ruined altars with loot chests are scattered through Hell. You can build your own, too.
 
-**26.4:** right-click an altar with an empty hand to open its menu. It shows every ghost's head (click one to revive them) plus the Ward and Bind rites. The Gate's altar says so in glowing words over it.
+Right-click an altar to open its menu, whatever you're holding (3.7.1; sneak and right-click to use the item in your hand instead). It shows every ghost's head (click one to revive them) plus the Ward and Bind rites. The Gate's altar says so in glowing words over it.
 
 **The altar's own screen (3.7).** With Hellcraft installed the menu is a page of parchment instead of a chest, with three tabs. **The altar:** the Ward, setting your respawn and prestige, each with a button (hover a card for the details; your Ward's time left shows on it). **Travel:** every place you can go, grouped by circle and nearest first, with how far and which way; type to search (Enter goes to the first match), click to go. **Ghosts:** everyone waiting to be revived, with a Revive button. How each click went shows at the bottom. Tab switches tabs. Operators can give everyone the chest menus back with `altarScreen` false.
 
@@ -334,11 +341,9 @@ An altar is a **respawn anchor on a 3×3 of crying obsidian**. There is one at t
 |---|---|---|---|
 | **Revive** | Menu: click the ghost's head. Or stand by the altar and type `/revive <name>`. Or use a Name Tag renamed to their name. | 4 Blood Hearts | The ghost rises on top of the altar with 3 hearts |
 | **Ward** | Menu, or use a Blood Heart on the altar | 1 Blood Heart | 30 minutes of immunity to every circle's torment, plus Regeneration and Absorption |
-| **Bind** | Menu, or sneak and use a Blood Heart on the altar | Free on 26.4 (`bindCostHearts`); 1 Blood Heart on 1.21.1 | You respawn at this altar (beds explode, so this and the respawn items are how you move your spawn) |
+| **Bind** | Menu, or sneak and use a Blood Heart on the altar | Free (`bindCostHearts`) | You respawn at this altar (beds explode, so this and the respawn items are how you move your spawn) |
 
-(On 1.21.1 there is no menu: use the Name Tag and Blood Heart shortcuts.)
-
-### Fighting (3.5 beta)
+### Fighting
 
 Hellcraft has combat of its own, built to feel smooth: every move blends into the next instead of snapping, in first and third person alike. **It belongs to the hell weapons** (the Bloodletter, the Reaper of Minos and the Tithe Axe): combos, heavy blows, guarding, parrying and the dodge roll need one in your main hand. With anything else you fight as in vanilla (a shield still blocks). A hell weapon's parry window is two ticks longer against monsters and bosses, and against players who fight with an ordinary weapon. A server owner can give vanilla swords, axes and the mace the whole of it with `/hellcraft config combatVanillaWeapons true`, or turn it all off with `/hellcraft config combatOverhaul false` (vanilla combat comes back).
 
@@ -346,32 +351,32 @@ Hellcraft has combat of its own, built to feel smooth: every move blends into th
 
 | Do this | With | What happens |
 |---|---|---|
-| **Click** attack | a hell weapon | A swing: a short wind-up, then the blow lands on everything in its arc |
+| **Click** attack | a hell weapon | A swing: the blow lands at once on everything in its arc |
 | **Click again** as a swing ends | | The next move of the combo |
-| **Hold** attack | | A **heavy blow**: slower, about twice the damage, costs stamina |
+| **Hold** attack | | A **heavy blow**: slower, about two and a half times the damage, costs stamina |
 | **Hold** right-click | a hell weapon in your main hand | **Guard**: turns aside most of a blow from the front |
-| Raise the guard **just before** a blow lands | | **Parry**: nothing gets through and the attacker reels |
+| Raise the guard **just before** a blow lands | | **Parry**: nothing gets through, the attacker reels and is struck back |
 | **Dash** (Left Alt) | a hell weapon (anything else: Sidestep leggings' dash) | **Dodge roll** the way you're moving (standing still: a hop back) |
 | **R** | a hell weapon at full charge | Its **Blood Art** |
 | Sneak + right-click | a hell weapon | Its **Blood Oath** |
 
 #### Swings, combos and heavy blows
 - **Every blow hits everything in its path.** You don't need to keep the crosshair on one target: monsters and players caught in the arc are all struck (the one you look at takes the full blow, the others 60%, more with Sweeping Edge). Animals, villagers and boats are hit only if you aim at them, your own pets never by accident, and nothing through a wall. Critical hits, enchantments and the hell weapons' powers all still work.
-- **Combos.** Click again as a swing ends (a click a little early is remembered). A **sword** cuts down across, cuts back, then **thrusts** with a lunge (more damage, longer reach). An **axe** chops, then rips upward. A **mace** smashes down, then sweeps wide. Stop clicking and the chain starts over.
-- **Heavy blows.** Hold the attack key: the weapon goes up over your head and comes down for about 190% damage, with a shove. It costs 22 stamina; without it, holding just keeps the chain going.
+- **Combos.** Click again as a swing ends (a click a little early is remembered). Each hell weapon has a chain of its own ([below](#the-hell-weapons-fight-their-own-way)). Stop clicking and it starts over. With `combatVanillaWeapons` on, a sword cuts across, cuts back and thrusts; an axe chops and rips upward; a mace smashes down and sweeps wide.
+- **Heavy blows.** Hold the attack key: the weapon goes up over your head and comes down for about 240% damage, with a shove. It costs 22 stamina; without it, holding just keeps the chain going.
 - A chain deals about what vanilla clicking would, a little more for keeping it going. Moves follow each weapon's attack speed and play faster with Haste.
-- Looking at a block with nothing to fight, the key **mines as usual**. Spears, tridents, tools and bare hands work as in vanilla.
+- Looking at a block with nothing to fight, the key **mines as usual**. Vanilla weapons, tools and bare hands work as in vanilla.
 
 #### Stamina, guarding and parrying
 - **Stamina** is the thin gold bar over your hunger. Heavy blows, rolls and guarded blows spend it; it comes back a moment after you stop (more slowly while you guard) and hides when full.
-- **Guard:** hold right-click with a sword, axe, mace or hell weapon in your main hand and nothing usable in the other (a shield, food or a bow in your off hand comes first, and so do doors, chests and anything else you'd right-click). The guard turns aside 60% of a blow from the front (an axe or mace about half, a hell weapon about 70%), but **not arrows or blasts**. Each guarded blow costs stamina, and with none left **the guard breaks**: you stagger for a moment. An axe breaks a guard at once, as it does a shield. You walk at half speed while guarding.
-- **Parry:** raise the guard **just before the blow lands** (within 6 ticks, a third of a second). Nothing gets through, the attacker is thrown back and can't strike for a moment, and you get stamina back. A boss's white flash can be parried this way. Mashing the button doesn't work: a guard raised straight after the last one can't parry.
+- **Guard:** hold right-click with a hell weapon in your main hand and nothing usable in the other (a shield, food or a bow in your off hand comes first, and so do doors, chests and anything else you'd right-click). The guard turns aside about 70% of a blow from the front, but **not arrows or blasts**. Each guarded blow costs stamina, and with none left **the guard breaks**: you stagger for a moment. An axe breaks a guard at once, as it does a shield. You walk at half speed while guarding.
+- **Parry:** raise the guard **just before the blow lands** (within 8 ticks, two fifths of a second; against another player 5, or 3 if they hold a hell weapon too). Nothing gets through, the attacker is thrown back and can't strike for a moment, and you get stamina back. **A parry strikes back (3.7):** the attacker takes your weapon's damage plus half the blow you turned, up to 30 (half that for a player), and a boss 2% of its full health more. A boss's white flash can be parried this way. Mashing the button doesn't work: a guard raised straight after the last one can't parry.
 - **You rarely wait for an animation.** Raising your guard cuts a swing short; a blow stopped before it lands never lands, so a wind-up can also be a feint. It cuts a roll short as soon as you're back up off the ground and blows no longer slip past you, and if you hold it a little early it goes up the moment it can.
-- **Heavy weapons commit.** With an axe, the mace, the Reaper or the Tithe Axe, once your blow lands you can't guard until the swing ends (a guard held then goes up as it ends), but you're braced meanwhile and take a quarter less damage.
+- **Heavy weapons commit.** With the Reaper or the Tithe Axe, once your blow lands you can't guard until the swing ends (a guard held then goes up as it ends), but you're braced meanwhile and take a quarter less damage.
 - **Shields** work as before: they block everything, arrows too, cost no stamina, and are a little slower to raise. Against a boss or one of Hell's monsters a shield blocks the moment it's raised.
 
 #### The dodge roll
-Press **Dash** (Left Alt) to roll the way you're moving; standing still, you hop back. It's a forward roll over the shoulders that carries you about 3.4 blocks.
+With a hell weapon in hand, press **Dash** (Left Alt) to roll the way you're moving; standing still, you hop back. It's a forward roll over the shoulders that carries you about 3.4 blocks.
 - **Blows pass through you** for most of the roll: a monster's, a player's, an arrow, a blast, a boss's marks on the ground (not fire, falls or drowning). One that passes through gives a little stamina back, and style in a boss fight.
 - **You're small while you roll:** under a block high, so there's less of you to hit and you can roll under a one-block gap (come up inside one and you crawl out).
 - It costs 26 stamina and you can roll again as soon as you're up. **Sidestep** leggings make it cheaper, longer and safe for longer.
@@ -381,7 +386,7 @@ Press **Dash** (Left Alt) to roll the way you're moving; standing still, you hop
 - A parry rings, a broken guard clangs and a blow slipping through your roll whooshes. Every boss's danger marks sound as they come: **red** a low horn that swells and thumps as the blow lands, **white** a bright shimmer rising to a hard ring on the very moment to have your guard up, **purple** a sour rising whine. These are Hellcraft's own sounds, made in code.
 
 #### Style in boss fights
-The style panel on the right ranks how well you fight (details under [the circle guardians](#the-circle-guardians-263)):
+The style panel on the right ranks how well you fight (details under [the circle guardians](#the-circle-guardians)):
 - **Each move of your chain goes stale on its own** if you repeat it, so play the whole chain rather than mashing the first cut (it no longer matters how many weapons you carry).
 - **Feats raise a flow multiplier** from x1 up to x2, shown at the top of the panel: a chain's finisher, a heavy blow, a timed parry, a riposte in a parry's opening, a dodge through a blow, a counter just after one, a Blood Art, a critical hit, a mace smash, killing summons, staying close and unhurt. A different feat raises it more than the same one again; getting hit resets it, and it ebbs if you stop.
 - A guard just held up when a blow lands scores a little; a parry timed to the blow scores a lot. Blows from close overhead (a lover's dive) count as faced, whichever way you look.
@@ -389,7 +394,7 @@ The style panel on the right ranks how well you fight (details under [the circle
 #### The hell weapons fight their own way
 The **Bloodletter**: four quick cuts, the third a **spin** that strikes everything round you, the last a thrust that opens the deepest wound; held, a long lunge. The **Reaper of Minos**: two great sweeps and a **full turn** that drags what it reaps towards you. The **Tithe Axe**: a chop, an upward rip and, held, a **slam** that shakes the ground: whatever fights back within 3.5 blocks of where it lands is hurt and thrown up. Their blades trail blood (embers too, once infernal), and each Blood Art plays a move of its own.
 
-### How players move (3.5 beta)
+### How players move
 Every player is animated by Hellcraft, in or out of a fight:
 - **Getting about:** a calm **walk** with the arms swinging easily (vanilla swings the legs 80 degrees), a **sprint** that leans in with the arms pumping, short careful steps when **sneaking**, a slow breath standing still, a **jump** that pushes off and tucks a knee, arms out wide in a **long fall**, and a **landing** whose knees give (a hard landing dips your view a little). The steps keep pace with the ground, walking backwards plays them in reverse, and running round a bend leans into it.
 - **Using things:** a **bow** is drawn back past the cheek as it charges and the string hand flies back when you loose; a **shield** is braced behind with the feet set and rocks back when a blow lands on it; **food** and **drink** go to the mouth; a **crossbow** kicks; a **trident** is whipped over in a throw.
@@ -398,7 +403,7 @@ Every player is animated by Hellcraft, in or out of a fight:
 - **Mob health bars:** a hurt mob, or the one you look at, shows a bar over its head (red for monsters, green for the rest; a pale stretch shows what your last blow took). Bosses keep their boss bar. `/hellcraft-client healthbars side` puts it upright beside the mob instead, `off` hides it, `above` brings it back (for you alone).
 - **Your choice:** each player can turn the animations off for themselves with `/hellcraft-client animations off` (and back on with `on`). Combat moves still play.
 
-### Hell weapons (26.4)
+### Hell weapons
 
 Four weapons and tools of their own (3.0: real items, in the creative tab and `/give hellcraft:bloodletter`), forged at a crafting table from a vanilla tool with Blood Fragments (and, for the stronger ones, Blood Hearts). They're in everyone's recipe book (which counts worn, enchanted and renamed tools too, using the plainest first; enchantments aren't carried over), and swinging them costs nothing. Ones made before 3.0 (vanilla tools with the blood marks) keep working:
 - **Passive**: every fully charged hit does something extra (below).
@@ -418,7 +423,7 @@ Excavate's 3×3 only takes blocks the pickaxe can mine and that are no harder th
 
 `/hellcraft give <player> weapon <bloodletter|reaper_of_minos|tithe_axe|blood_pickaxe>` hands one out for testing.
 
-### Blood armour (26.4)
+### Blood armour
 
 Four pieces of armour of their own (3.0: real items), forged at a crafting table: each is the diamond piece plus 4 Blood Fragments. They're in everyone's recipe book. At **Vulcan's Anvil** (3.7: found only in Vulcan's forges in the Nether) they become **infernal**: netherite's protection, fire-proof (a netherite ingot and some Blood Fragments). The anvil also **trims** them with any armour trim template and material you carry (the trim shows worn and on the icon) and mends them; a smithing table won't take blood armour. Blood armour is crimson plate with bone trim; infernal armour is blackened steel and brass with molten cracks, so the two look different worn and in the inventory.
 
@@ -442,11 +447,11 @@ All five can be farmed (3.7.2): the circle's monsters keep dropping its book (th
 | **Steadfast** I–IV | chestplate | bosses (the guardians, Lucifer and what they bring) hurt you 7% less per level | Heresy: the tombs; the heretics sometimes drop it |
 | **Judgement** I–V | swords, axes (and the Reaper) | your blows hurt bosses 1.5 more per level | Violence: the centaurs sometimes drop it |
 
-## The circle guardians (26.4)
+## The circle guardians
 
 Eight of Dante's monsters wait in lairs ringed with soul-fire braziers, each well inside its own circle and spread round the funnel (3.0: they no longer stand in a line by the east road; the Map of Hell (M) shows where), each named in glowing words by its ring. **Each has four lairs** in its circle, a quarter of the way round Hell from each other (one in each quarter, so one is never far off). Since 3.3 every lair stands on a diagonal between the roads (northeast, southeast, southwest, northwest), so on the map they make four tidy lines running in to the pit, well away from the roads: Phlegyas's landings are out on the Fen's water with a jetty to the outer shore, and the Furies wait just inside the Walls of Dis. Moving them needs a new world. Fight it in whichever you like. Since 3.7 each lair wakes on its own, so it can be fought in several lairs at once, and beaten in one, it sleeps only there (for `guardianRespawnMinutes`). The table gives the first lair. None of them blocks the way down. Each lair's floor is level ground (3.0), so its fight can be read. Walk into a lair and its guardian wakes (Phlegyas also comes when you light the east watchtower's beacons). It gets a title card, a boss bar and its own model, and it grows tougher with each extra player in the lair: +50% health for each of the second to fourth, +35% for the fifth to eighth, +25% for each after that (3.7). Players who walk in after it wakes count too: its health grows to match, keeping the share already lost. Every attack is telegraphed, and the action bar tells you how to dodge it:
 
-**Lifts and lore (Phase 8).** Beat a guardian and its lair keeps a lift for you (REVAMP Q2): a column of soul fire in the middle of the lair. Stand in it for 3 seconds and it takes you down to the next circle: Minos's to Gluttony, Cerberus's to Greed, Plutus's to the Styx (onto the nearest road's causeway), Farinata's to the Wood of the Suicides, the Minotaur's to the Burning Sands. Only those who have beaten that guardian can use it; the roads and ramps stay open for everyone. Phlegyas's ferry, Geryon's flight and Antaeus's hand are the other rides. And every guardian says something about Lucifer as it falls: the Journal's Codex has a page on **the Emperor** that fills in, one piece per guardian you beat.
+**Lifts and lore.** Beat a guardian and its lair keeps a lift for you: a column of soul fire in the middle of the lair. Stand in it for 3 seconds and it takes you down to the next circle: Minos's to Gluttony, Cerberus's to Greed, Plutus's to the Styx (onto the deck of Phlegyas's landing), Farinata's to the Wood of the Suicides, the Minotaur's to the Burning Sands. Only those who have beaten that guardian can use it; the roads and ramps stay open for everyone. Phlegyas's ferry, Geryon's flight and Antaeus's hand are the other rides. And every guardian says something about Lucifer as it falls: the Journal's Codex has a page on **the Emperor** that fills in, one piece per guardian you beat.
 
 | Guardian | Lair | Attacks |
 |---|---|---|
@@ -467,11 +472,12 @@ Eight of Dante's monsters wait in lairs ringed with soul-fire braziers, each wel
 
 **Antaeus (3.0).** The unchained giant stands in the ice of Cocytus at the foot of the Well of Giants, his hand resting on the rim of a cleft worn in the cliff. Wait on the crying obsidian at the brink by his hand: he lifts you, bends, and sets you down on the ice. To go back up, wait on the crying obsidian beside his hand down on the ice. Nobody in his hand can be hurt.
 
-**Time to react (3.0).** The guardians fight at 70% of their old pace (`bossTempo`; 60% until 2026-12-11): every wind-up, warning on the ground, white parry window and pause between blows lasts longer, and their animations slow to match, so there is time to see a blow coming and get out of the way or raise your shield. The flyers come down to be hit: Geryon sinks to just above the ground after each attack, and a Fury lands where her talons strike and stays down a moment. Lucifer, the last fight, runs at full speed (`luciferTempo`, 1.0) and hits at full strength (`luciferDamage`). **Late blocks count (playtest):** against a boss or one of Hell's monsters a shield blocks the moment it's raised (vanilla only counts it a quarter of a second later), so a block timed to the white flash works; it must still face the blow.
+**Time to react (3.0).** The guardians fight at 70% of their old pace (`bossTempo`): every wind-up, warning on the ground, white parry window and pause between blows lasts longer, and their animations slow to match, so there is time to see a blow coming and get out of the way or raise your shield. The flyers come down to be hit: Geryon sinks to just above the ground after each attack, and a Fury lands where her talons strike and stays down a moment. Lucifer, the last fight, runs at full speed (`luciferTempo`, 1.0) and hits at full strength (`luciferDamage`). **Late blocks count:** against a boss or one of Hell's monsters a shield blocks the moment it's raised (vanilla only counts it a quarter of a second later), so a block timed to the white flash works; it must still face the blow.
 
-A slain guardian sleeps for 30 minutes (in all four of its lairs). If everyone leaves its lair, it goes back to sleep at full health.
+A slain guardian sleeps for 30 minutes, in the lair where it fell. If everyone leaves its lair, it goes back to sleep at full health.
 
-**The danger language (3.0).** The same colours mean the same thing on every boss, and Virgil explains each the first time you see it:
+**The danger language (3.0).** The same colours mean the same thing on every boss, and Virgil explains each the first time you see it. Since 3.7 the boss itself also pulses red or purple while it winds up a blow of that colour.
+
 - **Red** on the ground: get out of it before it fills. A shield won't help.
 - **White**: the boss flashes white and the ground where the blow will land shows white. Raise your shield now: blocking that blow in time staggers the boss (a parry).
 - **Purple**: can't be blocked. Jump it, or get out of the way.
@@ -493,7 +499,7 @@ Marks are drawn block by block on the ground, fill from the middle out, and the 
 - **You can only hurt a guardian from inside its lair.** Damage from outside the brazier ring does nothing.
 - **No building in a lair while its guardian is awake,** and anyone standing more than 6 blocks above the guardian for 3 seconds is dragged down beside it.
 
-**Spoils are personal, and they pay for style, not play time.** In every boss fight (the guardians, Vulcan, the Seraph and Lucifer) each player has a **STYLE** panel on the right of the screen (since Phase 8): the rank as a big letter, a meter to the next rank, and a feed of what just scored or cost ("+ PARRY", "- HIT"). Ranked like ULTRAKILL's:
+**Spoils are personal, and they pay for style, not play time.** In every boss fight (the guardians, Vulcan, the Seraph and Lucifer) each player has a **STYLE** panel on the right of the screen: the rank as a big letter, a meter to the next rank, and a feed of what just scored or cost ("+ PARRY", "- HIT"). Ranked like ULTRAKILL's:
 
 | Rank | Name | Style needed | Blood Fragments for the win |
 |---|---|---|---|
@@ -521,11 +527,11 @@ When the boss dies, your **rank is the average of your style over the fight**. C
 - **Again after 3 hours:** 1 Blood Heart, but only for a victory ranked S or better (a lower rank doesn't use up the wait).
 - **Lucifer:** his full reward comes back every 6 hours. A win in between pays twice the fragments, plus a treasure roll for S or better.
 
-**Every boss fights by these rules (2026-12-11):**
+**Every boss fights by these rules (3.7):**
 - **Wrath:** every blow a boss lands makes its next ones 5% harder, up to +30% (angry sparks show it). A parry or a broken posture calms it at once; otherwise it ebbs a stack every five seconds. Block, parry and roll instead of trading blows (`bossWrath`, `bossWrathPerHit`, `bossWrathMax`).
 - **Notches:** left alone for about 15 seconds a boss heals, but only back to the top of the tenth of its bar it's in, so damage past a notch is never lost (`bossNotches`).
 - **Hit cap:** no single blow takes more than 30 from a boss (`bossHitCap`).
-- **Three acts (redesign, see `docs/BOSS_DESIGN.md`):** in the first, a guardian strikes one blow at a time with longer pauses, so you can learn it. **Below two thirds** of its health it keeps every blow and adds new ones, and strikes in strings whose last blow is the dangerous one. **Below a third**, its last stand, it attacks a fifth faster and changes the rules of its fight its own way, and says how (`bossLastStand`). It never picks the same blow twice running.
+- **Three acts** (more in [docs/BOSS_DESIGN.md](docs/BOSS_DESIGN.md)): in the first, a guardian strikes one blow at a time with longer pauses, so you can learn it. **Below two thirds** of its health it keeps every blow and adds new ones, and strikes in strings whose last blow is the dangerous one. **Below a third**, its last stand, it attacks a fifth faster and changes the rules of its fight its own way, and says how (`bossLastStand`). It never picks the same blow twice running.
 - **Openings:** gold sparks mean a guardian is open (after a parry, or after one of its big blows missed): blows land 35% harder, a heavy blow or a Blood Art 70% harder, and the style meter scores them as punishes. A parry also breaks the string it began.
 - **No keeping away:** every guardian has an answer to a fighter who keeps their distance (a charge, a lunge, a coil, a grab, a dive or a throw).
 - **The finishing blow:** a guardian's first fatal blow leaves it kneeling on its last sliver of health for about seven seconds; any fighter's blow then finishes it (a FINISHING BLOW style feat). Nobody strikes, and it rises with an eighth of its health back. Lucifer's true form does the same, slumped on the ice with every face open (`bossFinishingBlow`).
@@ -572,19 +578,19 @@ Each is its circle's own monster named for someone Dante meets there (Francesca 
 
 *"Another soul crawls to the bottom of the world."*
 
-### The Emperor's Spines (26.4)
+### The Emperor's Spines
 
 *"Nothing will touch thee on this road. I want thee WHOLE when thou arrivest."*
 
-The road to Lucifer is a quiet one. At each point of the compass on the **rim of the Well of Giants**, a colossal backbone leaves the cliff and runs toward the centre of Hell. They start 450 blocks out at y −13: east (450, 0), south (0, 450), west (−450, 0) and north (0, −450), where the four roads end. `/hellcraft goto spine [north|east|south|west]` takes an op there.
-- For about 340 blocks it hangs over **Cocytus**, 25 blocks above the frozen lake, with ribs curling down into the dark and soul lanterns along the way. It broke when he fell (3.0): each spine sags off the straight line in its own long curves, and no two of its bones are alike (some ribs are snapped short or splintered, a few are gone). Its ends stay where they are.
-- Over **Judecca** it becomes a long **staircase**, one step down every four blocks, all the way to the rim of Lucifer's pit.
+The road to Lucifer is a quiet one. At each point of the compass on the **rim of the Well of Giants**, a colossal backbone leaves the cliff and runs toward the centre of Hell. They start 1,125 blocks out at y −13: east (1125, 0), south (0, 1125), west (−1125, 0) and north (0, −1125). `/hellcraft goto spine [north|east|south|west]` takes an op there.
+- For about 850 blocks it hangs over **Cocytus**, 25 blocks above the frozen lake, with ribs curling down into the dark and soul lanterns along the way. It broke when he fell (3.0): each spine sags off the straight line in its own long curves, and no two of its bones are alike (some ribs are snapped short or splintered, a few are gone). Its ends stay where they are.
+- Over **Judecca** it becomes a long **staircase**, all the way to the rim of Lucifer's pit.
 
 **No enemies.** Nothing hostile can exist on or near a spine, or anywhere in Judecca. The freezing of the ninth circle spares you while you walk it. The only company is a heartbeat that quickens the deeper you go, ash drifting in the dark, and **Lucifer's voice from far below**, a new line at every stretch of the descent.
 
 The first time you reach the Well of Giants or Cocytus, chat tells you where the nearest spine starts. Their bones can't be broken. Worlds made with just the east spine get the other three on their next start.
 
-### Come armed (3.7, 2026-12-11)
+### Come armed (3.7)
 
 Lucifer is the hardest fight in Hellcraft, and iron won't do (the research and numbers: `docs/BOSS_BALANCE.md`).
 - **Only Hell weapons wound him fully** (the Bloodletter, the Reaper of Minos, the Tithe Axe); anything else does half (`luciferMortalWeapons`, 0.5). The ready check tells anyone who carries none. Vulcan and the Seraph, met after him, follow the same rule.
@@ -613,7 +619,7 @@ Lucifer's pit is a flat floor of ice about 70 blocks across at the very centre o
    - **Crescent** (purple line): a wave of light along the ice. *Jump it or roll through it.* Two at once after he snaps.
    - **Stars** (red circles): now and then, and when he snaps. *Step out.*
    - **Posture** (the bar under his health): every blow that lands wears it down (heavy blows and finishers more), a parry a third of it, a blow slipped through your roll a little; it comes back if you leave him be. When it's gone he **breaks**: down on one knee for a few seconds, taking half as much again from every blow (and your style scores PUNISH). There is no guard to wait out: your blows always do their damage.
-   - **He sizes you up first:** until he has lost a fifth of his health he uses honest blows only (no feints, no lunge-and-slash), so you can learn his rhythm before he starts lying.
+   - **He sizes you up first:** until he has lost a tenth of his health he uses honest blows only (no feints, no lunge-and-slash), so you can learn his rhythm before he starts lying.
 2. **The Morning Star.** At half health his kindness snaps ("ENOUGH!"). He glows, the stars come down, Judas, Brutus and Cassius crawl out of the ice to fight for him, and his strings get longer and quicker, with two new blows:
    - **Counter stance** (wings folded round him, a low hum): *don't strike.* Hit him now and he answers at once with an unblockable cut. Wait it out and he's open.
    - **Blink** (a pop): he's gone, and back behind you with the blade raised; the ring comes as it falls. *Turn and parry.*
@@ -630,7 +636,9 @@ Lucifer's pit is a flat floor of ice about 70 blocks across at the very centre o
    - **Red circles, from half health, now and then:** he weeps, and his tears fall as ice. *Keep moving.*
    - **Small red circles round you:** icicles shaken from his wings, but only if everyone keeps far from him for a while.
 
-   He picks his blows at random (never the same twice running), most often the ones you answer with a parry or a roll, and from half health he strings two together. Like the Seraph he has a **posture bar** under his health: blows on his hands and faces, parries and blows rolled through fill it, and when it's full he **slumps** onto the ice with all three faces and both hands open for a few seconds (blows then score PUNISH). Each of his blows has its own sound: a rising rumble as a hand lifts, a whoosh for the swat, thunder for the clap.
+   - **Two at once (3.7):** a clap or a slam with the wingbeat behind it, a bite with a slam, and from half health a slam while he weeps. *Answer both:* each half has its own mark and sound.
+
+   He picks his blows at random (never the same twice running), most often the ones you answer with a parry or a roll, and strings two together, more often as he weakens. Like the Seraph he has a **posture bar** under his health: blows on his hands and faces, parries and blows rolled through fill it, and when it's full he **slumps** onto the ice with all three faces and both hands open for a few seconds (blows then score PUNISH). Each of his blows has its own sound: a rising rumble as a hand lifts, a whoosh for the swat, thunder for the clap.
 
    Every attack is told on the ground first, and the first time you see each one a plain tip says what to do.
 
@@ -657,11 +665,11 @@ With two or more champions, the traitors rise from the start. He calls champions
   - **Lucifer's Bane**
 - **Later victories:** pick a Totem of Undying, an Enchanted Golden Apple, or 2 Blood Hearts.
 
-### The climb out: Purgatory (26.4)
+### The climb out: Purgatory
 
 *"Thence we came forth to rebehold the stars."*
 
-When Lucifer falls, the fighters climb straight out (above), and a **burrow** (an end gateway) opens in the ice at his back, for five minutes, for anyone who missed it. Step in and you climb out onto the shore of **Purgatory**: since Phase 7 its own small world, a mountain island in a starlit sea, in the hour before dawn:
+When Lucifer falls, the fighters climb straight out (above), and a **burrow** (an end gateway) opens in the ice at his back, for five minutes, for anyone who missed it. Step in and you climb out onto the shore of **Purgatory**: its own small world, a mountain island in a starlit sea, in the hour before dawn:
 - **Seven terraces** step up the mountain like a staircase, one for each capital sin, each wide enough to walk all the way round. **The Great Stair** (3.3) climbs straight up the southern face from where you land on the beach, a flight to each terrace (each landing names its terrace in glowing words, with lanterns) and the last to the garden on top; narrower steps cut into the cliffs round the mountain are the side ways up, for those who explore the terraces. Each terrace shows its sin, after Dante: boulders and carved reliefs on Pride, grey seats and hanging chains on Envy, smoking fires on Wrath, a running track on Sloth, dust on Avarice, trees with their fruit far out of reach on Gluttony, and a wall of fire along the cliff on Lust (keep to the outer edge). **The penitents (3.4):** each terrace has souls working off its sin, after Dante: the proud walk bowed double under great stones, the envious huddle against the cliff, the wrathful walk slowly in the smoke, the slothful run round without rest, the greedy lie face to the dust, the gluttons stand gaunt under the trees, and the lustful walk through the fire. Like Hell's damned they're scenery: they can't be hurt, keep off the stairs, only sigh (they're on their way up, not damned), and go when nobody is near. `damnedSouls` turns them off with the damned.
 - The **Earthly Paradise** on the summit has flowers and trees and two streams:
   - **Lethe** (west) washes away every harmful effect, fire and frost.
@@ -673,15 +681,15 @@ When Lucifer falls, the fighters climb straight out (above), and a **burrow** (a
 
 **Lucifer's Bane** permanently raises your heart cap by 2 when you right-click it. It's an item, so it can be traded, and each one you consume adds another +2.
 
-### Lucifer's look (26.4)
+### Lucifer's look
 
 Since 3.0 Lucifer has two real, animated bodies: the **Fallen Seraph** (an angel twice your height, six white wings, a sword of light) and the **Three-Faced Emperor**, a giant 10 times that size frozen in the middle of the pit, whom you see from across Cocytus as a windmill turning in the fog. The client tests film every animation of both (`fallen_seraph_*` and `emperor_*`) and the whole fight (`lucifer_*`).
 
 ### Boss music
 
-The fight has music: a different track for the duel, the enraged phase and the true form. Until Hellcraft ships its own tracks, everyone hears vanilla music discs ("Creator", "Pigstep" and "Precipice"; change them with the `fallbackMusic…` settings). Hellcraft's own tracks will ship inside the mod, so every player hears them with nothing to set up.
+Every boss has music of its own, shipped in the mod (3.6). Lucifer has three tracks: the duel, the enraged phase and the true form. Each guardian, Vulcan and the Seraph have two: one as they wake, one as the fight turns against you. Turn it off with the **music** kind in Hellcraft's sound settings.
 
-He returns 2 hours after a defeat. If everyone in the pit dies or flees, he mocks them and returns after 5 minutes. Health, cooldowns, champion scaling, the Bane bonus and the fallback music are all in the config.
+He returns 2 hours after a defeat. If everyone in the pit dies or flees, he mocks them and returns after 5 minutes. Health, cooldowns, champion scaling and the Bane bonus are all in the config.
 
 His lines appear in the dialogue box, each with a low voice cue.
 
@@ -691,15 +699,15 @@ Testing it: `/hellcraft boss lucifer summon` skips the ready check and starts th
 
 The angel at Purgatory's gate keeps two keys, one of gold and one of silver, and gives them to the first soul to reach the seventh terrace. **There is only ever one set on the server.** While you carry them you have **two more hearts**, and a **Blood Altar takes you to any Virgil's Rest**, even ones you haven't found. But they can't be put away (not in a chest, an ender chest, a bundle or a shulker box), you glow faintly, the whole server is told who has them and, every quarter hour, roughly where, and **if you die they fall**: whoever picks them up has them now. Lose them in the void, or stay offline with them for three days (`keysReturnHours`), and they go back to the angel for the next soul to climb that far; any old copy crumbles to dust. Turn them off with `keysOfPeter`.
 
-## Beyond the Inferno (26.4)
+## Beyond the Inferno
 
-**The Forge of Dis (the Nether, 3.0).** In an Inferno world the Nether is built from scratch as Hell's workshop, Vulcan's smithy. It's a disc about 440 blocks across (the overworld's border scaled 1:8), laid out round the Great Forge at its centre:
+**The Forge of Dis (the Nether, 3.0).** In an Inferno world the Nether is built from scratch as Hell's workshop, Vulcan's smithy. It's a disc about 2,200 blocks across (the overworld's border scaled 1:8), laid out round the Great Forge at its centre:
 
 | Region | Where | What it's like |
 |---|---|---|
 | **The Great Forge** | the middle | A flat-topped mesa in a vast dome, with Vulcan's hall on it. Four stairways come down its sides. |
 | **The Slag Sea** | round the mesa | Molten slag with a cooling crust floating on it. Four causeways of crust run straight to the Forge's stairs, a ring joins them half way out, and floes drift between. |
-| **The Foundry Halls** | north | Tall halls cut by rivers of lava, with great blackstone pillars. **Chain-lifts** (Phase 8) climb the pillars: stand on the pressure plate by a pillar's chain and you rise to the top of its arm; sneak to float back down. Some pillars have a smith's corner at the foot. |
+| **The Foundry Halls** | north | Tall halls cut by rivers of lava, with great blackstone pillars. **Chain-lifts** climb the pillars: stand on the pressure plate by a pillar's chain and you rise to the top of its arm; sneak to float back down. Some pillars have a smith's corner at the foot. |
 | **The Chainlands** | east | An abyss over the lava sea. Islands of rock hang from the roof on giant chains, joined by sagging bridges, and bridges run out to the land at the edges. Nether fortresses span it. |
 | **The Ash Wastes** | south | Dunes of ash under a low roof. Piglins, bastions and fortresses. |
 | **The Cyclops Quarries** | west | Terraces cut seven blocks deep in banded rock, with ramps winding up them and pits sunk into lava pools. The Cyclopes keep camps here. |
@@ -736,7 +744,7 @@ Near lava in the Nether, the **forge-heat** makes you hungry. Fire Resistance or
 
 These reshape the vanilla Nether by id. New worlds get them, and so do areas of existing worlds that haven't been explored yet. Explored chunks stay as they were.
 
-## Paradiso (Phase 7)
+## Paradiso
 
 *"The love that moves the sun and the other stars."*
 
@@ -785,7 +793,7 @@ It doesn't die: beaten, it bows and rises into the light. Everyone who fought it
 `/hellcraft goto sphere <sphere>` takes an op to a sphere; `/hellcraft player <player> unlock spheres <n>` passes the first n trials; `/hellcraft boss seraph summon` wakes the Seraph.
 
 
-## Virgil's Rests (26.4)
+## Virgil's Rests
 
 A third of the way into each circle (Limbo, Lust, Gluttony, Greed, the Styx, Heresy, the Wood of Suicides, the Burning Sands and Malebolge) and into the Well of Giants, a **Virgil's Rest** stands beside each of the four roads (on alternate sides from circle to circle), and four more stand between the roads, at the foot of the way down a twelfth of the way round from each road: eight to a circle, 76 in all (Malebolge has only its four road Rests: the Rests by its other bridges are Fraud's fakes). Each has:
 - a free **Blood Altar** to bind your respawn to
@@ -825,7 +833,7 @@ Four new blocks, made at a crafting table:
 
 ## Secret ways down (3.1)
 
-The roads and ramps are the easy way down, and they always stay open. Off the roads, each circle from Limbo to Malebolge also hides **three secret ways down** (27 in all), each dressed as part of its circle:
+The ramps are the easy way down, and they always stay open. Away from them, each circle from Limbo to Malebolge also hides **three secret ways down** (27 in all), each dressed as part of its circle:
 
 | Circle | The secret | Leads down to |
 |---|---|---|
@@ -855,9 +863,9 @@ An optional challenge: **walk from the Gate of Hell to Purgatory without dying o
 
 ## The torments of the circles
 
-Each circle torments the living (26.4: each has a counter, and the first time it touches you, Virgil tells you what it is). A Blood Ward suspends them all. Since 3.0 the circles' punishments are things to play with rather than debuffs: each is a rule you can use or get round.
+Each circle torments the living (each has a counter, and the first time it touches you, Virgil tells you what it is). A Blood Ward suspends them all. Since 3.0 the circles' punishments are things to play with rather than debuffs: each is a rule you can use or get round.
 
-| Circle | Torment | Counter (26.4) |
+| Circle | Torment | Counter |
 |---|---|---|
 | Lust | **The wind is a road** (3.0). Seventy-two streams of white wind (six between each pair of ways down; worlds made before 3.4 keep their first thirty-six) spiral in across the circle, each from a level pad in its outer part, up over the spires, down onto a pad by a way down; you can see them from far off. Every world has its own: where they start, how they bend and which way down they land by are drawn from the world's seed (3.4). Since 3.7 each stream in a new world also blows its own way: in from the rim toward the cliff or out from the cliff toward the rim, clockwise or not. Operators can reshape them with `/hellcraft wind` (`near` names the stream by you, `reverse`, `from`/`to` to move where it starts or lands, `bend`, `height`, `add`, `remove`, `reroll` for a whole new set, `reset` for the world's own); every player's game picks up a change at once. Step into one and it carries you; you take no fall damage while it does | Ride it, or sneak to let go (you glide down with Slow Falling) |
 | Gluttony | **The mud swallows you if you stand still** (3.0). Stand still on mud, dirt or soul soil and you sink: slowed after 2 s, held after 4 s, choking after 6 s (`mudSeconds`) | Keep moving, or stand on mangrove roots, stone or planks |
@@ -882,7 +890,7 @@ Each circle torments the living (26.4: each has a counter, and the first time it
 - **The Wood: the harpies**, called by the trees' scream; they swoop and claw.
 - **Malebolge: the mimics** (chests that breathe), **the thieves**, and **the Malebranche**, devils with long hooks by the ditches of pitch. A Malebranche lines up its hook along a red line on the ground: step off it before the hook flies, or you're dragged to its claws. The first time you come down a road onto the fifth ridge, their captain **Malacoda** meets you, friendly as anything: the bridge ahead is broken, he says, but he'll show you another. There is no other.
 
-The monsters are tougher the deeper you go (+3% health per circle on 26.4). On 26.4 the Vestibule, Acheron and Limbo also have sparse, solitary spawns like the Dark Wood, and the monster cap is vanilla's.
+The monsters are tougher the deeper you go (+3% health per circle). The Vestibule, Acheron and Limbo also have sparse, solitary spawns like the Dark Wood, and the monster cap is vanilla's.
 
 **The damned (3.1).** Every circle now shows its own punishment, as Dante saw it, in the souls around you: in the Vestibule a ragged line runs after a white banner, stung as it goes; in Limbo a few souls only sigh (the Noble Castle's great shades too); in Lust they tumble through the air on the storm; in Gluttony they wallow half-sunk in the mud; in Greed pairs roll great weights of gold at each other, crash, turn round and roll them back; in the Styx they fight each other in the shallows; in Heresy they writhe in the burning tombs; in the river of blood they are sunk to the waist, the chest or the eyes; on the Burning Sands they run and lie under the fire; in Malebolge the hypocrites walk slowly by in gilded cloaks of lead; and in Cocytus they are frozen in the ice up to the neck. (The Wood of the Suicides' souls are its trees.) The damned are scenery, not monsters: they can't be hurt, won't block your way or attack you, drop nothing, and are never in a guardian's arena, on a road or in a Rest. Now and then one screams (at most one cry every few seconds near you; the subtitles say so). Turn them off with `damnedSouls`.
 
@@ -899,23 +907,23 @@ The monsters are tougher the deeper you go (+3% health per circle on 26.4). On 2
 When you lose your last heart you are not banned. *There is no more room in hell*:
 - You become a **ghost**, a spectator tethered to where you died.
 - Your corpse rises as a **revenant**. It's a zombie (drowned, husk or stray depending on the circle) with your name, wearing your head and the armor and weapon you died with. Kill it to get your gear back.
-- The living can buy you back at a blood altar. Everyone gets step-by-step instructions in chat when someone becomes a ghost, and `/revive` repeats them and lists who is dead (26.4).
+- The living can buy you back at a blood altar. Everyone gets step-by-step instructions in chat when someone becomes a ghost, and `/revive` repeats them and lists who is dead.
 
-**How to revive a friend (26.4):**
+**How to revive a friend:**
 1. Get **4 Blood Hearts**. `/withdraw` turns your own hearts into Blood Hearts; kills and 8 clotted Blood Fragments give more.
 2. Go to a **Blood Altar**. There's one beside the Gate of Hell, and `/revive` tells you its coordinates.
-3. **Right-click it with an empty hand** and click your friend's head. They rise on the altar with 3 hearts, even if they are offline (they come back when they next join).
+3. **Right-click it** and click your friend's head. They rise on the altar with 3 hearts, even if they are offline (they come back when they next join).
 
 **A ghost's mercy (3.7):** no Blood Hearts? Three of the living (`mercyGivers`) can each give one of their own hearts instead: stand by any Blood Altar and type `/mercy <name>`. The whole server is told how many more are needed. If the last one gives within 10 minutes, the ghost rises on that altar; if not, everyone gets their heart back. You can't give your last 2 hearts.
 
-**Ghost powers (26.4).** Ghosts aren't just spectators:
+**Ghost powers.** Ghosts aren't just spectators:
 - `/ghost mark`: whatever you're looking at (up to 32 blocks) glows for everyone for 10 s. Cooldown 30 s.
 - `/ghost haunt`: whoever or whatever killed you, if within 48 blocks, gets 6 s of Darkness and Slowness and feels your breath on their neck. Cooldown 2 min.
 - `/ghost beacon`: a 24-block pillar of soul fire rises over you for 30 s, and chat tells everyone where you are, so friends can find you. Cooldown 1 min.
 
-## Keeping the mighty in check (26.4)
+## Keeping the mighty in check
 
-- **Boss Blood Hearts can't be farmed.** Every boss's hearts come back for each player only after a cooldown, and the guardians' and Lucifer's fights rank your style, so repeat wins pay by skill (see [the circle guardians](#the-circle-guardians-263)).
+- **Boss Blood Hearts can't be farmed.** Every boss's hearts come back for each player only after a cooldown, and the guardians' and Lucifer's fights rank your style, so repeat wins pay by skill (see [the circle guardians](#the-circle-guardians)).
   - Guardians and Vulcan: 3 hours, and only for a win ranked S or better (`guardianSpoilsCooldownMinutes`).
   - The Wither, the Warden and the Ender Dragon: 3 hours for their Blood Hearts (`bossSpoilsCooldownMinutes`), so a wither farm is no heart farm.
   - Lucifer: 6 hours for his full reward (`luciferSpoilsCooldownMinutes`). A win in between pays fragments by style rank.
@@ -936,9 +944,9 @@ When you lose your last heart you are not banned. *There is no more room in hell
 - **Companies (3.7).** Band together: `/company create "<name>" <tag>` founds one (the tag, 2 to 4 letters or digits, goes before your members' names in the tab list). The leader invites with `/company invite <player>` (they click Join, or `/company join <name>`, within 5 minutes), sends people away with `/company kick <player>`, hands over with `/company leader <player>` or ends it with `/company disband`; anyone can `/company leave`. Up to 12 souls (`companyMaxMembers`). Members can't hurt each other (`companyFriendlyFire`), and `/cc <message>` talks to your company alone. `/company` shows yours, `/company list` all of them.
 - **Founding Rests (3.7).** A company can raise a Rest of its own anywhere: its leader stands beside a Blood Altar (a respawn anchor on 3x3 crying obsidian) and types `/company rest found <name>`, offering 8 Blood Hearts (`foundingRestHearts`; items first, then their own hearts, keeping 3). Every member can then travel there from any Blood Altar, a ring of soul fire burns round it, and within 10 blocks the circles keep their monsters and torments off, as in a Virgil's Rest (other players aren't stopped). Two per company (`companyRestsMax`), at least 150 blocks from a Virgil's Rest or another company's. It's anarchy: break the altar and the Rest falls, and the whole server hears who razed it. `/company rest` lists yours, `/company rest remove <name>` gives one up.
 - **The Bazaar of Simony (3.7).** Malebolge's third ditch (between its second and third ridges) is a market. Put a single chest there, hold what it sells and look at it: `/bazaar sell <how many a lot> <price>` makes it your stall (up to 4), its price glowing over it. Anyone else who opens it is offered a lot for that many Blood Fragments instead of its contents ([Buy] in chat); the fragments land in the chest, less a tithe of 10% (`bazaarTithePercent`, at least one fragment) that the Bazaar destroys. Only you can open or break your stall, and hoppers put under it are broken. `/bazaar remove` while looking at it closes it; `/bazaar` lists every stall with its place. `bazaarAnywhere` lets stalls stand anywhere; `bazaar` false closes it.
-- **The Warding Censer.** An iron chain on top, a soul torch between two Blood Fragments, and a third fragment between two iron ingots below. Hold it in either hand and thieves and other lesser monsters stay 8 blocks away from you (`censerRadius`). It burns only while it keeps something off, 10 minutes in all; mend it with Blood Fragments at an anvil. A monster you strike comes for you all the same for 10 seconds, archers can still shoot from further off, and bosses, champions, Malacoda and monsters with more than 40 health (`censerMaxHealth`) ignore it. It does nothing in a boss's fight.
+- **The Warding Censer (3.7.1).** An iron chain on top, a soul torch between two Blood Fragments, and a third fragment between two iron ingots below. Hold it in either hand and thieves and other lesser monsters stay 8 blocks away from you (`censerRadius`). It burns only while it keeps something off, 10 minutes in all; mend it with Blood Fragments at an anvil. A monster you strike comes for you all the same for 10 seconds, archers can still shoot from further off, and bosses, champions, Malacoda and monsters with more than 40 health (`censerMaxHealth`) ignore it. It does nothing in a boss's fight.
 - **The Blood Vial (3.7).** A glass bottle and 3 Blood Fragments make a Blood Vial (crafting table, any shape). Drink it (right-click) to heal about 5 hearts over 3 seconds; then 30 seconds before the next (`bloodVialCooldownSeconds`). You get the bottle back.
-- **Nessus's fare (3.7).** Hell is 14,000 blocks across, so at any Rest (or a ruined altar's ring) `/steed` hires a skeleton steed for 3 Blood Fragments (`steedFragments`). It's faster than most horses, yours alone (anyone else who mounts it is thrown off) and stays 20 minutes (`steedMinutes`); left without you for 2 minutes, or when you log out, it goes back to the stables. `/steed dismiss` sends it home.
+- **Nessus's fare (3.7).** Hell is 17,500 blocks across, so at any Rest (or a ruined altar's ring) `/steed` hires a skeleton steed for 3 Blood Fragments (`steedFragments`). It's faster than most horses, yours alone (anyone else who mounts it is thrown off) and stays 20 minutes (`steedMinutes`); left without you for 2 minutes, or when you log out, it goes back to the stables. `/steed dismiss` sends it home.
 - **The Malebranche hunt (3.7).** Once an hour (`malebrancheHuntMinutes`), with at least 8 souls online (`malebrancheMinPlayers`), Malacoda sends his ten demons out of Malebolge after the soul with the most hearts in Lower Hell (circles VI to IX, at least 15 hearts, `malebrancheMinHearts`). The whole server is told where. The demons come up out of the ground near them a few at a time, each by name, Barbariccia first. Last 5 minutes outside a Rest (the clock waits while you hide in one) or slay all ten and you win 3 Blood Hearts (`malebrancheRewardHearts`). Anyone can join in: each demon slain pays its slayer 2 Blood Fragments, and whoever takes the quarry's heart meanwhile gets 2 Blood Hearts from Malacoda. Leaving Lower Hell or logging out ends the hunt with nothing. Operators: `/hellcraft malebranche start [player]` and `stop`; off with `malebrancheHunt`.
 - **The duel pits of the Styx (3.7).** A fight for honour only: `/duel <player>` challenges a soul within 32 blocks, and they click Accept (or type `/duel accept`). A red ring 12 blocks across is drawn between you and, after a count of three, you fight. Whoever is brought to nothing loses but doesn't die (nobody loses a heart or an item, and both are healed); leaving the ring or logging out loses too, and after 3 minutes it's a draw. Nobody else can hurt you meanwhile, nor you them, and a duel works in the sanctuary too. Every soul has a rating (it starts at 1,000; beating a stronger soul gains more); `/duel` shows the top ten. The same two souls' duels count towards their ratings three times a day. Turn duels off with `duels`.
 - **Blood Wards (3.7).** There are no claims, but you can pay to know who comes calling: `/ward set <name>` sets a ward where you stand for 2 Blood Hearts (`wardCostHearts`, from your pack first, then your own hearts; you keep at least 3). For 7 days (`wardDays`) it tells you, wherever you are, when another soul comes within 48 blocks (`wardRadius`): who, and which ward (once every 2 minutes for the same visitor). It keeps no one out. You can keep two; `/ward set` with the same name moves and renews it, `/ward` lists yours, `/ward remove <name>` takes one down.
@@ -1126,13 +1134,13 @@ The old names are gone (no aliases): typing one does nothing. Where each went:
 
 ## Config
 
-`config/hellcraft.json` is created on first start. On 26.4 it carries a `configVersion`: when an update changes a default (1.1 made the circles gentler and blood easier to find), settings still on the old default move to the new one, and values you chose yourself are kept. You can change:
+`config/hellcraft.json` is created on first start. It carries a `configVersion`: when an update changes a default, settings still on the old default move to the new one, and values you chose yourself are kept. You can change:
 - start, max and revive hearts, and the revive cost
 - fragment drop rates and how many fragments make a heart
-- whether monsters and the world take hearts (`pveDeathsCostHearts`, 26.4) and whether such a heart drops where you fell
-- what binding your respawn costs (`bindCostHearts`, 26.4)
-- travel between altars (`travel`, `travelCooldownSeconds`, 26.4)
-- the Seven P's (`prestige`, `prestigeHeartBonus`, `prestigeResetHearts`), the Blood Heart HUD (`heartHud`) and the Hall of the Damned monument (`hallMonument`) (26.4)
+- whether monsters and the world take hearts (`pveDeathsCostHearts`) and whether such a heart drops where you fell
+- what binding your respawn costs (`bindCostHearts`)
+- travel between altars (`travel`, `travelCooldownSeconds`)
+- the Seven P's (`prestige`, `prestigeHeartBonus`, `prestigeResetHearts`), the Blood Heart HUD (`heartHud`) and the Hall of the Damned monument (`hallMonument`)
 - the secret ways down (`secretWays`) and the Pilgrimage (`pilgrimage`, `pilgrimageHardcore`: a pilgrim who dies becomes a ghost) (3.1)
 - the mob cap multiplier and mob health per depth
 - the ghost tether radius
@@ -1140,33 +1148,52 @@ The old names are gone (no aliases): typing one does nothing. Where each went:
 - toggles for hazards, titles and revenants
 - Lucifer's health (both forms), cooldowns and the heart-cap bonus
 - Hellcraft's combat (3.5): `combatOverhaul` (on), `combatVanillaWeapons` (off: only hell weapons swing in combos and roll), `parryTicksHellBonus` (2 ticks; against players only when they fight with an ordinary weapon), `staminaMax` (100), `staminaRegen` (1.6 a tick), `staminaRegenDelay` (16 ticks), `dodgeCost` (26), `dodgeCooldownTicks` (16), `dodgeDistance` (3.4 blocks), `dodgeInvulnerableTicks` (8), `guardBlock` (0.6), `guardStaminaPerDamage` (4), `parryTicks` (6), `parryStaggerTicks` (30), `guardBreakTicks` (30), `heavyCost` (22)
+- parries and player fights (3.7): `parryTicksPlayers` (3), `parryCounterShare` (1.0), `parryReflectShare` (0.5), `parryCounterMax` (30), `parryBossHealthShare` (0.02), `parryBossMax` (30), `playerHitCooldownTicks` (4; vanilla's is 10)
+- blood farming (3.7): `farmDecay` (on), `farmKillsToHalve` (30), `farmSpotKillsToHalve` (6), `farmMemoryMinutes` (15), `farmIndirectShare` (0.25)
+- the Warding Censer and Malebolge's thieves (3.7.1): `censerRadius` (8), `censerMaxHealth` (40), `thiefStealMax` (8), `thiefGraceSeconds` (60), `thievesNear` (2; 0 = none prowl)
+- guardians' enchanted books (3.7.2): `guardianCircleBooks` (on)
+- players without the mod (3.7.1): `guests` (`off`, `bedrock` or `all`)
+- Paradiso mending itself (3.7): `paradisoRestore` (on), `paradisoRestoreMinutes` (10)
 - how fast the bosses fight and how hard they hit (3.0): `bossTempo` (0.7), `bossHeartScaling` (0.5), `luciferDamage` (1.0), `luciferTempo` (1.0)
-- the boss rules (2026-12-11): `bossWrath`, `bossWrathPerHit` (0.05), `bossWrathMax` (6), `bossNotches`, `bossHitCap` (30), `bossLastStand`; Lucifer's `luciferPartyHealth`, `luciferMortalWeapons` (0.5), `luciferArmourPierce` (0.4), `luciferTraitorWards`
+- the boss rules (3.7): `bossFinishingBlow` (on), `bossChatterSeconds` (30: the least time between a boss's passing remarks), `bossWrath`, `bossWrathPerHit` (0.05), `bossWrathMax` (6), `bossNotches`, `bossHitCap` (30), `bossLastStand`; Lucifer's `luciferPartyHealth`, `luciferMortalWeapons` (0.5), `luciferArmourPierce` (0.4), `luciferTraitorWards`
 - what style ranks give from S up (3.6.1): `styleRankBonuses` (on), and per rank `styleSpeedPerRank` (0.03), `styleAttackSpeedPerRank` (0.04), `styleReachPerRank` (0.15 blocks)
-- tab-list hearts, the Hall of the Damned and circle ambience (26.4): `tabListHearts`, `sidebarHall`, `circleAmbience`
+- tab-list hearts, the Hall of the Damned and circle ambience: `tabListHearts`, `sidebarHall`, `circleAmbience`
 - the damned suffering in every circle (3.1): `damnedSouls`
 - holiday accessories on Hell's monsters (3.7): `holidayAccessories` (on), `holidayBosses` (on: the bosses dress up too)
 - onlookers, the shades that stare from afar (3.2): `onlookers`, `onlookerMinutes` (about how many minutes between one and the next, for each player), `onlookersMax` (3.7: the most at once on the whole server, 12)
-- running a big server (3.7): `commandLevels` (which op level a `/hellcraft` command needs, by its first word: `moderator`, `gamemaster`, `admin` or `owner`), `protectLandmarks` (on), `altarScreen` (the Blood Altar's own screen, on)
+- running a big server (3.7): `commandLevels` (which op level a `/hellcraft` command needs, by its words: `moderator`, `gamemaster`, `admin` or `owner`), `protectLandmarks` (on), `altarScreen` (the Blood Altar's own screen, on)
 - the blocks with uses (3.7): `brazierMinutes` (20), `brazierRadius` (24), `bellRadius` (32), `bellCooldownSeconds` (30)
 - first steps, Virgil's lessons for new souls (3.2): `lessons`, `lessonSeconds` (the least time between two, 120); `tipSeconds` (3.5: the least time between any two tips, 30)
 - the Unbound guardians (3.2): `unboundGuardians`
 - the Keys of Peter (3.2): `keysOfPeter`, `keysReturnHours` (how long their holder may stay offline before they go back to the angel)
 - Minos's titles in the player list (3.1): `judgementTitles`
 - the champions of the circles (3.1): `champions`, `championMinMinutes`, `championMaxMinutes`, `championHealth`, `championDamage`, `championFragments`, `championBookChance`
-- Lucifer's models (26.4): `luciferModels` (false gives him his vanilla look back) and `luciferModelYawOffset` (degrees, if a model faces the wrong way)
+- Lucifer's models: `luciferModels` (false gives him his vanilla look back) and `luciferModelYawOffset` (degrees, if a model faces the wrong way)
 
-Each player also has a small settings file of their own, `config/hellcraft-client.json` in their game folder: `smoothAnimations` (Hellcraft's animations for getting about and using items; `/hellcraft-client animations on|off` changes it in game) `healthBars` (`above`, `side` or `off`; `/hellcraft-client healthbars`), `holidays` (the monsters' holiday accessories; `/hellcraft-client holidays on|off`, 3.7), `sounds` and `soundsOff` (whether Hellcraft's sounds play, and the kinds turned off; `/hellcraft-client sounds`) and `minimap` (the minimap's settings, changed with Y in game) (3.6.1).
+Each player also has a small settings file of their own, `config/hellcraft-client.json` in their game folder: `smoothAnimations` (Hellcraft's animations for getting about and using items; `/hellcraft-client animations on|off` changes it in game), `healthBars` (`above`, `side` or `off`; `/hellcraft-client healthbars`), `holidays` (the monsters' holiday accessories; `/hellcraft-client holidays on|off`, 3.7), `sounds` and `soundsOff` (whether Hellcraft's sounds play, and the kinds turned off; `/hellcraft-client sounds`) and `minimap` (the minimap's settings, changed with Y in game) (3.6.1).
 
 ## Version history
 
+**3.7.2** (2026-12-22): everything in the creative menu, farmable circle enchantments, more watchtowers in Wrath. A 3.7 world carries on (see [New in 3.7.2](#new-in-372)).
+
+**3.7.1** (2026-12-22): better sound effects and switches for them, gentler champions and thieves, the Warding Censer, the damned on the minimap, and fixes to altars, crypts, the recipe book and the leaderboards at spawn (see [New in 3.7.1](#new-in-371)).
+
+**3.7.0** (2026-12-21, needs a new world):
+- **Minecraft 26.4**, and a wider Hell where every circle has ground of its own, customisable when you make the world. The Pilgrim Roads became an option, off by default.
+- **Built for 50 to 100 players:** companies, sides, contracts, the Bazaar, duels, Blood Wards, steeds, the Malebranche hunt, the Chronicle, landmarks that can't be griefed, and rules against snowballing.
+- **Bosses redesigned:** three acts, openings, last stands, finishing blows, moving faces. Lucifer needs hell weapons.
+- **Combat kept for the hell weapons,** with light blows that land at once and parries that strike back.
+- **Under Hell:** Blood Ore, Blood Crypts, new caves; four blocks with uses; the Blood Vial; Vulcan's forges and Vulcan's Anvil.
+- **Paradiso** shows its trials and mends itself; Seraph Wings are rare.
+- **No more signs,** a new title logo, holiday hats, shader-pack support, a settings screen, Virgil's Help, spawn eggs, 19 advancements, and commands grouped by topic.
+
 **3.6.2** (2026-11-20): a sharper, more detailed minimap (block textures, biome tints, whole pixels per block) and heads on it while you hold Tab.
 
-**3.6.1** (2026-11-20): a HELLISH rank and a restyled STYLE panel, ranks that make you faster, quicker and longer in reach, a blood aura on a ready hell weapon, the Blood Oath meter, a minimap, and a HUD that keeps out of its own way (see [New in 3.6.1](#new-in-361)).
+**3.6.1** (2026-11-20): a HELLISH rank and a restyled STYLE panel, ranks that make you faster, quicker and longer in reach, a blood aura on a ready hell weapon, the Blood Oath meter, a minimap, and a HUD that keeps out of its own way.
 
 **3.6.0** (2026-11-20): one message box for everything, a quieter Virgil, Hellcraft's own sounds and music.
 
-**3.5.0** (2026-11-18): Hellcraft's own combat, smooth animations for every player, Lucifer rebuilt, fights you can hear, style that rewards skill (see [New in 3.5](#new-in-35)).
+**3.5.0** (2026-11-18): Hellcraft's own combat, smooth animations for every player, Lucifer rebuilt, fights you can hear, style that rewards skill.
 
 **3.4.0** (2026-11-12):
 - **Penitents on Purgatory:** each terrace has souls working off their sin, as scenery.
@@ -1222,20 +1249,20 @@ Hellcraft is written by **Claude Code**, Anthropic's AI coding agent, working fo
 1. **A plan first.** The 3.0 rebuild started as a written plan, [docs/REVAMP.md](docs/REVAMP.md), split into phases (the map, boss tech, upper Hell, lower Hell, Lucifer, the Nether, Purgatory and Paradiso, polish). The owner read and marked it up in a shared, commentable copy, and answered its open questions before any code was written.
 2. **One phase at a time.** Each phase was built, tested and pushed as a **test build** (the beta on the Releases page) for a play session. What the owner found in play (a boss too easy, a road too flat, a circle too dark) became the next round of fixes.
 3. **Tested by machines before people.** Every push is built and checked automatically (below), and a release only goes out if every check passes.
-4. **Released when the owner says so.** A stable release (3.0.0 to 3.4.0 so far) is published only on the owner's word, with notes saying what's new.
+4. **Released when the owner says so.** A stable release (3.0.0 to 3.7.2 so far) is published only on the owner's word, with notes saying what's new.
 
 **The tools**
 - **The mod:** Java 25 on [Fabric](https://fabricmc.net/) (Fabric Loader, Fabric API and the Loom Gradle plugin) for Minecraft 26.4, whose code ships unobfuscated, so the mod uses Mojang's own names. When something about the game wasn't clear, Claude decompiled Minecraft and read the real code, or asked CI to print it (the `probe` workflow).
 - **The world is maths.** The whole funnel of Hell (its circles, cliffs, roads, ramps, rivers and walls) comes from one pure-Java file, `InfernoGeometry`, which the terrain, the biomes, the compass and the Map of Hell all read. The Forge of Dis and Paradiso have their own (`ForgeGeometry`, `ParadisoGeometry`). Offline renderers (`tools/RenderMap.java`, `tools/RenderForge.java`) draw them as pictures, like the map above, without starting Minecraft.
 - **Data from scripts.** Biomes, features, dimensions, advancements, enchantments, loot tables and post-processing effects are JSON that Python scripts write (`tools/gen_*.py`), so a change is made once in the script, not in hundreds of files.
 - **Art as code.** No image editor was used. Every item icon, block, armour layer, HUD sprite, the title logo and the Map's parchment are pixel art drawn by Python (`tools/gen_textures.py`). The painted panorama behind the title screen is a small ray-marcher (`tools/art/panorama.py`) that flies a camera over a heightfield of the funnel.
-- **Bosses and monsters as code.** Each body is built in Python, cube by cube, with its texture painted by small "painters" (fur, metal, feathers, cloth) and its animations as keyframes (`tools/art/<name>.py`). The scripts write a [Blockbench](https://www.blockbench.net/) project (`versions/26.4/art/*.bbmodel`) you can open and play, and `tools/gen_bosses.py` turns each one into Minecraft's own keyframe animation code, so there's no animation library. An offline renderer (`tools/art/render.py`) shows a model from any side in a second while it's being built.
+- **Bosses and monsters as code.** Each body is built in Python, cube by cube, with its texture painted by small "painters" (fur, metal, feathers, cloth) and its animations as keyframes (`tools/art/remake/`). The scripts write a [Blockbench](https://www.blockbench.net/) project (`versions/26.4/art/*.bbmodel`) you can open and play, and `tools/gen_bosses.py` turns each one into Minecraft's own keyframe animation code, so there's no animation library. An offline renderer (`tools/art/render.py`) shows a model from any side in a second while it's being built.
 - **Automatic testing on every push** ([GitHub Actions](.github/workflows/build.yml)):
   - unit tests of the geometry and rules;
   - a **smoke test** (`scripts/smoke-test.sh`) that boots a real server in Docker (`itzg/minecraft-server`), generates every circle, drives it over RCON to run each feature's self-test command, and fails on any error in the log;
   - **client game tests** (`versions/26.4/src/gametest`, Fabric's client game test API): a real Minecraft client runs headless (Xvfb and Mesa's software renderer), joins a server and single-player worlds, fights the bosses, opens the Map and the Journal, and takes hundreds of screenshots. Claude looks at the screenshots to check every model, animation, effect and screen, and they're kept as a CI download.
 - **Showcase pictures.** The screenshots at the top come from one more client test, `ShowcaseTest`: no HUD, full HD, the bosses fighting in their own lairs. Run it with `HELLCRAFT_SHOWCASE=all HELLCRAFT_TESTS=ShowcaseTest bash tools/dev/clienttest.sh`.
-- **Packaging and releases.** `scripts/package-singleplayer.sh` builds the Modrinth modpack (`.mrpack`) and the mods zip; CI publishes them as the beta on every push and as a stable release on a commit marked `[release]`.
+- **Packaging and releases.** `scripts/package-singleplayer.sh` builds the Modrinth modpack (`.mrpack`) and the mods zip; CI publishes them as the beta on every push (unless the commit says `[no beta]`) and as a stable release on a commit marked `[release]`.
 
 ## Development
 
