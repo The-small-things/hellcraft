@@ -489,6 +489,7 @@ ITEM_NAMES = {
     "hoarded_gold": "Hoarded Gold", "hoarded_raw_gold": "Hoarded Raw Gold",
     "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent", "snare": "Malebolge's Snare",
     "judgement_bell": "Bell of Judgement", "thorns": "Thorns of the Wood",
+    "vulcan_anvil": "Vulcan's Anvil", "slag_crust": "Slag Crust",
 }
 BLOCK_NAMES = {"slag_crust": "Slag Crust", "thorns": "Thorns of the Wood", "blood_ore": "Blood Ore",
                "deepslate_blood_ore": "Deepslate Blood Ore", "vigil_brazier": "Vigil Brazier", "brimstone_vent": "Brimstone Vent",
@@ -554,6 +555,7 @@ def blocks():
     write(os.path.join(ASSETS, "blockstates", "slag_crust.json"), {"variants": {
         "stage=%d" % stage: [{"model": "hellcraft:block/slag_crust_%d" % stage, "y": rot} for rot in (0, 90, 180, 270)]
         for stage in range(5)}})
+    write(os.path.join(ASSETS, "items", "slag_crust.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/slag_crust_0"}})
     # the Wood of the Suicides' thorns: a crossed tangle, in two shapes, each turned four ways
     for k in range(2):
         write(os.path.join(ASSETS, "models", "block", "thorns_%d.json" % k),
@@ -640,7 +642,7 @@ def use_blocks():
         if lit:
             textures["fire"] = "minecraft:block/soul_fire_0"
         write(os.path.join(ASSETS, "models", "block", name + ".json"),
-              {"textures": textures, "elements": legs + [bowl] + rim + (fire if lit else [])})
+              {"parent": "minecraft:block/block", "textures": textures, "elements": legs + [bowl] + rim + (fire if lit else [])})
     write(os.path.join(ASSETS, "blockstates", "vigil_brazier.json"), {"variants": {
         "lit=false": {"model": "hellcraft:block/vigil_brazier"}, "lit=true": {"model": "hellcraft:block/vigil_brazier_lit"}}})
     write(os.path.join(ASSETS, "items", "vigil_brazier.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/vigil_brazier"}})
@@ -660,7 +662,7 @@ def use_blocks():
     # the Bell of Judgement: a bronze bell hung from a dark oak yoke on a blackstone plinth
     bell_tex = {"particle": "hellcraft:block/judgement_bell", "bell": "hellcraft:block/judgement_bell",
                 "plinth": "minecraft:block/polished_blackstone", "wood": "minecraft:block/dark_oak_log"}
-    write(os.path.join(ASSETS, "models", "block", "judgement_bell.json"), {"textures": bell_tex, "elements": [
+    write(os.path.join(ASSETS, "models", "block", "judgement_bell.json"), {"parent": "minecraft:block/block", "textures": bell_tex, "elements": [
         element([3, 0, 3], [13, 2, 13], six("#plinth")),
         element([3, 2, 7], [5, 14, 9], six("#wood")),
         element([11, 2, 7], [13, 14, 9], six("#wood")),
@@ -674,7 +676,7 @@ def use_blocks():
     # Vulcan's Anvil (3.7, only in Vulcan's forges; no item): a black iron anvil on a blackstone foot, glowing magma seams
     anvil_tex = {"particle": "minecraft:block/anvil", "iron": "minecraft:block/anvil", "face": "minecraft:block/anvil_top",
                  "foot": "minecraft:block/polished_blackstone", "glow": "minecraft:block/magma"}
-    write(os.path.join(ASSETS, "models", "block", "vulcan_anvil.json"), {"textures": anvil_tex, "elements": [
+    write(os.path.join(ASSETS, "models", "block", "vulcan_anvil.json"), {"parent": "minecraft:block/block", "textures": anvil_tex, "elements": [
         element([2, 0, 2], [14, 3, 14], six("#foot")),
         element([3, 3, 3], [13, 4, 13], six("#glow"), shade=False),
         element([5, 4, 4], [11, 9, 12], six("#iron")),
@@ -685,6 +687,7 @@ def use_blocks():
         element([1, 15, 4], [15, 15.5, 12], six("#glow", "#glow"), shade=False),
     ]})
     write(os.path.join(ASSETS, "blockstates", "vulcan_anvil.json"), {"variants": {"": {"model": "hellcraft:block/vulcan_anvil"}}})
+    write(os.path.join(ASSETS, "items", "vulcan_anvil.json"), {"model": {"type": "minecraft:model", "model": "hellcraft:block/vulcan_anvil"}})
 
 
 # the trim materials (VulcanAnvil.MATERIALS): a trimmed piece of blood armour shows its trim on its icon, like vanilla armour

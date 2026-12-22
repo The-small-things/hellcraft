@@ -1,5 +1,7 @@
 **Beta** from `{{REF}}` @ {{SHA}}: the next version, being tested before it becomes a stable release, so it can still change. For the stable version, take the latest release (not a beta). A server and its players need the same beta.
 
+**New since 3.7.1: everything Hellcraft adds is in the creative menu.** The Hellcraft tab now also has **Vulcan's Anvil**, the Slag Sea's **Slag Crust** and the **Keys of Peter**. There is still only one set of Keys: the ones you take become the real set if nobody has them (the server is told), and crumble if somebody does. The Vigil Brazier and the Bell of Judgement show in 3D in the inventory and in your hand.
+
 **New since 3.7.0: the sound effects picked by ear.** 191 of Hellcraft's sound effects are replaced by better takes, chosen one by one from three of each: ambience, monsters, bosses, combat, altars and more. None starts with a gap of silence any more. The music is the same. (They were in one beta in December and were left out of 3.7.0 by mistake.)
 
 **New since 3.7.0: switch Hellcraft's sounds off on their own.** Hellcraft's settings (**Mod Menu**, or `/hellcraft-client settings`) have a new **Sounds...** page. One switch silences everything Hellcraft adds while Minecraft's own sounds keep playing, and eight more turn off just one kind: music, ambience, the damned, monsters, bosses, fight warnings, combat and gear, altars and world. A change is heard at once and only affects you. By command: `/hellcraft-client sounds off`, or for one kind `/hellcraft-client sounds music off`.

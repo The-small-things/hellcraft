@@ -423,5 +423,7 @@
   "item.hellcraft.hoarded_raw_gold": "Hoarded Raw Gold",
   "block.hellcraft.hoarded_gold": "Hoarded Gold",
   "block.hellcraft.hoarded_raw_gold": "Hoarded Raw Gold",
-  "item.hellcraft.warding_censer": "Warding Censer"
+  "item.hellcraft.warding_censer": "Warding Censer",
+  "item.hellcraft.vulcan_anvil": "Vulcan's Anvil",
+  "item.hellcraft.slag_crust": "Slag Crust"
 }

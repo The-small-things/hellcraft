@@ -57,7 +57,84 @@ public class HudTest implements FabricClientGameTest {
 			healthBars(context, world);
 			newHud(context, world);
 			spawnEggs(context, world);
+			creativeTab(context, world);
 			hoardedGold(context, world);
+		}
+	}
+
+	/**
+	 * The creative menu: every item and block of Hellcraft's is in its tab (creative_tab, creative_tab_end), and the Keys of
+	 * Peter taken from it become the real set while nobody has them; a second set crumbles.
+	 */
+	private static void creativeTab(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.setScreen(() -> null);
+		world.getServer().runCommand("clear Player0");
+		world.getServer().runCommand("gamemode creative Player0");
+		context.waitTicks(10);
+		context.setScreen(() -> context.computeOnClient(client -> new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
+				client.player, client.level.enabledFeatures(), false)));
+		context.waitTicks(5);
+		String missing = context.computeOnClient(client -> {
+			var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+			var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+			var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getValue(net.thesmallthings.hellcraft.HellcraftMod.id("hellcraft"));
+			java.util.Set<net.minecraft.world.item.Item> shown = new java.util.HashSet<>();
+			tab.getDisplayItems().forEach(stack -> shown.add(stack.getItem()));
+			java.util.List<String> wrong = new java.util.ArrayList<>();
+			items.forEach(item -> {
+				if (items.getKey(item).getNamespace().equals("hellcraft") && !shown.contains(item)) {
+					wrong.add(items.getKey(item).toString());
+				}
+			});
+			blocks.forEach(block -> {
+				if (blocks.getKey(block).getNamespace().equals("hellcraft") && !shown.contains(block.asItem())) {
+					wrong.add("block " + blocks.getKey(block));
+				}
+			});
+			// Fabric's own page of tabs: Hellcraft's is after vanilla's
+			if (!((net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) client.gui.screen()).setSelectedTab(tab)) {
+				wrong.add("(the tab itself)");
+			}
+			return String.join(", ", wrong);
+		});
+		if (!missing.isEmpty()) {
+			throw new AssertionError("missing from Hellcraft's creative tab: " + missing);
+		}
+		context.waitTicks(5);
+		// (away from the items, so no tooltip covers them)
+		context.getInput().setCursorPos(2, 2);
+		context.waitTicks(2);
+		context.takeScreenshot("creative_tab");
+		context.runOnClient(client -> client.gui.screen().mouseScrolled(client.getWindow().getGuiScaledWidth() / 2.0,
+				client.getWindow().getGuiScaledHeight() / 2.0, 0, -100));
+		context.waitTicks(5);
+		context.takeScreenshot("creative_tab_end");
+		context.setScreen(() -> null);
+
+		// two sets of the Keys, as the menu puts them in the hotbar
+		for (int set = 0; set < 2; set++) {
+			int slot = 36 + set;
+			context.runOnClient(client -> client.gameMode.handleCreativeModeItemAdd(
+					new net.minecraft.world.item.ItemStack(net.thesmallthings.hellcraft.blood.HellItems.KEYS_OF_PETER), slot));
+			context.waitTicks(45);
+		}
+		String keys = world.getServer().computeOnServer(server -> {
+			var inventory = server.getPlayerList().getPlayerByName("Player0").getInventory();
+			int real = 0;
+			int all = 0;
+			for (int i = 0; i < inventory.getContainerSize(); i++) {
+				var stack = inventory.getItem(i);
+				all += net.thesmallthings.hellcraft.blood.KeysOfPeter.isKeys(stack) ? 1 : 0;
+				real += net.thesmallthings.hellcraft.blood.KeysOfPeter.current(server, stack) ? 1 : 0;
+			}
+			return real + " real of " + all;
+		});
+		world.getServer().runCommand("clear Player0");
+		world.getServer().runCommand("hellcraft keys return");
+		world.getServer().runCommand("gamemode survival Player0");
+		context.waitTicks(10);
+		if (!keys.equals("1 real of 1")) {
+			throw new AssertionError("two sets of the Keys of Peter from the creative menu should leave one real set, found " + keys);
 		}
 	}
 

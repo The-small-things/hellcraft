@@ -610,6 +610,8 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
 - The recipe book and worn tools (after 3.7.0): vanilla's book leaves damaged, enchanted and renamed items out of its count (`Inventory.isUsableForCrafting`);
   for recipes taking Blood Fragments or Hearts `blood/WornTools` counts them too (`mixin/StackedItemContentsMixin` on both sides, `ServerPlaceRecipeMixin` lays
   the recipe out, plainest tool first). `RecipeBookTest` checks every hell weapon (`recipe_book_worn`).
+- Creative menu: `HellItems.register` lists the Hellcraft tab in order and adds any `hellcraft:` item it doesn't name at the end; every block needs a
+  `blockItem` (`HudTest.creativeTab` fails otherwise). Keys of Peter taken in creative become the real set if nobody has them (`KeysOfPeter.tick`).
 - `blood/HellItems`: the registered items (Blood Heart, Fragment, Bane, Vigil Candle, Soul Anchor, the hell weapons and
   blood armour, Paradiso's relics) and the creative tab. The relics (`blood/Relics`: the Halo, Seraph Wings, Beatrice's
   Rose) are real items since Phase 8, with their own worn looks (equipment assets `halo`, `seraph_wings`); `Relics.of`

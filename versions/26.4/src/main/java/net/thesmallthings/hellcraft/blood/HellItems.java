@@ -265,7 +265,12 @@ public final class HellItems {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, HellcraftMod.id("hellcraft"), FabricCreativeModeTab.builder()
 				.title(Component.literal("Hellcraft"))
 				.icon(() -> new ItemStack(BLOOD_HEART))
-				.displayItems((parameters, output) -> {
+				.displayItems((parameters, tab) -> {
+					java.util.Set<Item> shown = new java.util.HashSet<>();
+					java.util.function.Consumer<ItemStack> output = stack -> {
+						shown.add(stack.getItem());
+						tab.accept(stack);
+					};
 					output.accept(BloodItems.heart(1));
 					output.accept(BloodItems.fragment(1));
 					output.accept(new ItemStack(BLOOD_VIAL));
@@ -279,11 +284,14 @@ public final class HellItems {
 					output.accept(new ItemStack(SNARE));
 					output.accept(new ItemStack(THORNS));
 					output.accept(new ItemStack(JUDGEMENT_BELL));
+					output.accept(new ItemStack(VULCAN_ANVIL));
+					output.accept(new ItemStack(SLAG_CRUST));
 					output.accept(BloodItems.bane(1));
 					output.accept(BloodItems.vigil(1));
 					output.accept(BloodItems.anchor(1));
 					output.accept(new ItemStack(PILGRIM_SHELL));
 					output.accept(new ItemStack(ARIADNES_THREAD));
+					output.accept(new ItemStack(KEYS_OF_PETER));
 					for (HellWeapons.Weapon weapon : HellWeapons.Weapon.values()) {
 						output.accept(new ItemStack(weapon(weapon, false)));
 					}
@@ -301,6 +309,12 @@ public final class HellItems {
 					}
 					// the creatures' spawn eggs (registered after the entities, so read when the tab is filled)
 					net.thesmallthings.hellcraft.entity.SpawnEggs.EGGS.values().forEach(egg -> output.accept(new ItemStack(egg)));
+					// and anything of ours not named above, so a new item is never missing from the menu
+					for (Item item : BuiltInRegistries.ITEM) {
+						if (!shown.contains(item) && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(HellcraftMod.MOD_ID)) {
+							output.accept(new ItemStack(item));
+						}
+					}
 				})
 				.build());
 	}
@@ -336,6 +350,15 @@ public final class HellItems {
 			line("From the Wood of the Suicides. Slows anything", ChatFormatting.GRAY),
 			line("inside, and tears a player who walks through", ChatFormatting.GRAY),
 			line("without sneaking. Plant it on firm ground.", ChatFormatting.GOLD))));
+
+	/** The two blocks found only in the Forge of Dis: they drop nothing, so these come from the creative menu alone. */
+	public static final Item VULCAN_ANVIL = blockItem("vulcan_anvil", HellBlocks.VULCAN_ANVIL, new Item.Properties().component(DataComponents.LORE, lore(
+			line("Right-click it to forge blood armour infernal,", ChatFormatting.GRAY),
+			line("trim it or mend it.", ChatFormatting.GRAY),
+			line("Only a player in creative can break it.", ChatFormatting.GOLD))));
+	public static final Item SLAG_CRUST = blockItem("slag_crust", HellBlocks.SLAG_CRUST, new Item.Properties().component(DataComponents.LORE, lore(
+			line("Stand on it and it cracks, then melts under you.", ChatFormatting.GRAY),
+			line("It hardens again after half a minute.", ChatFormatting.GRAY))));
 
 	private static Item blockItem(String name, Block block) {
 		return blockItem(name, block, new Item.Properties());

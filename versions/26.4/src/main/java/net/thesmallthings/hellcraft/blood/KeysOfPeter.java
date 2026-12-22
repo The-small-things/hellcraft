@@ -43,6 +43,8 @@ import java.util.UUID;
  * they give two more hearts and let a Blood Altar take you to any Virgil's Rest (TravelMenu), their holder has a faint glow
  * (Glow), and the whole server is told who has them and, now and then, roughly where.
  *
+ * A set taken from the creative menu becomes the real one if the angel still has the keys; if a soul has them, it crumbles.
+ *
  * Lost (in the void, or left lying until they vanish) or kept by a holder who stays away for keysReturnHours, they go
  * back to the angel for the next soul to reach the seventh terrace. Config keysOfPeter turns them off.
  */
@@ -159,6 +161,13 @@ public final class KeysOfPeter {
 			for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
 				ItemStack stack = p.getInventory().getItem(i);
 				if (!isKeys(stack)) {
+					continue;
+				}
+				if (p.isCreative() && !state.keysClaimed && serialOf(stack) == 0) {
+					// a set from the creative menu, while the angel still has the keys: it becomes the real one
+					p.getInventory().setItem(i, ItemStack.EMPTY);
+					give(server, p, p.getGameProfile().name() + " took the Keys of Peter from the creative menu.");
+					has = true;
 					continue;
 				}
 				if (!current(server, stack) || has) {
