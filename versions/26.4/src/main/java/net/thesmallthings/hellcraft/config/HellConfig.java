@@ -16,7 +16,7 @@ public class HellConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static HellConfig instance = new HellConfig();
 	/** Bumped when default balance values change; see {@link #migrate()}. */
-	private static final int CURRENT_VERSION = 8;
+	private static final int CURRENT_VERSION = 9;
 
 	/** Which defaults this file was written with (0: before versioning). Don't edit. */
 	public int configVersion;
@@ -448,9 +448,9 @@ public class HellConfig {
 	public int championMinMinutes = 15;
 	public int championMaxMinutes = 25;
 	/** A champion's health in the outermost circles; it grows by a tenth for every circle deeper. */
-	public double championHealth = 150;
+	public double championHealth = 90;
 	/** How much harder a champion hits than its kind. */
-	public double championDamage = 1.6;
+	public double championDamage = 1.25;
 	/** Blood Fragments a champion drops in the outermost circles; one more for every circle deeper. */
 	public int championFragments = 3;
 	/** The chance a champion drops its circle's enchanted book. */
@@ -680,6 +680,11 @@ public class HellConfig {
 			parryCounterShare = moved(parryCounterShare, 0.75, 1.0);
 			parryReflectShare = moved(parryReflectShare, 0.25, 0.5);
 			parryCounterMax = moved(parryCounterMax, 20.0, 30.0);
+		}
+		if (configVersion < 9) {
+			// Morhaf: the champions of the circles were too strong
+			championHealth = moved(championHealth, 150, 90);
+			championDamage = moved(championDamage, 1.6, 1.25);
 		}
 		if (configVersion < CURRENT_VERSION) {
 			HellcraftMod.LOGGER.info("Hellcraft config updated from version {} to {}", configVersion, CURRENT_VERSION);
