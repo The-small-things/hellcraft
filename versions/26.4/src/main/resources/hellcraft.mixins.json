@@ -16,7 +16,9 @@
 		"AvatarMixin",
 		"SlotMixin",
 		"EntityTrackingMixin",
-		"LevelChunkMixin"
+		"LevelChunkMixin",
+		"StackedItemContentsMixin",
+		"ServerPlaceRecipeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

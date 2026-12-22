@@ -593,6 +593,9 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   the ferry, `entity/Ferry`); set-piece features in `world/feature` (rotting trees, bloated fungus, feast tables, coin
   hills, vaults, scales, reeds, boardwalks, watchtowers); `client/layer/SoulFlocks` (Lust's sky). Cerberus, Plutus
   (with `entity/boss/RollingCoin`) and Phlegyas are real-bodied guardians like Minos.
+- The recipe book and worn tools (after 3.7.0): vanilla's book leaves damaged, enchanted and renamed items out of its count (`Inventory.isUsableForCrafting`);
+  for recipes taking Blood Fragments or Hearts `blood/WornTools` counts them too (`mixin/StackedItemContentsMixin` on both sides, `ServerPlaceRecipeMixin` lays
+  the recipe out, plainest tool first). `RecipeBookTest` checks every hell weapon (`recipe_book_worn`).
 - `blood/HellItems`: the registered items (Blood Heart, Fragment, Bane, Vigil Candle, Soul Anchor, the hell weapons and
   blood armour, Paradiso's relics) and the creative tab. The relics (`blood/Relics`: the Halo, Seraph Wings, Beatrice's
   Rose) are real items since Phase 8, with their own worn looks (equipment assets `halo`, `seraph_wings`); `Relics.of`
