@@ -400,7 +400,7 @@ Every player is animated by Hellcraft, in or out of a fight:
 
 ### Hell weapons (26.4)
 
-Four weapons and tools of their own (3.0: real items, in the creative tab and `/give hellcraft:bloodletter`), forged at a crafting table from a vanilla tool with Blood Fragments (and, for the stronger ones, Blood Hearts). They're in everyone's recipe book, and swinging them costs nothing. Ones made before 3.0 (vanilla tools with the blood marks) keep working:
+Four weapons and tools of their own (3.0: real items, in the creative tab and `/give hellcraft:bloodletter`), forged at a crafting table from a vanilla tool with Blood Fragments (and, for the stronger ones, Blood Hearts). They're in everyone's recipe book (which counts worn, enchanted and renamed tools too, using the plainest first; enchantments aren't carried over), and swinging them costs nothing. Ones made before 3.0 (vanilla tools with the blood marks) keep working:
 - **Passive**: every fully charged hit does something extra (below).
 - **Blood charge**: charged hits on monsters (and players) add 5%, kills add 20%. The action bar shows the meter, and the weapon glows when it's full. At 100%, press **R** (the Blood Art key) to unleash its **Blood Art** (with Hellcraft's combat off, right-click works too). You lose the charge when you die.
 - **Blood Oath**: sneak and right-click (in the air or at a block) to pay **3 hearts of health** (not max hearts) for a full charge and **30 seconds of full power**. It needs more than 4 hearts of health, and your blood takes 3 minutes to recover before the next oath.
