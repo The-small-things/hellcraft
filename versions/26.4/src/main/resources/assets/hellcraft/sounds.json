@@ -172,9 +172,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/combat/guard_block_1"
-      },
-      {
-        "name": "hellcraft:sfx/combat/guard_block_2"
       }
     ]
   },
@@ -232,9 +229,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/combat/roll_1"
-      },
-      {
-        "name": "hellcraft:sfx/combat/roll_2"
       }
     ]
   },
@@ -566,9 +560,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/shade/sigh_1"
-      },
-      {
-        "name": "hellcraft:sfx/shade/sigh_2"
       }
     ]
   },
@@ -898,10 +889,6 @@
       {
         "name": "hellcraft:sfx/ambient/vestibule/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/vestibule/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -910,10 +897,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/limbo/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/limbo/detail_2",
         "volume": 0.6
       }
     ]
@@ -937,10 +920,6 @@
       {
         "name": "hellcraft:sfx/ambient/gluttony/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/gluttony/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -949,10 +928,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/greed/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/greed/detail_2",
         "volume": 0.6
       }
     ]
@@ -963,10 +938,6 @@
       {
         "name": "hellcraft:sfx/ambient/styx/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/styx/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -975,10 +946,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/heresy/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/heresy/detail_2",
         "volume": 0.6
       }
     ]
@@ -989,10 +956,6 @@
       {
         "name": "hellcraft:sfx/ambient/phlegethon/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/phlegethon/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -1001,10 +964,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/suicides/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/suicides/detail_2",
         "volume": 0.6
       }
     ]
@@ -1015,10 +974,6 @@
       {
         "name": "hellcraft:sfx/ambient/sands/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/sands/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -1027,10 +982,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/malebolge/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/malebolge/detail_2",
         "volume": 0.6
       }
     ]
@@ -1054,10 +1005,6 @@
       {
         "name": "hellcraft:sfx/ambient/giants/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/giants/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -1066,10 +1013,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/cocytus/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/cocytus/detail_2",
         "volume": 0.6
       }
     ]
@@ -1080,10 +1023,6 @@
       {
         "name": "hellcraft:sfx/ambient/judecca/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/judecca/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -1092,10 +1031,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/forge/detail_1",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/forge/detail_2",
         "volume": 0.6
       }
     ]
@@ -1106,10 +1041,6 @@
       {
         "name": "hellcraft:sfx/ambient/paradiso/detail_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/ambient/paradiso/detail_2",
-        "volume": 0.6
       }
     ]
   },
@@ -1117,9 +1048,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/hell/mood_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/hell/mood_2"
       }
     ]
   },
@@ -1134,9 +1062,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/ember/additions_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/ember/additions_2"
       }
     ]
   },
@@ -1151,9 +1076,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/tombs/additions_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/tombs/additions_2"
       }
     ]
   },
@@ -1168,9 +1090,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/blood/additions_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/blood/additions_2"
       }
     ]
   },
@@ -1185,9 +1104,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/thicket/additions_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/thicket/additions_2"
       }
     ]
   },
@@ -1202,9 +1118,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/ash/additions_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/ash/additions_2"
       }
     ]
   },
@@ -1219,9 +1132,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/ambient/forge/additions_1"
-      },
-      {
-        "name": "hellcraft:sfx/ambient/forge/additions_2"
       }
     ]
   },
@@ -1231,14 +1141,6 @@
       {
         "name": "hellcraft:sfx/entity/damned/scream_1",
         "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/entity/damned/scream_2",
-        "volume": 0.6
-      },
-      {
-        "name": "hellcraft:sfx/entity/damned/scream_3",
-        "volume": 0.6
       }
     ]
   },
@@ -1247,14 +1149,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/entity/damned/sigh_1",
-        "volume": 0.4
-      },
-      {
-        "name": "hellcraft:sfx/entity/damned/sigh_2",
-        "volume": 0.4
-      },
-      {
-        "name": "hellcraft:sfx/entity/damned/sigh_3",
         "volume": 0.4
       }
     ]
@@ -1320,9 +1214,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/boss/boom_1"
-      },
-      {
-        "name": "hellcraft:sfx/boss/boom_2"
       }
     ]
   },
@@ -1398,9 +1289,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/cerberus/roar_1"
-      },
-      {
-        "name": "hellcraft:sfx/cerberus/roar_2"
       }
     ]
   },
@@ -1433,9 +1321,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/cerberus/bite_1"
-      },
-      {
-        "name": "hellcraft:sfx/cerberus/bite_2"
       }
     ]
   },
@@ -1484,9 +1369,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/plutus/slam_1"
-      },
-      {
-        "name": "hellcraft:sfx/plutus/slam_2"
       }
     ]
   },
@@ -1904,9 +1786,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/angel/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/angel/ambient_2"
       }
     ]
   },
@@ -1971,9 +1850,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/fallen/slash_1"
-      },
-      {
-        "name": "hellcraft:sfx/fallen/slash_2"
       }
     ]
   },
@@ -2057,9 +1933,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/emperor/slam_1"
-      },
-      {
-        "name": "hellcraft:sfx/emperor/slam_2"
       }
     ]
   },
@@ -2092,9 +1965,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/emperor/icicle_1"
-      },
-      {
-        "name": "hellcraft:sfx/emperor/icicle_2"
       }
     ]
   },
@@ -2178,9 +2048,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/glutton/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/glutton/ambient_2"
       }
     ]
   },
@@ -2312,9 +2179,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/malebranche/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/malebranche/ambient_2"
       }
     ]
   },
@@ -2406,9 +2270,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/wrathful/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/wrathful/ambient_2"
       }
     ]
   },
@@ -2449,9 +2310,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/harpy/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/harpy/ambient_2"
       }
     ]
   },
@@ -2492,9 +2350,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/lovers/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/lovers/ambient_2"
       }
     ]
   },
@@ -2527,9 +2382,6 @@
     "sounds": [
       {
         "name": "hellcraft:sfx/thief/ambient_1"
-      },
-      {
-        "name": "hellcraft:sfx/thief/ambient_2"
       }
     ]
   },

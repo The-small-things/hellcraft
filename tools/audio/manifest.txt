@@ -1,278 +1,278 @@
 # event generation_id... (ElevenLabs flow B2dJN3tnbwtCG33QkRpn, "Hellcraft audio")
-combat.parry_clash 7N3i8pp2UPhhFWJVCQxR
-combat.guard_break 4SJdUXoNDOZZsDFocHbw
-combat.shockwave 7Jwf5NMVsvA0lc1MKuT8
-blood.altar_charge 5hggU81AFqGjhXEmX8iL
-blood.altar_bind N7nGZhOJWuJVD7tbcWfA
+combat.parry_clash SRPP4xTS5IVSnvHBJUYA
+combat.guard_break R97kbIep6RTOlEdJLlX4
+combat.shockwave 5PiRmTWQhWEKZsgUIwpk
+blood.altar_charge Q9MHCncf32ivxEnmfmEw
+blood.altar_bind O5LCcebMWtV8N4juTt94
 blood.altar_offer mdDjWg8Y5A0tKFRrBuUU
-blood.drink OujgDgDg0ejkYOLU3Xuz
-blood.heart_surge GbtXdFAA3iUgwJ4j16rs
-blood.squelch zs2MzomWkbApurDq91xs
+blood.drink HayuBh8geO2VeCK8jLLn
+blood.heart_surge 02niEuBSyZbkxfkaPMXQ
+blood.squelch 36QVHTYG3JasEC6DVx4w
 blood.candle vnWAD3BXp7JnqAjNSpY3
-blood.revive tjxI7lPm6HMz6Vjs9fzK
-blood.prestige n7BiTMXyCwFWrJBaNqj2
-blood.forge Z32Xcs88EJOm7QCk7jft
+blood.revive 3ItayHmo153RP9pDVxSE
+blood.prestige qwKnORAvrrDhkaCuN8ma
+blood.forge 9ammo2pJnqKktOKZXtaN
 weapon.art_ready mjLSrHQIdfqpmkrs5J9U
 weapon.art_unleash RREZTEOX5NJ8iixCTf8V
 weapon.reap c63YaMVRtSpBAH0zrhHR
 weapon.howl P76tMNV0Qjwl6QGNVWNO
 weapon.shatter gFnwH5WZ35vuo4ns1zLC
-weapon.cleave qrdreXll6V9I1PTWmtuw
-combat.guard_block nNdzf4F3reRLnLer78xK XtVHscsdcInnxt662oZI
+weapon.cleave AlZlVkOWaFyF5iBJiEZz
+combat.guard_block mhNuYyU6Xok4hNSE6qfl
 combat.swing_heavy qbM8WeOtGXVddKIHxojf VJ0HljviCFd1dGdahmTu
-combat.roll uMk4yaO61VT5IR5eMoL3 U8w8EBjCFFHWeI1Z4xGQ
+combat.roll mYWDz9qdJSQunGFZIzBX
 combat.swing_light l5OVKDXdtnCw9IWusEuU Q8FPGKmKJR0DaRa2La9H MzQY6kDRBDpzOYhR0t39
-armour.blood sjhPcTVGrmIo1Yf1y4N4
-armour.infernal X2Zk8OFUy9JXZr32LUG6
+armour.blood uMUZTJkpMVWIxuepYx0F
+armour.infernal fUWGa2ZPoTZ79mLHw4w7
 armour.halo VRqU6EOwLyaeLUsWaIa2
-armour.wings C0iIZCf1YJ3Zj8n70vOm
-travel.depart IutBVqBYIKFHrwecMGHV
-travel.arrive WoFwvRJeZ8HqtH3XxnbN
+armour.wings VzmpcfSkvFsOAhU0mVRz
+travel.depart X7rQ25nlc0mL6cdeXmxP
+travel.arrive fydvIa99GAueIBwBj9sG
 relic.halo t5xLYpAlB54O9s17pG7t
 relic.wings Tq9d1JZVfUOZuUY7ZGff
-ghost.wail xt7rhaDrJJNuOdvNIciP
-ui.triumph wjlumyvo8KsmqWbFWQYO
+ghost.wail RaPseGmRpo7NxTC2wO1E
+ui.triumph Qh3cl2VhxFLK7szsvwml
 ui.lesson beKdZZhtFOqkFoTkhdxj
 ui.pilgrimage EV17LE0XZGhOqvx6kjTJ
-ui.bounty hp1rIGUsCUp1zoxQLrKI
-world.lift hFzOQSYn1RExpJS4ykYj
-world.lift_land TXYIdLkzuCSNIXtBJPMl
-world.thread 8ogRfwRINBhsqj0nbaHg
+ui.bounty MqNTfyxnezYrG5ct0e20
+world.lift A4GLMR9zCyroxRNmPe5s
+world.lift_land K85RgVDZl6kemhhV58n8
+world.thread aTrUDyAQdpq7X3IMp3XL
 world.stone_grind kwkENzs6J5g3KWsW1w4l
-world.ferry_bell XvAUoOOIQzi4D1UAiTlG
+world.ferry_bell MuXTCGfHOJ8LHTVZBPZt
 world.light_column qtbNtW5fg7MllbOsq1Xb
-world.sphere_open FB3kiznzDnyrUlIGeLIq
-world.chime OVJhCByJ9DkQdNTVbMaN
-world.terrace FkYtbIigdTQiNUd1GTyr
-spine.heartbeat LvEhTRrbGxxy3dMEnSJF
+world.sphere_open HLybw8Z6EQkRwTMNPgdi
+world.chime ztcPnso2dSjYm4N81zlD
+world.terrace 6IDatoM2Y5IVh3ZQyHDG
+spine.heartbeat lEzfu7AUBEkVVqZhCvCp
 shade.trade YPveEUrHV9oRw2tEbQfD
-ferry.creak cZt0IDLaBxWnY6Haa8Wg
-ferry.dock IUkjeDwMmSYuFLbvQYJn
+ferry.creak gLJkn5uJIahF2fsyNGCy
+ferry.dock gT0UnbQCIBpRJZxo3FMV
 ferry.paddle JJ5gqnHmByHMdpLWfGS6
 slag.hiss PRzYsvrk1LUeuGPitVGM
-slag.pop oeOfNNS1HT03V0qTToux
+slag.pop gsFMxwuUuu9MUDKOcXZu
 slag.crack rQIbOalTMWpJY3ufNqCd
-hazard.flare vKxEX0v4pBng0dG3mx0k
+hazard.flare 11s61T3GaNczpTfoDWpG
 rules.tomb_rumble KPXDk6p9BmcFSxZhsMjr
-rules.tomb_blast ODS5FInfzQkqrKLYAxDi
+rules.tomb_blast CiE9jNBVXzMu1JDqY7i3
 rules.thorns iUoLAVHkcwCJtdLIkv1A
 rules.tree_scream ij8zP5uP7umylS4ljMtR
 rules.sand_breath gYeDMsrLW8aMr1bs2vlv
-rules.illusion yN3b5GseVCN6b4owdFZp
+rules.illusion saQGBPSxU3luf6um3Vgk
 rules.coins ScHMsQX9Wo9X1HWMIV2p
 rules.steal 2bRVbxabtYRC7wQnw30q
 rules.mud kBdatkvy1PsfZD9ImLLZ
-rules.sullen DeaUwdnnG4Nlp6qhWrKk
+rules.sullen 54tEBy8xLNrgvzceTDoX
 champion.taunt U92BOmPlRnvW7po4eVKZ
-champion.blink SsJubG8cgtwqCl1RproF
-champion.clang hZkDCC4rzXUiKBsCgwEY
+champion.blink koOkL4ZkfLB9eh4vm1XB
+champion.clang C2PLcIbP9GUiSLvi9IRO
 champion.arrive V5fZ9W1HBuJQ2ZIsD2uL
-mood.vestibule 6fVVtw530SgFfUpRZtCF
+mood.vestibule GPneHKVRr12ol4eolNzO
 mood.acheron fE2fJjZvY4ovy5QHliKm
-mood.limbo uY7GCt2lFLdIO8UuaxDI
-mood.lust ucUJcx5p10G5XwjdDiOX
-mood.gluttony QKA3rGruVzfDcY9dQvCW
-mood.greed Qr3BncWdmgL4vr8iXmBW
-mood.styx uTfqYYjliDl33klybwuY
-mood.heresy O23FzOr2gj3C7HwCDpYS
+mood.limbo QrBx6I6PLuE7dE9Jy3Re
+mood.lust QPZv9btM6VQynBuNymw5
+mood.gluttony RkRVQcQ4JmGw2q4NT48m
+mood.greed f0AVWlXccoWahXFwt5DS
+mood.styx D119S1pfpMoHRKSk9fqm
+mood.heresy uW8ngmcmYQXgSPa1WeSa
 mood.phlegethon km3yLVlVOz2Uci3pCud9
 mood.malebolge NjVG4WDchOfcXz4hsB8z
-mood.cocytus 8PjU3uyDFOsdj8V6x5Oi
-damned.lash 0VS9iubyBYPi0xvhCPnB
+mood.cocytus jYjnilRUy7RdDFf7O7qN
+damned.lash EtbG7pBrEoBE0Q4VlxTB
 damned.weight S269pwz8zaGIaEE92Drp
 damned.splash vFmnh0zNo1nMGf75sspI
-boss.awaken ucCEn4cr5ZE8PYsAfQFZ
-ambient.vestibule.bed uBhRoxPoc2mjvd4SrGlY
+boss.awaken 9OqCN9KidUauZdGTFJkQ
+ambient.vestibule.bed Vk2FClJPwG29aNezyIer
 ambient.limbo.bed yrD5b4M2D99qZdp9H91A
 ambient.lust.bed KJfHpXvJfeahSCh24dI9
-ambient.gluttony.bed SCEoB8Ta96oTV2ZCJjgD
-ambient.styx.bed GN8suOC4V20mubyUDTDx
+ambient.gluttony.bed UJ484YY7sX5vEMQpeCof
+ambient.styx.bed EX8Q1y5lDo8IZm0U5eTK
 ambient.cocytus.bed UKRX2Vm6vAMGsxSR8tG8
-ambient.judecca.bed nhjIOLXYlPAuB88DuPi0
-ambient.ember.loop qhaq8imfoCI8SJCzKIna
-ambient.tombs.loop NU10UgHlMhrB1ytY2JIh
-ambient.blood.loop ZWMloGXcbkEBNUULIk3x
-ambient.thicket.loop AvUi67MdFxo6kcToj0Dq
-ambient.ash.loop XjFK4xmERCvURqA0SOKJ
+ambient.judecca.bed tiIDRJ66MNty7dnQNjpU
+ambient.ember.loop PwiAaLCnIz2d6XMmxDx0
+ambient.tombs.loop ISgiQvLu5i5MbtsXve94
+ambient.blood.loop 49EexCV9jKAJGVg0ObZC
+ambient.thicket.loop Qq4DBvSWaG7pC1aOL6uH
+ambient.ash.loop nj1u563BCjBFWeR6dGrX
 ambient.forge.loop hLFyhxRIyaghFzdddn0Q
-boss.warn xEZ7TJLlKNpVUeBPcl4S
-boss.pull Q9m6LV9zGYIMjuvB27l1
-boss.banish 6JtFZGLuD2sTi9drOdz5
-boss.fall lBdUpQBcR1BFRlAyz835
-minos.rise 0AK6DrxFpUkFQP3gFWsJ
-minos.swipe C23vW9olkAjI7VcXjSQa
+boss.warn 4cKHeGFlzVMuEUi8VmnS
+boss.pull DTNG6fADQqwGVuGwURLZ
+boss.banish TK9chCASiBms4Kd8DLuw
+boss.fall 3TnpqoeTK982eKNl3KO6
+minos.rise 2w3KE4I99pyZw4Dj2iyi
+minos.swipe NBiw0tGZo17PW23KXjgg
 minos.tail_sweep 9mOSkcHDkMA3Vy8uqeyf
-minos.lunge sQPGcfMDARvxSNhiEdIM
-minos.judgement TlHt1GraS6xHBz5jytkW
-cerberus.emerge S8GxVVOtXto2Pc5i4wlm
-cerberus.growl m03iQlxV0f7UGzJe4r5Q
-cerberus.howl PPhykIhjoiKC1yO1ZzKW
-cerberus.hurt uiihcS4MKyUYwkPu5oLy
-cerberus.spit F6r1NxAC8oNWknl539FF
-cerberus.mud 2fvWDFqi9eP6Qpf7sWL8
+minos.lunge MG4tgvsRUkIMIgJJpdYS
+minos.judgement N1aszULtEUNOv0uCnc32
+cerberus.emerge RTZlgMhNMNwbfCC9xUBJ
+cerberus.growl gTSR2BZ9Kiy05PN8WQZE
+cerberus.howl BM8IGFzcqFGA7SLdbNMu
+cerberus.hurt RZ5EdOe7JNGLksXYMpGj
+cerberus.spit 3wQDpC21FgttYLdKsKnA
+cerberus.mud j55v5G1ra22PVcN319bY
 cerberus.stomp juw95pVFSkDnmOEfCg14
 plutus.coins hiU8oNgX3LcFsFaCrhqV
-plutus.roar LwSkw4WRYd2FsaRo7cix
-plutus.coin_roll aWYwBQmMPKzxpftucFY6
-phlegyas.intro bKHwrpVHgg0deyliDSub
+plutus.roar 7EyAxxJaRvuwW81yQJxb
+plutus.coin_roll OEt2LemuD6riRldqUj7O
+phlegyas.intro otnyyRmvTNMm2R1iENhy
 phlegyas.roar et6Sz1Ay2W9nnBYqeTD3
 phlegyas.oar_strike tfRWUwvV7hwHw7ZaziKn
-phlegyas.oar_sweep EtR5xLYWVM2U47qcNSnW
-phlegyas.splash tNTW5OuI3GCTKXFVkdjb
+phlegyas.oar_sweep vz2wXWtZQtPIe0CF8QSG
+phlegyas.splash SNiyUSoGpTNHcugEQLo2
 phlegyas.shove kuxYqG58ixy2YzguGAS1
-furies.bite VvkPOS2IP2o1U5FCkjCu
-furies.dash Vj55dOm9NdMh370vqUNm
+furies.bite k2eK7JCj7YorAEqEI63x
+furies.dash qTxGK5BwJKPbf2i7uxZb
 furies.land YEtX0dzWIWgUVtOXxehw
 furies.hurt RFm81TDmHY9wtTxdREgr
-medusa.gaze cyTKLTlRfmwNT0enlzNv
+medusa.gaze viWqli3ujNM8VmhEZYs4
 medusa.hiss ybfIxUVMRU2hMWXKkYn7
 medusa.petrify ULolINYTdQyZs1n6PxtG
 farinata.roar HLpqiA38dcZeWwWec5U9
-minotaur.snort 94etFOmMC6e9nzZ6Mj5l
+minotaur.snort hhaWwBgjaqq3ZNJAHi6s
 minotaur.gore 86FgJr4Nncn5oQoN1Nzl
-minotaur.crash Hi3Uf1xm4bteo2niIzS3
-minotaur.spin n6HxoKILVMfStitDSPxu
-minotaur.stomp OGLlWnxqNxIqad1RoT7F
+minotaur.crash Kjqnt8LLmSxXv3ePzbBq
+minotaur.spin p6SaDLvwzTcQrMOR8imz
+minotaur.stomp Nn0kWoUW3N7nBHY0VRuQ
 geryon.roar gmOW5L2VrMvmBMCcXAX4
 geryon.sting 9VGVmZOfmlYmyqxsQxph
 geryon.illusion mbelRjaq63dtSIG5PGzU
-geryon.hurt 1cYmfLzqE61Bu5kUUtsr
-geryon.swoop UET1TfAv1w98mX2rlhqh
-geryon.flap im4yNU91iFfQWpw2LVpG
-geryon.mount sJPywSB9KU6UJ0zSIwAV
-vulcan.hammer 2BrZyH4SZO2gnfgzAIig
-vulcan.roar UxzW4XTIlJyiCfJz4LYd
-vulcan.slam 3ctQczfYh6n4Wga6PG1o
-vulcan.lava zdnYE75k1tprtyJEe5PL
-vulcan.chain CyU0LkSpWaF5Ulfrp5Yc
+geryon.hurt 9Khk8GNTiWjXgnBUUhBD
+geryon.swoop nnNoGxkDeqSQWeHs6eBK
+geryon.flap UzYX1ExRWNf2FjtnOwe0
+geryon.mount lmXyb6Dp6BI72Xl1xa3R
+vulcan.hammer LDx0F9imrUJi8SyJYWpB
+vulcan.roar 5xR1HT2tvurmKIwVk1tF
+vulcan.slam OEbbUfvFSOx9e0pQsiO1
+vulcan.lava UzdVgHRlTZDEj6gi2b5p
+vulcan.chain dLF9HiKIb0XF7O5Xfj65
 cyclops.roar 9u7PvFLTDu9M1fAwhb2C
-cyclops.slam jDQV2lrPuLgJ6Wac6leY
-cyclops.throw vUK1UQGxw6JAmofgogdX
-antaeus.groan Q44BJTcD7S3Qs3eiMF7T
-antaeus.set_down UiKbOMkSmZ37w1TqaQLU
-seraph.radiance dLNuR64wevqBd9zAuhsg
-seraph.cry p6TjjuPBprKZj55ozfDO
-seraph.wings nopHtFnG8EIHtiuAgf3V
-seraph.call V6BtPXApPWBgSuWEGim2
-seraph.flame AbfnDt5WdRMeJSnD7sCF
-seraph.burst rMQaF4C4zHQlB3Kawxga
-seraph.unveil J8XZAMz1UJjffz8SRdHm
-seraph.blaze x70ejopwXiuRWhpRIvZh
+cyclops.slam tCXf3EJLxtunBixLCcgs
+cyclops.throw IViQGQVD3NQqHkAMQ2tx
+antaeus.groan 7LNgRAfRtS3rUrMGoCor
+antaeus.set_down MAkSOGY4qCC8I9DRsgbr
+seraph.radiance 8J3ZkraGGhlBbIUZPc22
+seraph.cry ujA4atyIoJshTsh2jZMP
+seraph.wings RXenMzdnZnOCLPngQQS0
+seraph.call px1VgiUizpWkXLZtzGLx
+seraph.flame WlsK1HWD5r4Nz6MDj2az
+seraph.burst DneCeeQJAI1iwEBdfoEg
+seraph.unveil YEXQ5y3D2sP3LybzhJbx
+seraph.blaze O0aXeRK1ucVaG2wWT3Ia
 seraph.summon KBMMRdlOW8cmqJxDMrmK
-angel.descend 6wsl0nUO0WXqqTIKkFOo
+angel.descend HxKvtatwWZZK8k2JrkrU
 angel.hurt oZ6ZgJyAqC3UEuq5drdq
-angel.death coUb7oDl78pb2f0JRGrT
+angel.death iHHi3XEnmX7buFlmgFwq
 lucifer.shout rHK7ZodP5chVCWGCte28
 lucifer.murmur DOPPN0kKLyGYucHh5F8N
-lucifer.toll VISbFB19Obj9jtTLsFT5
+lucifer.toll a59aUabjDjppFIhgmzAO
 lucifer.curse fA9jT8LuzRE5RYdkRWAI
-fallen.rise YjgJ6dRosjr0kRvCXpRz
-fallen.wings qhLVycBzpOUkHgvQV2uL
-fallen.dash YR8aflIFhjQ31rDPjTZ9
-fallen.shatter W48SFhO7hr151sjsjc8C
-fallen.blink GZjC2DsB6qBsLsO3LjqF
-fallen.parried BBWfA9rKnHnZf6FP6klm
+fallen.rise hSSl4s2AvtlBJFDKVLz2
+fallen.wings JXAMwdmu8y4P9cvmELrV
+fallen.dash zdIcWTFq7qCLUlFkOOo1
+fallen.shatter 0q3dTdOmhCrGxfJzRJ5x
+fallen.blink mdq4mj7mHk40Tb0pAAhB
+fallen.parried giN0m9ttg6q2aGfkB461
 fallen.wings_break uV2IsEdb8teJmy8ieqzy
-emperor.roar FUNY2qQzJZQF6bVs7j2C
-emperor.ice_break JRvRUBJrv9wx5f5L4VLp
-emperor.drag 8ap4KVr9lalHKzdJyX8j
+emperor.roar IwMwGUyYN9PmUJJ87ahN
+emperor.ice_break OiqRDa78cRb6L946CPC6
+emperor.drag O36BOgBXJMtNVuJ9U3fz
 emperor.inhale hu9jngLQedrZMoKTNGRO
-emperor.breath T8uvIHP46lWwnB0aQcYK
-emperor.spikes KYPZhA548Z1Snbm2ooWm
-emperor.swat_parried 2Z2lAaVmJIAuOUr1tqMK
+emperor.breath Uj8OrlMs6sW00QGWHpPS
+emperor.spikes Y1Ny2PEXt0sEeMzTTFuG
+emperor.swat_parried 5plxfEsRLsGxESVfGEbV
 emperor.wingbeat n1L9o08WvpdWMpDMOEFF
-wingbeat.flap XKL9FhbkEb4JyAjBqvNg
-wingbeat.rumble lvwvTmKAOzThoS5d6t8Q
-impact.boom q0KKlojAyylUE5nzUxbu
-impact.smash lmGpgZfz4BUZ3D2D83xb
+wingbeat.flap aOSGLsegxf8u2jwNLdhA
+wingbeat.rumble Viq3LuH8lbwQkx0FVzJo
+impact.boom 9TQWnySZlxJJNZOxwMYZ
+impact.smash aZVhTYcGkQ81tebnpJH0
 impact.burst l6oglH1ZQRWG1V3diOSQ
 glutton.emerge KQajJ3swFyU1QfLJ3Okl
-glutton.squelch Ow8W6JzcABZFyujQazBS
-glutton.hurt RsXceKnNOCkKcNRQ8fcY
+glutton.squelch Lf5PaNrqVbFrIl4OhFzE
+glutton.hurt 9eFWdlams9G8Pzn0iZHe
 glutton.death DvtTigjR8VHnf2V4NK2n
 mimic.rattle 87moxpUhE4TA37AIPNTU
-mimic.open oKZVZpeMyKHT1h86JkG3
-mimic.roar 9rx9bWqwWkVRlqCpe4fs
-mimic.ambient YMoGIStjo3nItWrs0z26
+mimic.open jni9R3rWpzekIVzRwYPX
+mimic.roar wBobzFka9npkNpjg9xwY
+mimic.ambient QWmEwb0ZXGfGb8KUEmHA
 mimic.hurt ohAlvMO1dbNzJhk8Sz5h
-mimic.death IaHPfDpDWZogem6Zq9BB
-heretic.flame oshanJBai6SWV93Gz69B
+mimic.death uY3iCBMhXjLGcI9cBYDh
+heretic.flame REtomSWpQnHIxdRxLMLj
 heretic.hurt aRzFhggqxbiNtvPB2tt7
-heretic.death lPUUabALx6xVXCUilIyT
-malebranche.chain lgnDXykARcKN5ZBoeBSi
+heretic.death GdmISOfQbYgxjoZkoh1a
+malebranche.chain Tv8z13TDsLn1idcG9t5k
 malebranche.hook RsyhlAdC0wMm4FdCjUcX
 malebranche.angry 2Hc9ryQw47UatZNRE2PY
-malebranche.hurt lSQm9YZBC52RBSKDDvHE
-malebranche.death k5DAnRmRp4ZypLQNNXQG
+malebranche.hurt WzUycm3xR3F212UN01zd
+malebranche.death Om6uSWsvjz0kKFCulb0n
 malacoda.laugh ur2BBmtLSRZjM1125CLP
-malacoda.ambient nCpLDlGlUatUaKgLIvMZ
-centaur.angry LLwaHFo2SMUsVYZLM3PZ
-centaur.shoot H7g6qqmgaDI6hqpcjM9c
-centaur.hurt mCzK5fGqScKM010ukiUH
-centaur.death RCgx2HoYfuw5OdHI5s8r
-wrathful.roar aA7wPbJCbhZzv2yviC8q
-wrathful.hurt LgAC82IO2cZrSWrhR727
-wrathful.death IqX843RzfWV17AkfrWPZ
-harpy.swoop bcp4NFZvp1b5MwTofqpV
-harpy.screech A3PP6K15Gexgas5WWWbV
-harpy.hurt 5Jp542wgYhBlXidoDSAE
-harpy.death 9T0oGVqLhVb9cDrGvo2z
-lovers.swoop kp8bn3WEdtpPpMo00isa
-lovers.gust kLfqcCPpQt6zKXonB6Fv
-lovers.hurt MM3FUIBBULJp5KwB1JD6
-lovers.death JrSf3YUxOUSgIJZX9ckp
-thief.steal 5x7WW7Qkm1rIGgMNaRsT
+malacoda.ambient AWxsZiGgdapS4H8ezMYQ
+centaur.angry ZgX1I3y8pV9VuLnxzqDI
+centaur.shoot V1GxG0Qa6Y5XfaxhJIdi
+centaur.hurt 8tIv4chgCklRHJYAFGiM
+centaur.death gJXxWYETD34zbBE0Tjoj
+wrathful.roar 8DiWsVqnjFNiAk7KxGFK
+wrathful.hurt zA62L9jn9nphUbwjhH8J
+wrathful.death HsGBuaC7M78rl6OEhwcz
+harpy.swoop py5tTsdOVWyrhDETFCn5
+harpy.screech Wpil4dnRRMeCQfUdOUWD
+harpy.hurt gEbZFJjBKb2oIT7ljwqH
+harpy.death wSMQj1fWySepzNx2DJT7
+lovers.swoop KkYQYpYIrmTXB9fwAHjI
+lovers.gust TKDgDkK15NE5ItoJTChV
+lovers.hurt 3IOuDHnavcYn8AZPxWhA
+lovers.death a6btIrUzItyKH4V3UadT
+thief.steal D4BWAwyIww8f5fA7IauF
 thief.hurt y1d8mON87f5nQPDUTEE6
 thief.death o6VH0vIA6hfdR08qKSj5
 spine.whisper kI7z2J4QlGEif9kTtpzm 9DoEJqjlF33fxyqtHNzJ
-shade.sigh gP5N0I2qO9idftNP1MpV t6G01WC6vA6kQm59MuAM
-ambient.vestibule.detail x0LRxs3LIb6Tpbmykbfk K4KZdFkLO5stTiDVu49g
-ambient.limbo.detail tFrQK4CFGavoL6tZRYuK ksVkUNKhhi8zHgPfhmCV
+shade.sigh oypOa3w6tVoPpPQzw2HK
+ambient.vestibule.detail 4KRH5mQ6TYrcdmGCGYDx
+ambient.limbo.detail yo9Pl9W0lg9Ubag3NzSk
 ambient.lust.detail eFh9xePwFaQLkKWX0PVD PPmddN27EsMf4GDvtfut
-ambient.gluttony.detail bxemEh0NM4l1Qq8kiQ8c uecT9xZOviAIeFy0rfVv
-ambient.greed.detail 054tBiNjicLFDD4Zgrar vKCGNd5CsNF3o8l04NBd
-ambient.styx.detail CuOP0KhfglqI4c7wteas Aq72izCq0sYC0NHROwgV
-ambient.heresy.detail lgdEhLYkuUeF0X31JIQK AKH0bVCPlWqLqQJtZSDV
-ambient.phlegethon.detail sqhsp3UmAD9XhnIC3QBG twIuZw4JN4ZlRN8zPFeT
-ambient.suicides.detail HxG3KPasEDZLI9Zjaly8 KDldnWC6g4wvPZ1aMMcj
-ambient.sands.detail l93UOuosOrmQKak38nPZ V7xt9xLMXUSht3Bgbuny
-ambient.malebolge.detail Lz5X2IxKk8LoxSFOqyIg AYqdSbN20UzpeCJPF62p
+ambient.gluttony.detail JTK0Fy1jfuAhuhjcFWBn
+ambient.greed.detail 6lG8sVlYlLivpKhyUUmR
+ambient.styx.detail KSaLhxnuhwfkbDKcC0GN
+ambient.heresy.detail kBZAUGGPtilnIvvE95v1
+ambient.phlegethon.detail wvy7YqspJJsbMz1sBYHS
+ambient.suicides.detail w9Tf2iWkCllHGe85Xk7r
+ambient.sands.detail 2QN1O7gV15yyflbbkqkE
+ambient.malebolge.detail 0qAIi2PObXS9f5LUV9H7
 ambient.pitch.detail 3St1Pw3We4acjAEgBXE7 XzexXzHfevQPiqOBMvRF
-ambient.giants.detail RdyMjm8gD4QG4NgGBrSy U58CKZIcIRpRQ4eZTgoK
-ambient.cocytus.detail iSLs5NDff5HUvD3Dst1z Rjctm5K0oM32sTSTlsgv
-ambient.judecca.detail gRNSshU8OAz7MT07Em9i 4T9ohgjZiO0zStRHwqZ0
-ambient.forge.detail WPrQNtJzR3IQlHHSmtmx plOGYjDeKDVjqmcl3px9
-ambient.paradiso.detail dD7sFWKG2hzUQtfyTLGm miKXzBHAnhmzmBrrnNFM
-ambient.hell.mood LFVTuKAQnfPH3nxpQF1b yPSzxT1pDoSuLzhPajY6
-ambient.ember.additions Eak4hTtN1Lnk9f48kNR2 iExRDxCFjqhvF4gfkL2b
-ambient.tombs.additions sydDba3hXxWUTKmbyPrS t1w7vz7tRr3xgXE9La1K
-ambient.blood.additions TXt8N4elRhUVPTAPhCXi sEKysPzO2BLCdR5dn2eD
-ambient.thicket.additions cDuwDRYowKLrFESsEI2G RuXPNye3CmaqZvlxs2hp
-ambient.ash.additions qnhtIAcyXUXnEoYScHsh ogkdpxHzByRFBQNV8wnn
-ambient.forge.additions r3l9rptshNUme8Q9QJcH xuP8A4rRzVjd0KyBBWsK
-boss.boom mpNP8H56pGahCQ9IOYTO aXMq1mM5uGmZVoOubxc3
+ambient.giants.detail zw3VOHzB0ETiihNSWPI4
+ambient.cocytus.detail R9Hjx2uCShbk1M6wEgAJ
+ambient.judecca.detail UF0cvdP3itRC3vGdrZTe
+ambient.forge.detail uOaeTIAlGFLLUFKGiWYc
+ambient.paradiso.detail 2JMyB4BJUH5ZOgmJAFuI
+ambient.hell.mood qRZXxb4loUM2rMJ7Qm3K
+ambient.ember.additions NXcTr5MOu9iK2qslz4LV
+ambient.tombs.additions 638KMmJSmF2O4Oy1hLSn
+ambient.blood.additions Meqdr9J5uSPZfCb5Wtx4
+ambient.thicket.additions kVeBxzQLSHzlBAd6RFln
+ambient.ash.additions 32Du236gysydwMsO2seW
+ambient.forge.additions 8Ovs2FZP6GMC1xpZBo41
+boss.boom x7Sr4A2qFw8kU7wA2Cx8
 minos.roar ZxFmpKvIvS9ORclLsmK9 oKoJf0M8UQIzW2CJzL2y
-cerberus.roar cu3okCnFmVUMsO7JwgK3 KkuDv5gcojRVyr0R2p6R
-cerberus.bite 8n2Mqxeqtu69xADjAbKn rrdrXRQp7JrCyZ6OLIwQ
-plutus.slam fRVbobGUNlOXg84JZ2rV MdoGldTKlDoy2vQlc9dZ
+cerberus.roar K0VEPv1tger8Shximlef
+cerberus.bite H3w1Cgrv6jw1SvGtuaL7
+plutus.slam sO47URtQV7Ld9wDfhPo5
 furies.scream UqZ9X6cUxE9n8FUpIZFF QTifhgwHjJeyB7qntV9p
 farinata.flame ayVjNUAamOxMc32Car0I mUqBLCzoaX98G4kBBCZd
 minotaur.roar dayXlG2uEWGBJU0R4MK0 gexyaLH8vvN3rEhJH73A
-angel.ambient PvNdo7FRM6m4hYCP2WRK zRqRautX1V9Fqdcpg1EX
-fallen.slash DbSy0EZAqc9nJsuFqrxY bw6KxorWYuh2DsMTU80b
+angel.ambient CI9nJab2KKgnp1gZcH8o
+fallen.slash lW6cYLKzz46THX9gNLmW
 fallen.star n9Ikjnx3ZKz5qfLcrMvu gWzfyFDUvJRlX91nr2WV
-emperor.slam heRP8PtSx6pLySEmzWnN tye5sGFeNcItJihCDALE
-emperor.icicle wnXQCsDmHHdRCmS3Mp6x SqObf3XSIOBELiS4NREK
-glutton.ambient PVoFUZ9trXjymAeXkJrr VKncvnSJulWQbWan0sON
+emperor.slam tlkg4xiMgfnr6uVXZZ52
+emperor.icicle HzSQ8xsTKPkFMHtWkUdx
+glutton.ambient xzvdj6RSSl9ad3D896VS
 heretic.ambient 8PrSQ8oXhBSSQJBCwMPE ixIbUgWJDrJeOkxD4DLK
-malebranche.ambient MuuvHQhyrGmVcdRibw6a pSjOtrOpHBCyOQbXI6r5
+malebranche.ambient jIAUFgvAWfygsXcPjcRX
 centaur.ambient qET3Eloz4VTcNuP565XI v7WHOpAKDR968tK84VEb
-wrathful.ambient ZggcSXtXmwd55GndYFnu DXefqwhVKGP6e9CdYP1h
-harpy.ambient jk6QmqPLmmnngZdX2QIh KdsMDeB4X1U0j5uaV6tq
-lovers.ambient xyna4HbfiBesnxEcZbyE bjf5SfrlRpARvusUjCkA
-thief.ambient dDfVUf5EGrJIbNhMDTqh eMH1CdSQmFHYWSxemMfC
-entity.damned.scream kz2GQt9kMiR0QCVBzl3c XpKsF8E5OGWVJ8CMtPhY EyUb0CX0tRO43Ejk1Umn
-entity.damned.sigh 9wOkLF5PO6Y32Wzq3QRv MqUY0BwdW8FaG1fGz9cV lwOlx93Q92EQSg4Em9RU
+wrathful.ambient fXHOMvTaOHWhx9AxLTKz
+harpy.ambient NO6bwOZqAl3tmwwgLVWx
+lovers.ambient WOMY5zM2kcpXYAx7LfXi
+thief.ambient eJSruMAOifscIZt9wD36
+entity.damned.scream 5VrlJg2d2HnexmpOrjEr
+entity.damned.sigh e5o7RLscSygKflbOLkuC
 music.dark_wood egQ4fKm991CUFufjMaKq
 music.vestibule v5UgEQkhUlKWPXL0gjCN
 music.limbo EvHlEDIaKTqgExXWPSXh
