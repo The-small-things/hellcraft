@@ -209,7 +209,7 @@ public final class BossRig {
 			m.spin = vectors(loose.size());
 			m.ribbons = new Ribbon[edges.size()];
 			for (int i = 0; i < m.ribbons.length; i++) {
-				m.ribbons[i] = new Ribbon(colour, 5.0f, 0.75f, 2.0f, 0.55f);
+				m.ribbons[i] = new Ribbon(colour, 6.0f, 0.38f, 1.1f, 0.75f);
 			}
 			m.originX = state.x;
 			m.originY = state.y;

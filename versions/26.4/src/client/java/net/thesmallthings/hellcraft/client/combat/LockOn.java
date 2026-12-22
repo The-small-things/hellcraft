@@ -55,8 +55,8 @@ public final class LockOn {
 	private static final int FLICK_REST = 8;
 	/** The view behind the shoulder: how far back, to the right and up. */
 	private static final double BACK = 4.2;
-	private static final double RIGHT = 0.85;
-	private static final double UP = 0.35;
+	private static final double RIGHT = 1.55;
+	private static final double UP = 0.55;
 
 	@Nullable
 	private static Entity target;
@@ -194,6 +194,19 @@ public final class LockOn {
 				&& !(e instanceof Mimic m && m.dormant());
 	}
 
+	/**
+	 * Right up against the foe: holding forward goes no further (mixin/KeyboardInputMixin). Bodies don't stop each other, so
+	 * the player would walk through it and the view would swing right round.
+	 */
+	public static boolean atArmsLength() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null || target == null || player.getY() > target.getY() + target.getBbHeight() || player.getEyeY() < target.getY()) {
+			return false;
+		}
+		// far enough off that the last step's slide still stops short of its body
+		return RollControl.gap(player, target) < 1.1;
+	}
+
 	/** The point looked at: the chest, eased between ticks. */
 	private static Vec3 heart(Entity e, float partial) {
 		return e.getPosition(partial).add(0, e.getBbHeight() * (e instanceof LivingEntity ? 0.62 : 0.5), 0);
@@ -316,12 +329,7 @@ public final class LockOn {
 		// a big foe needs room in the picture
 		double back = BACK + Math.min(2.5, target.getBbHeight() * 0.35);
 		Vec3 want = eye.add(right.scale(RIGHT)).add(ahead.scale(-back)).add(0, UP + back * 0.12, 0);
-		HitResult wall = player.level().clip(new ClipContext(eye, want, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
-		if (wall.getType() != HitResult.Type.MISS) {
-			Vec3 way = want.subtract(eye);
-			double free = Math.max(0.3, wall.getLocation().distanceTo(eye) - 0.35);
-			want = eye.add(way.normalize().scale(free));
-		}
+		want = eye.add(want.subtract(eye).scale(clear(player, eye, want)));
 		Vec3 at = vanilla.lerp(want, k);
 		// looking between the player and the foe's chest, nearer the chest, so both are in the picture
 		Vec3 look = heart.subtract(at);
@@ -329,6 +337,20 @@ public final class LockOn {
 		float toYaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
 		float toPitch = Math.clamp((float) -Math.toDegrees(Math.atan2(look.y - 0.25, flat)), -30, 50);
 		return new double[]{at.x, at.y, at.z, yaw + Mth.wrapDegrees(toYaw - yaw) * k, Mth.lerp(k, pitch, toPitch)};
+	}
+
+	/** The share of the way from the eye to the camera's place that is free of walls, for the whole of the lens, not just its middle. */
+	private static double clear(LocalPlayer player, Vec3 eye, Vec3 want) {
+		double free = 1;
+		double length = want.distanceTo(eye);
+		for (int i = 0; i < 8; i++) {
+			Vec3 corner = new Vec3((i & 1) * 0.36 - 0.18, (i >> 1 & 1) * 0.36 - 0.18, (i >> 2 & 1) * 0.36 - 0.18);
+			HitResult wall = player.level().clip(new ClipContext(eye.add(corner), want.add(corner), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+			if (wall.getType() != HitResult.Type.MISS) {
+				free = Math.min(free, Math.max(0.25, wall.getLocation().distanceTo(eye.add(corner)) - 0.1) / length);
+			}
+		}
+		return free;
 	}
 
 	/** The ring on its chest: a thin turning circle broken in four, a point at its heart, always the same size on screen. */

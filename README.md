@@ -357,6 +357,8 @@ Hellcraft has combat of its own, built to feel smooth: every move blends into th
 | **Hold** right-click | a hell weapon in your main hand | **Guard**: turns aside most of a blow from the front |
 | Raise the guard **just before** a blow lands | | **Parry**: nothing gets through, the attacker reels and is struck back |
 | **Dash** (Left Alt) | a hell weapon (anything else: Sidestep leggings' dash) | **Dodge roll** the way you're moving (standing still: a hop back) |
+| **V** | looking at a monster or a boss | **Lock on**: the view holds on it from over your shoulder (press again to let go) |
+| **Dash** while holding forward, locked on to a foe well away | a hell weapon | **Rush** right up to it |
 | **R** | a hell weapon at full charge | Its **Blood Art** |
 | Sneak + right-click | a hell weapon | Its **Blood Oath** |
 
@@ -380,6 +382,10 @@ With a hell weapon in hand, press **Dash** (Left Alt) to roll the way you're mov
 - **Blows pass through you** for most of the roll: a monster's, a player's, an arrow, a blast, a boss's marks on the ground (not fire, falls or drowning). One that passes through gives a little stamina back, and style in a boss fight.
 - **You're small while you roll:** under a block high, so there's less of you to hit and you can roll under a one-block gap (come up inside one and you crawl out).
 - It costs 26 stamina and you can roll again as soon as you're up. **Sidestep** leggings make it cheaper, longer and safe for longer.
+
+#### Lock on and rush
+- **Lock on (V):** look at a monster or a boss and press V. The view moves over your shoulder and holds on it, so you can circle it and roll any way while still facing it. Flick the mouse to one side for the next foe, and press V again to let go. It lets go by itself when the foe dies or gets far away, and it **never locks on to players**. To stay in first person while locked on, turn off **Lock-on view** in Hellcraft's settings (Mod Menu or `/hellcraft-client settings`).
+- **Rush:** locked on to a foe well away from you, with a hell weapon in hand, hold forward and press **Dash**. You rush right up to it, leaving after-images behind, for a little more stamina than a roll. An attack pressed on the way lands as you arrive.
 
 #### Hits you can feel and hear
 - Your blow holds for a frame and kicks the view (off with View Bobbing), and the target shows it: blood from flesh, chips from bone, sparks from golems.
@@ -471,6 +477,8 @@ Eight of Dante's monsters wait in lairs ringed with soul-fire braziers, each wel
 **Lucifer's wings (3.0).** Every few minutes, all over Hell at once, the ground shudders: the view shakes, a great slow flap is heard far below and frost creeps in at the screen's edges, stronger the deeper you are (a sudden chill in Cocytus). That is Lucifer's wings beating at the bottom of Hell. From the Well of Giants you see him far off across the ice, something like a giant windmill turning in the fog: his wings. He grows clearer as you cross Cocytus, and he sleeps in the pit, chest-deep in the ice, until someone comes down to him.
 
 **Antaeus (3.0).** The unchained giant stands in the ice of Cocytus at the foot of the Well of Giants, his hand resting on the rim of a cleft worn in the cliff. Wait on the crying obsidian at the brink by his hand: he lifts you, bends, and sets you down on the ice. To go back up, wait on the crying obsidian beside his hand down on the ice. Nobody in his hand can be hurt.
+
+**Blows that flow (after 3.7.2).** Every boss moves from one blow into the next: it circles you, steps and leaps into its blows and turns with you. Its strings of white blows are strings of parries. Heavy blows crack the floor and throw up pieces of it (looks only). Lock on with **V** to keep it in view, and **rush** back to it when it leaps away (see [Fighting](#fighting)).
 
 **Time to react (3.0).** The guardians fight at 70% of their old pace (`bossTempo`): every wind-up, warning on the ground, white parry window and pause between blows lasts longer, and their animations slow to match, so there is time to see a blow coming and get out of the way or raise your shield. The flyers come down to be hit: Geryon sinks to just above the ground after each attack, and a Fury lands where her talons strike and stays down a moment. Lucifer, the last fight, runs at full speed (`luciferTempo`, 1.0) and hits at full strength (`luciferDamage`). **Late blocks count:** against a boss or one of Hell's monsters a shield blocks the moment it's raised (vanilla only counts it a quarter of a second later), so a block timed to the white flash works; it must still face the blow.
 

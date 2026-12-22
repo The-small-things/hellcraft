@@ -28,7 +28,7 @@ public class ParadisoTest implements FabricClientGameTest {
 		Properties properties = new Properties();
 		properties.setProperty("view-distance", "8");
 		properties.setProperty("simulation-distance", "4");
-		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(properties);
+		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(FlowTest.port(properties));
 			 TestDedicatedServerConnection connection = server.connect()) {
 			connection.waitForChunksRender();
 			loadout(server);
@@ -168,6 +168,18 @@ public class ParadisoTest implements FabricClientGameTest {
 			context.waitTicks(Integer.parseInt(shot[1]));
 			context.takeScreenshot("seraph_fight_" + shot[0]);
 			context.waitTicks(90);
+		}
+		// its strings of blows, filmed all the way through
+		for (String attack : new String[]{"dance"}) {
+			String used = server.computeOnServer(s -> GuardianManager.attack(Guardian.SERAPH, attack));
+			if (!used.contains(" uses ")) {
+				throw new AssertionError("Seraph could not use " + attack + ": " + used);
+			}
+			for (int t = 4; t <= 72; t += 4) {
+				context.waitTicks(4);
+				context.takeScreenshot(String.format(Locale.ROOT, "seraph_fight_%s_%02d", attack, t));
+			}
+			context.waitTicks(40);
 		}
 		server.runCommand("execute in hellcraft:paradiso run kill @e[type=hellcraft:angel,tag=hellcraft_angel]");
 		server.runOnServer(s -> Paradiso.level(s).getEntities(HellEntities.SERAPH, e -> true).forEach(v -> v.setHealth(v.getMaxHealth() * 0.45f)));

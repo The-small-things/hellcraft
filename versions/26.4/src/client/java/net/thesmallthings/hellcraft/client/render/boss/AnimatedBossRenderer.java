@@ -1,15 +1,15 @@
 package net.thesmallthings.hellcraft.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -137,7 +137,7 @@ public class AnimatedBossRenderer<T extends AnimatedBoss> extends MobRenderer<T,
 	/** A fast white pulse: block now. */
 	@Override
 	protected float getWhiteOverlayProgress(AnimatedBossRenderState state) {
-		return state.warning == BossEntity.Warning.WHITE ? 0.3f + 0.22f * Mth.sin(state.ageInTicks * 1.6f) : 0;
+		return state.warning == BossEntity.Warning.WHITE ? 0.18f + 0.16f * Mth.sin(state.ageInTicks * 1.6f) : 0;
 	}
 
 	/** A purple pulse: this one can't be blocked. */

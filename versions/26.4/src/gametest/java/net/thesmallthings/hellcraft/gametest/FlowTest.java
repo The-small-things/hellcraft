@@ -41,13 +41,22 @@ public class FlowTest implements FabricClientGameTest {
 		ATTACKS.put(Guardian.GERYON, List.of("passes"));
 	}
 
+	/** Puts the test's server on another port (HELLCRAFT_TEST_PORT), to run beside a server that already holds 25565. */
+	static Properties port(Properties properties) {
+		String port = System.getenv("HELLCRAFT_TEST_PORT");
+		if (port != null) {
+			properties.setProperty("server-port", port);
+		}
+		return properties;
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		String wanted = System.getenv("HELLCRAFT_FLOW");
 		Properties properties = new Properties();
 		properties.setProperty("view-distance", "6");
 		properties.setProperty("simulation-distance", "5");
-		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(properties);
+		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(port(properties));
 			 TestDedicatedServerConnection connection = server.connect()) {
 			context.runOnClient(client -> {
 				if (!client.gui.hud.isHidden()) {
@@ -126,8 +135,8 @@ public class FlowTest implements FabricClientGameTest {
 
 	/** The player's side of it: lock on to a foe, rush at it, cut, roll round it, let go (screenshots flow_player_*). */
 	private static void player(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
-		int x = Guardian.MINOTAUR.lairColumn().getX();
-		int z = Guardian.MINOTAUR.lairColumn().getZ();
+		int x = Guardian.CERBERUS.lairColumn().getX();
+		int z = Guardian.CERBERUS.lairColumn().getZ();
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", x - 24, z - 24, x + 24, z + 24));
 		int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
 		server.runCommand("gamemode creative Player0");
@@ -160,6 +169,11 @@ public class FlowTest implements FabricClientGameTest {
 		}
 		double after = context.computeOnClient(client -> (double) client.player.distanceTo(LockOn.target()));
 		System.out.printf(Locale.ROOT, "FLOWTEST rush: %.1f blocks off, then %.1f%n", before, after);
+		// it stops in front of the foe, though forward stays held: never through it
+		boolean through = context.computeOnClient(client -> client.player.getX() > LockOn.target().getX() - 0.7);
+		if (through) {
+			throw new AssertionError("holding forward after a rush carried the player into its foe");
+		}
 		if (before < 12 || after > 4.5) {
 			throw new AssertionError("a rush should carry the player to its foe: " + before + " blocks off, then " + after);
 		}

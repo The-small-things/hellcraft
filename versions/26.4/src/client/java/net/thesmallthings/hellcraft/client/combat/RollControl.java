@@ -200,7 +200,7 @@ public final class RollControl {
 	}
 
 	/** The flat distance from the player to the nearest side of a foe's body. */
-	private static double gap(LocalPlayer player, Entity foe) {
+	static double gap(LocalPlayer player, Entity foe) {
 		return Math.hypot(foe.getX() - player.getX(), foe.getZ() - player.getZ()) - foe.getBbWidth() / 2 - player.getBbWidth() / 2;
 	}
 

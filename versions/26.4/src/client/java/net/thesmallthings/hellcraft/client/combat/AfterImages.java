@@ -136,7 +136,9 @@ public final class AfterImages {
 		PoseStack poses = context.poseStack();
 		for (Ghost g : GHOSTS) {
 			float left = 1 - (g.age + partial) / LIFE;
-			int alpha = (int) (150 * left * left);
+			// one right in front of the camera would fill the view: it thins out there
+			float near = (float) Math.clamp((camera.distanceTo(g.at.add(0, 1, 0)) - 1.6) / 3.0, 0.0, 1.0);
+			int alpha = (int) (150 * left * left * near);
 			if (alpha < 4) {
 				continue;
 			}

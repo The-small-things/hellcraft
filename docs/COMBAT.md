@@ -204,3 +204,6 @@ sneak + right-click. Plain right-click becomes guard. The weapons' lore and the 
   and the trails and particles. `tools/art/render.py player_moves --anim <move>` while authoring. View every picture before pushing.
 - `HudTest`, `BossTest` and `LuciferTest` still pass (bosses' parry still works with weapon guards and the new dodge).
 - Push each stage; `bash tools/dev/waitci.sh <sha>`; beta refreshes. Stable only on "release it".
+
+**Lock-on and rush (2026-12-22, after 3.7.2):** see `docs/BOSS_FLOW.md`. V locks on to a monster or boss (never a player), the view
+goes over the shoulder, Dash with forward held rushes a foe 5 blocks or more off, and blades draw smooth ribbons in the world.

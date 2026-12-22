@@ -31,7 +31,7 @@ public class LuciferTest implements FabricClientGameTest {
 		Properties properties = new Properties();
 		properties.setProperty("view-distance", "8");
 		properties.setProperty("simulation-distance", "4");
-		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(properties);
+		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(FlowTest.port(properties));
 			 TestDedicatedServerConnection connection = server.connect()) {
 			connection.waitForChunksRender();
 			server.runCommand("forceload add -48 -48 48 48");
@@ -90,6 +90,10 @@ public class LuciferTest implements FabricClientGameTest {
 		for (String attack : new String[]{"slash", "sweep", "stars", "lunge", "flurry", "feint", "dive", "crescent"}) {
 			seraphAttack(context, server, attack);
 		}
+		// his strings of cuts, filmed all the way through
+		for (String attack : new String[]{"dance", "rush"}) {
+			film(context, server, attack, 4, 72);
+		}
 		// his posture broken: he kneels, and blows on him are punishes
 		String broke = server.computeOnServer(s -> LuciferManager.breakPosture());
 		if (!broke.contains("breaks")) {
@@ -109,6 +113,19 @@ public class LuciferTest implements FabricClientGameTest {
 		for (String attack : new String[]{"counter", "blink"}) {
 			seraphAttack(context, server, attack);
 		}
+	}
+
+	/** One attack, a picture every so many ticks (screenshots lucifer_<attack>_<tick>). */
+	private static void film(ClientGameTestContext context, TestDedicatedServerContext server, String attack, int every, int ticks) {
+		String used = server.computeOnServer(s -> LuciferManager.attack(attack));
+		if (!used.contains(" uses ")) {
+			throw new AssertionError("Lucifer could not use " + attack + ": " + used);
+		}
+		for (int t = every; t <= ticks; t += every) {
+			context.waitTicks(every);
+			context.takeScreenshot(String.format(Locale.ROOT, "lucifer_%s_%02d", attack, t));
+		}
+		context.waitTicks(50);
 	}
 
 	private static void seraphAttack(ClientGameTestContext context, TestDedicatedServerContext server, String attack) {
@@ -193,6 +210,9 @@ public class LuciferTest implements FabricClientGameTest {
 		context.waitTicks((int) ((EmperorAnim.CLAP.at("clap") - 6) * SLOW));
 		context.takeScreenshot("lucifer_clap");
 		context.waitTicks(160);
+		// three slams, one hand after the other, turning after his prey
+		film(context, server, "hammer", 8, 144);
+		context.waitTicks(90);
 		// two blows at once (combined animations): the clap with a wingbeat, and a bite with a slam as he rises from it
 		use(server, "clap_wings");
 		context.waitTicks((int) ((EmperorAnim.CLAP_WINGS.at("beat") - 8) * SLOW));

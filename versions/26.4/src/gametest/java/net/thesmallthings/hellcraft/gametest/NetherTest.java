@@ -44,7 +44,7 @@ public class NetherTest implements FabricClientGameTest {
 				new Shot("forge_ash_wastes", 8, 76, 190, 0, 56, 250, ForgeGeometry.Region.ASH_WASTES),
 				new Shot("forge_cyclops_quarries", -180, 86, 8, -250, 56, 0, ForgeGeometry.Region.CYCLOPS_QUARRIES),
 		};
-		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(properties);
+		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(FlowTest.port(properties));
 			 TestDedicatedServerConnection connection = server.connect()) {
 			connection.waitForChunksRender();
 			server.runCommand("gamemode spectator Player0");
@@ -181,6 +181,18 @@ public class NetherTest implements FabricClientGameTest {
 			context.takeScreenshot("vulcan_fight_" + shot[0]);
 			context.waitTicks(90);
 		}
+		// its strings of blows, filmed all the way through
+		for (String attack : new String[]{"anvil", "whirl"}) {
+			String used = server.computeOnServer(s -> GuardianManager.attack(Guardian.VULCAN, attack));
+			if (!used.contains(" uses ")) {
+				throw new AssertionError("Vulcan could not use " + attack + ": " + used);
+			}
+			for (int t = 4; t <= 72; t += 4) {
+				context.waitTicks(4);
+				context.takeScreenshot(String.format(Locale.ROOT, "vulcan_fight_%s_%02d", attack, t));
+			}
+			context.waitTicks(40);
+		}
 		// bring him under half his health: he drives his hammer into the floor
 		server.runOnServer(s -> s.getLevel(Level.NETHER).getEntities(HellEntities.VULCAN, e -> true)
 				.forEach(v -> v.setHealth(v.getMaxHealth() * 0.45f)));
@@ -240,7 +252,7 @@ public class NetherTest implements FabricClientGameTest {
 		}
 		server.runCommand(String.format(Locale.ROOT, "execute in minecraft:the_nether run summon minecraft:villager %d %d %d {NoAI:1b,Invulnerable:1b,"
 				+ "PersistenceRequired:1b,Tags:[\"fight_dummy\"]}", at[0] + 3, floor, at[1] - 4));
-		String[][] blows = {{"smash", "16"}, {"boulder", "40"}, {"quake", "22"}};
+		String[][] blows = {{"smash", "16"}, {"boulder", "40"}, {"quake", "22"}, {"combo", "18"}};
 		for (String[] blow : blows) {
 			String out = server.computeOnServer(s -> CyclopsEntity.attackNear(s.getLevel(Level.NETHER),
 					new net.minecraft.world.phys.Vec3(at[0], floor, at[1]), blow[0]));

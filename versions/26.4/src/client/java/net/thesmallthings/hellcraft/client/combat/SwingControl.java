@@ -284,7 +284,7 @@ public final class SwingControl {
 	private static void swish(LocalPlayer player, Moveset.Move move) {
 		player.playSound(move.heavy() ? HellSounds.COMBAT_SWING_HEAVY.value() : HellSounds.COMBAT_SWING_LIGHT.value(), move.heavy() ? 0.8f : 0.55f,
 				0.95f + player.getRandom().nextFloat() * 0.1f);
-		if (move.lunge() > 0 && player.onGround() && !player.isShiftKeyDown()) {
+		if (move.lunge() > 0 && player.onGround() && !player.isShiftKeyDown() && !LockOn.atArmsLength()) {
 			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 			Vec3 v = player.getDeltaMovement();
 			player.setDeltaMovement(v.x - Mth.sin(yaw) * move.lunge(), v.y, v.z + Mth.cos(yaw) * move.lunge());

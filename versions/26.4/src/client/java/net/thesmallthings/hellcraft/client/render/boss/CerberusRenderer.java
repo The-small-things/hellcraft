@@ -2,12 +2,12 @@ package net.thesmallthings.hellcraft.client.render.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -81,7 +81,7 @@ public class CerberusRenderer extends MobRenderer<CerberusEntity, CerberusRender
 
 	@Override
 	protected float getWhiteOverlayProgress(CerberusRenderState state) {
-		return state.warning == BossEntity.Warning.WHITE ? 0.3f + 0.22f * Mth.sin(state.ageInTicks * 1.6f) : 0;
+		return state.warning == BossEntity.Warning.WHITE ? 0.18f + 0.16f * Mth.sin(state.ageInTicks * 1.6f) : 0;
 	}
 
 	@Override

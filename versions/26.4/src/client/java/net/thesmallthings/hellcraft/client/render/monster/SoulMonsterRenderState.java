@@ -1,7 +1,7 @@
 package net.thesmallthings.hellcraft.client.render.monster;
 
-import net.thesmallthings.hellcraft.client.render.boss.FlowingRenderState;
 import net.minecraft.world.entity.AnimationState;
+import net.thesmallthings.hellcraft.client.render.boss.FlowingRenderState;
 
 public class SoulMonsterRenderState extends FlowingRenderState {
 	public final AnimationState idle = new AnimationState();
