@@ -17,9 +17,11 @@ import net.thesmallthings.hellcraft.entity.boss.gen.FallenSeraphAnim;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.Cue;
 import net.thesmallthings.hellcraft.hazard.Danger;
+import net.thesmallthings.hellcraft.hazard.Footwork;
 import net.thesmallthings.hellcraft.hazard.gen.CueTimes;
 import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Feedback;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -45,6 +47,10 @@ import java.util.Set;
  *     <li><b>Counter</b> (once he snaps): wings folded, a low hum. Strike him then and he answers at once, unblockably;
  *     wait it out and he is open.</li>
  *     <li><b>Blink</b> (once he snaps): a pop, and he is behind you, the blade raised; the ring comes as it falls. Turn and parry.</li>
+ *     <li><b>Dance</b>: four white cuts and a red one, a step into each, following whoever backs away. Three parried
+ *     break his posture; get out from under the last.</li>
+ *     <li><b>Rush</b> (red lines): three lunges across the ice, each from where the last ended.</li>
+ *     <li><b>Slip</b>: struck three times between his own blows, he slides aside and comes straight back.</li>
  *     <li><b>Stars</b> (red circles): now and then, and as he snaps; no longer falling all through the fight.</li>
  * </ul>
  * His <b>posture</b> (Posture, a bar under his health) wears down with every blow that lands and every parry; broken,
@@ -52,11 +58,14 @@ import java.util.Set;
  * guard to wait out. The fight runs on its own clock, so every delay here is in the fight's ticks (LuciferFight.schedule).
  */
 final class SeraphAttacks {
-	enum Attack {SLASH, SWEEP, STARS, LUNGE, FLURRY, FEINT, DIVE, CRESCENT, COUNTER, BLINK}
+	enum Attack {SLASH, SWEEP, STARS, LUNGE, FLURRY, FEINT, DIVE, CRESCENT, COUNTER, BLINK, DANCE, RUSH}
 
 	private static final float SLASH_DAMAGE = 9.0f;
 	private static final float FLURRY_DAMAGE = 6.0f;
 	private static final float FEINT_DAMAGE = 11.0f;
+	private static final float DANCE_DAMAGE = 5.0f;
+	private static final float DANCE_LAST = 11.0f;
+	private static final double DANCE_RADIUS = 3.2;
 	private static final float SWEEP_DAMAGE = 8.0f;
 	private static final float STAR_DAMAGE = 7.0f;
 	private static final float LUNGE_DAMAGE = 10.0f;
@@ -80,6 +89,9 @@ final class SeraphAttacks {
 	private static final float PARRY_SHARE = 0.34f;
 	private static final float FLURRY_PARRY_SHARE = 0.2f;
 	private static final float DODGE_SHARE = 0.08f;
+	/** Blows on him between his own before he slides aside, and how long until he can again (fight ticks). */
+	private static final int SLIP_AFTER = 3;
+	private static final int SLIP_EVERY = 110;
 	/** How much more a blow does while his posture is broken, and while he is stuck or open. */
 	static final float BROKEN = 1.5f;
 	private static final float OPEN = 1.25f;
@@ -113,11 +125,20 @@ final class SeraphAttacks {
 	private boolean flurrying;
 	private boolean snapped;
 	private int stanceTips;
+	/** His steps into blows and his slides, moved once a real tick (LuciferFight.update). */
+	final Footwork footwork;
+	private int pressed;
+	private int pressedAt;
+	private int nextSlip;
+	/** Which way round his prey he drifts, and until when. */
+	private int side = 1;
+	private int sideUntil;
 
 	SeraphAttacks(LuciferFight fight) {
 		this.fight = fight;
 		this.level = fight.level();
 		this.posture = new Posture(fight, "POSTURE", POSTURE, this::postureBroken);
+		this.footwork = new Footwork(level, fight::hover, at -> fight.clampToRing(at).distanceToSqr(at) < 0.01);
 	}
 
 	/** Every fight tick of the duel. */
@@ -174,7 +195,9 @@ final class SeraphAttacks {
 		if (distance < NEAR) {
 			pool.add(new Attack[]{Attack.SLASH});
 			pool.add(new Attack[]{Attack.FLURRY});
+			pool.add(new Attack[]{Attack.DANCE});
 			if (!honest) {
+				pool.add(new Attack[]{Attack.DANCE, Attack.SWEEP});
 				pool.add(new Attack[]{Attack.FEINT});
 				pool.add(new Attack[]{Attack.FEINT, Attack.SLASH});
 				pool.add(new Attack[]{Attack.SLASH, Attack.FLURRY});
@@ -190,6 +213,8 @@ final class SeraphAttacks {
 			if (rage) {
 				pool.add(new Attack[]{Attack.COUNTER});
 				pool.add(new Attack[]{Attack.FLURRY, Attack.SLASH});
+				pool.add(new Attack[]{Attack.DANCE, Attack.BLINK});
+				pool.add(new Attack[]{Attack.FEINT, Attack.DANCE});
 				pool.add(new Attack[]{Attack.FEINT, Attack.FLURRY});
 				pool.add(new Attack[]{Attack.SWEEP, Attack.BLINK});
 			}
@@ -206,6 +231,8 @@ final class SeraphAttacks {
 				pool.add(new Attack[]{Attack.BLINK});
 				pool.add(new Attack[]{Attack.CRESCENT, Attack.LUNGE});
 				pool.add(new Attack[]{Attack.DIVE, Attack.FLURRY});
+				pool.add(new Attack[]{Attack.RUSH});
+				pool.add(new Attack[]{Attack.RUSH, Attack.DANCE});
 			}
 		}
 		pool.removeIf(s -> key(s).equals(lastString));
@@ -226,16 +253,18 @@ final class SeraphAttacks {
 	int perform(Attack attack, FallenSeraphEntity seraph, LivingEntity target) {
 		face(seraph, target);
 		return switch (attack) {
-			case SLASH -> slash(seraph);
+			case SLASH -> slash(seraph, target);
 			case SWEEP -> sweep(seraph);
 			case STARS -> stars(seraph);
 			case LUNGE -> lunge(seraph, target);
-			case FLURRY -> flurry(seraph);
+			case FLURRY -> flurry(seraph, target);
 			case FEINT -> feint(seraph);
 			case DIVE -> dive(seraph, target);
 			case CRESCENT -> crescent(seraph);
 			case COUNTER -> counter(seraph);
 			case BLINK -> blink(seraph, target);
+			case DANCE -> dance(seraph, target);
+			case RUSH -> rush(seraph, target, 3);
 		};
 	}
 
@@ -246,16 +275,23 @@ final class SeraphAttacks {
 
 	// ------------------------------------------------------------------ the blade
 
-	/** A white cut in a wedge in front of him: the flash at `flash`, the blow at `hit`, ticks from now. */
-	private void cut(FallenSeraphEntity seraph, int e, int flash, int hit, double reach, double arc, float damage, boolean quiet, Runnable beforeHit) {
+	/**
+	 * A white cut in a wedge in front of him: the flash at `flash`, the blow at `hit`, ticks from now. With someone to
+	 * follow, he turns to them at the flash and steps in to where the cut lands on them (at most `step` blocks).
+	 */
+	private void cut(FallenSeraphEntity seraph, int e, int flash, int hit, double reach, double arc, float damage, boolean quiet, @Nullable LivingEntity follow,
+					 double step) {
 		double[] angle = {Danger.facing(seraph)};
 		Vec3[] at = {seraph.position()};
 		fight.schedule(flash, () -> {
 			if (!still(seraph, e)) {
 				return;
 			}
+			if (follow != null && follow.isAlive()) {
+				face(seraph, follow);
+			}
 			angle[0] = Danger.facing(seraph);
-			at[0] = seraph.position();
+			at[0] = follow == null ? seraph.position() : stepIn(seraph, follow, angle[0], step, hit - flash);
 			seraph.warn(BossEntity.Warning.WHITE);
 			fight.openParry(hit - flash + 4);
 			Runnable mark = () -> Danger.cone(level, Danger.Colour.WHITE, at[0], angle[0], reach, arc, hit - flash);
@@ -270,9 +306,6 @@ final class SeraphAttacks {
 			if (!still(seraph, e)) {
 				return;
 			}
-			if (beforeHit != null) {
-				beforeHit.run();
-			}
 			level.playSound(null, seraph.blockPosition(), HellSounds.FALLEN_SLASH.value(), SoundSource.HOSTILE, 2.0f, 0.93f);
 			for (LivingEntity v : fight.victims(at[0], reach)) {
 				double off = Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(v.getZ() - at[0].z, v.getX() - at[0].x) - angle[0])));
@@ -283,16 +316,114 @@ final class SeraphAttacks {
 		});
 	}
 
-	private int slash(FallenSeraphEntity seraph) {
+	/** Steps in toward his prey while a blow comes round; returns where he will strike from. */
+	private Vec3 stepIn(FallenSeraphEntity seraph, LivingEntity prey, double angle, double step, int over) {
+		double away = Math.hypot(prey.getX() - seraph.getX(), prey.getZ() - seraph.getZ());
+		double d = Math.min(step, away - KEEP);
+		if (d < 0.3) {
+			return seraph.position();
+		}
+		Vec3 to = fight.clampToRing(seraph.position().add(Math.cos(angle) * d, 0, Math.sin(angle) * d));
+		footwork.glide(seraph, fight.now(), fight.now() + over * 0.9, to, 0);
+		return to;
+	}
+
+	/** Five cuts without a pause: across, back, up from under, all the way round, and down (red: get out from under it). */
+	private int dance(FallenSeraphEntity seraph, LivingEntity target) {
+		FallenSeraphAnim a = FallenSeraphAnim.DANCE;
+		seraph.play(a);
+		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.FLURRY));
+		fight.tip("Four white cuts, then a red one: parry or block the four, and roll away from the last.");
+		int e = epoch;
+		flurrying = true;
+		flurryParries = 0;
+		for (int k = 1; k <= 4; k++) {
+			cut(seraph, e, a.at("flash" + k), a.at("hit" + k), 5.2, k == 4 ? 1.4 : 0.95, DANCE_DAMAGE, true, target, 3.0);
+		}
+		fight.schedule(a.at("hit4") + 2, () -> flurrying = false);
+		int flash = a.at("flash5");
+		int hit = a.at("hit5");
+		Vec3[] at = new Vec3[1];
+		fight.schedule(flash, () -> {
+			if (!still(seraph, e)) {
+				return;
+			}
+			if (target.isAlive()) {
+				face(seraph, target);
+			}
+			double angle = Danger.facing(seraph);
+			Vec3 from = target.isAlive() ? stepIn(seraph, target, angle, 3.0, hit - flash) : seraph.position();
+			at[0] = fight.onFloor(from.x + Math.cos(angle) * 2.6, from.z + Math.sin(angle) * 2.6);
+			seraph.warn(BossEntity.Warning.RED);
+			Danger.circle(level, Danger.Colour.RED, at[0], DANCE_RADIUS, hit - flash);
+		});
+		fight.schedule(hit, () -> {
+			if (!still(seraph, e) || at[0] == null) {
+				return;
+			}
+			seraph.warn(BossEntity.Warning.NONE);
+			level.playSound(null, seraph.blockPosition(), HellSounds.FALLEN_SLASH.value(), SoundSource.HOSTILE, 2.5f, 0.85f);
+			BossFx.send(level, ParticleTypes.END_ROD, at[0].x, at[0].y + 0.4, at[0].z, 40, 1.4, 0.2, 1.4, 0.08);
+			for (LivingEntity v : fight.victims(at[0], DANCE_RADIUS)) {
+				if (v.hurtServer(level, Danger.unblockable(level, seraph), DANCE_LAST * fight.damageMultiplier())) {
+					push(v, seraph.position(), 0.9, 0.45);
+				}
+			}
+			// all of him went into it: a moment open
+			openUntil = fight.tick() + (a.ticks - hit);
+		});
+		busyUntil = fight.tick() + a.at("next");
+		return a.at("next");
+	}
+
+	/** Lunge after lunge across the ice, each from where the last ended (only the first has the long wind-up). */
+	private int rush(FallenSeraphEntity seraph, LivingEntity target, int times) {
+		int e = epoch;
+		int one = lunge(seraph, target);
+		if (times > 1) {
+			fight.schedule(one - 6, () -> {
+				if (still(seraph, e) && target.isAlive()) {
+					face(seraph, target);
+					rush(seraph, target, times - 1);
+				}
+			});
+		}
+		int all = (one - 6) * (times - 1) + one;
+		busyUntil = Math.max(busyUntil, fight.tick() + all);
+		return all;
+	}
+
+	/** Struck again and again between his own blows, he slides aside and answers at once. */
+	private void slip(FallenSeraphEntity seraph, LivingEntity from) {
+		pressed = 0;
+		nextSlip = fight.tick() + (fight.enraged() ? SLIP_EVERY * 2 / 3 : SLIP_EVERY);
+		boolean right = level.getRandom().nextBoolean();
+		FallenSeraphAnim a = right ? FallenSeraphAnim.SLIP_RIGHT : FallenSeraphAnim.SLIP_LEFT;
+		face(seraph, from);
+		double angle = Danger.facing(seraph);
+		// his right hand's side is a quarter turn on from the way he faces
+		double way = angle + (right ? 1 : -1) * Math.PI * 0.62;
+		Vec3 to = fight.clampToRing(seraph.position().add(Math.cos(way) * 4.5, 0, Math.sin(way) * 4.5));
+		seraph.play(a);
+		footwork.glide(seraph, fight.now(), fight.now() + a.at("land"), to, 0);
+		level.playSound(null, seraph.blockPosition(), HellSounds.FALLEN_DASH.value(), SoundSource.HOSTILE, 1.2f, 1.25f);
+		BossFx.send(level, ParticleTypes.END_ROD, seraph.getX(), seraph.getY() + 2, seraph.getZ(), 14, 0.4, 0.9, 0.4, 0.03);
+		busyUntil = fight.tick() + a.at("land") + 2;
+		cooldown = a.at("land") + 2;
+		string.clear();
+		string.add(level.getRandom().nextBoolean() ? Attack.SLASH : fight.enraged() ? Attack.DANCE : Attack.FLURRY);
+	}
+
+	private int slash(FallenSeraphEntity seraph, LivingEntity target) {
 		FallenSeraphAnim a = FallenSeraphAnim.SLASH;
 		seraph.play(a);
 		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.SLASH));
-		cut(seraph, epoch, a.at("flash"), a.at("hit"), SLASH_REACH, SLASH_ARC, SLASH_DAMAGE, false, null);
+		cut(seraph, epoch, a.at("flash"), a.at("hit"), SLASH_REACH, SLASH_ARC, SLASH_DAMAGE, false, target, 3.5);
 		busyUntil = fight.tick() + a.ticks;
 		return a.ticks;
 	}
 
-	private int flurry(FallenSeraphEntity seraph) {
+	private int flurry(FallenSeraphEntity seraph, LivingEntity target) {
 		FallenSeraphAnim a = FallenSeraphAnim.FLURRY;
 		seraph.play(a);
 		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.FLURRY));
@@ -305,7 +436,7 @@ final class SeraphAttacks {
 			}
 		});
 		for (int k = 1; k <= 3; k++) {
-			cut(seraph, e, a.at("flash" + k), a.at("hit" + k), 5.0, 0.9, FLURRY_DAMAGE, true, null);
+			cut(seraph, e, a.at("flash" + k), a.at("hit" + k), 5.0, 0.9, FLURRY_DAMAGE, true, target, 2.5);
 		}
 		fight.schedule(a.at("hit3") + 5, () -> flurrying = false);
 		busyUntil = fight.tick() + a.ticks;
@@ -322,7 +453,7 @@ final class SeraphAttacks {
 				Cue.FEINT.play(level, seraph.getX(), seraph.getY() + 3, seraph.getZ(), 2.5f, 1.0f);
 			}
 		});
-		cut(seraph, e, a.at("flash"), a.at("hit"), SLASH_REACH, SLASH_ARC, FEINT_DAMAGE, true, null);
+		cut(seraph, e, a.at("flash"), a.at("hit"), SLASH_REACH, SLASH_ARC, FEINT_DAMAGE, true, null, 0);
 		busyUntil = fight.tick() + a.ticks;
 		return a.ticks;
 	}
@@ -373,6 +504,7 @@ final class SeraphAttacks {
 			}
 			level.playSound(null, seraph.blockPosition(), HellSounds.FALLEN_DASH.value(), SoundSource.HOSTILE, 2.0f, 1.05f);
 			List<LivingEntity> hit = new ArrayList<>();
+			footwork.glide(seraph, fight.now(), fight.now() + 6, to, 0);
 			for (int i = 1; i <= 6; i++) {
 				double k = i / 6.0;
 				fight.schedule(i, () -> {
@@ -380,7 +512,6 @@ final class SeraphAttacks {
 						return;
 					}
 					Vec3 p = from.add((to.x - from.x) * k, 0, (to.z - from.z) * k);
-					seraph.setPos(p.x, fight.hover(p.x, p.z), p.z);
 					BossFx.send(level, ParticleTypes.END_ROD, p.x, p.y + 2, p.z, 6, 0.3, 0.8, 0.3, 0.02);
 					for (LivingEntity v : fight.victims(p, 2.2)) {
 						if (!hit.contains(v)) {
@@ -532,6 +663,7 @@ final class SeraphAttacks {
 	private void answer(FallenSeraphEntity seraph, Player by) {
 		counterUntil = -1;
 		epoch++;
+		footwork.stop();
 		int e = epoch;
 		face(seraph, by);
 		FallenSeraphAnim a = FallenSeraphAnim.RIPOSTE;
@@ -580,7 +712,7 @@ final class SeraphAttacks {
 			face(seraph, target);
 			BossFx.send(level, ParticleTypes.END_ROD, behind.x, seraph.getY() + 2, behind.z, 30, 0.4, 1.0, 0.4, 0.15);
 		});
-		cut(seraph, e, a.at("flash"), a.at("hit"), 4.5, 0.9, BLINK_DAMAGE, true, null);
+		cut(seraph, e, a.at("flash"), a.at("hit"), 4.5, 0.9, BLINK_DAMAGE, true, null, 0);
 		busyUntil = fight.tick() + a.ticks;
 		return a.ticks;
 	}
@@ -646,6 +778,7 @@ final class SeraphAttacks {
 		}
 		seraph.warn(BossEntity.Warning.NONE);
 		epoch++;
+		footwork.stop();
 		seraph.play(FallenSeraphAnim.STAGGER);
 		fight.say(LuciferDialogue.pick(level.getRandom(), LuciferDialogue.PARRIED));
 		busyUntil = fight.tick() + FallenSeraphAnim.STAGGER.ticks / 2;
@@ -660,6 +793,7 @@ final class SeraphAttacks {
 			return;
 		}
 		epoch++;
+		footwork.stop();
 		flurrying = false;
 		counterUntil = -1;
 		string.clear();
@@ -699,6 +833,12 @@ final class SeraphAttacks {
 		}
 		if (fight.tick() < openUntil) {
 			k *= 2.0f;
+		} else if (fight.tick() >= busyUntil && !posture.broken()) {
+			pressed = fight.tick() - pressedAt > 40 ? 1 : pressed + 1;
+			pressedAt = fight.tick();
+			if (pressed >= SLIP_AFTER && fight.tick() >= nextSlip && !footwork.moving()) {
+				slip(seraph, by);
+			}
 		}
 		posture.add(dealt * k, seraph);
 	}
@@ -727,8 +867,19 @@ final class SeraphAttacks {
 		Vec3 to = target.position().subtract(seraph.position()).multiply(1, 0, 1);
 		double d = to.length();
 		face(seraph, target);
-		if (d <= KEEP) {
-			seraph.setPos(seraph.getX(), fight.hover(seraph.getX(), seraph.getZ()), seraph.getZ());
+		if (footwork.moving()) {
+			return;
+		}
+		if (d <= KEEP + 1.0) {
+			// near enough: he drifts round his prey, one way and then the other
+			if (fight.tick() >= sideUntil) {
+				side = -side;
+				sideUntil = fight.tick() + 24 + level.getRandom().nextInt(26);
+			}
+			Vec3 way = d < 0.05 ? new Vec3(1, 0, 0) : to.normalize();
+			double in = Math.max(-0.12, Math.min(0.12, (d - KEEP) * 0.1));
+			Vec3 round = fight.clampToRing(seraph.position().add(way.x * in - way.z * side * 0.14, 0, way.z * in + way.x * side * 0.14));
+			seraph.setPos(round.x, fight.hover(round.x, round.z), round.z);
 			return;
 		}
 		Vec3 step = to.normalize().scale(Math.min(GLIDE * (fight.enraged() ? 1.4 : 1.0), d - KEEP));

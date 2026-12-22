@@ -592,6 +592,15 @@ public final class LuciferFight {
 			clock -= 1.0;
 			Danger.stretched(1.0 / t, this::step);
 		}
+		FallenSeraphEntity seraph = seraph();
+		if (seraph != null && phase != Phase.DONE) {
+			seraphAttacks.footwork.tick(seraph, now());
+		}
+	}
+
+	/** The fight's clock, fractions of a tick and all (his footwork runs by it, once a real tick). */
+	double now() {
+		return tick + clock;
 	}
 
 	private void step() {

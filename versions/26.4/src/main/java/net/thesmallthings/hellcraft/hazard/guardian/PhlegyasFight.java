@@ -55,6 +55,7 @@ import java.util.UUID;
 final class PhlegyasFight extends GuardianFight {
 	private static final double OAR_REACH = 18.0;
 	private static final double OAR_WIDTH = 1.6;
+	private static final double FLURRY_REACH = 12.0;
 	private static final float OAR_DAMAGE = 11.0f;
 	private static final double SWEEP_INNER = Fen.POOL;
 	/** The oar's reach, held out at arm's length (art/phlegyas.bbmodel): the purple ring is exactly what it sweeps. */
@@ -91,7 +92,7 @@ final class PhlegyasFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("oar", "sweep", "wave", "grab", "hands", "backwash");
+		return List.of("oar", "sweep", "wave", "grab", "hands", "backwash", "flurry");
 	}
 
 	@Override
@@ -132,9 +133,9 @@ final class PhlegyasFight extends GuardianFight {
 		LivingEntity nearest = nearest(body, targets);
 		String attack;
 		if (!enraged) {
-			attack = pick("oar", 3, "sweep", 2, "grab", 2, "wave", 2);
+			attack = pick("oar", 2, "flurry", nearest != null && nearest.distanceTo(body) <= FLURRY_REACH + 1 ? 3 : 0, "sweep", 2, "grab", 2, "wave", 2);
 		} else {
-			attack = pick("oar", 3, "sweep", 2, "grab", 2, "hands", 2, "wave", 2, "backwash", 2);
+			attack = pick("oar", 2, "flurry", nearest != null && nearest.distanceTo(body) <= FLURRY_REACH + 1 ? 3 : 0, "sweep", 2, "grab", 2, "hands", 2, "wave", 2, "backwash", 2);
 			if (attack.equals("oar") && level.getRandom().nextBoolean()) {
 				// a string: the oar, then the sweep (block, then jump)
 				chain(PhlegyasAnim.OAR.ticks + 2, "sweep");
@@ -146,6 +147,7 @@ final class PhlegyasFight extends GuardianFight {
 				case "oar" -> PhlegyasAnim.OAR.ticks + 4;
 				case "sweep" -> PhlegyasAnim.SWEEP.ticks + 4;
 				case "grab" -> PhlegyasAnim.GRAB.ticks + 4;
+				case "flurry" -> PhlegyasAnim.FLURRY.ticks + 4;
 				default -> PhlegyasAnim.HANDS.ticks + 4;
 			};
 			if (!chaining()) {
@@ -198,6 +200,7 @@ final class PhlegyasFight extends GuardianFight {
 			case "grab" -> grab(body, target);
 			case "hands" -> hands(body);
 			case "backwash" -> backwash(body);
+			case "flurry" -> flurry(body, target);
 			default -> -1;
 		};
 	}
@@ -241,6 +244,22 @@ final class PhlegyasFight extends GuardianFight {
 			}
 		});
 		return PhlegyasAnim.OAR.ticks + 25;
+	}
+
+	/** The oar across, back across, and flat down: block the first two, get out from under the third. */
+	private int flurry(Mob body, LivingEntity target) {
+		say("Dost thou think to swim?");
+		tip("The oar comes across, back, then straight down: block the white ones, get out of the red circle.");
+		return flow(body, target, PhlegyasAnim.FLURRY,
+				Blow.cut(1, FLURRY_REACH, 1.0, 7.0f, 0, HellSounds.PHLEGYAS_OAR_STRIKE),
+				Blow.cut(2, FLURRY_REACH, 1.0, 7.0f, 0, HellSounds.PHLEGYAS_OAR_STRIKE),
+				Blow.slam(3, 3.6, 8.5, 11.0f, 0, HellSounds.PHLEGYAS_OAR_STRIKE)) + 22;
+	}
+
+	@Override
+	protected void onBlow(Blow blow, Vec3 at, double angle) {
+		Vec3 front = blow.shape() == Reach.SLAM ? at : at.add(Math.cos(angle) * 8, 0, Math.sin(angle) * 8);
+		BossFx.send(level, ParticleTypes.SPLASH, front.x, front.y + 1, front.z, 60, 2.0, 0.4, 2.0, 0.2);
 	}
 
 	/** The Sweep: a purple ring. His oar skims round over the deck: jump it as it passes. */

@@ -29,7 +29,7 @@ public enum FallenSeraphAnim implements BossAnim {
 	BROKEN(60, false, Map.of("rise", 52)),
 	HURT(6, false, Map.of()),
 	DEATH(48, false, Map.of("break", 32)),
-	DANCE(66, false, Map.of("flash1", 5, "hit1", 10, "flash2", 14, "hit2", 18, "flash3", 23, "hit3", 29, "flash4", 33, "hit4", 40, "flash5", 45, "hit5", 54, "next", 62)),
+	DANCE(66, false, Map.ofEntries(Map.entry("flash1", 5), Map.entry("hit1", 10), Map.entry("flash2", 14), Map.entry("hit2", 18), Map.entry("flash3", 23), Map.entry("hit3", 29), Map.entry("flash4", 33), Map.entry("hit4", 40), Map.entry("flash5", 45), Map.entry("hit5", 54), Map.entry("next", 62))),
 	SLIP_RIGHT(14, false, Map.of("land", 6)),
 	SLIP_LEFT(14, false, Map.of("land", 6));
 

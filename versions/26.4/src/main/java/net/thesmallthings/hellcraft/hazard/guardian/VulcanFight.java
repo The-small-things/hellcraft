@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
 import net.thesmallthings.hellcraft.entity.HellEntities;
+import net.thesmallthings.hellcraft.entity.boss.BossAnim;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.VulcanEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.VulcanAnim;
@@ -75,6 +76,7 @@ final class VulcanFight extends GuardianFight {
 	private static final int QUENCH_HOLDS = 240;
 	/** Close enough to strike: he stops walking. */
 	private static final double CLOSE = 5.0;
+	private static final double WHIRL_REACH = 7.5;
 
 	private boolean enraged;
 	/** Red-hot from his anvil (act II): blows do HEAT_TAKES until a Blood Art or a parry quenches him. */
@@ -104,7 +106,7 @@ final class VulcanFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("strike", "hammerfall", "molten", "chains", "forgeborn", "seams", "stoke");
+		return List.of("strike", "hammerfall", "molten", "chains", "forgeborn", "seams", "stoke", "anvil", "whirl");
 	}
 
 	@Override
@@ -168,10 +170,13 @@ final class VulcanFight extends GuardianFight {
 		} else if (enraged && !heated && tick >= nextStoke) {
 			attack = "stoke";
 			lastAttack = attack;
+		} else if (anyBehind(body, targets, WHIRL_REACH)) {
+			// someone at his back: the chain comes all the way round
+			attack = pick("whirl", 5, "hammerfall", 1, "strike", 1);
 		} else if (!enraged) {
-			attack = pick("strike", 4, "hammerfall", 2, "molten", 2, "chains", 1, "forgeborn", 1);
+			attack = pick("strike", 3, "anvil", 3, "whirl", 2, "hammerfall", 2, "molten", 2, "chains", 1, "forgeborn", 1);
 		} else {
-			attack = pick("strike", 4, "hammerfall", 2, "molten", 2, "chains", 1, "forgeborn", 1);
+			attack = pick("strike", 3, "anvil", 4, "whirl", 2, "hammerfall", 2, "molten", 2, "chains", 1, "forgeborn", 1);
 			if (attack.equals("strike")) {
 				// the smith's rhythm: clang, clang, BOOM
 				chain(VulcanAnim.STRIKE.ticks + 2, "strike");
@@ -275,6 +280,11 @@ final class VulcanFight extends GuardianFight {
 	}
 
 	@Override
+	protected BossAnim hop() {
+		return VulcanAnim.HOP;
+	}
+
+	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "strike" -> strike(body, target);
@@ -284,6 +294,8 @@ final class VulcanFight extends GuardianFight {
 			case "forgeborn" -> forgeborn(body);
 			case "seams" -> seams(body);
 			case "stoke" -> stoke(body);
+			case "anvil" -> anvil(body, target);
+			case "whirl" -> whirl(body, target);
 			default -> -1;
 		};
 	}
@@ -292,32 +304,30 @@ final class VulcanFight extends GuardianFight {
 
 	/** The Strike: a white wedge. Block the hammer as it lands and he reels. */
 	private int strike(Mob body, LivingEntity target) {
-		VulcanEntity vulcan = vulcan(body);
-		stop(body);
-		face(body, target);
-		double angle = Danger.facing(body);
-		Vec3 c = body.position();
-		int flash = VulcanAnim.STRIKE.at("flash");
-		int hit = VulcanAnim.STRIKE.at("hit");
-		lockedUntil = tick + VulcanAnim.STRIKE.ticks;
-		vulcan.play(VulcanAnim.STRIKE);
-		schedule(flash, () -> {
-			vulcan.warn(BossEntity.Warning.WHITE);
-			openParry(hit - flash + 3);
-			Danger.cone(level, Danger.Colour.WHITE, c, angle, STRIKE_REACH, STRIKE_ARC, hit - flash);
-		});
-		schedule(hit, () -> {
-			vulcan.warn(BossEntity.Warning.NONE);
-			level.playSound(null, body.blockPosition(), HellSounds.VULCAN_SLAM.value(), SoundSource.HOSTILE, 2.5f, 0.88f);
-			Vec3 front = c.add(Math.cos(angle) * 3.5, 0, Math.sin(angle) * 3.5);
-			BossFx.send(level, ParticleTypes.LAVA, front.x, front.y + 0.3, front.z, 16, 1.2, 0.2, 1.2, 0.0);
-			for (LivingEntity e : inWedge(c, angle, STRIKE_REACH, STRIKE_ARC)) {
-				if (e.hurtServer(level, level.damageSources().mobAttack(body), STRIKE_DAMAGE)) {
-					fling(e, c, 0.8, 0.6);
-				}
-			}
-		});
-		return VulcanAnim.STRIKE.ticks + 20;
+		return flow(body, target, VulcanAnim.STRIKE,
+				Blow.single(STRIKE_REACH, STRIKE_ARC, STRIKE_DAMAGE, 2.5, 0.8, 0.6, HellSounds.VULCAN_SLAM)) + 20;
+	}
+
+	/** At his Anvil: a stroke across, back across, and down on the rock. Block the white ones, leave the red one. */
+	private int anvil(Mob body, LivingEntity target) {
+		tip("Two strokes across that you can block or parry, then one straight down: get out of the red circle for that one.");
+		return flow(body, target, VulcanAnim.ANVIL,
+				Blow.cut(1, STRIKE_REACH, 1.0, 9.0f, 3.0, HellSounds.VULCAN_CHAIN),
+				Blow.cut(2, STRIKE_REACH, 1.0, 9.0f, 3.0, HellSounds.VULCAN_CHAIN),
+				Blow.slam(3, 3.6, 4.5, 13.0f, 3.0, HellSounds.VULCAN_SLAM)) + 22;
+	}
+
+	/** The Whirl: his chain swung round him at the ankles. Jump it. */
+	private int whirl(Mob body, LivingEntity target) {
+		tip("He swings his chain round him at your ankles: JUMP it, or keep out of the purple ring!");
+		return flow(body, target, VulcanAnim.WHIRL, Blow.low(1, 1.0, WHIRL_REACH, 8.0f, HellSounds.VULCAN_CHAIN)) + 16;
+	}
+
+	@Override
+	protected void onBlow(Blow blow, Vec3 at, double angle) {
+		// sparks and slag fly off the hammer
+		Vec3 front = blow.shape() == Reach.SLAM || blow.shape() == Reach.LOW ? at : at.add(Math.cos(angle) * 3.5, 0, Math.sin(angle) * 3.5);
+		BossFx.send(level, ParticleTypes.LAVA, front.x, front.y + 0.3, front.z, 16, 1.2, 0.2, 1.2, 0.0);
 	}
 
 	/** Hammerfall: a red circle where he'll land, then a purple ring: the shockwave rolls out, jump it. */
@@ -334,7 +344,13 @@ final class VulcanFight extends GuardianFight {
 		tip("He'll land in the red circle: get out of it, then JUMP the shockwave as it reaches you.");
 		Danger.circle(level, Danger.Colour.RED, mark, FALL_RADIUS, land);
 		Danger.ring(level, Danger.Colour.PURPLE, mark, FALL_RADIUS, WAVE_RADIUS, land + 4);
-		schedule(leap, () -> level.playSound(null, body.blockPosition(), HellSounds.VULCAN_ROAR.value(), SoundSource.HOSTILE, 2.0f, 0.93f));
+		int flight = land - leap;
+		schedule(leap, () -> {
+			level.playSound(null, body.blockPosition(), HellSounds.VULCAN_ROAR.value(), SoundSource.HOSTILE, 2.0f, 0.93f);
+			if (body() != null && staggerUntil < 0) {
+				footwork.glide(body, now(), now() + flight, mark, 1.0);
+			}
+		});
 		schedule(land, () -> {
 			Mob b = body();
 			if (b == null) {
@@ -538,11 +554,8 @@ final class VulcanFight extends GuardianFight {
 		if (tick >= lockedUntil && staggerUntil < 0) {
 			LivingEntity nearest = nearest(body, targets());
 			if (nearest != null) {
-				if (nearest.distanceTo(body) > CLOSE) {
-					body.getNavigation().moveTo(nearest, 1.0);
-				} else {
-					stop(body);
-					turnToward(body, nearest, 5.0f);
+				if (!hopClear(body, nearest)) {
+					prowl(body, nearest, CLOSE);
 				}
 			}
 		}

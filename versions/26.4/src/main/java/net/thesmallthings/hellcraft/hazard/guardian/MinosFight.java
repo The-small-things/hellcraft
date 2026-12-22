@@ -114,7 +114,7 @@ final class MinosFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("strike", "tail", "sentence", "coil", "verdict");
+		return List.of("strike", "tail", "sentence", "coil", "verdict", "rend");
 	}
 
 	@Override
@@ -165,9 +165,9 @@ final class MinosFight extends GuardianFight {
 			return verdict(body, nearest);
 		} else if (act() == 1) {
 			// act I: one colour at a time
-			attack = pick("strike", close ? 3 : 0, "tail", close ? 2 : 1, "sentence", 2);
+			attack = pick("strike", close ? 3 : 0, "rend", close ? 2 : 0, "tail", close ? 2 : 1, "sentence", 2);
 		} else {
-			attack = pick("strike", close ? 3 : 0, "tail", close ? 2 : 1, "sentence", 2, "coil", reach <= COIL_REACH ? 2 : 0);
+			attack = pick("strike", close ? 2 : 0, "rend", close ? 4 : 0, "tail", close ? 2 : 1, "sentence", 2, "coil", reach <= COIL_REACH ? 2 : 0);
 			if (attack.equals("strike")) {
 				// a string: a second claw, or the claw and then the tail (block, then jump)
 				if (level.getRandom().nextBoolean()) {
@@ -285,6 +285,7 @@ final class MinosFight extends GuardianFight {
 			case "sentence" -> sentence(body, target);
 			case "coil" -> coil(body, target);
 			case "verdict" -> verdict(body, target);
+			case "rend" -> rend(body, target);
 			default -> -1;
 		};
 	}
@@ -319,6 +320,16 @@ final class MinosFight extends GuardianFight {
 			}
 		});
 		return MinosAnim.STRIKE.ticks + 30;
+	}
+
+	/** The Rending: claw, claw, and both hands of the judge brought down. */
+	private int rend(Mob body, LivingEntity target) {
+		say("Guilty! Guilty! GUILTY!");
+		tip("Claw, claw, then both hands down: block the white ones, get out of the red circle.");
+		return flow(body, target, MinosAnim.REND,
+				Blow.cut(1, CLAW_REACH, 0.8, 7.0f, 0, HellSounds.MINOS_SWIPE),
+				Blow.cut(2, CLAW_REACH, 0.8, 7.0f, 0, HellSounds.MINOS_SWIPE),
+				Blow.slam(3, 3.6, 5.0, 10.0f, 0, HellSounds.BOSS_BOOM)) + 26;
 	}
 
 	/** Tail of Judgement: purple. A full circle along the ground; jump it as it passes. */

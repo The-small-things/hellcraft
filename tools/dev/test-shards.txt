@@ -8,4 +8,4 @@
 1 BossTest LimboTest SoundTest
 2 MapTest SpawnsTest ThievesTest RecipeBookTest TitleTest OptionsTest ImpactTest JoinTest HudTest RigTest CombatTest MotionTest HolidayTest
 3 LuciferTest ParadisoTest SecretsTest
-4 * NetherTest WaymarkTest DamnedTest JudgementTest ParadisoTrialsTest CryptTest
+4 * FlowTest NetherTest WaymarkTest DamnedTest JudgementTest ParadisoTrialsTest CryptTest

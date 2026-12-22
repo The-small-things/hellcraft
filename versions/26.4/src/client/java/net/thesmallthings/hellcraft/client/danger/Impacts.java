@@ -89,6 +89,7 @@ public final class Impacts {
 			case CLEAR -> {
 			}
 		}
+		Cracks.land(level, p, x, z);
 		sound(level, colour, x, p.y(), z, size, random);
 		// close by, the ground jumps under you
 		if (mc.player != null) {

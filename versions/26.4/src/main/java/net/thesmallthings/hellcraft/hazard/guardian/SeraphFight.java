@@ -101,7 +101,7 @@ final class SeraphFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("wings", "fire", "coal", "gloria", "host", "turning");
+		return List.of("wings", "fire", "coal", "gloria", "host", "turning", "dance");
 	}
 
 	@Override
@@ -167,9 +167,9 @@ final class SeraphFight extends GuardianFight {
 			chain(SeraphAnim.WINGS.ticks - 4, "wings");
 			chain(SeraphAnim.WINGS.ticks - 2, "wings");
 		} else if (!enraged) {
-			attack = pick("wings", 4, "fire", 2, "coal", 2, "gloria", 2, "host", 1);
+			attack = pick("wings", 3, "dance", 3, "fire", 2, "coal", 2, "gloria", 2, "host", 1);
 		} else {
-			attack = pick("wings", 4, "fire", 2, "coal", 2, "gloria", 1, "host", 1);
+			attack = pick("wings", 3, "dance", 3, "fire", 2, "coal", 2, "gloria", 1, "host", 1);
 			if (attack.equals("wings") && level.getRandom().nextBoolean()) {
 				// opposite questions back to back: block the wing-blow, then run IN for the Gloria
 				chain(SeraphAnim.WINGS.ticks + 2, "gloria");
@@ -227,6 +227,7 @@ final class SeraphFight extends GuardianFight {
 			case "gloria" -> gloria(body);
 			case "host" -> host(body);
 			case "turning" -> turning(body);
+			case "dance" -> dance(body, target);
 			default -> -1;
 		};
 	}
@@ -235,34 +236,24 @@ final class SeraphFight extends GuardianFight {
 
 	/** The Wing-blow: a white wedge. Block it as it lands and the Seraph reels. */
 	private int wings(Mob body, LivingEntity target) {
-		SeraphEntity seraph = seraph(body);
-		stop(body);
-		face(body, target);
-		double angle = Danger.facing(body);
-		Vec3 c = body.position();
-		int flash = SeraphAnim.WINGS.at("flash");
-		int hit = SeraphAnim.WINGS.at("hit");
-		lockedUntil = tick + SeraphAnim.WINGS.ticks;
-		seraph.play(SeraphAnim.WINGS);
-		schedule(flash, () -> {
-			seraph.warn(BossEntity.Warning.WHITE);
-			openParry(hit - flash + 3);
-			Danger.cone(level, Danger.Colour.WHITE, c, angle, WING_REACH, WING_ARC, hit - flash);
-		});
-		schedule(hit, () -> {
-			seraph.warn(BossEntity.Warning.NONE);
-			level.playSound(null, body.blockPosition(), HellSounds.SERAPH_WINGS.value(), SoundSource.HOSTILE, 3.0f, 0.95f);
-			for (int i = 2; i <= 7; i++) {
-				Vec3 p = c.add(Math.cos(angle) * i, 1.0, Math.sin(angle) * i);
-				BossFx.send(level, ParticleTypes.END_ROD, p.x, p.y, p.z, 4, 1.0, 0.4, 1.0, 0.02);
-			}
-			for (LivingEntity e : inWedge(c, angle, WING_REACH, WING_ARC)) {
-				if (e.hurtServer(level, level.damageSources().mobAttack(body), WING_DAMAGE)) {
-					fling(e, c, 1.0, 0.5);
-				}
-			}
-		});
-		return SeraphAnim.WINGS.ticks + 20;
+		return flow(body, target, SeraphAnim.WINGS,
+				Blow.single(WING_REACH, WING_ARC, WING_DAMAGE, 2.5, 1.0, 0.5, HellSounds.SERAPH_WINGS)) + 20;
+	}
+
+	/** One wing, the other, and both at once, gliding after its prey: three questions, one answer (your guard). */
+	private int dance(Mob body, LivingEntity target) {
+		tip("One wing, the other, then both: block them, or parry any one of them to open it.");
+		return flow(body, target, SeraphAnim.DANCE,
+				Blow.cut(1, WING_REACH - 1, 1.1, 8.0f, 3.5, HellSounds.SERAPH_WINGS),
+				Blow.cut(2, WING_REACH - 1, 1.1, 8.0f, 3.5, HellSounds.SERAPH_WINGS),
+				Blow.cut(3, WING_REACH, 1.25, WING_DAMAGE, 4.0, HellSounds.SERAPH_WINGS)) + 20;
+	}
+
+	@Override
+	protected void onBlow(Blow blow, Vec3 at, double angle) {
+		for (int i = 2; i <= 7; i++) {
+			BossFx.send(level, ParticleTypes.END_ROD, at.x + Math.cos(angle) * i, at.y + 1.0, at.z + Math.sin(angle) * i, 4, 1.0, 0.4, 1.0, 0.02);
+		}
 	}
 
 	/** Fire from Above: red circles round each of you; fire falls there. */
@@ -439,11 +430,8 @@ final class SeraphFight extends GuardianFight {
 		if (tick >= lockedUntil && staggerUntil < 0) {
 			LivingEntity nearest = nearest(body, targets());
 			if (nearest != null) {
-				if (nearest.distanceTo(body) > CLOSE) {
-					body.getNavigation().moveTo(nearest, 1.0);
-				} else {
-					stop(body);
-					turnToward(body, nearest, 6.0f);
+				if (!hopClear(body, nearest)) {
+					prowl(body, nearest, CLOSE);
 				}
 			}
 		}

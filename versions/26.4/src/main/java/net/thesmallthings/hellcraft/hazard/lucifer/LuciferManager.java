@@ -261,7 +261,7 @@ public final class LuciferManager {
 		try {
 			attack = SeraphAttacks.Attack.valueOf(upper);
 		} catch (IllegalArgumentException e) {
-			return "Unknown attack: " + name + " (the Seraph: slash, sweep, stars, lunge, flurry, feint, dive, crescent, counter, blink; the Emperor: slam, bite, wingbeat, weep, both_hands, drag, breath, swat, clap)";
+			return "Unknown attack: " + name + " (the Seraph: slash, sweep, stars, lunge, flurry, feint, dive, crescent, counter, blink, dance, rush; the Emperor: slam, bite, wingbeat, weep, both_hands, drag, breath, swat, clap, hammer)";
 		}
 		return fight.forceAttack(attack) ? "The Seraph uses " + attack + "." : "The Seraph isn't fighting now, or there is no target.";
 	}

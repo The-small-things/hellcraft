@@ -96,11 +96,13 @@ public final class DangerMarks {
 		DangerCues.tick(mc);
 		if (mc.level == null) {
 			MARKS.clear();
+			Cracks.clear();
 			return;
 		}
 		if (mc.isPaused()) {
 			return;
 		}
+		Cracks.tick(mc.level);
 		for (Iterator<Mark> it = MARKS.iterator(); it.hasNext(); ) {
 			Mark m = it.next();
 			m.age++;
@@ -122,10 +124,12 @@ public final class DangerMarks {
 
 	public static void clear() {
 		MARKS.clear();
+		Cracks.clear();
 		DangerCues.clear();
 	}
 
 	public static void render(LevelSubmitContext context) {
+		Cracks.render(context);
 		if (MARKS.isEmpty()) {
 			return;
 		}

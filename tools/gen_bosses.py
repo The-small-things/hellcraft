@@ -241,7 +241,12 @@ public final class {self.java}Mesh {{
                             + "\n".join(chains) + "\n\t\t\t.build();")
             ticks = round(length * 20)
             ev = ", ".join(f"\"{n}\", {round(t * 20)}" for t, n in sorted(events))
-            common.append(f"\t{const}({ticks}, {str(loop).lower()}, Map.of({ev}))")
+            events_map = f"Map.of({ev})"
+            if len(events) > 10:
+                # Map.of takes ten pairs at most
+                entries = ", ".join(f"Map.entry(\"{n}\", {round(t * 20)})" for t, n in sorted(events))
+                events_map = f"Map.ofEntries({entries})"
+            common.append(f"\t{const}({ticks}, {str(loop).lower()}, {events_map})")
             cases.append(f"\t\t\tcase {const} -> {const};")
         anims_java = f"""package net.thesmallthings.hellcraft.client.render.gen;
 

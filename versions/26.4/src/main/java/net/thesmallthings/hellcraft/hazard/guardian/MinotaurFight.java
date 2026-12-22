@@ -18,6 +18,7 @@ import net.thesmallthings.hellcraft.blood.HellItems;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
 import net.thesmallthings.hellcraft.entity.HellEntities;
+import net.thesmallthings.hellcraft.entity.boss.BossAnim;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.MinotaurEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.MinotaurAnim;
@@ -58,6 +59,8 @@ final class MinotaurFight extends GuardianFight {
 	private static final double CHARGE_WIDTH = 1.8;
 	private static final int CHARGE_WARN = 24;
 	private static final float CHARGE_DAMAGE = 10.0f;
+	private static final double KICK_REACH = 6.5;
+	private static final double LEAP_REACH = 14.0;
 	private static final double STOMP_RADIUS = 7.0;
 	private static final float STOMP_DAMAGE = 9.0f;
 	private static final double FRENZY_INNER = 1.5;
@@ -95,7 +98,7 @@ final class MinotaurFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("gore", "charge", "stomp", "frenzy");
+		return List.of("gore", "charge", "stomp", "frenzy", "rush", "kick", "leap");
 	}
 
 	@Override
@@ -136,13 +139,15 @@ final class MinotaurFight extends GuardianFight {
 		String attack;
 		boolean close = nearest.distanceTo(body) <= 9;
 		if (!close) {
-			// out of reach: he charges at them
-			attack = "charge";
-			lastAttack = attack;
+			// out of reach: he charges at them, or comes down on them
+			attack = pick("charge", 2, "leap", nearest.distanceTo(body) <= LEAP_REACH + 2 ? 2 : 0);
+		} else if (anyBehind(body, targets, KICK_REACH)) {
+			// someone at his back: the hoof
+			attack = pick("kick", 5, "frenzy", 2, "stomp", 1);
 		} else if (!enraged) {
-			attack = pick("gore", 4, "stomp", 2, "frenzy", 2, "charge", 1);
+			attack = pick("gore", 3, "rush", 3, "stomp", 2, "frenzy", 2, "charge", 1, "leap", nearest.distanceTo(body) > 6 ? 2 : 0);
 		} else {
-			attack = pick("gore", 3, "stomp", 2, "frenzy", 2, "charge", desperate() ? 4 : 2);
+			attack = pick("gore", 2, "rush", 4, "stomp", 2, "frenzy", 2, "charge", desperate() ? 4 : 2, "leap", 2);
 			if (attack.equals("gore") && level.getRandom().nextBoolean()) {
 				// the horns, then the hoof
 				chain(MinotaurAnim.GORE.ticks + 2, "stomp");
@@ -197,12 +202,20 @@ final class MinotaurFight extends GuardianFight {
 	}
 
 	@Override
+	protected BossAnim hop() {
+		return MinotaurAnim.HOP;
+	}
+
+	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "gore" -> gore(body, target);
 			case "charge" -> charge(body, target, desperate() ? ENDLESS : enraged ? 1 : 0);
 			case "stomp" -> stomp(body);
 			case "frenzy" -> frenzy(body);
+			case "rush" -> rush(body, target);
+			case "kick" -> kick(body, target);
+			case "leap" -> leap(body, target);
 			default -> -1;
 		};
 	}
@@ -211,30 +224,29 @@ final class MinotaurFight extends GuardianFight {
 
 	/** The Horns: a white wedge. Block the thrust and he reels onto one knee. */
 	private int gore(Mob body, LivingEntity target) {
-		MinotaurEntity minotaur = minotaur(body);
-		stop(body);
-		face(body, target);
-		double angle = Danger.facing(body);
-		Vec3 c = body.position();
-		int flash = MinotaurAnim.GORE.at("flash");
-		int hit = MinotaurAnim.GORE.at("hit");
-		lockedUntil = tick + MinotaurAnim.GORE.ticks;
-		minotaur.play(MinotaurAnim.GORE);
-		schedule(flash, () -> {
-			minotaur.warn(BossEntity.Warning.WHITE);
-			openParry(hit - flash + 3);
-			Danger.cone(level, Danger.Colour.WHITE, c, angle, GORE_REACH, GORE_ARC, hit - flash);
-		});
-		schedule(hit, () -> {
-			minotaur.warn(BossEntity.Warning.NONE);
-			level.playSound(null, body.blockPosition(), HellSounds.MINOTAUR_GORE.value(), SoundSource.HOSTILE, 2.5f, 0.9f);
-			for (LivingEntity e : inWedge(c, angle, GORE_REACH, GORE_ARC)) {
-				if (e.hurtServer(level, level.damageSources().mobAttack(body), GORE_DAMAGE)) {
-					fling(e, c, 0.6, 0.9);
-				}
-			}
-		});
-		return MinotaurAnim.GORE.ticks + 20;
+		return flow(body, target, MinotaurAnim.GORE,
+				Blow.single(GORE_REACH, GORE_ARC, GORE_DAMAGE, 3.0, 0.6, 0.9, HellSounds.MINOTAUR_GORE)) + 20;
+	}
+
+	/** The Rush: a hook, a hook and the horns, a step into each. Block or parry any of them; he follows if you back off. */
+	private int rush(Mob body, LivingEntity target) {
+		tip("Two fists and then the horns, one after another: keep your guard up, or parry one to stop the rest.");
+		return flow(body, target, MinotaurAnim.RUSH,
+				Blow.cut(1, 5.5, 0.95, 6.0f, 3.0, HellSounds.MINOTAUR_SPIN),
+				Blow.cut(2, 5.5, 0.95, 6.0f, 3.0, HellSounds.MINOTAUR_SPIN),
+				Blow.cut(3, GORE_REACH, GORE_ARC, GORE_DAMAGE, 3.5, HellSounds.MINOTAUR_GORE)) + 22;
+	}
+
+	/** The Mule's Kick, for whoever stands behind him: a red wedge at his back. */
+	private int kick(Mob body, LivingEntity target) {
+		tip("Red behind him: he kicks like a mule. Don't stand at his back.");
+		return flow(body, target, MinotaurAnim.KICK, Blow.behind(1, KICK_REACH, 0.75, 9.0f, HellSounds.MINOTAUR_STOMP)) + 12;
+	}
+
+	/** He springs at someone and comes down with both fists: get out of the red circle. */
+	private int leap(Mob body, LivingEntity target) {
+		tip("He crouches to spring: get out of the red circle before he lands!");
+		return flow(body, target, MinotaurAnim.LEAP, Blow.leap(1, 4.2, 10.0f, LEAP_REACH, HellSounds.MINOTAUR_CRASH)) + 18;
 	}
 
 	/** The Charge: a red line, then he charges along it (twice in his fury). */
@@ -331,11 +343,8 @@ final class MinotaurFight extends GuardianFight {
 		} else if (tick >= lockedUntil && staggerUntil < 0) {
 			LivingEntity nearest = nearest(body, targets());
 			if (nearest != null) {
-				if (nearest.distanceTo(body) > CLOSE) {
-					body.getNavigation().moveTo(nearest, 1.0);
-				} else {
-					stop(body);
-					turnToward(body, nearest, 6.0f);
+				if (!hopClear(body, nearest)) {
+					prowl(body, nearest, CLOSE);
 				}
 			}
 		}

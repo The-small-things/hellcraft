@@ -88,7 +88,7 @@ final class FarinataFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("disdain", "pyres", "exile", "prophecy");
+		return List.of("disdain", "pyres", "exile", "prophecy", "scorn");
 	}
 
 	@Override
@@ -170,9 +170,9 @@ final class FarinataFight extends GuardianFight {
 		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
 		String attack;
 		if (!enraged) {
-			attack = pick("disdain", 3, "pyres", 3, "exile", reach <= EXILE_OUTER + 2 ? 2 : 0);
+			attack = pick("disdain", 2, "scorn", 3, "pyres", 3, "exile", reach <= EXILE_OUTER + 2 ? 2 : 0);
 		} else {
-			attack = pick("disdain", 3, "pyres", 3, "exile", reach <= EXILE_OUTER + 2 ? 2 : 0, "prophecy", desperate() ? 3 : 0);
+			attack = pick("disdain", 2, "scorn", 3, "pyres", 3, "exile", reach <= EXILE_OUTER + 2 ? 2 : 0, "prophecy", desperate() ? 3 : 0);
 			if (attack.equals("pyres") && level.getRandom().nextBoolean()) {
 				// the tombs blast, and his disdain runs at you through them
 				chain(FarinataAnim.COMMAND.ticks + 8, "disdain");
@@ -200,6 +200,7 @@ final class FarinataFight extends GuardianFight {
 			case "pyres" -> pyres(body);
 			case "exile" -> exile(body);
 			case "prophecy" -> prophecy(body);
+			case "scorn" -> scorn(body, target);
 			default -> -1;
 		};
 	}
@@ -245,6 +246,24 @@ final class FarinataFight extends GuardianFight {
 			}
 		});
 		return FarinataAnim.DISDAIN.ticks + 20;
+	}
+
+	/** His Scorn: a wave of fire from one hand, from the other, and from both, each at where you stand by then. */
+	private int scorn(Mob body, LivingEntity target) {
+		say("Who were thy ancestors?");
+		tip("Three waves of fire, one after another, each aimed anew: step aside each time, or block them.");
+		return flow(body, target, FarinataAnim.SCORN,
+				Blow.line(1, DISDAIN_REACH, DISDAIN_WIDTH, 6.0f, HellSounds.FARINATA_FLAME),
+				Blow.line(2, DISDAIN_REACH, DISDAIN_WIDTH, 6.0f, HellSounds.FARINATA_FLAME),
+				Blow.line(3, DISDAIN_REACH, DISDAIN_WIDTH * 1.6, DISDAIN_DAMAGE, HellSounds.FARINATA_FLAME)) + 20;
+	}
+
+	@Override
+	protected void onBlow(Blow blow, Vec3 at, double angle) {
+		for (double r = 2; r <= DISDAIN_REACH; r += 1.0) {
+			BossFx.send(level, ParticleTypes.FLAME, at.x + Math.cos(angle) * r, at.y + 0.3, at.z + Math.sin(angle) * r, 6, blow.arc() * 0.25, 0.2,
+					blow.arc() * 0.25, 0.02);
+		}
 	}
 
 	/** The Pyres: he points, and the tombs round him blast in a pattern (twice in his fury). */

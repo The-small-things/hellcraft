@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
 import net.thesmallthings.hellcraft.entity.HellEntities;
+import net.thesmallthings.hellcraft.entity.boss.BossAnim;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.PlutusEntity;
 import net.thesmallthings.hellcraft.entity.boss.RollingCoin;
@@ -68,6 +69,7 @@ final class PlutusFight extends GuardianFight {
 	private static final int COIN_WARN = 30;
 	private static final int COIN_TICKS = 75;
 	private static final double CLOSE = 5.0;
+	private static final double BACKHAND_REACH = 6.5;
 	/** The gilded hide: what a light blow does through it, heavy blows to crack it, how long it stays bare. */
 	private static final float GLANCE = 0.4f;
 	private static final int CRACKS = 3;
@@ -107,7 +109,7 @@ final class PlutusFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("fist", "gold", "lunge", "pape", "coins");
+		return List.of("fist", "gold", "lunge", "pape", "coins", "pummel", "backhand");
 	}
 
 	@Override
@@ -146,10 +148,12 @@ final class PlutusFight extends GuardianFight {
 		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
 		boolean close = reach <= FIST_REACH + 1.5;
 		String attack;
-		if (!enraged) {
-			attack = pick("fist", close ? 4 : 0, "gold", 2, "lunge", reach < LUNGE_REACH ? 2 : 0, "pape", close ? 1 : 0);
+		if (anyBehind(body, targets, BACKHAND_REACH)) {
+			attack = pick("backhand", 5, "pape", 1);
+		} else if (!enraged) {
+			attack = pick("fist", close ? 2 : 0, "pummel", close ? 3 : 0, "gold", 2, "lunge", reach < LUNGE_REACH ? 2 : 0, "pape", close ? 1 : 0);
 		} else {
-			attack = pick("fist", close ? 3 : 0, "coins", 2, "gold", 2, "lunge", reach < LUNGE_REACH ? 1 : 0, "pape", close ? 2 : 0);
+			attack = pick("fist", close ? 2 : 0, "pummel", close ? 4 : 0, "coins", 2, "gold", 2, "lunge", reach < LUNGE_REACH ? 1 : 0, "pape", close ? 2 : 0);
 			if (attack.equals("fist")) {
 				// a string: the fist, again, then he hurls himself after you (the dangerous one)
 				chain(PlutusAnim.FIST.ticks + 2, "fist");
@@ -304,6 +308,11 @@ final class PlutusFight extends GuardianFight {
 	}
 
 	@Override
+	protected BossAnim hop() {
+		return PlutusAnim.HOP;
+	}
+
+	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "fist" -> fist(body, target);
@@ -311,6 +320,8 @@ final class PlutusFight extends GuardianFight {
 			case "lunge" -> lunge(body, target);
 			case "pape" -> pape(body);
 			case "coins" -> coins(body);
+			case "pummel" -> pummel(body, target);
+			case "backhand" -> backhand(body, target);
 			default -> -1;
 		};
 	}
@@ -319,33 +330,31 @@ final class PlutusFight extends GuardianFight {
 
 	/** The Fist: white. Block it as it lands and he reels. */
 	private int fist(Mob body, LivingEntity target) {
-		PlutusEntity plutus = plutus(body);
-		stop(body);
-		face(body, target);
-		double angle = Danger.facing(body);
-		Vec3 c = body.position();
-		int flash = PlutusAnim.FIST.at("flash");
-		int hit = PlutusAnim.FIST.at("hit");
-		lockedUntil = tick + PlutusAnim.FIST.ticks;
-		plutus.play(PlutusAnim.FIST);
 		say("MINE!");
-		schedule(flash, () -> {
-			plutus.warn(BossEntity.Warning.WHITE);
-			openParry(hit - flash + 3);
-			Danger.cone(level, Danger.Colour.WHITE, c, angle, FIST_REACH, FIST_ARC, hit - flash);
-		});
-		schedule(hit, () -> {
-			plutus.warn(BossEntity.Warning.NONE);
-			level.playSound(null, body.blockPosition(), HellSounds.PLUTUS_SLAM.value(), SoundSource.HOSTILE, 2.0f, 0.88f);
-			for (LivingEntity e : victims(c, FIST_REACH + 0.5)) {
-				Vec3 d = e.position().subtract(c);
-				if ((d.x * d.x + d.z * d.z < 2.0 || Math.abs(wrap(Math.atan2(d.z, d.x) - angle)) <= FIST_ARC + 0.15)
-						&& e.hurtServer(level, level.damageSources().mobAttack(body), FIST_DAMAGE)) {
-					fling(e, c, 1.1, 0.4);
-				}
-			}
-		});
-		return PlutusAnim.FIST.ticks + 25;
+		return flow(body, target, PlutusAnim.FIST,
+				Blow.single(FIST_REACH, FIST_ARC, FIST_DAMAGE, 2.5, 1.1, 0.4, HellSounds.PLUTUS_SLAM)) + 25;
+	}
+
+	/** One golden fist, the other, and both together: block the first two, get out from under the third. */
+	private int pummel(Mob body, LivingEntity target) {
+		say("Mine! Mine! MINE!");
+		tip("One fist, the other, then both together: block the white ones, and get out of the red circle.");
+		return flow(body, target, PlutusAnim.PUMMEL,
+				Blow.cut(1, FIST_REACH, 0.7, 7.0f, 2.5, HellSounds.PLUTUS_SLAM),
+				Blow.cut(2, FIST_REACH, 0.7, 7.0f, 2.5, HellSounds.PLUTUS_SLAM),
+				Blow.slam(3, 3.8, 4.5, 11.0f, 2.5, HellSounds.BOSS_BOOM)) + 25;
+	}
+
+	/** Whoever is at his back gets the back of his hand. */
+	private int backhand(Mob body, LivingEntity target) {
+		tip("Red behind him: he swings round at whoever stands at his back.");
+		return flow(body, target, PlutusAnim.BACKHAND, Blow.behind(1, BACKHAND_REACH, 0.95, 8.0f, HellSounds.PLUTUS_SLAM)) + 14;
+	}
+
+	@Override
+	protected void onBlow(Blow blow, Vec3 at, double angle) {
+		Vec3 front = blow.shape() == Reach.SLAM ? at : at.add(Math.cos(angle) * 4, 0, Math.sin(angle) * 4);
+		BossFx.send(level, GOLD, front.x, front.y + 0.4, front.z, 24, 1.2, 0.3, 1.2, 0.05);
 	}
 
 	/** Weight of Gold: red circles. Gold falls on them, harder on whoever carries more. */
@@ -415,6 +424,12 @@ final class PlutusFight extends GuardianFight {
 		Danger.line(level, Danger.Colour.RED, from, angle, LUNGE_REACH, LUNGE_WIDTH, leap);
 		Set<UUID> hit = new HashSet<>();
 		int steps = land - leap;
+		schedule(leap, () -> {
+			if (body() != null && staggerUntil < 0) {
+				Vec3 end = from.add(line.scale(LUNGE_REACH));
+				footwork.glide(body, now(), now() + steps + 1, new Vec3(end.x, groundY(end.x, end.z), end.z), 0);
+			}
+		});
 		for (int step = 0; step <= steps; step++) {
 			int s = step;
 			schedule(leap + step, () -> {
@@ -423,7 +438,6 @@ final class PlutusFight extends GuardianFight {
 					return;
 				}
 				Vec3 p = from.add(line.scale(LUNGE_REACH * (s + 1) / (steps + 1)));
-				b.teleportTo(p.x, groundY(p.x, p.z), p.z);
 				BossFx.send(level, GOLD, p.x, p.y + 0.5, p.z, 8, 0.6, 0.3, 0.6, 0.02);
 				for (LivingEntity e : victims(p, 2.8)) {
 					if (hit.add(e.getUUID()) && e.hurtServer(level, Danger.unblockable(level, b), LUNGE_DAMAGE)) {
@@ -543,11 +557,8 @@ final class PlutusFight extends GuardianFight {
 		if (tick >= lockedUntil && staggerUntil < 0) {
 			LivingEntity nearest = nearest(body, targets());
 			if (nearest != null) {
-				if (nearest.distanceTo(body) > CLOSE) {
-					body.getNavigation().moveTo(nearest, 1.0);
-				} else {
-					stop(body);
-					turnToward(body, nearest, 5.0f);
+				if (!hopClear(body, nearest)) {
+					prowl(body, nearest, CLOSE);
 				}
 			}
 		}

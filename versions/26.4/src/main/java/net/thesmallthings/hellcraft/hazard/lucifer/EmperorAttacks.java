@@ -56,6 +56,7 @@ import java.util.List;
  *     <li><b>Two at once</b>: he strikes with two parts of himself together, each with its own tell: the clap with a
  *     wingbeat, a slam with a wingbeat (the hand lies open while the wings wind up: hit it or hide), both hands while he weeps,
  *     a bite (white) with a slam beside it (red). Rarer before half health, common after.</li>
+ *     <li><b>Hammering</b> (red): hand over hand, three slams, each where his prey stands by then; both hands lie open after.</li>
  *     <li><b>Icefall</b>: stand back from him too long and he shakes his wings: icicles fall on the red circles.</li>
  * </ul>
  * Every blow reads from his body as well as from the ice: the part that will strike streams its colour while it winds up (red
@@ -70,7 +71,7 @@ import java.util.List;
  * the tears and most of the wingbeats taken out.
  */
 final class EmperorAttacks {
-	enum Attack {SLAM, BITE, WINGBEAT, WEEP, BOTH_HANDS, DRAG, BREATH, SWAT, CLAP, ICEFALL,
+	enum Attack {SLAM, BITE, WINGBEAT, WEEP, BOTH_HANDS, DRAG, BREATH, SWAT, CLAP, ICEFALL, HAMMER,
 		/** Two blows at once (combined animations, tools/art/attack_anims.py): the clap with a wingbeat, a slam with a wingbeat, both hands while he weeps, a bite, then a slam as he rises from it. */
 		CLAP_WINGS, SLAM_WINGS, SLAM_WEEP, BITE_SLAM}
 
@@ -80,6 +81,9 @@ final class EmperorAttacks {
 	private static final float TEAR_DAMAGE = 8.0f;
 	private static final double SLAM_RADIUS = 6.0;
 	private static final double BITE_RADIUS = 6.5;
+	private static final float HAMMER_DAMAGE = 9.0f;
+	/** How far to one side of the way he faces a slamming hand comes down (radians, about). */
+	private static final double HAND_ANGLE = 0.5;
 	private static final float DRAG_DAMAGE = 10.0f;
 	private static final float BREATH_DAMAGE = 3.0f;
 	private static final float ICICLE_DAMAGE = 6.0f;
@@ -231,7 +235,7 @@ final class EmperorAttacks {
 	 */
 	private Attack choose(EmperorEntity emperor) {
 		List<Attack> pool = new ArrayList<>(List.of(Attack.SLAM, Attack.SLAM, Attack.BITE, Attack.BITE, Attack.SWAT, Attack.SWAT, Attack.DRAG,
-				Attack.BREATH, Attack.BOTH_HANDS));
+				Attack.BREATH, Attack.BOTH_HANDS, Attack.HAMMER));
 		double d = prey == null ? 0 : prey.distanceTo(emperor);
 		if (d > EmperorEntity.SLAM_FORWARD - CLAP_RADIUS && d < EmperorEntity.SLAM_FORWARD + CLAP_RADIUS) {
 			pool.add(Attack.CLAP);
@@ -253,6 +257,7 @@ final class EmperorAttacks {
 		}
 		pool.add(Attack.BITE_SLAM);
 		if (halved) {
+			pool.add(Attack.HAMMER);
 			pool.add(Attack.BITE_SLAM);
 			if (sinceWeep >= 6) {
 				pool.add(Attack.SLAM_WEEP);
@@ -301,6 +306,7 @@ final class EmperorAttacks {
 			case SWAT -> swat(emperor, target);
 			case CLAP -> clap(emperor, target);
 			case ICEFALL -> icefall(emperor);
+			case HAMMER -> hammer(emperor, target);
 			case CLAP_WINGS -> twoAtOnce(emperor, EmperorAnim.CLAP_WINGS, "clap_wings",
 					"Two at once: his hands close on the red circle AND his wings glow purple. Roll out of the red, then get behind an ice pillar before the wings beat.",
 					() -> clap(emperor, target), () -> wingbeat(emperor));
@@ -442,6 +448,68 @@ final class EmperorAttacks {
 				Wingbeat.shake(p, 0.7f);
 			}
 		});
+		return a.ticks;
+	}
+
+	/** Hand over hand: right, left, right, turning after his prey between them. Both hands lie open when he is done. */
+	private int hammer(EmperorEntity emperor, LivingEntity target) {
+		int e = epoch;
+		EmperorAnim a = EmperorAnim.HAMMER;
+		emperor.play(a);
+		speak(LuciferDialogue.SLAM);
+		tellOnce("hammer", "Hand over hand, three slams, each aimed at where you stand by then: keep moving, then hit both hands while they lie open.");
+		int from = 0;
+		for (int k = 1; k <= 3; k++) {
+			boolean right = k != 2;
+			int slam = a.at("slam" + k);
+			int mark = slam - 14;
+			int hand = right ? EmperorEntity.RIGHT_HAND : EmperorEntity.LEFT_HAND;
+			for (int t = from; t < mark; t++) {
+				fight.schedule(t, () -> {
+					if (alive(emperor, e) && target.isAlive()) {
+						// it is the hand he brings round, so he turns past his prey to that side
+						Vec3 c = emperor.position();
+						double way = Math.atan2(target.getZ() - c.z, target.getX() - c.x) + (right ? -1 : 1) * HAND_ANGLE;
+						emperor.turnToward(c.x + Math.cos(way) * 10, c.z + Math.sin(way) * 10, TURN * 2.6f);
+					}
+				});
+			}
+			from = slam + 1;
+			tell(emperor, hand, Math.max(0, mark - 4), slam, RED_DUST, 6, 2.0);
+			Vec3[] at = new Vec3[1];
+			boolean last = k == 3;
+			fight.schedule(mark, () -> {
+				if (alive(emperor, e)) {
+					Vec3 h = emperor.slamPoint(right);
+					at[0] = fight.onFloor(h.x, h.z);
+					Danger.circle(level, Danger.Colour.RED, at[0], SLAM_RADIUS - 0.5, slam - mark);
+				}
+			});
+			fight.schedule(slam, () -> {
+				if (!alive(emperor, e) || at[0] == null) {
+					return;
+				}
+				Vec3 g = at[0];
+				level.playSound(null, g.x, g.y, g.z, HellSounds.EMPEROR_SLAM.value(), SoundSource.HOSTILE, 3.0f, 0.95f);
+				BossFx.send(level, ParticleTypes.EXPLOSION, g.x, g.y + 1, g.z, 5, 2.5, 0.5, 2.5, 0);
+				BossFx.send(level, ParticleTypes.SNOWFLAKE, g.x, g.y + 1, g.z, 120, 3.5, 1, 3.5, 0.2);
+				for (LivingEntity v : fight.victims(g, SLAM_RADIUS - 0.5)) {
+					if (v.hurtServer(level, Danger.unblockable(level, emperor), HAMMER_DAMAGE * fight.damageMultiplier())) {
+						v.push(0, 0.5, 0);
+						Feedback.syncMotion(v);
+					}
+				}
+				for (ServerPlayer p : fight.fighters()) {
+					Wingbeat.shake(p, 0.45f);
+				}
+				if (last) {
+					Vec3 other = fight.onFloor(emperor.slamPoint(false).x, emperor.slamPoint(false).z);
+					open(emperor, g.add(0, -1.0, 0), 1.0f, a.at("lift") - slam, EmperorEntity.RIGHT_HAND);
+					open(emperor, other.add(0, -1.0, 0), 1.0f, (a.at("lift") - slam) / 2, EmperorEntity.LEFT_HAND);
+					shockwave(emperor, e, g);
+				}
+			});
+		}
 		return a.ticks;
 	}
 

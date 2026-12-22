@@ -1597,6 +1597,10 @@ public abstract class GuardianFight {
 		SLAM,
 		/** A circle right round it. */
 		ROUND,
+		/** A wedge behind it: a kick, a tail. It doesn't turn first. */
+		BEHIND,
+		/** A line in front of it, `arc` blocks to each side. */
+		LINE,
 		/** A band round it at ankle height, from `arc` out to `reach`: jump it. */
 		LOW,
 		/** It leaps: a circle where it comes down on someone. */
@@ -1630,9 +1634,19 @@ public abstract class GuardianFight {
 			return new Blow(Danger.Colour.RED, Reach.LEAP, "flash" + n, "hit" + n, radius, 4.0, damage, furthest, 1.0, 0.6, sound);
 		}
 
-		/** A wedge that can't be blocked (red): a kick, a tail behind it. */
-		static Blow wide(int n, double reach, double arc, float damage, double step, Holder<net.minecraft.sounds.SoundEvent> sound) {
-			return new Blow(Danger.Colour.RED, Reach.CONE, "flash" + n, "hit" + n, reach, arc, damage, step, 1.1, 0.45, sound);
+		/** At whoever stands behind it: a red wedge, get out of it. */
+		static Blow behind(int n, double reach, double arc, float damage, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(Danger.Colour.RED, Reach.BEHIND, "flash" + n, "hit" + n, reach, arc, damage, 0, 1.3, 0.5, sound);
+		}
+
+		/** The one blow of an animation whose events are plain `flash` and `hit`: a white cut in front of it. */
+		static Blow single(double reach, double arc, float damage, double step, double push, double lift, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(Danger.Colour.WHITE, Reach.CONE, "flash", "hit", reach, arc, damage, step, push, lift, sound);
+		}
+
+		/** A white line in front of it. */
+		static Blow line(int n, double reach, double width, float damage, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(Danger.Colour.WHITE, Reach.LINE, "flash" + n, "hit" + n, reach, width, damage, 0, 0.5, 0.25, sound);
 		}
 	}
 
@@ -1664,7 +1678,7 @@ public abstract class GuardianFight {
 			Blow b = blows[i];
 			int tell = anim.at(b.tell);
 			int hit = anim.at(b.hit);
-			for (int t = turnFrom; t < tell; t++) {
+			for (int t = turnFrom; t < tell && b.shape != Reach.BEHIND; t++) {
 				schedule(t, () -> {
 					Mob m = inFlow(flow);
 					LivingEntity prey = m == null ? null : prey(m, target);
@@ -1696,10 +1710,10 @@ public abstract class GuardianFight {
 			return;
 		}
 		LivingEntity prey = prey(body, target);
-		if (prey != null) {
+		if (prey != null && b.shape != Reach.BEHIND) {
 			turnToward(body, prey, 30.0f);
 		}
-		angle[0] = Danger.facing(body);
+		angle[0] = b.shape == Reach.BEHIND ? wrap(Danger.facing(body) + Math.PI) : Danger.facing(body);
 		Vec3 stand = body.position();
 		if (prey != null && b.shape == Reach.LEAP) {
 			Vec3 way = prey.position().subtract(stand).multiply(1, 0, 1);
@@ -1726,7 +1740,8 @@ public abstract class GuardianFight {
 			openParry(warn + 3);
 		}
 		switch (b.shape) {
-			case CONE -> Danger.cone(level, b.colour, at[0], angle[0], b.reach, b.arc, warn);
+			case CONE, BEHIND -> Danger.cone(level, b.colour, at[0], angle[0], b.reach, b.arc, warn);
+			case LINE -> Danger.line(level, b.colour, at[0], angle[0], b.reach, b.arc, warn);
 			case LOW -> Danger.ring(level, b.colour, at[0], b.arc, b.reach, warn);
 			default -> Danger.circle(level, b.colour, at[0], b.reach, warn);
 		}
@@ -1742,8 +1757,10 @@ public abstract class GuardianFight {
 		if (b.sound != null) {
 			level.playSound(null, body.blockPosition(), b.sound.value(), SoundSource.HOSTILE, 2.2f, 0.92f + level.getRandom().nextFloat() * 0.1f);
 		}
+		onBlow(b, at, angle);
 		List<LivingEntity> hit = switch (b.shape) {
-			case CONE -> inWedge(at, angle, b.reach, b.arc);
+			case CONE, BEHIND -> inWedge(at, angle, b.reach, b.arc);
+			case LINE -> inBand(at, angle, b.reach, b.arc);
 			case LOW -> inRing(at, b.arc, b.reach);
 			default -> victims(at, b.reach + 0.3);
 		};
@@ -1755,7 +1772,7 @@ public abstract class GuardianFight {
 			DamageSource source = b.colour == Danger.Colour.WHITE ? level.damageSources().mobAttack(body) : Danger.unblockable(level, body);
 			if (e.hurtServer(level, source, b.damage)) {
 				landed = true;
-				fling(e, b.shape == Reach.CONE ? body.position() : at, b.push, b.lift);
+				fling(e, at, b.push, b.lift);
 			}
 		}
 		if (flow != flowing) {
@@ -1766,6 +1783,20 @@ public abstract class GuardianFight {
 			// it put everything into that one, and missed
 			open(body, 24);
 		}
+	}
+
+	/** A blow of a string is landing, from `at` toward `angle`: for a boss's own sparks and flames. */
+	protected void onBlow(Blow blow, Vec3 at, double angle) {
+	}
+
+	/** Whether any of them stands at its back, near enough to kick. */
+	protected static boolean anyBehind(Mob body, List<LivingEntity> targets, double reach) {
+		for (LivingEntity e : targets) {
+			if (behind(body, e) && Math.hypot(e.getX() - body.getX(), e.getZ() - body.getZ()) <= reach) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

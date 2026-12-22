@@ -118,7 +118,7 @@ final class GeryonFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("sting", "falseface", "coil", "dive", "feint");
+		return List.of("sting", "falseface", "coil", "dive", "feint", "passes");
 	}
 
 	@Override
@@ -160,9 +160,9 @@ final class GeryonFight extends GuardianFight {
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		String attack;
 		if (!enraged) {
-			attack = pick("sting", 3, "dive", 2, "falseface", 2, "coil", 2);
+			attack = pick("sting", 3, "dive", 1, "passes", 3, "falseface", 2, "coil", 2);
 		} else {
-			attack = pick("sting", 3, "dive", 2, "falseface", 2, "coil", 2);
+			attack = pick("sting", 3, "dive", 1, "passes", 3, "falseface", 2, "coil", 2);
 			if (attack.equals("sting") && level.getRandom().nextInt(desperate() ? 3 : 2) > 0) {
 				// fraud: a feint first, the true sting after
 				attack = "feint";
@@ -245,6 +245,7 @@ final class GeryonFight extends GuardianFight {
 			case "coil" -> coil(body);
 			case "dive" -> dive(body, target);
 			case "feint" -> feint(body, target);
+			case "passes" -> passes(body, target, act() == 1 ? 2 : 3);
 			default -> -1;
 		};
 	}
@@ -421,10 +422,28 @@ final class GeryonFight extends GuardianFight {
 			diveTo = new Vec3(from.x + Math.cos(angle) * DIVE_REACH, from.y + 1.5, from.z + Math.sin(angle) * DIVE_REACH);
 			diveStart = tick;
 			diveEnd = tick + 18;
+			footwork.glide(body, now(), now() + 18, diveTo, 0.06);
 			struck.clear();
 			level.playSound(null, body.blockPosition(), HellSounds.GERYON_SWOOP.value(), SoundSource.HOSTILE, 3.0f, 0.88f);
 		});
 		return warn + 45;
+	}
+
+	/** Pass after pass: he sweeps by, wheels round and comes again from where he ended, each line drawn anew. */
+	private int passes(Mob body, LivingEntity target, int times) {
+		tip("He sweeps past, wheels and comes again: a new red line each time. Step off each one, then hit him when he sinks low.");
+		int one = dive(body, target) - 45 + 20;
+		if (times > 1) {
+			schedule(one, () -> {
+				Mob b = body();
+				LivingEntity next = b == null || staggerUntil >= 0 || kneeling() ? null : nearest(b, targets());
+				if (next != null) {
+					passes(b, next, times - 1);
+				}
+			});
+		}
+		lockedUntil = Math.max(lockedUntil, tick + one * times + 12);
+		return one * times + 25;
 	}
 
 	/** In his fury: venom drips where every soul stands (red circles). */
@@ -476,8 +495,6 @@ final class GeryonFight extends GuardianFight {
 		}
 		Vec3 c = centre();
 		if (diveStart >= 0) {
-			double t = Math.min(1.0, (tick - diveStart) / (double) (diveEnd - diveStart));
-			body.setPos(diveFrom.lerp(diveTo, t));
 			for (LivingEntity e : victims(body.position(), 3.0)) {
 				if (struck.add(e.getUUID()) && e.hurtServer(level, Danger.unblockable(level, body), DIVE_DAMAGE)) {
 					fling(e, body.position(), 1.3, 0.6);

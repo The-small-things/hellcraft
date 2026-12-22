@@ -59,6 +59,8 @@ final class FuriesFight extends GuardianFight {
 	private static final int LANDED = 40;
 	private static final double TALON_RADIUS = 2.4;
 	private static final float TALON_DAMAGE = 10.0f;
+	private static final double CROSS_WIDTH = 1.4;
+	private static final float CROSS_DAMAGE = 8.0f;
 	private static final double SHRIEK_RADIUS = 7.0;
 	private static final float SHRIEK_DAMAGE = 7.0f;
 	private static final double LASH_REACH = 14.0;
@@ -82,6 +84,11 @@ final class FuriesFight extends GuardianFight {
 	private UUID striking;
 	private int strikeUntil;
 	private Vec3 diveTo;
+	/** Sisters sweeping low across the lair (cross): where from, where to and when (fight ticks). */
+	private final java.util.Map<UUID, Pass> passes = new java.util.HashMap<>();
+
+	private record Pass(Vec3 from, Vec3 to, int start, int end) {
+	}
 	private int staggerUntil = -1;
 	private final Map<UUID, Integer> stone = new HashMap<>();
 
@@ -105,7 +112,7 @@ final class FuriesFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("talons", "shriek", "lash", "tear", "medusa");
+		return List.of("talons", "shriek", "lash", "tear", "medusa", "cross");
 	}
 
 	@Override
@@ -169,14 +176,14 @@ final class FuriesFight extends GuardianFight {
 	protected int nextAttack(Mob body, List<LivingEntity> targets) {
 		String attack;
 		if (!enraged) {
-			attack = pick("talons", 3, "lash", 2, "shriek", 2, "tear", 2);
+			attack = pick("talons", 3, "cross", 2, "lash", 2, "shriek", 2, "tear", 2);
 		} else if (desperate() && level.getRandom().nextInt(3) > 0) {
 			// sisters together: two dives, a beat apart (the second sister follows the first's mark)
 			attack = "talons";
 			chain(FuryAnim.TALONS.at("hit") + 8, "talons");
 			lastAttack = "talons";
 		} else {
-			attack = pick("talons", 3, "lash", 2, "shriek", 2, "tear", 2);
+			attack = pick("talons", 3, "cross", 3, "lash", 2, "shriek", 2, "tear", 2);
 			if (attack.equals("talons")) {
 				// in turns: as one sister lands, another lashes or weeps blood
 				chain(FuryAnim.TALONS.at("hit") + 10, level.getRandom().nextBoolean() ? "lash" : "tear");
@@ -222,6 +229,7 @@ final class FuriesFight extends GuardianFight {
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "talons" -> talons(body, target);
+			case "cross" -> cross(body, target);
 			case "shriek" -> shriek(body, target);
 			case "lash" -> lash(body, target);
 			case "tear" -> tear(body);
@@ -301,6 +309,51 @@ final class FuriesFight extends GuardianFight {
 			}
 		});
 		return FuryAnim.TALONS.ticks + LANDED;
+	}
+
+	/** Two sisters sweep low across the lair at once, their paths crossing where their prey stands: two red lines. */
+	private int cross(Mob body, LivingEntity target) {
+		tip("Two red lines crossing where you stand: two sisters are about to sweep along them. Step into the gap between!");
+		double turn = level.getRandom().nextDouble() * Math.PI;
+		int warn = FuryAnim.TALONS.at("hit") + 4;
+		int sweep = 11;
+		double half = 11.0;
+		Vec3 mid = target.position();
+		for (int i = 0; i < 2; i++) {
+			FuryEntity fury = next(body);
+			double a = turn + i * Math.PI / 2;
+			Vec3 way = new Vec3(Math.cos(a), 0, Math.sin(a));
+			Vec3 from = mid.subtract(way.scale(half));
+			Vec3 to = mid.add(way.scale(half));
+			passes.put(fury.getUUID(), new Pass(from.add(0, 1.2, 0), to.add(0, 1.2, 0), tick + warn - 2, tick + warn + sweep));
+			fury.play(FuryAnim.TALONS);
+			fury.warn(BossEntity.Warning.RED);
+			Danger.line(level, Danger.Colour.RED, from, a, half * 2, CROSS_WIDTH, warn);
+			java.util.Set<UUID> hit = new java.util.HashSet<>();
+			for (int t = 0; t <= sweep; t++) {
+				schedule(warn + t, () -> {
+					if (!fury.isAlive() || !passes.containsKey(fury.getUUID())) {
+						return;
+					}
+					for (LivingEntity e : victims(fury.position().add(0, -1.2, 0), CROSS_WIDTH + 0.6)) {
+						if (hit.add(e.getUUID()) && e.hurtServer(level, Danger.unblockable(level, body), CROSS_DAMAGE)) {
+							fling(e, fury.position(), 0.9, 0.4);
+						}
+					}
+				});
+			}
+			schedule(warn, () -> level.playSound(null, fury.blockPosition(), HellSounds.FURIES_BITE.value(), SoundSource.HOSTILE, 2.0f, 1.1f));
+			schedule(warn + sweep, () -> fury.warn(BossEntity.Warning.NONE));
+		}
+		lastFury = null;
+		return warn + sweep + 25;
+	}
+
+	private static void face(FuryEntity f, Vec3 to) {
+		float yaw = (float) Math.toDegrees(Math.atan2(to.z - f.getZ(), to.x - f.getX())) - 90.0f;
+		f.setYRot(yaw);
+		f.setYBodyRot(yaw);
+		f.setYHeadRot(yaw);
 	}
 
 	/** The Shriek: a purple circle under her. It can't be blocked: get out from under her. */
@@ -483,6 +536,19 @@ final class FuriesFight extends GuardianFight {
 		List<FuryEntity> all = furies(body);
 		for (int i = 0; i < all.size(); i++) {
 			FuryEntity f = all.get(i);
+			Pass pass = passes.get(f.getUUID());
+			if (pass != null) {
+				if (tick >= pass.end || staggerUntil >= 0) {
+					passes.remove(f.getUUID());
+				} else {
+					// to where her sweep begins, then across in one go
+					double k = tick < pass.start ? 0 : (tick - pass.start) / (double) (pass.end - pass.start);
+					Vec3 at = pass.from.lerp(pass.to, k);
+					f.setPos(tick < pass.start ? f.position().lerp(at, 0.25) : at);
+					face(f, pass.to);
+					continue;
+				}
+			}
 			Vec3 want;
 			if (f.getUUID().equals(striking) && diveTo != null) {
 				want = staggerUntil >= 0 ? new Vec3(f.getX(), groundY(f.getX(), f.getZ()) + 0.5, f.getZ()) : diveTo;

@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.Cutscenes;
 import net.thesmallthings.hellcraft.entity.HellEntities;
+import net.thesmallthings.hellcraft.entity.boss.BossAnim;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.entity.boss.CerberusEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.CerberusAnim;
@@ -75,6 +76,7 @@ final class CerberusFight extends GuardianFight {
 	private static final int CHARGE_WARN = 22;
 	/** He stalks his prey until it is this close. */
 	private static final double CLOSE = 5.0;
+	private static final double LASH_REACH = 9.0;
 	/** Three Heads: ticks between its blows, and a snap's damage. */
 	private static final int SNAP_GAP = 17;
 	private static final float SNAP_DAMAGE = 5.0f;
@@ -116,7 +118,7 @@ final class CerberusFight extends GuardianFight {
 
 	@Override
 	public List<String> attacks() {
-		return List.of("bite", "maws", "filth", "howl", "charge", "heads");
+		return List.of("bite", "maws", "filth", "howl", "charge", "heads", "pounce", "maul", "lash");
 	}
 
 	@Override
@@ -159,10 +161,12 @@ final class CerberusFight extends GuardianFight {
 		double reach = nearest == null ? Double.MAX_VALUE : nearest.distanceTo(body);
 		boolean close = reach <= BITE_REACH + 1.5;
 		String attack;
-		if (!enraged) {
-			attack = pick("bite", close ? 4 : 0, "maws", reach <= MAWS_REACH + 1 ? 2 : 0, "filth", 2, "howl", close ? 1 : 0);
+		if (anyBehind(body, targets, LASH_REACH)) {
+			attack = pick("lash", 5, "howl", 1);
+		} else if (!enraged) {
+			attack = pick("bite", close ? 3 : 0, "maul", close ? 3 : 0, "pounce", close ? 0 : 3, "maws", reach <= MAWS_REACH + 1 ? 2 : 0, "filth", 2, "howl", close ? 1 : 0);
 		} else {
-			attack = pick("heads", close ? 4 : 0, "bite", close ? 1 : 0, "maws", reach <= MAWS_REACH + 1 ? 2 : 0, "filth", 2, "howl", close ? 2 : 0,
+			attack = pick("heads", close ? 3 : 0, "maul", close ? 3 : 0, "pounce", close ? 1 : 3, "bite", close ? 1 : 0, "maws", reach <= MAWS_REACH + 1 ? 2 : 0, "filth", 2, "howl", close ? 2 : 0,
 					"charge", close ? 1 : 3);
 			if (attack.equals("maws")) {
 				// a branch to read: after the maws, the howl or a charge
@@ -225,6 +229,11 @@ final class CerberusFight extends GuardianFight {
 	}
 
 	@Override
+	protected BossAnim hop() {
+		return CerberusAnim.HOP;
+	}
+
+	@Override
 	protected int perform(String attack, Mob body, LivingEntity target) {
 		return switch (attack) {
 			case "bite" -> bite(body, target);
@@ -234,6 +243,9 @@ final class CerberusFight extends GuardianFight {
 			case "charge" -> charge(body, target);
 			case "heads" -> heads(body, target);
 			case "snap" -> snap(body, target);
+			case "pounce" -> pounce(body, target);
+			case "maul" -> maul(body, target);
+			case "lash" -> lash(body, target);
 			default -> -1;
 		};
 	}
@@ -277,6 +289,28 @@ final class CerberusFight extends GuardianFight {
 			}
 		});
 		return anim.ticks + 20;
+	}
+
+	/** He gathers himself and springs: get out of the red circle. */
+	private int pounce(Mob body, LivingEntity target) {
+		tip("He crouches to spring: get out of the red circle before he lands!");
+		return flow(body, target, CerberusAnim.POUNCE, Blow.leap(1, 4.2, 9.0f, 13.0, HellSounds.CERBERUS_STOMP)) + 16;
+	}
+
+	/** A paw, the other paw, and all three heads: block or parry. */
+	private int maul(Mob body, LivingEntity target) {
+		level.playSound(null, body.blockPosition(), HellSounds.CERBERUS_GROWL.value(), SoundSource.HOSTILE, 2.0f, 0.95f);
+		tip("A paw, the other paw, then all three heads: keep your guard up, or parry one to stop the rest.");
+		return flow(body, target, CerberusAnim.MAUL,
+				Blow.cut(1, BITE_REACH, 0.85, 6.0f, 2.5, HellSounds.CERBERUS_BITE),
+				Blow.cut(2, BITE_REACH, 0.85, 6.0f, 2.5, HellSounds.CERBERUS_BITE),
+				Blow.cut(3, MAWS_REACH, MAWS_ARC, BITE_DAMAGE, 3.0, HellSounds.CERBERUS_BITE)) + 20;
+	}
+
+	/** The serpent of his tail, for whoever stands behind him. */
+	private int lash(Mob body, LivingEntity target) {
+		tip("Red behind him: his tail lashes whoever stands at his back.");
+		return flow(body, target, CerberusAnim.LASH, Blow.behind(1, LASH_REACH, 0.9, 7.0f, HellSounds.CERBERUS_GROWL)) + 12;
 	}
 
 	/**
@@ -451,11 +485,8 @@ final class CerberusFight extends GuardianFight {
 			// he stalks the nearest of his prey
 			LivingEntity nearest = nearest(body, targets());
 			if (nearest != null) {
-				if (nearest.distanceTo(body) > CLOSE) {
-					body.getNavigation().moveTo(nearest, 1.0);
-				} else {
-					stop(body);
-					turnToward(body, nearest, 6.0f);
+				if (!hopClear(body, nearest)) {
+					prowl(body, nearest, CLOSE);
 				}
 			}
 		}
