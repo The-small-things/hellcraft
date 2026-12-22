@@ -7,16 +7,21 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.thesmallthings.hellcraft.HellcraftMod;
@@ -241,14 +246,17 @@ public final class Rooms {
 				chair(c, 1, 0, -1, 0);
 			}
 			case MESS -> {
+				// one long table: its ends are boards, so the candles stand on them
+				table(c, 0, 0);
 				for (int a = -1; a <= 1; a++) {
-					table(c, a, 0);
 					chair(c, a, 1, 0, -1);
 				}
+				board(c, -1, 0);
+				board(c, 1, 0);
 				chair(c, -1, -1, 0, 1);
 				chair(c, 1, -1, 0, 1);
-				candle(c, -1, 0, 2, 3);
-				candle(c, 1, 0, 2, 2);
+				candle(c, -1, 0, 1, 3);
+				candle(c, 1, 0, 1, 2);
 				barrel(c, -2, 2);
 				barrel(c, 2, 2);
 			}
@@ -293,7 +301,7 @@ public final class Rooms {
 					c.put(a, 1, 0, Blocks.IRON_BARS.defaultBlockState());
 					c.put(a, 1, 1, Blocks.IRON_BARS.defaultBlockState());
 				}
-				c.put(-1, 2, 0, Blocks.SKELETON_SKULL.defaultBlockState());
+				c.put(-1, 2, 0, lookingOut(c, Blocks.SKELETON_SKULL));
 				c.put(1, 2, 0, Blocks.BONE_BLOCK.defaultBlockState());
 				c.put(2, 2, 0, Blocks.IRON_CHAIN.defaultBlockState());
 				c.put(-2, 2, 0, Blocks.COBWEB.defaultBlockState());
@@ -302,7 +310,7 @@ public final class Rooms {
 			}
 			case SHRINE -> {
 				c.put(0, 1, 0, (dis ? Blocks.CAMPFIRE : Blocks.SOUL_CAMPFIRE).defaultBlockState());
-				BlockState skull = (dis ? Blocks.WITHER_SKELETON_SKULL : Blocks.SKELETON_SKULL).defaultBlockState();
+				BlockState skull = lookingOut(c, dis ? Blocks.WITHER_SKELETON_SKULL : Blocks.SKELETON_SKULL);
 				c.put(-1, 2, 0, skull);
 				c.put(1, 2, 0, skull);
 				c.put(0, 2, 0, Blocks.BONE_BLOCK.defaultBlockState());
@@ -480,6 +488,43 @@ public final class Rooms {
 	private static void table(Ctx c, int a, int b) {
 		c.put(a, b, 0, (c.dis() ? Blocks.CRIMSON_FENCE : Blocks.DARK_OAK_FENCE).defaultBlockState());
 		c.put(a, b, 1, (c.dis() ? Blocks.CRIMSON_PRESSURE_PLATE : Blocks.DARK_OAK_PRESSURE_PLATE).defaultBlockState());
+	}
+
+	/**
+	 * A table's end at (a, b): a board (a slab in the top half of its block) level with the tops of {@link #table}. What stands on
+	 * a table stands on one of these: over a table's pressure plate it would hang in the air.
+	 */
+	private static void board(Ctx c, int a, int b) {
+		c.put(a, b, 0, board(c.dis()));
+	}
+
+	private static BlockState board(boolean dis) {
+		return (dis ? Blocks.CRIMSON_SLAB : Blocks.DARK_OAK_SLAB).defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
+	}
+
+	/** A skull at the back of a room, looking out toward the way in. */
+	private static BlockState lookingOut(Ctx c, Block skull) {
+		return skull.defaultBlockState().setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(c.f().dir(0, 1)));
+	}
+
+	/** True for a candle hanging over a table's pressure plate, as the mess rooms' did before 3.7.1. */
+	static boolean candleOverPlate(BlockGetter level, BlockPos candle) {
+		if (!level.getBlockState(candle).is(Blocks.CANDLE)) {
+			return false;
+		}
+		BlockState plate = level.getBlockState(candle.below());
+		BlockState leg = level.getBlockState(candle.below(2));
+		return plate.is(Blocks.DARK_OAK_PRESSURE_PLATE) && leg.is(Blocks.DARK_OAK_FENCE)
+				|| plate.is(Blocks.CRIMSON_PRESSURE_PLATE) && leg.is(Blocks.CRIMSON_FENCE);
+	}
+
+	/** Makes that end of the table a board, with the candle standing on it. */
+	static void standCandle(ServerLevel level, BlockPos candle) {
+		BlockState candles = level.getBlockState(candle);
+		boolean dis = level.getBlockState(candle.below(2)).is(Blocks.CRIMSON_FENCE);
+		level.setBlock(candle, Blocks.AIR.defaultBlockState(), 2);
+		level.setBlock(candle.below(2), board(dis), 2);
+		level.setBlock(candle.below(), candles, 2);
 	}
 
 	/** A chair at (a, b) facing (da, db): toward its table, its back to the room. */
