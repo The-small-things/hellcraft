@@ -504,6 +504,11 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   (`MapPrefs.damned`) are drawn from `textures/gui/damned_head.png`, made with Xaero's Minimap's icon for them (`assets/xaerominimap/entity/icon`) by
   `tools/gen_map_icons.py` (after gen_bosses). `ThievesTest` films it all (with Xaero's jar in `HELLCRAFT_EXTRA_MODS`, `minimap_xaero` too; locally
   run it with `SDL_VIDEO_FORCE_EGL=1`).
+- Crypts and mess rooms set right (after 3.7.0): `BloodCryptFeature`'s hall was built with height and depth swapped (its lambdas are `(a, b, y)`: height last);
+  now upright, a tomb's skulls look into the room (`RotationSegment.convertToSegment(d)` makes a skull look the way opposite `d`, `convertToDirection` gives
+  the way it looks). In `Rooms`, what stands on a table stands on a `board` (a top slab), never over a `table`'s pressure plate. `world/OldRooms` mends
+  both in worlds made before, as chunks load (`onItsSide`/`setRight`, `candleOverPlate`/`standCandle`; it goes by the blocks, nothing is saved).
+  `outOfPlace` (loose things, skulls facing a wall) is in `/hellcraft debug test crypt`; `CryptTest` films `crypt_new|old|mended_*`.
 - Holidays (3.7, looks only): `holiday/Holiday` (the calendar: windows, Easter, each holiday's accessories, `selfTest`), `holiday/Holidays`
   (the server's date or an operator's pin, `/hellcraft holiday <name>|auto|none`, `debug test holiday`, `net/HolidayPayload` on join and on change, config
   `holidayAccessories`, `holidayBosses`), client `holiday/ClientHoliday` (`/hellcraft-client holidays on|off`, `anim/Settings.holidays`) and

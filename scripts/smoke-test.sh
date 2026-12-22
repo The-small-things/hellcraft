@@ -452,7 +452,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   # a Blood Crypt built deep under Lust: its altar, spawner, chests and Blood Ore
   crypt=$(rcon "hellcraft debug test crypt")
   echo "$crypt"
-  echo "$crypt" | grep -q "altar=true spawners=1 chests=3 ores=true; blood ore item=true" || { echo "The Blood Crypt or Blood Ore is wrong"; exit 1; }
+  echo "$crypt" | grep -q "altar=true spawners=1 chests=3 ores=true; blood ore item=true; loose=0 astray=0" || { echo "The Blood Crypt or Blood Ore is wrong"; exit 1; }
   # fair play: no PvP in the Dark Wood, the Shore and Limbo; killing a soul with under half your hearts takes nothing
   fair=$(rcon "hellcraft debug test fairness")
   echo "$fair"

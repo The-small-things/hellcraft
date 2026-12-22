@@ -19,6 +19,7 @@
 			"net.thesmallthings.hellcraft.gametest.MapTest",
 			"net.thesmallthings.hellcraft.gametest.SpawnsTest",
 			"net.thesmallthings.hellcraft.gametest.ThievesTest",
+			"net.thesmallthings.hellcraft.gametest.CryptTest",
 			"net.thesmallthings.hellcraft.gametest.WaymarkTest",
 			"net.thesmallthings.hellcraft.gametest.LimboTest",
 			"net.thesmallthings.hellcraft.gametest.SoundTest",
