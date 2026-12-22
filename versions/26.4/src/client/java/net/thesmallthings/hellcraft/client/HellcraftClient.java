@@ -227,6 +227,9 @@ public class HellcraftClient implements ClientModInitializer {
 		ModelLayerRegistry.registerModelLayer(net.thesmallthings.hellcraft.client.holiday.HolidayLayer.LAYER,
 				net.thesmallthings.hellcraft.client.render.gen.HolidayMesh::createLayer);
 		LevelRenderEvents.COLLECT_SUBMITS.register(DangerMarks::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(net.thesmallthings.hellcraft.client.combat.AfterImages::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(net.thesmallthings.hellcraft.client.combat.Trails::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(net.thesmallthings.hellcraft.client.combat.LockOn::render);
 		// Lust's wind streams, and the flocks of souls in its sky
 		LevelRenderEvents.COLLECT_SUBMITS.register(LayerFx::render);
 		LevelRenderEvents.COLLECT_SUBMITS.register(SoulFlocks::render);

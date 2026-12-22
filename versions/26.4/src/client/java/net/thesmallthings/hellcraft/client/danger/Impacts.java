@@ -20,10 +20,10 @@ import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.util.Maths;
 
 /**
- * The moment a boss's blow lands (a danger mark fills, DangerMarks): the whole mark erupts in its colour, so a blow
- * reads from across the arena. Red bursts into fire, smoke and flying earth; white cracks with light and sparks;
- * purple tears open in violet. Its edge throws out a shockwave, a circle sends a column up from its heart, a line
- * blasts along its length, and the view shakes for whoever stands close. Drawn on the client, from the mark alone.
+ * The moment a boss's blow lands (a danger mark fills, DangerMarks): it lands in its colour, so a blow reads
+ * from across the arena and the boss stays in plain sight. The blow's own clean shape sweeps or rolls out (BlowShapes), red
+ * bursts into fire and flying earth and cracks the floor (Cracks), white throws a few sparks, purple tears open in violet; a
+ * circle sends a column up from its heart, and the view shakes for whoever stands close. Drawn on the client, from the mark alone.
  */
 public final class Impacts {
 	private Impacts() {
@@ -31,7 +31,7 @@ public final class Impacts {
 
 	private static final int[][] DUST = {{0xFF2A10, 0xFF8A1E, 0x5A0A05}, {0xFFFFFF, 0xFFF2B0, 0xBFE8FF}, {0xB040FF, 0xE070FF, 0x4A1080}};
 	/** At most this many points of a mark erupt (big marks are sampled more thinly). */
-	private static final int MAX_POINTS = 220;
+	private static final int MAX_POINTS = 90;
 	private static final int SHAKE = 14;
 
 	private static float shake;
@@ -56,7 +56,8 @@ public final class Impacts {
 			case CONE -> size * size * p.width();
 			case CLEAR -> 0;
 		};
-		int points = Maths.clamp((int) (area * 1.2), 16, MAX_POINTS);
+		// a blade's blow throws little; the shape of it (BlowShapes) is what shows
+		int points = colour == 1 ? Maths.clamp((int) (area * 0.18), 5, 22) : Maths.clamp((int) (area * 0.5), 10, MAX_POINTS);
 		for (int i = 0; i < points; i++) {
 			Vec3 at = inside(p, shape, x, z, size, random);
 			if (at == null) {
@@ -64,30 +65,9 @@ public final class Impacts {
 			}
 			burst(level, colour, at, random, 1.0);
 		}
-		// the edge's shockwave and the heart's column
-		switch (shape) {
-			case CIRCLE, RING -> {
-				shockwave(level, colour, x, p.y(), z, size, random);
-				if (shape == Danger.Shape.CIRCLE) {
-					column(level, colour, x, ground(level, x, p.y(), z), z, Math.min(10, 3 + size), random);
-				}
-			}
-			case LINE -> {
-				for (double d = 0; d <= size; d += 2.5) {
-					double lx = x + Math.cos(p.angle()) * d;
-					double lz = z + Math.sin(p.angle()) * d;
-					big(level, colour, lx, ground(level, lx, p.y(), lz) + 0.6, lz, random);
-				}
-			}
-			case CONE -> {
-				for (double a = -p.width(); a <= p.width(); a += 0.15) {
-					double lx = x + Math.cos(p.angle() + a) * size;
-					double lz = z + Math.sin(p.angle() + a) * size;
-					big(level, colour, lx, ground(level, lx, p.y(), lz) + 0.6, lz, random);
-				}
-			}
-			case CLEAR -> {
-			}
+		BlowShapes.land(p, x, z);
+		if (shape == Danger.Shape.CIRCLE && colour != 1) {
+			column(level, colour, x, ground(level, x, p.y(), z), z, Math.min(7, 2 + size * 0.7), random);
 		}
 		Cracks.land(level, p, x, z);
 		sound(level, colour, x, p.y(), z, size, random);
@@ -142,7 +122,7 @@ public final class Impacts {
 	/** One point of the eruption: big dust thrown up, the colour's own fire or light, and crumbs of the ground. */
 	private static void burst(ClientLevel level, int colour, Vec3 at, RandomSource random, double force) {
 		int[] dust = DUST[colour];
-		add(level, new DustParticleOptions(dust[random.nextInt(dust.length)], 2.2f + random.nextFloat() * 1.8f), at.x, at.y + 0.2, at.z,
+		add(level, new DustParticleOptions(dust[random.nextInt(dust.length)], 1.0f + random.nextFloat() * 1.0f), at.x, at.y + 0.2, at.z,
 				(random.nextDouble() - 0.5) * 0.2, 0.15 + random.nextDouble() * 0.35 * force, (random.nextDouble() - 0.5) * 0.2);
 		ParticleOptions own = switch (colour) {
 			case 0 -> random.nextInt(3) == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME;
@@ -164,38 +144,10 @@ public final class Impacts {
 		}
 	}
 
-	/** A great puff (an explosion's cloud) in the mark's colour. */
-	private static void big(ClientLevel level, int colour, double x, double y, double z, RandomSource random) {
-		add(level, ParticleTypes.EXPLOSION, x, y, z, 0, 0, 0);
-		for (int k = 0; k < 6; k++) {
-			burst(level, colour, new Vec3(x + random.nextDouble() - 0.5, y - 0.5, z + random.nextDouble() - 0.5), random, 1.6);
-		}
-	}
-
-	/** The edge of a circle or ring throws dust outward, with great puffs all round it. */
-	private static void shockwave(ClientLevel level, int colour, double x, double y, double z, double radius, RandomSource random) {
-		int[] dust = DUST[colour];
-		int around = Maths.clamp((int) (radius * Math.PI * 2 / 0.7), 12, 160);
-		for (int i = 0; i < around; i++) {
-			double a = i * Math.PI * 2 / around;
-			double ex = x + Math.cos(a) * radius;
-			double ez = z + Math.sin(a) * radius;
-			double ey = ground(level, ex, y, ez) + 0.3;
-			add(level, new DustParticleOptions(dust[0], 3.0f + random.nextFloat()), ex, ey, ez, Math.cos(a) * 0.35, 0.08, Math.sin(a) * 0.35);
-			if (i % Math.max(1, around / 12) == 0) {
-				add(level, ParticleTypes.EXPLOSION, ex, ey + 0.4, ez, 0, 0, 0);
-			}
-			if (colour != 0 && random.nextInt(3) == 0) {
-				add(level, ParticleTypes.SWEEP_ATTACK, ex, ey + 0.4, ez, 0, 0, 0);
-			}
-		}
-	}
-
 	/** A column of the colour's fire or light rising from the heart of a circle. */
 	private static void column(ClientLevel level, int colour, double x, double y, double z, double height, RandomSource random) {
 		add(level, ColorParticleOption.create(ParticleTypes.FLASH, DUST[colour][0]), x, y + 1, z, 0, 0, 0);
-		add(level, ParticleTypes.EXPLOSION_EMITTER, x, y + 0.5, z, 0, 0, 0);
-		for (int i = 0; i < 40; i++) {
+		for (int i = 0; i < 22; i++) {
 			double h = random.nextDouble() * height;
 			ParticleOptions own = switch (colour) {
 				case 0 -> ParticleTypes.FLAME;
@@ -203,11 +155,11 @@ public final class Impacts {
 				default -> ParticleTypes.WITCH;
 			};
 			add(level, own, x + (random.nextDouble() - 0.5) * 0.8, y + h, z + (random.nextDouble() - 0.5) * 0.8, 0, 0.15 + random.nextDouble() * 0.3, 0);
-			add(level, new DustParticleOptions(DUST[colour][random.nextInt(3)], 3.5f), x + (random.nextDouble() - 0.5), y + h, z + (random.nextDouble() - 0.5),
+			add(level, new DustParticleOptions(DUST[colour][random.nextInt(3)], 1.8f), x + (random.nextDouble() - 0.5), y + h, z + (random.nextDouble() - 0.5),
 					0, 0.1, 0);
 		}
 		if (colour == 0) {
-			for (int i = 0; i < 6; i++) {
+			for (int i = 0; i < 2; i++) {
 				add(level, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, x + (random.nextDouble() - 0.5) * 2, y + 0.5, z + (random.nextDouble() - 0.5) * 2, 0, 0.08, 0);
 			}
 		}

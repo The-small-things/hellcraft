@@ -425,5 +425,8 @@
   "block.hellcraft.hoarded_raw_gold": "Hoarded Raw Gold",
   "item.hellcraft.warding_censer": "Warding Censer",
   "item.hellcraft.vulcan_anvil": "Vulcan's Anvil",
-  "item.hellcraft.slag_crust": "Slag Crust"
+  "item.hellcraft.slag_crust": "Slag Crust",
+  "key.hellcraft.lock_on": "Lock on to a foe",
+  "subtitles.hellcraft.cue.lock": "Locked on",
+  "subtitles.hellcraft.cue.rush": "A rush of wind"
 }

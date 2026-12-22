@@ -383,6 +383,37 @@ def roll():
     return c
 
 
+def rush():
+    """The rush at a locked foe (client/combat/RollControl.tryRush): the body thrown far forward in two long bounds, the
+    head up and on the prey, the weapon trailing low behind. The client plays it faster or slower so it ends as the player
+    arrives; its last pose is a coiled one that any cut begins from."""
+    c = Clip("rush", 12)
+    c.key(0, root=(0, 0, 0), root_pos=(0, 0, 0), body=(0, 0, 0), head=(0, 0, 0))
+    c.key(2, "out", root=(-34, 0, 0), root_pos=(0, -3.5, 0), body=(-16, -10, 0), head=(38, 8, 0))
+    c.key(5, "inout", root=(-38, 0, 3), root_pos=(0, -1.0, 0), body=(-18, -16, 0), head=(42, 14, 0))
+    c.key(8, "inout", root=(-36, 0, -3), root_pos=(0, -3.0, 0), body=(-18, -12, 0), head=(42, 10, 0))
+    c.key(10, "out", root=(-16, 0, 0), root_pos=(0, -3.5, 0), body=(-12, -30, 0), head=(22, 28, 0))
+    c.key(12, "out", root=(0, 0, 0), root_pos=(0, -1.5, 0), body=(-6, -24, 0), head=(4, 22, 0))
+    c.key(0, right_leg=(0, 0, 0), left_leg=(0, 0, 0))
+    c.key(2, "out", right_leg=(72, 0, -2), left_leg=(-22, 0, 2))
+    c.key(5, "inout", right_leg=(-14, 0, -2), left_leg=(84, 0, 2))
+    c.key(8, "inout", right_leg=(80, 0, -2), left_leg=(-18, 0, 2))
+    c.key(10, "out", right_leg=(-20, 0, -4), left_leg=(46, 0, 4))
+    c.key(12, "out", right_leg=(-20, 0, -5), left_leg=(22, 0, 5))
+    trail = aim((0.42, -0.5, 0.75), blade=(0.35, 0.25, 0.9))
+    c.key(0, right_arm=READY_R, left_arm=READY_L)
+    c.key(2, "out", right_arm=trail, left_arm=aim((-0.35, -0.75, 0.55)))
+    c.key(8, "linear", right_arm=aim((0.5, -0.42, 0.75), blade=(0.35, 0.35, 0.85)), left_arm=aim((-0.4, -0.7, 0.6)))
+    c.key(10, "inout", right_arm=aim((0.75, -0.3, 0.35), blade=(0.3, 0.6, 0.7)), left_arm=aim((-0.3, -0.5, -0.7)))
+    c.key(12, "out", right_arm=aim((0.6, -0.7, 0.05), blade=(0.3, 0.7, 0.2)), left_arm=aim((-0.25, -0.75, -0.5)))
+    # first person: the weapon drops back to the hip and comes up ready; the view leans in
+    c.key(0, fp_pos=fp_pos(0, 0, 0), fp=fp_rot(0, 0, 0), camera=cam(0, 0, 0))
+    c.key(3, "out", fp_pos=fp_pos(3, -3, 5), fp=fp_xyz(35, 0, -25), camera=cam(3, 0, -1.5))
+    c.key(9, "inout", fp_pos=fp_pos(3, -2, 5), fp=fp_xyz(30, 0, -22), camera=cam(2, 0, 1.5))
+    c.key(12, "softback", fp_pos=fp_pos(0, 0, 0), fp=fp_rot(0, 0, 0), camera=cam(0, 0, 0))
+    return c
+
+
 def guard():
     """Guarding with a one-handed weapon: the blade raised across the body, the free hand braced behind it, knees soft.
     A loop: it breathes."""
@@ -1165,7 +1196,7 @@ def tithe_heavy():
 
 
 CLIPS = [roll, guard, guard_two, guard_mace, guard_reaper, parry, guard_break, walk, run, sneak, idle, jump, fall, land, bow_draw, bow_release, crossbow_fire,
-         throw, shield_brace, shield_hit, eat, drink, sword_1, sword_2, sword_3, sword_heavy, axe_1, axe_2, axe_heavy,
+         throw, shield_brace, shield_hit, eat, drink, rush, sword_1, sword_2, sword_3, sword_heavy, axe_1, axe_2, axe_heavy,
          mace_1, mace_2, mace_heavy, blood_1, blood_2, blood_3, blood_4, blood_heavy, reaper_1, reaper_2, reaper_3,
          reaper_heavy, tithe_1, tithe_2, tithe_heavy]
 

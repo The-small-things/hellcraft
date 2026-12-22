@@ -2704,5 +2704,21 @@
         "stream": true
       }
     ]
+  },
+  "cue.lock": {
+    "subtitle": "subtitles.hellcraft.cue.lock",
+    "sounds": [
+      {
+        "name": "hellcraft:cue/lock"
+      }
+    ]
+  },
+  "cue.rush": {
+    "subtitle": "subtitles.hellcraft.cue.rush",
+    "sounds": [
+      {
+        "name": "hellcraft:cue/rush"
+      }
+    ]
   }
 }

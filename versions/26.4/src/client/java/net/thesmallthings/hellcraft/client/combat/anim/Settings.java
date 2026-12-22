@@ -23,7 +23,8 @@ import java.util.Set;
  * The minimap's settings (client hud/Minimap) live here too, under `minimap*`: /hellcraft-client minimap, or its settings
  * screen. `sounds` (all of Hellcraft's, on by default) and `soundsOff` (the kinds turned off, {@link SoundGroup}) are read by
  * client sound/HellMute: /hellcraft-client sounds. `screenShake` (on by default) lets boss blows, Lucifer's wingbeat and your own hits shake and kick the view
- * (mixin/CameraMixin); `limboGrey` (on by default) drains Limbo of colour (layer/LimboGrey). Every setting is on the
+ * (mixin/CameraMixin); `limboGrey` (on by default) drains Limbo of colour (layer/LimboGrey);
+ * `lockOnBehind` (on by default) puts the view behind the shoulder while locked on to a foe (combat/LockOn). Every setting is on the
  * settings screen (client settings/HellcraftSettingsScreen: Mod Menu's config button, or /hellcraft-client settings).
  */
 public final class Settings {
@@ -33,6 +34,7 @@ public final class Settings {
 	private static boolean holidays = true;
 	private static boolean screenShake = true;
 	private static boolean limboGrey = true;
+	private static boolean lockOnBehind = true;
 	private static boolean sounds = true;
 	private static final Set<SoundGroup> soundsOff = EnumSet.noneOf(SoundGroup.class);
 	private static final MapPrefs minimap = new MapPrefs();
@@ -158,6 +160,18 @@ public final class Settings {
 		save();
 	}
 
+	/** Locked on to a foe (client combat/LockOn), the view goes behind the player's shoulder (on by default), or stays as it was. */
+	public static boolean lockOnBehind() {
+		load();
+		return lockOnBehind;
+	}
+
+	public static void setLockOnBehind(boolean on) {
+		load();
+		lockOnBehind = on;
+		save();
+	}
+
 	/** Whether Hellcraft's sounds play at all. */
 	public static boolean sounds() {
 		load();
@@ -210,6 +224,7 @@ public final class Settings {
 			}
 			screenShake = bool(json, "screenShake", screenShake);
 			limboGrey = bool(json, "limboGrey", limboGrey);
+			lockOnBehind = bool(json, "lockOnBehind", lockOnBehind);
 			sounds = bool(json, "sounds", sounds);
 			if (json.has("soundsOff") && json.get("soundsOff").isJsonArray()) {
 				for (JsonElement kind : json.getAsJsonArray("soundsOff")) {
@@ -275,6 +290,7 @@ public final class Settings {
 		json.addProperty("holidays", holidays);
 		json.addProperty("screenShake", screenShake);
 		json.addProperty("limboGrey", limboGrey);
+		json.addProperty("lockOnBehind", lockOnBehind);
 		json.addProperty("sounds", sounds);
 		JsonArray off = new JsonArray();
 		soundsOff.forEach(group -> off.add(group.id()));

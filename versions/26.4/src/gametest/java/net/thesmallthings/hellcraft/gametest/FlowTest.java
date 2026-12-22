@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.client.DashKey;
+import net.thesmallthings.hellcraft.client.combat.LockOn;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
@@ -20,7 +22,7 @@ import java.util.Properties;
 /**
  * The guardians' strings of blows, in their own lairs in an Inferno world (screenshots flow_<guardian>_<attack>_<tick>):
  * each attack is used on a dummy seven blocks off and filmed from the side, and a boss that steps into its blows must have
- * come closer by the end. HELLCRAFT_FLOW names the guardians to film (or `all`), a picture every other tick; without it, two
+ * come closer by the end. Then the player's own: lock-on, rush, cuts and rolls (flow_player_*). HELLCRAFT_FLOW names the guardians to film (or `all`), a picture every other tick; without it, two
  * of them, a few pictures each.
  */
 public class FlowTest implements FabricClientGameTest {
@@ -53,6 +55,7 @@ public class FlowTest implements FabricClientGameTest {
 				}
 			});
 			server.runCommand("gamemode spectator Player0");
+			server.runCommand("hellcraft holiday none");
 			server.runCommand("effect give Player0 minecraft:night_vision infinite 0 true");
 			for (Map.Entry<Guardian, List<String>> e : ATTACKS.entrySet()) {
 				String id = e.getKey().name().toLowerCase(Locale.ROOT);
@@ -60,6 +63,9 @@ public class FlowTest implements FabricClientGameTest {
 				if (film || wanted == null && (e.getKey() == Guardian.MINOTAUR || e.getKey() == Guardian.CERBERUS)) {
 					fight(context, server, connection, e.getKey(), id, e.getValue(), film ? 3 : 14);
 				}
+			}
+			if (wanted == null || wanted.equals("all") || List.of(wanted.split(",")).contains("player")) {
+				player(context, server, connection);
 			}
 		}
 	}
@@ -91,7 +97,7 @@ public class FlowTest implements FabricClientGameTest {
 			server.runCommand(String.format(Locale.ROOT, "tp @e[tag=flow_dummy] %.2f %d %.2f", dx, dy, dz));
 			double mx = (boss.x + dx) / 2;
 			double mz = (boss.z + dz) / 2;
-			server.runCommand(String.format(Locale.ROOT, "tp Player0 %.2f %.2f %.2f facing %.2f %.2f %.2f", mx - Math.sin(way) * 11, dy + 4.0, mz + Math.cos(way) * 11,
+			server.runCommand(String.format(Locale.ROOT, "tp Player0 %.2f %.2f %.2f facing %.2f %.2f %.2f", mx - Math.sin(way) * 8.5, dy + 3.2, mz + Math.cos(way) * 8.5,
 					mx, dy + 1.8, mz));
 			context.waitTicks(12);
 			double before = server.computeOnServer(s -> flat(body(s.overworld().getAllEntities()).position(), dx, dz));
@@ -99,11 +105,13 @@ public class FlowTest implements FabricClientGameTest {
 			if (!used.contains(" uses ")) {
 				throw new AssertionError(id + " could not use " + attack + ": " + used);
 			}
+			double nearest = before;
 			for (int t = 0; t < 84; t += every) {
 				context.waitTicks(every);
+				nearest = Math.min(nearest, server.computeOnServer(s -> flat(body(s.overworld().getAllEntities()).position(), dx, dz)));
 				context.takeScreenshot(String.format(Locale.ROOT, "flow_%s_%s_%02d", id, attack, t + every));
 			}
-			double after = server.computeOnServer(s -> flat(body(s.overworld().getAllEntities()).position(), dx, dz));
+			double after = nearest;
 			System.out.printf(Locale.ROOT, "FLOWTEST %s %s: %.1f blocks off, then %.1f%n", id, attack, before, after);
 			if (!ROOTED.contains(g) && before > 7 && after > before - 1.5) {
 				throw new AssertionError(id + " didn't step into its " + attack + ": " + before + " blocks off, then " + after);
@@ -114,6 +122,83 @@ public class FlowTest implements FabricClientGameTest {
 		server.runCommand("kill @e[tag=flow_dummy]");
 		context.waitTicks(60);
 		server.runCommand("forceload remove all");
+	}
+
+	/** The player's side of it: lock on to a foe, rush at it, cut, roll round it, let go (screenshots flow_player_*). */
+	private static void player(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+		int x = Guardian.MINOTAUR.lairColumn().getX();
+		int z = Guardian.MINOTAUR.lairColumn().getZ();
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", x - 24, z - 24, x + 24, z + 24));
+		int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
+		server.runCommand("gamemode creative Player0");
+		server.runCommand("item replace entity Player0 weapon.mainhand with hellcraft:bloodletter");
+		server.runCommand(String.format(Locale.ROOT, "tp Player0 %d %d %d facing %d %d %d", x - 9, ground, z, x + 9, ground + 1, z + 3));
+		for (int i = 0; i < 2; i++) {
+			server.runCommand(String.format(Locale.ROOT, "summon minecraft:husk %d %d %d {NoAI:1b,PersistenceRequired:1b,Tags:[\"flow_dummy\"],"
+					+ "attributes:[{id:\"minecraft:max_health\",base:1000}],Health:1000f}", x + 8, ground, z + i * 6));
+		}
+		context.waitTicks(30);
+		connection.waitForChunksRender();
+		context.runOnClient(client -> LockOn.filming = true);
+		context.getInput().pressKey(DashKey.LOCK_ON);
+		context.waitTicks(16);
+		context.takeScreenshot("flow_player_lock");
+		double before = context.computeOnClient(client -> {
+			if (LockOn.target() == null || client.options.getCameraType().isFirstPerson()) {
+				throw new AssertionError("the Lock-on key should hold on the husk, from behind the shoulder: " + LockOn.target());
+			}
+			return (double) client.player.distanceTo(LockOn.target());
+		});
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().pressKey(DashKey.DASH);
+		for (int t = 1; t <= 14; t++) {
+			context.waitTicks(1);
+			context.takeScreenshot(String.format(Locale.ROOT, "flow_player_rush_%02d", t));
+			if (t == 9) {
+				context.getInput().releaseKey(options -> options.keyUp);
+			}
+		}
+		double after = context.computeOnClient(client -> (double) client.player.distanceTo(LockOn.target()));
+		System.out.printf(Locale.ROOT, "FLOWTEST rush: %.1f blocks off, then %.1f%n", before, after);
+		if (before < 12 || after > 4.5) {
+			throw new AssertionError("a rush should carry the player to its foe: " + before + " blocks off, then " + after);
+		}
+		for (int cut = 1; cut <= 3; cut++) {
+			context.getInput().pressKey(options -> options.keyAttack);
+			for (int t = 1; t <= 9; t++) {
+				context.waitTicks(1);
+				if (t % 2 == 1) {
+					context.takeScreenshot(String.format(Locale.ROOT, "flow_player_cut%d_%02d", cut, t));
+				}
+			}
+		}
+		context.waitTicks(20);
+		context.getInput().holdKey(options -> options.keyLeft);
+		context.waitTicks(6);
+		context.getInput().pressKey(DashKey.DASH);
+		for (int t = 1; t <= 12; t += 2) {
+			context.waitTicks(2);
+			context.takeScreenshot(String.format(Locale.ROOT, "flow_player_roll_%02d", t));
+		}
+		context.getInput().releaseKey(options -> options.keyLeft);
+		// it circled the husk and still faces it
+		context.runOnClient(client -> {
+			Vec3 to = LockOn.target().position().subtract(client.player.position());
+			double off = Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-to.x, to.z)) - client.player.getYRot()));
+			if (off > 15) {
+				throw new AssertionError("locked on, the player should keep facing the foe, not " + off + " degrees off it");
+			}
+		});
+		context.getInput().pressKey(DashKey.LOCK_ON);
+		context.waitTicks(4);
+		context.runOnClient(client -> {
+			if (LockOn.target() != null || !client.options.getCameraType().isFirstPerson()) {
+				throw new AssertionError("the key again should let go and give the view back");
+			}
+			LockOn.filming = false;
+		});
+		server.runCommand("kill @e[tag=flow_dummy]");
+		server.runCommand("gamemode spectator Player0");
 	}
 
 	private static double flat(Vec3 at, double x, double z) {

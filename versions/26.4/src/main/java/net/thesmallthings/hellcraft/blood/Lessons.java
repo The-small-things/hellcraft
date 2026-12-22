@@ -128,6 +128,9 @@ public final class Lessons {
 		Key dash = new Key("key.hellcraft.dash");
 		LESSONS.add(new Lesson("roll", true, (p, s) -> net.thesmallthings.hellcraft.combat.Combat.armed(p) && s.playSeconds >= 45, new Object[]{
 				"With a hell weapon in hand, press ", dash, " to roll: blows pass through you mid-roll. It costs stamina, the gold bar over your hunger."}));
+		LESSONS.add(new Lesson("lock_on", true, (p, s) -> net.thesmallthings.hellcraft.combat.Combat.armed(p) && s.playSeconds >= 60, new Object[]{
+				"Look at a foe and press ", new Key("key.hellcraft.lock_on"), " to lock on: you keep facing it. From far off, hold forward and press ", dash,
+				" to rush at it."}));
 		LESSONS.add(new Lesson("swing", true, (p, s) -> net.thesmallthings.hellcraft.combat.Combat.on()
 				&& net.thesmallthings.hellcraft.combat.Moveset.of(p.getMainHandItem()) != null && s.playSeconds >= 10, new Object[]{
 				"Click again as a swing ends to chain the next, or hold for a heavy blow. (Journal: FIGHTING)"}));

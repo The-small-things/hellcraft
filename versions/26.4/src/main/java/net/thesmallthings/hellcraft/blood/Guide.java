@@ -171,6 +171,10 @@ public final class Guide {
 					"",
 					"Dodge roll: with a hell weapon in hand, press Dash (Left Alt) to roll the way you're moving (standing still, you hop back). It costs stamina, and in the middle of the roll blows pass through you, a boss's too. Sidestep leggings make it cheaper, longer and safer; without a hell weapon, they give their old dash instead.",
 					"",
+					"Lock on: look at a monster or a boss and press V. The view holds on it from over your shoulder, so you circle it and roll any way while still facing it. Flick the mouse to one side for the next foe; press V again to let go. It never locks on to players. (The view behind you can be turned off: /hellcraft-client settings.)",
+					"",
+					"Rush: locked on to a foe well away from you, with a hell weapon in hand, hold forward and press Dash. You rush right up to it for a little more stamina than a roll, and an attack pressed on the way lands as you arrive.",
+					"",
 					"Guard: hold right-click with a hell weapon in your main hand (and nothing to use in the other). It turns aside most of a blow from the front, not arrows or blasts, and each blow costs stamina. Out of stamina, the guard breaks and the weapon is beaten down for a moment.",
 					"",
 					"Parry: raise the guard just before the blow lands. Nothing gets through, the attacker reels, you strike them back for most of a hit, and you get stamina back. A boss's white flash can be parried this way (with a shield too), and the parry hurts it. A hell weapon gives you a slightly longer moment to parry a monster's or a boss's blow, and a player's when they fight with an ordinary weapon.",
@@ -204,6 +208,8 @@ public final class Guide {
 				"Every fight has three acts. In the first, one blow at a time. Below two thirds of its health it adds new blows to the old "
 						+ "ones and strikes in strings (the last blow of a string is the dangerous one). Below a third, its last stand, it changes "
 						+ "the rules its own way: it says how.",
+				"Guardians step into their blows, so backing straight away rarely saves you: roll past a blow, or round behind. Most have "
+						+ "an answer for someone who stays behind them too.",
 				"Gold sparks mean it's open (after a parry, or a big blow that missed): your blows land harder, a heavy blow or a Blood Art hardest.",
 				"Keeping away won't wear it down: it closes the gap, and it heals when nobody hurts it.",
 				"Its first fatal blow leaves it kneeling: strike the finishing blow before it rises."));

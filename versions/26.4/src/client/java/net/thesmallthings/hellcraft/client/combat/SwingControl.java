@@ -84,7 +84,7 @@ public final class SwingControl {
 
 	/** A move is playing or a press is queued: the attack key isn't vanilla's for now (no mining what's behind the target). */
 	public static boolean busy() {
-		return current != null || pressed || primed != null;
+		return current != null || pressed || primed != null || RollControl.rushing();
 	}
 
 	/** Winding up: before the blow has gone forward. */
@@ -153,6 +153,11 @@ public final class SwingControl {
 		Moveset moves = Moveset.of(player.getMainHandItem());
 		if (moves == null) {
 			return false;
+		}
+		if (RollControl.rushing()) {
+			// on the way to a locked foe: the cut comes as the player arrives
+			RollControl.cutOnArrival();
+			return true;
 		}
 		if (current == null) {
 			if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK && !somethingToFight(player, moves.light.get(0))) {

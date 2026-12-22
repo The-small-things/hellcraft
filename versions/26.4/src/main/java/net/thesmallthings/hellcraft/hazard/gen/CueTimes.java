@@ -49,4 +49,8 @@ public final class CueTimes {
 	public static final int CLAP = 0;
 	/** The Emperor slumps. */
 	public static final int SLUMP = 0;
+	/** Locked on. */
+	public static final int LOCK = 0;
+	/** A rush of wind. */
+	public static final int RUSH = 0;
 }

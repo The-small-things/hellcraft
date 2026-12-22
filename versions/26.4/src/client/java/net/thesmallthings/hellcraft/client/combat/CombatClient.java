@@ -50,6 +50,9 @@ public final class CombatClient {
 			PlayerAnimator.clear();
 			FirstPersonEase.reset();
 			RollControl.reset();
+			LockOn.release();
+			AfterImages.clear();
+			Trails.clear();
 			SwingControl.reset();
 			guardQueued = 0;
 			HitFeel.reset();
@@ -59,7 +62,9 @@ public final class CombatClient {
 			if (client.isPaused()) {
 				return;
 			}
+			LockOn.tick(client);
 			RollControl.tick(client);
+			AfterImages.tick(client);
 			tickGuard(client);
 			SwingControl.tick(client);
 			PlayerAnimator.tickAll(client.level);
@@ -130,6 +135,11 @@ public final class CombatClient {
 		float heading = payload.x() == 0 && payload.z() == 0 ? Float.NaN : (float) (Mth.atan2(-payload.x(), payload.z()) * Mth.RAD_TO_DEG);
 		PlayerAnimator.of(entity).play(move, payload.speed(), heading, move == PlayerMovesAnim.PARRY ? 1.0f : payload.start() > 0 ? 1.5f : 2.0f,
 				move == PlayerMovesAnim.ROLL ? 3.0f : 4.0f, Math.max(0, payload.start()));
+		if (move == PlayerMovesAnim.RUSH && entity != client.player) {
+			float yaw = entity.getYRot() * Mth.DEG_TO_RAD;
+			AfterImages.rush((net.minecraft.client.player.AbstractClientPlayer) entity, Math.round(PlayerMovesAnim.RUSH.ticks / Math.max(0.5f, payload.speed())),
+					-Mth.sin(yaw), Mth.cos(yaw));
+		}
 		if (move == PlayerMovesAnim.ROLL && entity != client.player) {
 			net.thesmallthings.hellcraft.combat.RollShape.start((Player) entity);
 		}

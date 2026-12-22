@@ -81,6 +81,10 @@ public final class HellcraftSettingsScreen extends Screen {
 				.withTooltip(on -> Tooltip.create(Component.literal(
 						"Limbo, the first circle, drains the world of colour as you walk in.")))
 				.create(0, 0, COLUMN, 20, Component.literal("Grey Limbo"), (b, on) -> Settings.setLimboGrey(on)));
+		buttons.add(CycleButton.booleanBuilder(Component.literal("Behind you"), Component.literal("As it is"), Settings.lockOnBehind())
+				.withTooltip(on -> Tooltip.create(Component.literal(
+						"Where you see from while locked on to a foe (key V): over your shoulder, or whichever view you were using.")))
+				.create(0, 0, COLUMN, 20, Component.literal("Lock-on view"), (b, on) -> Settings.setLockOnBehind(on)));
 		buttons.add(CycleButton.booleanBuilder(Component.literal("Shown"), Component.literal("Hidden"), Settings.minimap().on)
 				.withTooltip(on -> Tooltip.create(Component.literal("The minimap in the corner of the screen (key Y for its settings).")))
 				.create(0, 0, COLUMN, 20, Component.literal("Minimap"), (b, on) -> {

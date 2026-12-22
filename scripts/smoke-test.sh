@@ -338,7 +338,7 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$out"
   echo "$out" | grep -q "A Cyclops stands" || { echo "No Cyclops could be summoned"; exit 1; }
   rcon "execute in minecraft:the_nether run summon minecraft:villager 4 70 30 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:[\"smoke_dummy\"]}"
-  for a in smash boulder quake; do
+  for a in smash boulder quake combo; do
     out=$(rcon "execute in minecraft:the_nether positioned 0 70 30 run hellcraft debug cyclops $a")
     echo "$out"
     echo "$out" | grep -q "The Cyclops uses $a" || { echo "The Cyclops could not use $a"; exit 1; }
@@ -607,11 +607,11 @@ if [ "$MC_VERSION" != "1.21.1" ]; then
   echo "$guests"
   echo "$guests" | grep -q "Guests OK (setting: off;" || { echo "Something of Hellcraft's has no vanilla stand-in for guests"; exit 1; }
   # the circle guardians: wake each one, give it something to fight, run every attack, then slay it
-  declare -A ATTACKS=([minos]="strike tail sentence coil verdict" [cerberus]="bite maws filth howl charge heads" [plutus]="fist gold lunge pape coins" \
-                      [phlegyas]="oar sweep wave grab hands backwash" \
-                      [furies]="talons shriek lash tear medusa" [farinata]="disdain pyres exile prophecy" [minotaur]="gore charge stomp frenzy" \
-                      [geryon]="sting falseface coil dive feint" [vulcan]="strike hammerfall molten chains forgeborn seams stoke" \
-                      [seraph]="wings fire coal gloria host turning")
+  declare -A ATTACKS=([minos]="strike tail sentence coil verdict rend" [cerberus]="bite maws filth howl charge heads pounce maul lash" [plutus]="fist gold lunge pape coins pummel backhand" \
+                      [phlegyas]="oar sweep wave grab hands backwash flurry" \
+                      [furies]="talons shriek lash tear cross medusa" [farinata]="disdain pyres exile prophecy scorn" [minotaur]="gore charge stomp frenzy rush kick leap" \
+                      [geryon]="sting falseface coil dive feint passes" [vulcan]="strike hammerfall molten chains forgeborn seams stoke anvil whirl" \
+                      [seraph]="wings fire coal gloria host turning dance")
   # a guardian woken Unbound (as for a soul who has beaten Lucifer): its name, its tag, then it's put back to sleep
   out=$(rcon "hellcraft boss minos summon unbound")
   echo "$out"
@@ -763,7 +763,7 @@ echo "$status" | grep -q "awake=false" || { echo "The Emperor woke too early"; e
 seraph=$(rcon "execute if entity @e[type=hellcraft:fallen_seraph,tag=hellcraft_lucifer]" || true)
 echo "The Fallen Seraph in the duel: $seraph"
 echo "$seraph" | grep -q "Test passed" || { echo "The Fallen Seraph is missing from the duel"; exit 1; }
-for a in slash sweep stars lunge flurry feint dive crescent; do
+for a in slash sweep stars lunge flurry feint dive crescent dance rush; do
   out=$(rcon "hellcraft boss lucifer attack $a")
   echo "$out"
   echo "$out" | grep -q "The Seraph uses" || { echo "The Seraph could not use $a"; exit 1; }
@@ -795,7 +795,7 @@ echo "Weak point after the slam: $opened"
 echo "$opened" | grep -q "Test passed" || { echo "The Emperor's hand never opened a weak point"; exit 1; }
 sleep 4
 # icefall, then two blows at once on combined animations (tools/art/attack_anims.py)
-for a in bite wingbeat weep both_hands drag breath swat clap icefall clap_wings slam_wings slam_weep bite_slam; do
+for a in bite wingbeat weep both_hands drag breath swat clap icefall clap_wings slam_wings slam_weep bite_slam hammer; do
   out=$(rcon "hellcraft boss lucifer attack $a")
   echo "$out"
   echo "$out" | grep -q "The Emperor uses" || { echo "The Emperor could not use $a"; exit 1; }

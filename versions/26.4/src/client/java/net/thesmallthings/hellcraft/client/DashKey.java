@@ -13,7 +13,7 @@ import net.thesmallthings.hellcraft.net.DashPayload;
 /**
  * The Dash key (Left Alt; Controls, "Hellcraft"): the dodge roll with Hellcraft's combat on (combat/RollControl), otherwise
  * Sidestep's quick dash the way you're moving, or a hop back if you stand still (blood/LayerEnchants on the server). And
- * the Blood Art key (R), for a full hell weapon.
+ * the Blood Art key (R), for a full hell weapon; and the Lock-on key (V), with which Dash rushes at a foe far off.
  */
 public final class DashKey {
 	private DashKey() {
@@ -23,6 +23,10 @@ public final class DashKey {
 			NavKeys.CATEGORY));
 	/** The Blood Art key (R): looses a full hell weapon's Blood Art (blood/HellWeapons.art). */
 	public static final KeyMapping BLOOD_ART = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hellcraft.blood_art", InputConstants.KEY_R,
+			NavKeys.CATEGORY));
+
+	/** The Lock-on key (V): holds the view on a foe (client/combat/LockOn). */
+	public static final KeyMapping LOCK_ON = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hellcraft.lock_on", InputConstants.KEY_V,
 			NavKeys.CATEGORY));
 
 	/** Loads the class, registering the key. */
@@ -51,7 +55,9 @@ public final class DashKey {
 			if (net.thesmallthings.hellcraft.combat.Combat.armed(player)) {
 				// Hellcraft's combat, with a hell weapon in hand: a roll, started here and now (combat/RollControl); otherwise the
 				// server gives Sidestep's dash (blood/LayerEnchants.dash, which asks the same)
-				net.thesmallthings.hellcraft.client.combat.RollControl.tryRoll(mc, x, z);
+				if (!net.thesmallthings.hellcraft.client.combat.RollControl.tryRush(mc)) {
+					net.thesmallthings.hellcraft.client.combat.RollControl.tryRoll(mc, x, z);
+				}
 				continue;
 			}
 			ClientPlayNetworking.send(new DashPayload((float) x, (float) z));

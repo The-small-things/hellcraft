@@ -73,7 +73,11 @@ public final class HitFeel {
 			case PARRY -> punch(-1.6f * s, sign(player) * 1.2f * s, sign(player) * -1.5f * s);
 			case GUARDED -> punch(-0.9f * s, 0, sign(player) * 0.5f * s);
 			case GUARD_BREAK -> punch(-4.0f * s, sign(player) * -2.0f * s, sign(player) * 3.0f * s);
-			case DODGED -> punch(0.3f, 0, 0);
+			case DODGED -> {
+				punch(0.3f, 0, 0);
+				// a blow slipped: the player's ghost stays behind where it went through
+				AfterImages.leave(player);
+			}
 		}
 	}
 

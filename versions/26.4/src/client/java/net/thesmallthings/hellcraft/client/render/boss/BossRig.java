@@ -94,7 +94,7 @@ public final class BossRig {
 					.sway(root, "hips/torso/left_arm/left_forearm/chain", 70, 0.1f, 0.14f)
 					.edge(root, "hips/torso/right_arm/right_forearm/hammer").edge(root, "hips/torso/left_arm/left_forearm/chain");
 			case "seraph" -> {
-				rig.colour(0xFFE9A0).sway(root, "root/right_foot_wing", 24, 0.14f, 0.2f).sway(root, "root/left_foot_wing", 24, 0.14f, 0.2f)
+				rig.colour(0xFFE9A0).sway(root, "root/body/right_foot_wing", 24, 0.14f, 0.2f).sway(root, "root/body/left_foot_wing", 24, 0.14f, 0.2f)
 						.sway(root, "root/body/chest/right_wing/right_wing_tip", 22, 0.14f, 0.2f)
 						.sway(root, "root/body/chest/left_wing/left_wing_tip", 22, 0.14f, 0.2f)
 						.edge(root, "root/body/chest/right_wing/right_wing_tip").edge(root, "root/body/chest/left_wing/left_wing_tip")

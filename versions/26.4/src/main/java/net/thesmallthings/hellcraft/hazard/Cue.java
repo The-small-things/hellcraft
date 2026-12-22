@@ -18,7 +18,9 @@ import java.util.Locale;
 public enum Cue {
 	PARRY, GUARD_BREAK, DODGE, POSTURE_CRACK, POSTURE_BREAK,
 	FLURRY, FEINT, DIVE, CRESCENT, COUNTER, BLINK,
-	HAND_RISE, SWAT, CLAP, SLUMP;
+	HAND_RISE, SWAT, CLAP, SLUMP,
+	/** A player's lock-on (client combat/LockOn) and rush (combat/Dodge.rush). */
+	LOCK, RUSH;
 
 	private final Holder<SoundEvent> sound;
 

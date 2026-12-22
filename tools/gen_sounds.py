@@ -325,6 +325,22 @@ def slump():
     return g * env(n, 0.15, 0.8) * 0.9, 0.0
 
 
+def lock():
+    """A foe locked on to: a small iron click with a breath of a ring, quiet enough to press all day."""
+    click = band(noise(0.03), 1800, 7000) * decay(int(0.03 * RATE), 0.006)
+    ring = bell(1240, 0.3, ratios=(1, 1.51, 2.7), hardness=0.8) * 0.45
+    return at(0.32, (0, click), (0.012, ring)), 0.0
+
+
+def rush():
+    """A rush: the air torn open, a deep gust under it, both falling away behind."""
+    n = int(0.7 * RATE)
+    tear = band(noise(0.7), 900, 7000) * env(n, 0.03, 0.55) ** 1.5
+    gust = lowpass(noise(0.7), 260) * env(n, 0.08, 0.5) * 2.2
+    fall = 0.25 * np.sin(sweep(520, 110, 0.7)) * decay(n, 0.16)
+    return tear + gust + fall, 0.0
+
+
 CUES = {
     "red": (red, "A red mark: get out"),
     "white": (white, "A white mark: block now"),
@@ -347,6 +363,8 @@ CUES = {
     "swat": (swat, "The Emperor swats"),
     "clap": (clap, "The Emperor's hands clap"),
     "slump": (slump, "The Emperor slumps"),
+    "lock": (lock, "Locked on"),
+    "rush": (rush, "A rush of wind"),
 }
 
 

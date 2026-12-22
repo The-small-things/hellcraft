@@ -250,7 +250,8 @@ public final class PlayerAnimator {
 		}
 		lastStanceWeight = stanceWeight;
 		if (want != null && !wasGuarding && action != null && busy()
-				&& (action.move == PlayerMovesAnim.ROLL || action.move.ordinal() >= PlayerMovesAnim.SWORD_1.ordinal())) {
+				&& (action.move == PlayerMovesAnim.ROLL || action.move == PlayerMovesAnim.RUSH
+				|| action.move.ordinal() >= PlayerMovesAnim.SWORD_1.ordinal())) {
 			// the guard went up mid-swing or late in a roll: the move gives way to it at once (for everyone watching too),
 			// even when the last guard's stance hasn't quite faded
 			cut(3.0f);
@@ -325,7 +326,7 @@ public final class PlayerAnimator {
 				scratch.mirror();
 			}
 			scratch.heading = heading;
-			scratch.legs = action.move == PlayerMovesAnim.ROLL || action.move == PlayerMovesAnim.GUARD_BREAK ? 1.0f : 0.3f;
+			scratch.legs = action.move == PlayerMovesAnim.ROLL || action.move == PlayerMovesAnim.RUSH || action.move == PlayerMovesAnim.GUARD_BREAK ? 1.0f : 0.3f;
 			float fade = t <= action.ticks ? 1 : 1 - smooth((t - action.ticks) / blendOut);
 			if (cutTotal > 0) {
 				fade *= smooth(Math.min(1, (cutLeft - partial) / cutTotal));

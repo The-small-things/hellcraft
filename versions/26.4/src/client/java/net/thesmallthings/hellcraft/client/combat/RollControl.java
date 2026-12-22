@@ -4,10 +4,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.blood.LayerEnchants;
 import net.thesmallthings.hellcraft.client.combat.anim.PlayerAnimator;
 import net.thesmallthings.hellcraft.combat.Combat;
+import net.thesmallthings.hellcraft.combat.Dodge;
 import net.thesmallthings.hellcraft.combat.Guard;
 import net.thesmallthings.hellcraft.entity.boss.gen.PlayerMovesAnim;
 import net.thesmallthings.hellcraft.net.CombatPayload;
@@ -44,6 +46,27 @@ public final class RollControl {
 	private static float distance;
 	private static int cooldown;
 
+	/** The rush at a locked foe: ticks into it (-1: none), how long it takes, whom at, and how far each tick goes. */
+	private static int rushTick = -1;
+	private static int rushTicks;
+	private static int rushTarget = -1;
+	private static double rushStep;
+	/** The attack key was pressed on the way: the cut comes as the player arrives. */
+	private static boolean rushCut;
+	/** A rush stops this short of its foe's body (blocks): at a blade's reach. */
+	private static final double RUSH_STOP = 1.7;
+	/** Nearer than this there is nothing to rush: Dash rolls. */
+	private static final double RUSH_LEAST = 5;
+
+	public static boolean rushing() {
+		return rushTick >= 0;
+	}
+
+	/** An attack pressed mid-rush: kept for the moment it arrives. */
+	public static void cutOnArrival() {
+		rushCut = true;
+	}
+
 	public static boolean rolling() {
 		return tick >= 0;
 	}
@@ -69,10 +92,14 @@ public final class RollControl {
 	/** The guard went up: the roll stops carrying the player. */
 	public static void stop() {
 		tick = -1;
+		rushTick = -1;
+		rushCut = false;
 	}
 
 	public static void reset() {
 		tick = -1;
+		rushTick = -1;
+		rushCut = false;
 		age = -1;
 		cooldown = 0;
 	}
@@ -104,6 +131,8 @@ public final class RollControl {
 		dirX = x / len;
 		dirZ = z / len;
 		distance = rules.dodgeDistance() + 0.5f * sidestep;
+		rushTick = -1;
+		rushCut = false;
 		tick = 0;
 		age = 0;
 		cooldown = rules.dodgeCooldown();
@@ -122,6 +151,76 @@ public final class RollControl {
 		drive(player);
 	}
 
+	/**
+	 * Dash with a foe locked on, well off, and the way forward held: instead of a roll, a rush that carries the player to
+	 * within a blade's reach of it, afterimages behind. Returns false if there is nothing to rush at (then Dash rolls).
+	 */
+	public static boolean tryRush(Minecraft mc) {
+		LocalPlayer player = mc.player;
+		Entity foe = LockOn.target();
+		if (player == null || foe == null || player.input.getMoveVector().y <= 0 || !player.isAlive() || player.isSpectator() || player.isPassenger()
+				|| player.isFallFlying() || player.isSwimming() || player.isUsingItem() && !Guard.guarding(player)) {
+			return false;
+		}
+		double gap = gap(player, foe);
+		if (gap < RUSH_LEAST || gap > Dodge.RUSH_REACH) {
+			return false;
+		}
+		if (rolling() || rushing() || cooldown > 0) {
+			return true;
+		}
+		CombatPayload rules = Combat.rules(true);
+		int sidestep = LayerEnchants.level(player, LayerEnchants.SIDESTEP);
+		float cost = rules.dodgeCost() * Math.max(0.4f, 1.0f - 0.2f * sidestep) * Dodge.RUSH_COST;
+		if (!player.hasInfiniteMaterials() && StaminaHud.stamina() < cost) {
+			StaminaHud.refuse();
+			return true;
+		}
+		if (!player.hasInfiniteMaterials()) {
+			StaminaHud.predict(cost);
+		}
+		if (player.isUsingItem()) {
+			mc.gameMode.releaseUsingItem(player);
+		}
+		double way = gap - RUSH_STOP;
+		rushTicks = Math.clamp((int) Math.round(way / 1.75) + 2, 6, Dodge.RUSH_TICKS);
+		// its pace: quick off the mark, a long level stretch, two ticks to pull up (the shares below add up to this)
+		rushStep = Math.min(2.2, way / (rushTicks - 1.35));
+		rushTick = 0;
+		rushTarget = foe.getId();
+		rushCut = false;
+		cooldown = Math.max(rules.dodgeCooldown(), rushTicks);
+		player.setSprinting(false);
+		SwingControl.cancel();
+		PlayerAnimator.of(player).play(PlayerMovesAnim.RUSH, PlayerMovesAnim.RUSH.ticks / (float) rushTicks, Float.NaN, 1.5f, 4.0f);
+		AfterImages.rush(player, rushTicks, foe.getX() - player.getX(), foe.getZ() - player.getZ());
+		ClientPlayNetworking.send(new DashPayload(0, 0, foe.getId(), rushTicks));
+		rush(player, foe);
+		return true;
+	}
+
+	/** The flat distance from the player to the nearest side of a foe's body. */
+	private static double gap(LocalPlayer player, Entity foe) {
+		return Math.hypot(foe.getX() - player.getX(), foe.getZ() - player.getZ()) - foe.getBbWidth() / 2 - player.getBbWidth() / 2;
+	}
+
+	private static void rush(LocalPlayer player, Entity foe) {
+		double share = rushTick == 0 ? 0.65 : rushTick == rushTicks - 1 ? 0.35 : rushTick == rushTicks - 2 ? 0.65 : 1;
+		double step = Math.min(rushStep * share, Math.max(0, gap(player, foe) - RUSH_STOP));
+		double dx = foe.getX() - player.getX();
+		double dz = foe.getZ() - player.getZ();
+		double d = Math.max(1.0e-3, Math.hypot(dx, dz));
+		double rise = player.getDeltaMovement().y;
+		if (player.horizontalCollision && player.onGround() && step > 0.2) {
+			// a step in the way: over it
+			rise = 0.42;
+		} else if (rise < 0) {
+			// it skims over small gaps instead of dropping into them
+			rise *= 0.4;
+		}
+		player.setDeltaMovement(dx / d * step, rise, dz / d * step);
+	}
+
 	public static void tick(Minecraft mc) {
 		if (cooldown > 0) {
 			cooldown--;
@@ -130,7 +229,23 @@ public final class RollControl {
 		if (player == null || !player.isAlive()) {
 			tick = -1;
 			age = -1;
+			rushTick = -1;
 			return;
+		}
+		if (rushTick >= 0) {
+			rushTick++;
+			Entity foe = player.level().getEntity(rushTarget);
+			if (rushTick >= rushTicks || foe == null || !foe.isAlive() || player.isPassenger() || player.isInWater() && rushTick > 3
+					|| gap(player, foe) <= RUSH_STOP + 0.1) {
+				rushTick = -1;
+				player.setDeltaMovement(player.getDeltaMovement().multiply(0.3, 1, 0.3));
+				if (rushCut) {
+					rushCut = false;
+					SwingControl.click(mc);
+				}
+			} else {
+				rush(player, foe);
+			}
 		}
 		if (age >= 0 && ++age >= net.thesmallthings.hellcraft.combat.Dodge.TICKS) {
 			age = -1;

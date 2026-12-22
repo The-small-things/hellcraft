@@ -33,6 +33,7 @@ public enum PlayerMovesAnim implements BossAnim {
 	SHIELD_HIT(8, false, Map.of()),
 	EAT(8, true, Map.of()),
 	DRINK(16, true, Map.of()),
+	RUSH(12, false, Map.of()),
 	SWORD_1(13, false, Map.of("swing", 3, "hit", 5, "next", 9)),
 	SWORD_2(13, false, Map.of("swing", 3, "hit", 5, "next", 9)),
 	SWORD_3(17, false, Map.of("swing", 4, "hit", 6, "next", 13)),

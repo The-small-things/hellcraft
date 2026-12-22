@@ -4,6 +4,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.FlashbackCompat;
 import net.thesmallthings.hellcraft.client.combat.HitFeel;
+import net.thesmallthings.hellcraft.client.combat.LockOn;
 import net.thesmallthings.hellcraft.client.cutscene.CutscenePlayer;
 import net.thesmallthings.hellcraft.client.danger.Impacts;
 import net.thesmallthings.hellcraft.client.layer.CameraSway;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * During a cutscene the camera follows its path (CutscenePlayer), seeing the player from outside; a wingbeat shakes it, and
- * Lust's storm and the rides tilt it (CameraSway).
+ * Lust's storm and the rides tilt it (CameraSway). Locked on to a foe, it holds on it from behind the shoulder (combat/LockOn).
  */
 @Mixin(Camera.class)
 public abstract class CameraMixin {
@@ -52,6 +53,14 @@ public abstract class CameraMixin {
 	@Shadow
 	public abstract float xRot();
 
+	/** Locked on to a foe, the player turns to it before the camera follows them (combat/LockOn). */
+	@Inject(method = "alignWithEntity", at = @At("HEAD"))
+	private void hellcraft$lockOn(float partialTicks, CallbackInfo ci) {
+		if (!FlashbackCompat.watching() && !CutscenePlayer.active()) {
+			LockOn.turn(partialTicks);
+		}
+	}
+
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void hellcraft$cutscene(float partialTicks, CallbackInfo ci) {
 		if (FlashbackCompat.watching()) {
@@ -70,6 +79,12 @@ public abstract class CameraMixin {
 			}
 			detached = true;
 			return;
+		}
+		// locked on to a foe: over the shoulder, the foe in the picture (combat/LockOn)
+		double[] lock = LockOn.frame(partialTicks, position(), yRot(), xRot());
+		if (lock != null) {
+			setRotation((float) lock[3], (float) lock[4]);
+			setPosition(new Vec3(lock[0], lock[1], lock[2]));
 		}
 		// Lucifer's wingbeat throws the view about for a moment (the player's own aim is untouched)
 		// (unless the player turned screen shake off in Hellcraft's settings)

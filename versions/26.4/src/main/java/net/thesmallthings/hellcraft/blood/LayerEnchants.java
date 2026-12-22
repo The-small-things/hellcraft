@@ -66,7 +66,13 @@ public final class LayerEnchants {
 
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(DashPayload.TYPE, DashPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(DashPayload.TYPE, (payload, context) -> dash(context.player(), payload.x(), payload.z()));
+		ServerPlayNetworking.registerGlobalReceiver(DashPayload.TYPE, (payload, context) -> {
+			if (payload.target() >= 0) {
+				net.thesmallthings.hellcraft.combat.Dodge.rush(context.player(), payload.target(), payload.ticks());
+			} else {
+				dash(context.player(), payload.x(), payload.z());
+			}
+		});
 		// a boss's blow passes through someone mid-dash
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && dodging(p) && fromBoss(source)));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

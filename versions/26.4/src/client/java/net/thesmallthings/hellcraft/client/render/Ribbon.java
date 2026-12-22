@@ -13,7 +13,7 @@ import java.util.List;
  * The streak a blade, a horn or a fist leaves in the air: the strip its edge swept over the last few ticks, brightest
  * where it is now and at its tip, fading away behind it. Fed with where the edge is each frame (in the world); only what
  * moves fast leaves one, so a weapon at rest leaves nothing. Used by the bosses (BossRig) and by players' swings
- * (combat/SwingRibbons).
+ * (combat/Trails).
  */
 public final class Ribbon {
 	private record Edge(float age, double rootX, double rootY, double rootZ, double tipX, double tipY, double tipZ, float strength) {
@@ -40,6 +40,11 @@ public final class Ribbon {
 
 	public void clear() {
 		edges.clear();
+	}
+
+	/** Nothing of it is left to see. */
+	public boolean over(float age) {
+		return edges.isEmpty() || Math.abs(age - edges.getLast().age) > life;
 	}
 
 	/** Where the edge is now: its root (nearest the hand) and its tip, in the world. Once a frame. */
