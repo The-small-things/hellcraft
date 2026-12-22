@@ -279,6 +279,9 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   for an altar with the ruin's corner pillars or brick floor (`isRuin`; on a chunk's edge it waits in `PENDING` for its neighbours);
   kept in memory per loaded chunk; `Shrines.inside` asks `inside` (`RADIUS` 10), so spawns, hazards and the damned keep off, and
   `tick` throws monsters out; a broken altar stops protecting; `/hellcraft debug test ruins`, `debug ruins`; `MapTest` films `altar_ruin_safe`).
+  A block that takes a right-click (altar, brazier, bell) must take it on the client too: its `UseBlockCallback` returns SUCCESS on both sides
+  by one shared test (`BloodAltar.takesClick`, `BlockUses.takesClick`; sneaking uses the item), or the client places the held block or uses the
+  item by itself; `HudTest.altarTakesTheClick`.
   Hellcraft items' use: `BloodEvents.use` refuses an item on cooldown and starts one after a use (`cooldownTicks`: 10, a candle or
   the Bane 20; the altar's heart shortcuts 10): a right-click on a block reaches the server as a use on the block and again as a
   use in the air, which spent two; `HudTest.doubleUse` checks it. Armour looks: `gen_textures.py` `armour_worn(kind)` paints the worn layers per `ARMOUR_KINDS`
