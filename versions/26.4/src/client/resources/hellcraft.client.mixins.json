@@ -19,6 +19,7 @@
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"ScreenMixin",
+		"SoundEngineMixin",
 		"TitleScreenMixin",
 		"WorldCreationUiStateMixin"
 	],

@@ -180,6 +180,7 @@ public class HellcraftClient implements ClientModInitializer {
 		// finding the way: the circle cards, the compass, and the keys for the Map of Hell and the Journal
 		// Hellcraft's settings screen (Mod Menu's config button, /hellcraft-client settings)
 		net.thesmallthings.hellcraft.client.settings.HellcraftSettingsScreen.register();
+		net.thesmallthings.hellcraft.client.sound.HellMute.register();
 		NavKeys.register();
 		DashKey.register();
 		net.thesmallthings.hellcraft.client.combat.CombatClient.register();

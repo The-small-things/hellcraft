@@ -281,12 +281,14 @@ public final class JournalHelp {
 						cmd("@" + key(Minimap.MARK), "a waymark where you stand"), cmd("@" + key(Minimap.SETTINGS), "the minimap's settings"),
 						cmd("/hellcraft-client minimap on|off|settings", "the minimap"),
 						cmd("/hellcraft-client animations on|off", "Hellcraft's player animations"),
+						cmd("/hellcraft-client sounds on|off", "Hellcraft's own sounds and music"),
 						cmd("/hellcraft-client healthbars above|side|off", "health bars over hurt monsters"),
 						cmd("/hellcraft-client holidays on|off", "the monsters' holiday hats")),
 				List.of(local(() -> "Minimap: " + (Settings.minimap().on ? "on" : "off"), () -> {
 							Settings.minimap().on = !Settings.minimap().on;
 							Settings.save();
 						}), local(() -> "Minimap settings", JournalScreen::openMinimapSettings),
+						local(() -> "Sounds", JournalScreen::openSoundSettings),
 						local(() -> "Animations: " + (Settings.smoothAnimations() ? "on" : "off"),
 								() -> Settings.setSmoothAnimations(!Settings.smoothAnimations())),
 						local(() -> "Health bars: " + Settings.healthBars().name().toLowerCase(Locale.ROOT), () -> {

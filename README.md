@@ -114,7 +114,7 @@ Grab **Hellcraft 3.4.0** (the latest release) from the repo's [Releases page](ht
 
 For a server, make the world in single player with the options you want and upload its folder (a dedicated server making a new world uses the defaults). Players joining get the world's options, so their map and compass match.
 
-**Your own settings (3.7):** with [Mod Menu](https://modrinth.com/mod/modmenu) (it comes in the .mrpack), open **Mods**, pick Hellcraft and press its config button; or type `/hellcraft-client settings` in game. It holds the animations, mob health bars, holiday hats, **screen shake** (boss blows, Lucifer's wingbeat and your own hits shaking the view), **grey Limbo** and the minimap, with a button for the minimap's own settings.
+**Your own settings (3.7):** with [Mod Menu](https://modrinth.com/mod/modmenu) (it comes in the .mrpack), open **Mods**, pick Hellcraft and press its config button; or type `/hellcraft-client settings` in game. It holds the animations, mob health bars, holiday hats, **screen shake** (boss blows, Lucifer's wingbeat and your own hits shaking the view), **grey Limbo** and the minimap, with buttons for the minimap's own settings and for **Hellcraft's sounds**: switch off everything the mod adds, or one kind (music, ambience, the damned, monsters, bosses, fight warnings, combat and gear, altars and world), without touching Minecraft's own sounds.
 
 ### Testing solo
 
@@ -1011,7 +1011,8 @@ Each player's own settings, kept in their `config/hellcraft-client.json`:
 
 | Command | |
 |---|---|
-| `/hellcraft-client settings` | Opens Hellcraft's settings screen (also Mod Menu's config button): animations, health bars, holiday hats, screen shake, grey Limbo, minimap (3.7) |
+| `/hellcraft-client settings` | Opens Hellcraft's settings screen (also Mod Menu's config button): animations, health bars, holiday hats, screen shake, grey Limbo, minimap, sounds (3.7) |
+| `/hellcraft-client sounds [on\|off]` | Turns all of Hellcraft's sounds and music on or off, for you alone; Minecraft's own still play. One kind: `/hellcraft-client sounds <music\|ambience\|damned\|monsters\|bosses\|warnings\|combat\|world> on\|off` |
 | `/hellcraft-client minimap [on\|off\|settings]` | Shows or hides the minimap, or opens its settings (also the Y key) (3.6.1) |
 | `/hellcraft-client healthbars [above\|side\|off]` | Where mobs' health bars go: over their heads, upright beside them, or hidden (3.5) |
 | `/hellcraft-client animations [on\|off]` | Hellcraft's animations for walking, running, jumping, bows, shields and food, in first and third person (3.5) |
@@ -1107,7 +1108,7 @@ Each player's own settings, kept in their `config/hellcraft-client.json`:
 - the champions of the circles (3.1): `champions`, `championMinMinutes`, `championMaxMinutes`, `championHealth`, `championDamage`, `championFragments`, `championBookChance`
 - Lucifer's models (26.4): `luciferModels` (false gives him his vanilla look back) and `luciferModelYawOffset` (degrees, if a model faces the wrong way)
 
-Each player also has a small settings file of their own, `config/hellcraft-client.json` in their game folder: `smoothAnimations` (Hellcraft's animations for getting about and using items; `/hellcraft-client animations on|off` changes it in game) `healthBars` (`above`, `side` or `off`; `/hellcraft-client healthbars`), `holidays` (the monsters' holiday accessories; `/hellcraft-client holidays on|off`, 3.7) and `minimap` (the minimap's settings, changed with Y in game) (3.6.1).
+Each player also has a small settings file of their own, `config/hellcraft-client.json` in their game folder: `smoothAnimations` (Hellcraft's animations for getting about and using items; `/hellcraft-client animations on|off` changes it in game) `healthBars` (`above`, `side` or `off`; `/hellcraft-client healthbars`), `holidays` (the monsters' holiday accessories; `/hellcraft-client holidays on|off`, 3.7), `sounds` and `soundsOff` (whether Hellcraft's sounds play, and the kinds turned off; `/hellcraft-client sounds`) and `minimap` (the minimap's settings, changed with Y in game) (3.6.1).
 
 ## Version history
 

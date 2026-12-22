@@ -19,7 +19,8 @@ import java.util.List;
 
 /**
  * Hellcraft's own settings for this player's game (config/hellcraft-client.json, {@link Settings}): the animations, mob
- * health bars, holiday accessories, screen shake, Limbo's grey and the minimap (with its own screen for the rest). Opened by
+ * health bars, holiday accessories, screen shake, Limbo's grey, the minimap and
+ * the sounds (the last two with screens of their own). Opened by
  * Mod Menu's config button ({@code compat/ModMenuEntry}) and by /hellcraft-client settings. Each change is saved at once.
  */
 public final class HellcraftSettingsScreen extends Screen {
@@ -97,8 +98,11 @@ public final class HellcraftSettingsScreen extends Screen {
 		int below = top + ((buttons.size() + 1) / 2) * 24 + 8;
 		addRenderableWidget(Button.builder(Component.literal("Minimap Settings..."), b -> minecraft.gui.setScreen(new MinimapScreen(this)))
 				.bounds(left, below, COLUMN, 20).build());
-		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
+		addRenderableWidget(Button.builder(Component.literal("Sounds..."), b -> minecraft.gui.setScreen(new SoundSettingsScreen(this)))
+				.tooltip(Tooltip.create(Component.literal("Turn off Hellcraft's sounds, all of them or by kind: music, the damned, bosses and more.")))
 				.bounds(left + COLUMN + GAP, below, COLUMN, 20).build());
+		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
+				.bounds(width / 2 - COLUMN / 2, below + 28, COLUMN, 20).build());
 	}
 
 	private int top() {

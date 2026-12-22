@@ -10,7 +10,9 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.thesmallthings.hellcraft.HellcraftMod;
+import net.thesmallthings.hellcraft.client.sound.HellMute;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.sound.SoundGroup;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.Zone;
 
@@ -33,6 +35,8 @@ public class SoundTest implements FabricClientGameTest {
 		java.util.Properties properties = new java.util.Properties();
 		properties.setProperty("view-distance", "6");
 		properties.setProperty("simulation-distance", "6");
+		// a slow machine can take over a minute to make the world: not a crash
+		properties.setProperty("max-tick-time", "-1");
 		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(MapTest::inferno).createServer(properties);
 			 TestDedicatedServerConnection connection = server.connect()) {
 			connection.waitForChunksRender();
@@ -81,6 +85,73 @@ public class SoundTest implements FabricClientGameTest {
 			if (engine && !result.startsWith("music true, roll true, parry true")) {
 				throw new AssertionError("Hellcraft's sounds found no channel after a minute in Hell: " + result);
 			}
+			if (engine) {
+				muting(context, music);
+			}
+		}
+	}
+
+	/**
+	 * Hellcraft's sounds turned off by kind (client sound/HellMute): the kind makes no sound, others and Minecraft's own still do,
+	 * and music already playing falls silent but runs on, to be heard again when it's turned back on.
+	 */
+	private static void muting(ClientGameTestContext context, SoundInstance music) {
+		String wrong = context.computeOnClient(client -> {
+			SoundManager sounds = client.getSoundManager();
+			java.util.List<String> bad = new java.util.ArrayList<>();
+			// the test client's music slider starts at nothing
+			var slider = client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC);
+			double was = slider.get();
+			slider.set(1.0);
+			float before = volume(client, music);
+			HellMute.set(SoundGroup.COMBAT, false);
+			expect(bad, "a roll with combat off", start(sounds, HellSounds.COMBAT_ROLL), SoundEngine.PlayResult.NOT_STARTED);
+			expect(bad, "an altar with combat off", start(sounds, HellSounds.BLOOD_HEART_SURGE), SoundEngine.PlayResult.STARTED);
+			HellMute.set(SoundGroup.COMBAT, true);
+			expect(bad, "a roll with combat back on", start(sounds, HellSounds.COMBAT_ROLL), SoundEngine.PlayResult.STARTED);
+			HellMute.set(SoundGroup.MUSIC, false);
+			expect(bad, "music's volume once off", volume(client, music), 0.0f);
+			expect(bad, "music still running while off", sounds.isActive(music), true);
+			expect(bad, "new music while off", sounds.play(SimpleSoundInstance.forMusic(HellSounds.MUSIC_LUST.value())),
+					SoundEngine.PlayResult.STARTED_SILENTLY);
+			HellMute.set(SoundGroup.MUSIC, true);
+			expect(bad, "music's volume back on", volume(client, music), before);
+			HellMute.setAll(false);
+			expect(bad, "an altar with everything off", start(sounds, HellSounds.BLOOD_HEART_SURGE), SoundEngine.PlayResult.NOT_STARTED);
+			expect(bad, "Minecraft's click with everything off", start(sounds, net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK),
+					SoundEngine.PlayResult.STARTED);
+			HellMute.setAll(true);
+			if (before <= 0.0f) {
+				bad.add("music had no volume to begin with");
+			}
+			slider.set(was);
+			return String.join("; ", bad);
+		});
+		HellcraftMod.LOGGER.info("SOUNDTEST muting: {}", wrong.isEmpty() ? "ok" : wrong);
+		if (!wrong.isEmpty()) {
+			throw new AssertionError("Turning Hellcraft's sounds off: " + wrong);
+		}
+	}
+
+	private static SoundEngine.PlayResult start(SoundManager sounds, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> event) {
+		return sounds.play(SimpleSoundInstance.forUI(event, 1.0f, 1.0f));
+	}
+
+	private static void expect(java.util.List<String> bad, String what, Object got, Object wanted) {
+		if (!wanted.equals(got)) {
+			bad.add(what + ": " + got + ", not " + wanted);
+		}
+	}
+
+	/** The volume the engine gives a sound now. */
+	private static float volume(Minecraft client, SoundInstance sound) {
+		try {
+			Object engine = field(SoundManager.class, "soundEngine").get(client.getSoundManager());
+			java.lang.reflect.Method m = SoundEngine.class.getDeclaredMethod("calculateVolume", SoundInstance.class);
+			m.setAccessible(true);
+			return (float) m.invoke(engine, sound);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
 		}
 	}
 

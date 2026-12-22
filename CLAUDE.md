@@ -121,6 +121,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   generators take the music and ambience from hellsounds.py. To add a sound: an entry in hellsounds.py, generate it with the MCP
   (sfx node, `eleven_text_to_sound_v3`), save the take as `cache/<event>/<n>.flac`, add its id to manifest.txt, re-run. Pitches at
   call sites stay near 1.0: the clips are made for their use, unlike the pitched vanilla sounds they replaced.
+- Players turn Hellcraft's sounds off by kind: `sound/SoundGroup` (a group per first word of the event name; a new first word needs a place there, `SoundGroupTest` fails otherwise), client `sound/HellMute` + `mixin/SoundEngineMixin` (a muted sound has volume 0 and no subtitle: short ones never start, music and loops run on silently), `settings/SoundSettingsScreen`, `/hellcraft-client sounds [<group>] on|off`; `SoundTest.muting` and `OptionsTest` (`settings_sounds*`) check it.
 - Music timing: Hell's biome tracks come back after 30 s to 2 minutes of quiet (`HELL_MUSIC` 600-2400 ticks; Purgatory, Paradiso and
   the Forge likewise in gen_realms; the dimension's default 1200-4800). `SoundTest` stands a minute in the Vestibule and Limbo on a
   dedicated server, logs the channels in use (`SOUNDTEST`), and checks music, client and server-played sounds get a channel; locally

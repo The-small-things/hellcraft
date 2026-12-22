@@ -1,12 +1,17 @@
 package net.thesmallthings.hellcraft.client.combat.anim;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
+import net.thesmallthings.hellcraft.sound.SoundGroup;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * This player's own animation settings, kept in config/hellcraft-client.json (each player chooses for themselves; the
@@ -16,7 +21,8 @@ import java.nio.file.Path;
  * `side` or `off`) places the mobs' health bars (layer/MobHealthBars): /hellcraft-client healthbars above|side|off.
  * `holidays` (on by default) shows the monsters' holiday accessories (client holiday/HolidayLayer): /hellcraft-client holidays on|off.
  * The minimap's settings (client hud/Minimap) live here too, under `minimap*`: /hellcraft-client minimap, or its settings
- * screen. `screenShake` (on by default) lets boss blows, Lucifer's wingbeat and your own hits shake and kick the view
+ * screen. `sounds` (all of Hellcraft's, on by default) and `soundsOff` (the kinds turned off, {@link SoundGroup}) are read by
+ * client sound/HellMute: /hellcraft-client sounds. `screenShake` (on by default) lets boss blows, Lucifer's wingbeat and your own hits shake and kick the view
  * (mixin/CameraMixin); `limboGrey` (on by default) drains Limbo of colour (layer/LimboGrey). Every setting is on the
  * settings screen (client settings/HellcraftSettingsScreen: Mod Menu's config button, or /hellcraft-client settings).
  */
@@ -27,6 +33,8 @@ public final class Settings {
 	private static boolean holidays = true;
 	private static boolean screenShake = true;
 	private static boolean limboGrey = true;
+	private static boolean sounds = true;
+	private static final Set<SoundGroup> soundsOff = EnumSet.noneOf(SoundGroup.class);
 	private static final MapPrefs minimap = new MapPrefs();
 
 	/** The minimap's settings (client hud/Minimap). Change a field, then call {@link #save()}. */
@@ -150,6 +158,35 @@ public final class Settings {
 		save();
 	}
 
+	/** Whether Hellcraft's sounds play at all. */
+	public static boolean sounds() {
+		load();
+		return sounds;
+	}
+
+	/** Whether this kind of Hellcraft's sounds plays (while they play at all). */
+	public static boolean sounds(SoundGroup group) {
+		load();
+		return !soundsOff.contains(group);
+	}
+
+	/** Through HellMute, which also tells the sounds already playing. */
+	public static void setSounds(boolean on) {
+		load();
+		sounds = on;
+		save();
+	}
+
+	public static void setSounds(SoundGroup group, boolean on) {
+		load();
+		if (on) {
+			soundsOff.remove(group);
+		} else {
+			soundsOff.add(group);
+		}
+		save();
+	}
+
 	private static Path file() {
 		return FabricLoader.getInstance().getConfigDir().resolve("hellcraft-client.json");
 	}
@@ -173,6 +210,16 @@ public final class Settings {
 			}
 			screenShake = bool(json, "screenShake", screenShake);
 			limboGrey = bool(json, "limboGrey", limboGrey);
+			sounds = bool(json, "sounds", sounds);
+			if (json.has("soundsOff") && json.get("soundsOff").isJsonArray()) {
+				for (JsonElement kind : json.getAsJsonArray("soundsOff")) {
+					for (SoundGroup group : SoundGroup.values()) {
+						if (group.id().equals(kind.getAsString())) {
+							soundsOff.add(group);
+						}
+					}
+				}
+			}
 			if (json.has("minimap") && json.get("minimap").isJsonObject()) {
 				JsonObject m = json.getAsJsonObject("minimap");
 				minimap.on = bool(m, "on", minimap.on);
@@ -228,6 +275,10 @@ public final class Settings {
 		json.addProperty("holidays", holidays);
 		json.addProperty("screenShake", screenShake);
 		json.addProperty("limboGrey", limboGrey);
+		json.addProperty("sounds", sounds);
+		JsonArray off = new JsonArray();
+		soundsOff.forEach(group -> off.add(group.id()));
+		json.add("soundsOff", off);
 		JsonObject m = new JsonObject();
 		m.addProperty("on", minimap.on);
 		m.addProperty("rotate", minimap.rotate);

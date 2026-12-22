@@ -149,6 +149,11 @@ public class JournalScreen extends Screen {
 	}
 
 	/** The minimap's settings, coming back to the Journal when they close. */
+	static void openSoundSettings() {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		mc.gui.setScreen(new net.thesmallthings.hellcraft.client.settings.SoundSettingsScreen(mc.gui.screen()));
+	}
+
 	static void openMinimapSettings() {
 		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 		mc.gui.setScreen(new net.thesmallthings.hellcraft.client.hud.MinimapScreen(mc.gui.screen()));

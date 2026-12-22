@@ -9,8 +9,10 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.PresetEditor;
 import net.thesmallthings.hellcraft.client.combat.anim.Settings;
 import net.thesmallthings.hellcraft.client.settings.HellcraftSettingsScreen;
+import net.thesmallthings.hellcraft.client.settings.SoundSettingsScreen;
 import net.thesmallthings.hellcraft.client.world.InfernoOptionsScreen;
 import net.thesmallthings.hellcraft.net.WindSync;
+import net.thesmallthings.hellcraft.sound.SoundGroup;
 import net.thesmallthings.hellcraft.world.InfernoGeometry;
 import net.thesmallthings.hellcraft.world.WorldOptions;
 
@@ -147,6 +149,28 @@ public class OptionsTest implements FabricClientGameTest {
 		}
 	}
 
+	/** The sounds screen: a kind and then everything turned off and on again ({@code settings_sounds*}). */
+	private static void soundsScreen(ClientGameTestContext context) {
+		context.clickScreenButton("Sounds...");
+		context.waitForScreen(SoundSettingsScreen.class);
+		context.waitTicks(3);
+		context.takeScreenshot("settings_sounds");
+		context.clickScreenButton("The damned");
+		boolean one = context.computeOnClient(mc -> Settings.sounds() && !Settings.sounds(SoundGroup.DAMNED) && Settings.sounds(SoundGroup.MUSIC));
+		context.clickScreenButton("All Hellcraft sounds");
+		context.waitTicks(3);
+		context.takeScreenshot("settings_sounds_off");
+		boolean all = context.computeOnClient(mc -> !Settings.sounds());
+		context.clickScreenButton("All Hellcraft sounds");
+		context.clickScreenButton("The damned");
+		boolean back = context.computeOnClient(mc -> Settings.sounds() && Settings.sounds(SoundGroup.DAMNED));
+		if (!one || !all || !back) {
+			throw new AssertionError("The sounds screen's switches: the damned off " + one + ", all off " + all + ", back on " + back);
+		}
+		context.clickScreenButton("Done");
+		context.waitForScreen(HellcraftSettingsScreen.class);
+	}
+
 	private static void settingsScreen(ClientGameTestContext context) {
 		context.setScreen(() -> new HellcraftSettingsScreen(new TitleScreen()));
 		context.waitForScreen(HellcraftSettingsScreen.class);
@@ -160,6 +184,7 @@ public class OptionsTest implements FabricClientGameTest {
 			throw new AssertionError("Screen shake didn't change on the settings screen");
 		}
 		modMenu(context);
+		soundsScreen(context);
 		context.clickScreenButton("Minimap Settings...");
 		context.waitTicks(3);
 		context.takeScreenshot("settings_minimap");
