@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.DashKey;
@@ -155,6 +156,9 @@ public class FlowTest implements FabricClientGameTest {
 		int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
 		server.runCommand("gamemode creative Player0");
 		server.runCommand("item replace entity Player0 weapon.mainhand with hellcraft:bloodletter");
+		// nothing but the husks to lock on to: Hell's own monsters roam here too
+		server.runCommand("gamerule spawn_mobs false");
+		server.runCommand("kill @e[type=!player,distance=0..]");
 		server.runCommand(String.format(Locale.ROOT, "tp Player0 %d %d %d facing %d %d %d", x - 9, ground, z, x + 9, ground + 1, z + 3));
 		for (int i = 0; i < 2; i++) {
 			server.runCommand(String.format(Locale.ROOT, "summon minecraft:husk %d %d %d {NoAI:1b,PersistenceRequired:1b,Tags:[\"flow_dummy\"],"
@@ -166,9 +170,13 @@ public class FlowTest implements FabricClientGameTest {
 		context.getInput().pressKey(DashKey.LOCK_ON);
 		context.waitTicks(16);
 		shot(context, "flow_player_lock");
+		Vec3 start = context.computeOnClient(client -> client.player.position());
 		double before = context.computeOnClient(client -> {
 			if (LockOn.target() == null || client.options.getCameraType().isFirstPerson()) {
 				throw new AssertionError("the Lock-on key should hold on the husk, from behind the shoulder: " + LockOn.target());
+			}
+			if (!(LockOn.target() instanceof Husk)) {
+				throw new AssertionError("the Lock-on key took something else than a husk: " + LockOn.target());
 			}
 			return (double) client.player.distanceTo(LockOn.target());
 		});
@@ -184,7 +192,10 @@ public class FlowTest implements FabricClientGameTest {
 		double after = context.computeOnClient(client -> (double) client.player.distanceTo(LockOn.target()));
 		System.out.printf(Locale.ROOT, "FLOWTEST rush: %.1f blocks off, then %.1f%n", before, after);
 		// it stops in front of the foe, though forward stays held: never through it
-		boolean through = context.computeOnClient(client -> client.player.getX() > LockOn.target().getX() - 0.7);
+		boolean through = context.computeOnClient(client -> {
+			Vec3 way = LockOn.target().position().subtract(start).multiply(1, 0, 1).normalize();
+			return LockOn.target().position().subtract(client.player.position()).dot(way) < 0.7;
+		});
 		if (through) {
 			throw new AssertionError("holding forward after a rush carried the player into its foe");
 		}
