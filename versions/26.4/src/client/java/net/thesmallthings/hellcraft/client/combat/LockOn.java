@@ -186,7 +186,7 @@ public final class LockOn {
 			return;
 		}
 		unseen = sees(player, target) ? 0 : unseen + 1;
-		if (unseen > BLIND) {
+		if (unseen > (target instanceof BossEntity ? BLIND * 4 : BLIND)) {
 			release();
 		}
 	}
@@ -226,8 +226,12 @@ public final class LockOn {
 
 	private static boolean sees(LocalPlayer player, Entity e) {
 		Vec3 eye = player.getEyePosition();
-		for (double h : new double[]{0.62, 0.95, 0.3}) {
-			Vec3 at = e.position().add(0, e.getBbHeight() * h, 0);
+		// a big body is looked for at its sides too: a pillar in front of a colossus doesn't hide him
+		double side = e.getBbWidth() > 2 ? e.getBbWidth() * 0.4 : 0;
+		Vec3 across = new Vec3(eye.z - e.getZ(), 0, e.getX() - eye.x).normalize().scale(side);
+		for (int i = 0; i < (side > 0 ? 9 : 3); i++) {
+			double h = i % 3 == 0 ? 0.62 : i % 3 == 1 ? 0.95 : 0.3;
+			Vec3 at = e.position().add(0, e.getBbHeight() * h, 0).add(across.scale(i / 3 == 0 ? 0 : i / 3 == 1 ? 1 : -1));
 			if (player.level().clip(new ClipContext(eye, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
 				return true;
 			}
