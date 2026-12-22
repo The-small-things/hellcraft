@@ -56,11 +56,19 @@ public final class BlockUses {
 	private static final Map<String, Long> BELL_READY = new HashMap<>();
 	private static final List<Entity> SNUFFED = new ArrayList<>();
 
+	/** Whether a right-click on this block is the brazier's or the bell's, rather than the held item's; asked on both sides. */
+	public static boolean takesClick(Player player, BlockState state) {
+		ItemStack held = player.getMainHandItem();
+		if (state.is(HellBlocks.VIGIL_BRAZIER)) {
+			return !player.isShiftKeyDown() || held.is(HellItems.BLOOD_FRAGMENT);
+		}
+		return state.is(HellBlocks.JUDGEMENT_BELL) && (!player.isShiftKeyDown() || held.isEmpty());
+	}
+
 	public static void register() {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.isClientSide() && hand == InteractionHand.MAIN_HAND && !player.isSpectator() && player.getItemInHand(hand).is(HellItems.BLOOD_FRAGMENT)
-					&& level.getBlockState(hit.getBlockPos()).is(HellBlocks.VIGIL_BRAZIER)) {
-				// taken on the client too: otherwise the click goes on to use the fragments in the air, which clots them into a heart
+			if (level.isClientSide() && hand == InteractionHand.MAIN_HAND && !player.isSpectator() && takesClick(player, level.getBlockState(hit.getBlockPos()))) {
+				// taken on the client too: otherwise the click goes on to place the block or use the item in hand
 				return InteractionResult.SUCCESS;
 			}
 			if (!(level instanceof ServerLevel server) || hand != InteractionHand.MAIN_HAND || player.isSpectator()) {
@@ -71,7 +79,7 @@ public final class BlockUses {
 			if (state.is(HellBlocks.VIGIL_BRAZIER)) {
 				ItemStack held = player.getItemInHand(hand);
 				if (!held.is(HellItems.BLOOD_FRAGMENT)) {
-					if (player instanceof ServerPlayer sp && !player.isShiftKeyDown()) {
+					if (player instanceof ServerPlayer sp && takesClick(player, state)) {
 						int fuel = state.getValue(VigilBrazierBlock.FUEL);
 						Dialogue.status(sp, Component.literal(state.getValue(VigilBrazierBlock.LIT)
 								? "Burning: about " + fuel * HellConfig.get().brazierMinutes + " min of fuel left. No monster appears within "
@@ -93,7 +101,7 @@ public final class BlockUses {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			if (state.is(HellBlocks.JUDGEMENT_BELL) && !(player.isShiftKeyDown() && !player.getItemInHand(hand).isEmpty())) {
+			if (state.is(HellBlocks.JUDGEMENT_BELL) && takesClick(player, state)) {
 				int found = ring(server, pos, player);
 				if (player instanceof ServerPlayer sp) {
 					Dialogue.status(sp, Component.literal(found < 0 ? "The bell is still humming: it rings again in " + bellWait(server, pos) + " s."

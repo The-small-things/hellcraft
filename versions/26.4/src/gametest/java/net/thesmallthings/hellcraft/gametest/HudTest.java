@@ -53,6 +53,7 @@ public class HudTest implements FabricClientGameTest {
 			relicsWorn(context, world);
 			armourWorn(context, world);
 			doubleUse(context, world);
+			altarTakesTheClick(context, world);
 			healthBars(context, world);
 			newHud(context, world);
 			spawnEggs(context, world);
@@ -325,6 +326,76 @@ public class HudTest implements FabricClientGameTest {
 		if (second[0] != 2 || second[1] != 0) {
 			throw new AssertionError("a click after the cooldown made " + second[0] + " heart(s) in all, leaving " + second[1] + " fragments: expected 2 and 0");
 		}
+	}
+
+	/** The name of the screen this client has open, or null. */
+	private static String screen(ClientGameTestContext context) {
+		return context.computeOnClient(client -> client.gui.screen() == null ? null : client.gui.screen().getClass().getSimpleName());
+	}
+
+	/**
+	 * A Blood Altar takes a right-click whatever is in hand, as a crafting table does: a block isn't placed against it (not even
+	 * for a moment, on this client alone) and an ender pearl isn't thrown; the menu opens. Sneaking uses the item instead. The
+	 * brazier and the bell take the click the same way.
+	 */
+	private static void altarTakesTheClick(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.setScreen(() -> null);
+		world.getServer().runCommand("clear Player0");
+		world.getServer().runCommand("execute at Player0 align xz run tp Player0 ~0.5 ~ ~0.5 0 24");
+		world.getServer().runCommand("execute at Player0 run fill ~-2 ~ ~1 ~2 ~3 ~5 air");
+		world.getServer().runCommand("execute at Player0 run fill ~-1 ~-1 ~2 ~1 ~-1 ~4 crying_obsidian");
+		String at = "execute at Player0 run setblock ~ ~ ~3 ";
+		for (String block : new String[]{"respawn_anchor", "hellcraft:vigil_brazier", "hellcraft:judgement_bell"}) {
+			boolean altar = block.equals("respawn_anchor");
+			world.getServer().runCommand(at + block);
+			for (String held : new String[]{"cobblestone", "ender_pearl"}) {
+				world.getServer().runCommand("item replace entity Player0 hotbar.0 with " + held + " 8");
+				context.waitTicks(10);
+				if (!context.computeOnClient(client -> client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+						&& hit.getBlockPos().equals(client.player.blockPosition().south(3)))) {
+					throw new AssertionError("the player isn't looking at the " + block);
+				}
+				context.getInput().pressKey(options -> options.keyUse);
+				// looked at every tick: a block placed by the client alone is gone again as soon as the server answers
+				for (int tick = 0; tick < 10; tick++) {
+					String wrong = context.computeOnClient(client -> {
+						var player = client.player;
+						if (!client.level.getBlockState(player.blockPosition().south(2)).isAir()) {
+							return "placed the block";
+						}
+						int left = player.getInventory().getItem(0).getCount();
+						return left == 8 ? null : "used the item (" + left + " of 8 left)";
+					});
+					if (wrong != null) {
+						throw new AssertionError("a right-click on " + block + " with " + held + " in hand " + wrong + ", tick " + tick);
+					}
+					context.waitTick();
+				}
+				if (altar != (screen(context) != null)) {
+					throw new AssertionError("a right-click on " + block + " with " + held + " in hand: menu open should be " + altar + ", found " + screen(context));
+				}
+				context.setScreen(() -> null);
+				context.waitTicks(5);
+			}
+		}
+		// sneaking builds against the altar
+		world.getServer().runCommand(at + "respawn_anchor");
+		world.getServer().runCommand("item replace entity Player0 hotbar.0 with cobblestone 8");
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(10);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(10);
+		context.getInput().releaseKey(options -> options.keyShift);
+		boolean built = world.getServer().computeOnServer(server -> {
+			var player = server.getPlayerList().getPlayerByName("Player0");
+			return player.getInventory().getItem(0).getCount() == 7;
+		});
+		if (!built || screen(context) != null) {
+			throw new AssertionError("sneaking with a block in hand should build against the altar, not open its menu");
+		}
+		context.waitTicks(5);
+		world.getServer().runCommand("execute at Player0 run fill ~-2 ~ ~1 ~2 ~3 ~5 air");
+		world.getServer().runCommand("clear Player0");
 	}
 
 	/**

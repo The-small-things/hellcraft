@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -58,15 +58,25 @@ public final class BloodAltar {
 		return true;
 	}
 
+	/**
+	 * Whether a right-click on an altar is the altar's, as on a crafting table: always, except when sneaking with an item in
+	 * hand, which uses the item (a Blood Heart or a name tag is still offered). Asked on the client too, which would otherwise
+	 * go on to place the block or use the item in hand before the server answers.
+	 */
+	public static boolean takesClick(Player player) {
+		ItemStack held = player.getMainHandItem();
+		return !player.isSecondaryUseActive() || held.isEmpty() && player.getOffhandItem().isEmpty()
+				|| BloodItems.isHeart(held) || held.is(Items.NAME_TAG);
+	}
+
 	public static InteractionResult use(ServerPlayer player, ServerLevel level, InteractionHand hand, BlockPos pos) {
+		if (!takesClick(player)) {
+			return InteractionResult.PASS;
+		}
 		if (hand != InteractionHand.MAIN_HAND) {
 			return InteractionResult.FAIL;
 		}
 		ItemStack held = player.getItemInHand(hand);
-		if (player.isShiftKeyDown() && held.getItem() instanceof BlockItem) {
-			// sneaking with a block: build against the altar like against any other block
-			return InteractionResult.PASS;
-		}
 		HellState state = HellState.get(level.getServer());
 		// a ruined altar, or one somebody built: remembered as a place to travel back to
 		net.thesmallthings.hellcraft.world.FoundAltars.remember(player, level, pos);

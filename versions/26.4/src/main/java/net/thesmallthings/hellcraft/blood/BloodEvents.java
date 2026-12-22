@@ -18,7 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.thesmallthings.hellcraft.block.HellBlocks;
+import net.thesmallthings.hellcraft.block.BlockUses;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.sound.HellSounds;
@@ -61,10 +61,18 @@ public final class BloodEvents {
 		});
 
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || player.isSpectator()) {
+			if (player.isSpectator()) {
 				return InteractionResult.PASS;
 			}
-			if (BloodAltar.isAltar(level, hit.getBlockPos())) {
+			boolean altar = BloodAltar.isAltar(level, hit.getBlockPos()) && BloodAltar.takesClick(player);
+			if (level.isClientSide()) {
+				// taken on the client too: otherwise it places the block or uses the item in hand by itself
+				return altar && hand == InteractionHand.MAIN_HAND ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
+			if (!(player instanceof ServerPlayer sp)) {
+				return InteractionResult.PASS;
+			}
+			if (altar) {
 				return BloodAltar.use(sp, (ServerLevel) level, hand, hit.getBlockPos());
 			}
 			ItemStack stack = player.getItemInHand(hand);
@@ -72,8 +80,8 @@ public final class BloodEvents {
 				// a Blood Oath can be sworn at the ground too (sneaking only, so axes still strip logs)
 				return HellWeapons.use(sp, stack);
 			}
-			if (level.getBlockState(hit.getBlockPos()).is(HellBlocks.VIGIL_BRAZIER)) {
-				// fragments are the brazier's fuel (block/BlockUses), not clotted into a heart
+			if (BlockUses.takesClick(player, level.getBlockState(hit.getBlockPos()))) {
+				// the brazier's (fragments are its fuel, not clotted into a heart) or the bell's
 				return InteractionResult.PASS;
 			}
 			if (BloodItems.isBlood(stack)) {
