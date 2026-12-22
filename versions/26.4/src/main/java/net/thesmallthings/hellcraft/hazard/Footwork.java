@@ -126,7 +126,8 @@ public final class Footwork {
 		for (double d = 0.5; d <= length + 0.01; d += 0.5) {
 			Vec3 next = last.add(step);
 			next = new Vec3(next.x, ground.at(next.x, next.z), next.z);
-			if (!stands(body, last, next)) {
+			// one that already leans on something may step off it
+			if (!stands(body, last, next) && !(d <= 1.5 && !free(body, at) && Math.abs(next.y - last.y) <= LEDGE)) {
 				break;
 			}
 			last = next;
@@ -155,12 +156,13 @@ public final class Footwork {
 	}
 
 	private boolean free(Mob body, Vec3 at) {
-		if (!allowed.test(at) || !level.isLoaded(BlockPos.containing(at))) {
+		// (one that has strayed out of its ground may always step, so it can come back)
+		if (!allowed.test(at) && allowed.test(body.position()) || !level.isLoaded(BlockPos.containing(at))) {
 			return false;
 		}
-		// waist and up: the big ones brush past what lies about their feet
+		// waist and up: the big ones brush past what stands about their feet, a brazier too
 		double half = Math.min(1.2, body.getBbWidth() / 2 - 0.1);
-		AABB box = new AABB(at.x - half, at.y + 1.1, at.z - half, at.x + half, at.y + Math.max(1.6, body.getBbHeight() * 0.8), at.z + half);
+		AABB box = new AABB(at.x - half, at.y + Math.max(1.1, Math.min(2.1, body.getBbHeight() * 0.6)), at.z - half, at.x + half, at.y + Math.max(2.2, body.getBbHeight() * 0.8), at.z + half);
 		return level.noCollision(body, box);
 	}
 }
