@@ -111,7 +111,7 @@ public final class Trails {
 			float now = player.tickCount + partial;
 			if (data != null && !own && !player.isInvisible() && animator.time() <= data.hitTick() + 5) {
 				if (ribbon == null) {
-					ribbon = new Ribbon(colour(player.getMainHandItem()), 6.0f, 0.22f, 0.75f, 0.7f);
+					ribbon = new Ribbon(colour(player.getMainHandItem()), 6.0f, 0.3f, 0.75f, 0.85f);
 					RIBBONS.put(player.getId(), ribbon);
 				}
 				if (animator.sample(partial, scratch) && blade(scratch, player, partial, hand, tip)) {

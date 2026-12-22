@@ -41,11 +41,25 @@ public class FlowTest implements FabricClientGameTest {
 		ATTACKS.put(Guardian.GERYON, List.of("passes"));
 	}
 
+	/**
+	 * Takes a picture; or, with HELLCRAFT_FLOW_VIDEO set, none (each one holds the game up), for a screen recorder
+	 * (ffmpeg -f x11grab) to film it running: the FLOWVIDEO lines say when each part begins (milliseconds since 1970).
+	 */
+	private static void shot(ClientGameTestContext context, String name) {
+		if (System.getenv("HELLCRAFT_FLOW_VIDEO") == null) {
+			context.takeScreenshot(name);
+		} else if (name.endsWith("_01") || name.endsWith("_03") || name.endsWith("_lock")) {
+			System.out.println("FLOWVIDEO " + System.currentTimeMillis() + " " + name);
+		}
+	}
+
 	/** Puts the test's server on another port (HELLCRAFT_TEST_PORT), to run beside a server that already holds 25565. */
 	static Properties port(Properties properties) {
 		String port = System.getenv("HELLCRAFT_TEST_PORT");
 		if (port != null) {
 			properties.setProperty("server-port", port);
+			// two worlds made at once can take longer over their first tick than the watchdog allows
+			properties.setProperty("max-tick-time", "-1");
 		}
 		return properties;
 	}
@@ -118,7 +132,7 @@ public class FlowTest implements FabricClientGameTest {
 			for (int t = 0; t < 84; t += every) {
 				context.waitTicks(every);
 				nearest = Math.min(nearest, server.computeOnServer(s -> flat(body(s.overworld().getAllEntities()).position(), dx, dz)));
-				context.takeScreenshot(String.format(Locale.ROOT, "flow_%s_%s_%02d", id, attack, t + every));
+				shot(context, String.format(Locale.ROOT, "flow_%s_%s_%02d", id, attack, t + every));
 			}
 			double after = nearest;
 			System.out.printf(Locale.ROOT, "FLOWTEST %s %s: %.1f blocks off, then %.1f%n", id, attack, before, after);
@@ -151,7 +165,7 @@ public class FlowTest implements FabricClientGameTest {
 		context.runOnClient(client -> LockOn.filming = true);
 		context.getInput().pressKey(DashKey.LOCK_ON);
 		context.waitTicks(16);
-		context.takeScreenshot("flow_player_lock");
+		shot(context, "flow_player_lock");
 		double before = context.computeOnClient(client -> {
 			if (LockOn.target() == null || client.options.getCameraType().isFirstPerson()) {
 				throw new AssertionError("the Lock-on key should hold on the husk, from behind the shoulder: " + LockOn.target());
@@ -162,7 +176,7 @@ public class FlowTest implements FabricClientGameTest {
 		context.getInput().pressKey(DashKey.DASH);
 		for (int t = 1; t <= 14; t++) {
 			context.waitTicks(1);
-			context.takeScreenshot(String.format(Locale.ROOT, "flow_player_rush_%02d", t));
+			shot(context, String.format(Locale.ROOT, "flow_player_rush_%02d", t));
 			if (t == 9) {
 				context.getInput().releaseKey(options -> options.keyUp);
 			}
@@ -182,7 +196,7 @@ public class FlowTest implements FabricClientGameTest {
 			for (int t = 1; t <= 9; t++) {
 				context.waitTicks(1);
 				if (t % 2 == 1) {
-					context.takeScreenshot(String.format(Locale.ROOT, "flow_player_cut%d_%02d", cut, t));
+					shot(context, String.format(Locale.ROOT, "flow_player_cut%d_%02d", cut, t));
 				}
 			}
 		}
@@ -192,7 +206,7 @@ public class FlowTest implements FabricClientGameTest {
 		context.getInput().pressKey(DashKey.DASH);
 		for (int t = 1; t <= 12; t += 2) {
 			context.waitTicks(2);
-			context.takeScreenshot(String.format(Locale.ROOT, "flow_player_roll_%02d", t));
+			shot(context, String.format(Locale.ROOT, "flow_player_roll_%02d", t));
 		}
 		context.getInput().releaseKey(options -> options.keyLeft);
 		// it circled the husk and still faces it

@@ -176,6 +176,12 @@ public final class Impacts {
 	}
 
 	private static void add(ClientLevel level, ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz) {
+		// none right in front of the eyes: a blow that lands on the player would fill the view with one spark
+		Minecraft mc = Minecraft.getInstance();
+		Vec3 eye = mc.player == null || !mc.options.getCameraType().isFirstPerson() ? null : mc.player.getEyePosition();
+		if (eye != null && particle.getType() != ParticleTypes.FLASH && Math.hypot(x - eye.x, z - eye.z) < 1.4 && Math.abs(y - eye.y) < 3) {
+			return;
+		}
 		level.addAlwaysVisibleParticle(particle, true, x, y, z, vx, vy, vz);
 	}
 

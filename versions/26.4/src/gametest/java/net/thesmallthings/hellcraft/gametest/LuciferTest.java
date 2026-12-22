@@ -6,8 +6,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.thesmallthings.hellcraft.client.combat.LockOn;
 import net.thesmallthings.hellcraft.client.nav.ClientNav;
 import net.thesmallthings.hellcraft.entity.HellEntities;
+import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
+import net.thesmallthings.hellcraft.entity.boss.FallenSeraphEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.FallenSeraphAnim;
 import net.thesmallthings.hellcraft.hazard.lucifer.LuciferManager;
@@ -115,16 +118,25 @@ public class LuciferTest implements FabricClientGameTest {
 		}
 	}
 
-	/** One attack, a picture every so many ticks (screenshots lucifer_<attack>_<tick>). */
+	/** One attack, a picture every so many ticks (screenshots lucifer_<attack>_<tick>), the view locked on to him from behind the player. */
 	private static void film(ClientGameTestContext context, TestDedicatedServerContext server, String attack, int every, int ticks) {
 		String used = server.computeOnServer(s -> LuciferManager.attack(attack));
 		if (!used.contains(" uses ")) {
 			throw new AssertionError("Lucifer could not use " + attack + ": " + used);
 		}
+		context.runOnClient(client -> {
+			LockOn.filming = true;
+			client.level.getEntities(client.player, client.player.getBoundingBox().inflate(64), e -> e instanceof FallenSeraphEntity || e instanceof EmperorEntity)
+					.stream().findFirst().ifPresent(LockOn::set);
+		});
 		for (int t = every; t <= ticks; t += every) {
 			context.waitTicks(every);
 			context.takeScreenshot(String.format(Locale.ROOT, "lucifer_%s_%02d", attack, t));
 		}
+		context.runOnClient(client -> {
+			LockOn.set(null);
+			LockOn.filming = false;
+		});
 		context.waitTicks(50);
 	}
 
