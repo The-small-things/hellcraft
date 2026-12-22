@@ -261,6 +261,13 @@ public class NetherTest implements FabricClientGameTest {
 			}
 			context.waitTicks(Integer.parseInt(blow[1]));
 			context.takeScreenshot("cyclops_" + blow[0]);
+			if (blow[0].equals("combo")) {
+				// all the way through: the swing up off the ground, the jump, the sitting down
+				for (int t = 4; t <= 44; t += 4) {
+					context.waitTicks(4);
+					context.takeScreenshot(String.format(Locale.ROOT, "cyclops_combo_%02d", t));
+				}
+			}
 			context.waitTicks(70);
 		}
 		server.runCommand("kill @e[tag=fight_dummy]");

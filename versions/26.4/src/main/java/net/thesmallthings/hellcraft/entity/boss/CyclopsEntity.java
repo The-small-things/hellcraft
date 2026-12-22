@@ -21,12 +21,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.config.HellConfig;
 import net.thesmallthings.hellcraft.entity.boss.gen.CyclopsAnim;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.hazard.Footwork;
 import net.thesmallthings.hellcraft.net.Dialogue;
 import net.thesmallthings.hellcraft.net.MapSync;
 import net.thesmallthings.hellcraft.sound.HellSounds;
+import net.thesmallthings.hellcraft.util.Feedback;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -59,6 +61,9 @@ public class CyclopsEntity extends AnimatedBoss {
 	private static final double QUAKE_INNER = 1.5;
 	private static final double QUAKE_OUTER = 7.0;
 	private static final float QUAKE_DAMAGE = 7.0f;
+	/** How far he jumps to sit on someone, and how wide he lands. */
+	private static final double SIT_LEAP = 6.0;
+	private static final double SIT_RADIUS = 3.8;
 
 	private record Scheduled(int at, Runnable action) {
 	}
@@ -70,6 +75,8 @@ public class CyclopsEntity extends AnimatedBoss {
 	private boolean awake;
 	private boolean enraged;
 	private int clock;
+	/** A blow asked for by command plays out to this tick even with nobody to fight near. */
+	private int heldUntil = -1;
 	private double partial;
 	private int nextAttack;
 	private int lockedUntil;
@@ -135,7 +142,7 @@ public class CyclopsEntity extends AnimatedBoss {
 			}
 			return;
 		}
-		if (near.isEmpty()) {
+		if (near.isEmpty() && tickCount > heldUntil) {
 			// everyone left: back to his fire
 			awake = false;
 			scheduled.clear();
@@ -151,7 +158,7 @@ public class CyclopsEntity extends AnimatedBoss {
 		partial += tempo;
 		while (partial >= 1.0) {
 			partial -= 1.0;
-			Danger.stretched(1.0 / tempo, () -> step(level, near));
+			Danger.styled(BlowStyle.ROCK, () -> Danger.stretched(1.0 / tempo, () -> step(level, near)));
 		}
 		if (footwork != null) {
 			footwork.tick(this, clock + partial);
@@ -202,11 +209,14 @@ public class CyclopsEntity extends AnimatedBoss {
 	public static String attackNear(ServerLevel level, Vec3 at, String attack) {
 		net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(at, at).inflate(48);
 		List<CyclopsEntity> all = level.getEntitiesOfClass(CyclopsEntity.class, box);
-		List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof CyclopsEntity) && e.isAlive());
+		List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof CyclopsEntity) && e.isAlive()));
 		if (all.isEmpty() || targets.isEmpty()) {
 			return "No Cyclops, or nothing for him to fight, near here.";
 		}
-		return all.getFirst().perform(level, attack, targets.getFirst()) < 0 ? "Unknown attack: " + attack : "The Cyclops uses " + attack + ".";
+		CyclopsEntity him = all.getFirst();
+		him.heldUntil = him.tickCount + 160;
+		targets.sort(java.util.Comparator.comparingDouble(him::distanceToSqr));
+		return him.perform(level, attack, targets.getFirst()) < 0 ? "Unknown attack: " + attack : "The Cyclops uses " + attack + ".";
 	}
 
 	private void wake(ServerLevel level, List<ServerPlayer> near) {
@@ -262,7 +272,10 @@ public class CyclopsEntity extends AnimatedBoss {
 		return CyclopsAnim.SMASH.ticks + 25;
 	}
 
-	/** The maul across him, then down: a step into each. Block the white one, get out of the red circle. */
+	/**
+	 * The Drive: his maul swung up off the ground with both hands, sending whoever doesn't block it into the air, and then he
+	 * jumps and sits down where they stand (a red circle: roll out from under him).
+	 */
 	private int combo(ServerLevel level, LivingEntity target) {
 		getNavigation().stop();
 		lookAtNow(target);
@@ -297,24 +310,29 @@ public class CyclopsEntity extends AnimatedBoss {
 				Vec3 d = e.position().subtract(at[0]);
 				double off = Math.atan2(d.z, d.x) - angle[0];
 				if (Math.hypot(d.x, d.z) <= SMASH_REACH && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) <= COMBO_ARC) {
-					e.hurtServer(level, level.damageSources().mobAttack(this), SMASH_DAMAGE * 0.7f);
+					if (e.hurtServer(level, level.damageSources().mobAttack(this), SMASH_DAMAGE * 0.7f)) {
+						e.push(Math.cos(angle[0]) * 0.35, 0.85, Math.sin(angle[0]) * 0.35);
+						Feedback.syncMotion(e);
+					}
 				}
 			}
 		});
 		int flash2 = a.at("flash2");
 		int hit2 = a.at("hit2");
 		schedule(flash2, () -> {
-			Vec3 from = stepIn(target, 3.0, 3.6, hit2 - flash2);
-			double way = Danger.facing(this);
-			at[1] = from.add(Math.cos(way) * 3.6, 0, Math.sin(way) * 3.6);
+			lookAtNow(target);
+			Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
+			Vec3 to = way.length() < 0.5 ? position() : position().add(way.normalize().scale(Math.min(SIT_LEAP, way.length())));
+			at[1] = footwork.landing(this, to);
+			footwork.glide(this, clock + partial + 4, clock + partial + hit2 - flash2, at[1], 1.6);
 			warn(Warning.RED);
-			Danger.circle(level, Danger.Colour.RED, at[1], BOULDER_RADIUS, hit2 - flash2);
+			Danger.circle(level, Danger.Colour.RED, at[1], SIT_RADIUS, hit2 - flash2);
 		});
 		schedule(hit2, () -> {
 			warn(Warning.NONE);
 			level.playSound(null, blockPosition(), HellSounds.CYCLOPS_SLAM.value(), SoundSource.HOSTILE, 2.5f, 0.88f);
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at[1], at[1]).inflate(BOULDER_RADIUS + 0.3, 3,
-					BOULDER_RADIUS + 0.3), e -> e != this && e.isAlive())) {
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at[1], at[1]).inflate(SIT_RADIUS + 0.3, 3,
+					SIT_RADIUS + 0.3), e -> e != this && e.isAlive() && Math.hypot(e.getX() - at[1].x, e.getZ() - at[1].z) <= SIT_RADIUS + 0.3)) {
 				e.hurtServer(level, Danger.unblockable(level, this), SMASH_DAMAGE);
 			}
 		});

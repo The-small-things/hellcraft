@@ -20,7 +20,7 @@ public enum FarinataAnim implements BossAnim {
 	INTRO(100, false, Map.of("rise", 24, "speak", 68)),
 	HURT(8, false, Map.of()),
 	DEATH(60, false, Map.of("sink", 28)),
-	SCORN(64, false, Map.of("flash1", 8, "hit1", 16, "flash2", 22, "hit2", 30, "flash3", 37, "hit3", 47, "next", 60));
+	SCORN(76, false, Map.of("flash1", 6, "hit1", 15, "flash2", 17, "hit2", 25, "flash3", 27, "hit3", 35, "flash4", 42, "hit4", 54, "next", 72));
 
 	public final int ticks;
 	public final boolean looping;

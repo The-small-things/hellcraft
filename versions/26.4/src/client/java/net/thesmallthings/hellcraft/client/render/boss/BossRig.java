@@ -45,6 +45,9 @@ public final class BossRig {
 	private final List<Edge> edges = new ArrayList<>();
 	private final float scale;
 	private int colour = 0xFFFFFF;
+	private Ribbon.Form form = Ribbon.Form.plain(0xFFFFFF);
+	private float life = 6;
+	private float opacity = 0.75f;
 
 	private BossRig(float scale) {
 		this.scale = scale;
@@ -54,12 +57,12 @@ public final class BossRig {
 	public static BossRig of(String name, ModelPart root, float scale) {
 		BossRig rig = new BossRig(scale);
 		switch (name) {
-			case "minos" -> rig.colour(0xD9B45A)
+			case "minos" -> rig.streak(0xD9B45A, 9f, 0.7f, new Ribbon.Form(1, 1, 0xFFF3C4, 0.08f, 0, 0.7f)) /* a broad smooth sheet of gold */
 					.sway(root, "waist/torso/mantle", 60, 0.16f, 0.24f).sway(root, "waist/torso/mantle/mantle_hem", 70, 0.12f, 0.2f)
 					.sway(root, "waist/torso/head/jaw/beard", 40, 0.2f, 0.28f).sway(root, "waist/torso/head/jaw/beard/beard_tip", 60, 0.14f, 0.22f)
 					.edge(root, "waist/torso/arm_l/forearm_l/hand_l").edge(root, "waist/torso/arm_r/forearm_r/hand_r")
 					.edge(root, "coils/tail_1/tail_2/tail_3/tail_4/tail_5/tail_6/tail_7/tail_8");
-			case "cerberus" -> rig.colour(0xE04A2A)
+			case "cerberus" -> rig.streak(0xE04A2A, 4.5f, 0.85f, new Ribbon.Form(3, 0.45f, 0xFFE6D0, 0.4f, 0, 0.8f)) /* three claws */
 					.sway(root, "body/tail_1/tail_2", 26, 0.14f, 0.22f).sway(root, "body/tail_1/tail_2/tail_3/tail_4", 34, 0.12f, 0.2f)
 					.sway(root, "body/tail_1/tail_2/tail_3/tail_4/tail_5/tail_6", 40, 0.1f, 0.18f)
 					.sway(root, "body/neck_left/neck2_left", 14, 0.22f, 0.32f).sway(root, "body/neck_right/neck2_right", 14, 0.22f, 0.32f)
@@ -67,56 +70,60 @@ public final class BossRig {
 					.edge(root, "body/neck_left/neck2_left/head_left/jaw_left").edge(root, "body/neck_mid/neck2_mid/head_mid/jaw_mid")
 					.edge(root, "body/neck_right/neck2_right/head_right/jaw_right")
 					.edge(root, "body/tail_1/tail_2/tail_3/tail_4/tail_5/tail_6");
-			case "plutus" -> rig.colour(0xFFC94A)
+			case "plutus" -> rig.streak(0xFFC94A, 5f, 0.8f, new Ribbon.Form(1, 1, 0xFFF6B0, 0.45f, 0, 0.5f)) /* thick and short */
 					.sway(root, "body/cloak", 55, 0.14f, 0.22f).sway(root, "body/cloak/cloak_hem", 70, 0.1f, 0.18f).sway(root, "body/belly", 14, 0.3f, 0.2f)
 					.edge(root, "body/arm_l/forearm_l/hand_l").edge(root, "body/arm_r/forearm_r/hand_r");
-			case "phlegyas" -> rig.colour(0x8FD0B0)
+			case "phlegyas" -> rig.streak(0x8FD0B0, 10f, 0.6f, new Ribbon.Form(1, 1, 0xF2FFFF, 0.22f, 0.9f, 0.8f)) /* water that breaks up behind the oar */
 					.sway(root, "hips/torso/cloak", 55, 0.14f, 0.22f).sway(root, "hips/torso/cloak/cloak_hem", 70, 0.1f, 0.18f)
 					.sway(root, "hips/torso/head/jaw/beard", 40, 0.18f, 0.24f)
 					.edge(root, "hips/torso/arm_r/forearm_r/hand_r/oar");
 			case "fury" -> {
-				rig.colour(0xFF5A3C).sway(root, "body/hem", 60, 0.12f, 0.2f).sway(root, "body/leg_l", 45, 0.14f, 0.22f).sway(root, "body/leg_r", 45, 0.14f, 0.22f)
+				rig.streak(0xFF5A3C, 5.5f, 0.9f, new Ribbon.Form(3, 0.2f, 0xFFD0B8, 0.6f, 0, 0.9f)) /* thin scratches */ .sway(root, "body/hem", 60, 0.12f, 0.2f).sway(root, "body/leg_l", 45, 0.14f, 0.22f).sway(root, "body/leg_r", 45, 0.14f, 0.22f)
 						.edge(root, "body/torso/arm_l/forearm_l/hand_l").edge(root, "body/torso/arm_r/forearm_r/hand_r");
 				for (int i = 0; i < 8; i++) {
 					String snake = "body/torso/head/snake_" + i;
 					rig.sway(root, snake, 40, 0.16f, 0.2f).sway(root, snake + "/" + "snake_" + i + "_b", 60, 0.12f, 0.16f);
 				}
 			}
-			case "minotaur" -> rig.colour(0xFF7A3A)
+			case "minotaur" -> rig.streak(0xFF7A3A, 6f, 0.8f, new Ribbon.Form(2, 0.55f, 0xFFD9A0, 0.25f, 0.3f, 0.7f)) /* two bands, like a pair of horns */
 					.sway(root, "hips/tail", 60, 0.12f, 0.18f).sway(root, "hips/torso/head/right_ear", 40, 0.2f, 0.22f)
 					.sway(root, "hips/torso/head/left_ear", 40, 0.2f, 0.22f)
 					.edge(root, "hips/torso/head/right_horn").edge(root, "hips/torso/head/left_horn")
 					.edge(root, "hips/torso/right_arm/right_forearm").edge(root, "hips/torso/left_arm/left_forearm");
-			case "geryon" -> rig.colour(0xC96AE0)
+			case "geryon" -> rig.streak(0xC96AE0, 11f, 0.65f, new Ribbon.Form(2, 0.7f, 0xB8FF7A, 0.2f, 0.5f, 0.7f)) /* violet with venom along it */
 					.sway(root, "root/chest/seg1/seg2/seg3", 16, 0.14f, 0.24f).sway(root, "root/chest/seg1/seg2/seg3/seg4/tail", 26, 0.12f, 0.2f)
 					.edge(root, "root/chest/seg1/seg2/seg3/seg4/tail/sting").edge(root, "root/chest/right_paw").edge(root, "root/chest/left_paw");
-			case "vulcan" -> rig.colour(0xFF9A2E)
+			case "vulcan" -> rig.streak(0xFF9A2E, 5f, 0.95f, new Ribbon.Form(1, 1, 0xFFFFFF, 0.3f, 0.5f, 0.8f)) /* white-hot at the edge */
 					.sway(root, "hips/torso/left_arm/left_forearm/chain", 70, 0.1f, 0.14f)
 					.edge(root, "hips/torso/right_arm/right_forearm/hammer").edge(root, "hips/torso/left_arm/left_forearm/chain");
 			case "seraph" -> {
-				rig.colour(0xFFE9A0).sway(root, "root/body/right_foot_wing", 24, 0.14f, 0.2f).sway(root, "root/body/left_foot_wing", 24, 0.14f, 0.2f)
+				rig.streak(0xFFE9A0, 9f, 0.65f, new Ribbon.Form(5, 0.75f, 0xFFFFFF, 0.25f, 0, 0.7f)) /* a wing: five feathers */ .sway(root, "root/body/right_foot_wing", 24, 0.14f, 0.2f).sway(root, "root/body/left_foot_wing", 24, 0.14f, 0.2f)
 						.sway(root, "root/body/chest/right_wing/right_wing_tip", 22, 0.14f, 0.2f)
 						.sway(root, "root/body/chest/left_wing/left_wing_tip", 22, 0.14f, 0.2f)
 						.edge(root, "root/body/chest/right_wing/right_wing_tip").edge(root, "root/body/chest/left_wing/left_wing_tip")
 						.edge(root, "root/body/chest/right_arm/right_forearm").edge(root, "root/body/chest/left_arm/left_forearm");
 			}
 			case "fallen_seraph" -> {
-				rig.colour(0xBFE0FF).edge(root, "root/body/torso/blade");
+				rig.streak(0xBFE0FF, 7f, 1f, new Ribbon.Form(1, 1, 0xFFFFFF, 0.07f, 0, 0.16f)) /* a hair-thin cut */ .edge(root, "root/body/torso/blade");
 				for (int i = 0; i < 3; i++) {
 					rig.sway(root, "root/body/torso/right_wing" + i, 20, 0.14f, 0.22f).sway(root, "root/body/torso/left_wing" + i, 20, 0.14f, 0.22f);
 				}
 			}
-			case "emperor" -> rig.colour(0xA8D8FF).edge(root, "root/upper/right_arm").edge(root, "root/upper/left_arm");
-			case "cyclops" -> rig.colour(0xFFB070).edge(root, "hips/torso/right_arm/right_forearm/maul");
-			case "farinata" -> rig.colour(0xFF8A3C).edge(root, "body/torso/right_arm/right_forearm").edge(root, "body/torso/left_arm/left_forearm");
+			case "emperor" -> rig.streak(0xA8D8FF, 8f, 0.7f, new Ribbon.Form(4, 0.6f, 0xFFFFFF, 0.3f, 1, 0.6f)) /* shards of ice */ .edge(root, "root/upper/right_arm").edge(root, "root/upper/left_arm");
+			case "cyclops" -> rig.streak(0xB89878, 7f, 0.45f, new Ribbon.Form(1, 1, 0xE8D8C0, 0.05f, 1, 0.9f)) /* dust */ .edge(root, "hips/torso/right_arm/right_forearm/maul");
+			case "farinata" -> rig.streak(0xFF8A3C, 9f, 0.85f, new Ribbon.Form(1, 1, 0xFFF08A, 0.12f, 1, 0.9f)) /* a sheet of torn flame */ .edge(root, "body/torso/right_arm/right_forearm").edge(root, "body/torso/left_arm/left_forearm");
 			default -> {
 			}
 		}
 		return rig;
 	}
 
-	private BossRig colour(int rgb) {
+	/** How its streaks look (Ribbon.Form), how long they last (ticks) and how solid they are: every boss has its own. */
+	private BossRig streak(int rgb, float life, float opacity, Ribbon.Form form) {
 		this.colour = rgb;
+		this.life = life;
+		this.opacity = opacity;
+		this.form = form;
 		return this;
 	}
 
@@ -209,7 +216,7 @@ public final class BossRig {
 			m.spin = vectors(loose.size());
 			m.ribbons = new Ribbon[edges.size()];
 			for (int i = 0; i < m.ribbons.length; i++) {
-				m.ribbons[i] = new Ribbon(colour, 6.0f, 0.38f, 1.1f, 0.75f);
+				m.ribbons[i] = new Ribbon(colour, form, life, 0.38f, 1.1f, opacity);
 			}
 			m.originX = state.x;
 			m.originY = state.y;

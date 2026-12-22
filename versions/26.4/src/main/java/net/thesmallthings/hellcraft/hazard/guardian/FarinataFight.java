@@ -248,22 +248,18 @@ final class FarinataFight extends GuardianFight {
 		return FarinataAnim.DISDAIN.ticks + 20;
 	}
 
-	/** His Scorn: a wave of fire from one hand, from the other, and from both, each at where you stand by then. */
+	/**
+	 * His Scorn: one hand behind his back, he flicks fire at them like crumbs: three lines like fingers, then two where the
+	 * gaps were, then three again (red, a step from gap to gap), and one contemptuous wave of it down the middle (white).
+	 */
 	private int scorn(Mob body, LivingEntity target) {
 		say("Who were thy ancestors?");
-		tip("Three waves of fire, one after another, each aimed anew: step aside each time, or block them.");
+		tip("Lines of fire like fingers: stand between them, and step across each time, for the next fall where the gaps were. Block the white one.");
 		return flow(body, target, FarinataAnim.SCORN,
-				Blow.line(1, DISDAIN_REACH, DISDAIN_WIDTH, 6.0f, HellSounds.FARINATA_FLAME),
-				Blow.line(2, DISDAIN_REACH, DISDAIN_WIDTH, 6.0f, HellSounds.FARINATA_FLAME),
-				Blow.line(3, DISDAIN_REACH, DISDAIN_WIDTH * 1.6, DISDAIN_DAMAGE, HellSounds.FARINATA_FLAME)) + 20;
-	}
-
-	@Override
-	protected void onBlow(Blow blow, Vec3 at, double angle) {
-		for (double r = 2; r <= DISDAIN_REACH; r += 1.0) {
-			BossFx.send(level, ParticleTypes.FLAME, at.x + Math.cos(angle) * r, at.y + 0.3, at.z + Math.sin(angle) * r, 6, blow.arc() * 0.25, 0.2,
-					blow.arc() * 0.25, 0.02);
-		}
+				Blow.fan(1, 3, 0.5, DISDAIN_REACH, 1.0, 7.0f, HellSounds.FARINATA_FLAME),
+				Blow.fan(2, 2, 0.5, DISDAIN_REACH, 1.0, 7.0f, HellSounds.FARINATA_FLAME).following(),
+				Blow.fan(3, 3, 0.5, DISDAIN_REACH, 1.0, 7.0f, HellSounds.FARINATA_FLAME).following(),
+				Blow.line(Danger.Colour.WHITE, 4, DISDAIN_REACH, DISDAIN_WIDTH * 1.5, DISDAIN_DAMAGE, HellSounds.FARINATA_ROAR)) + 20;
 	}
 
 	/** The Pyres: he points, and the tombs round him blast in a pattern (twice in his fury). */

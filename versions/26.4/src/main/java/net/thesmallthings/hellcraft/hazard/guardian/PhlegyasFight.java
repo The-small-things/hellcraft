@@ -246,14 +246,17 @@ final class PhlegyasFight extends GuardianFight {
 		return PhlegyasAnim.OAR.ticks + 25;
 	}
 
-	/** The oar across, back across, and flat down: block the first two, get out from under the third. */
+	/**
+	 * The Boathook: a long thrust of the oar (white, block it or step aside), then he hooks whoever stands there and hauls
+	 * them in (white, a guard holds you where you are), and brings the blade down on whoever he landed (red).
+	 */
 	private int flurry(Mob body, LivingEntity target) {
 		say("Dost thou think to swim?");
-		tip("The oar comes across, back, then straight down: block the white ones, get out of the red circle.");
+		tip("A thrust, then he hooks you in with the oar: block it, or it drags you under the red circle!");
 		return flow(body, target, PhlegyasAnim.FLURRY,
-				Blow.cut(1, FLURRY_REACH, 1.0, 7.0f, 0, HellSounds.PHLEGYAS_OAR_STRIKE),
-				Blow.cut(2, FLURRY_REACH, 1.0, 7.0f, 0, HellSounds.PHLEGYAS_OAR_STRIKE),
-				Blow.slam(3, 3.6, 8.5, 11.0f, 0, HellSounds.PHLEGYAS_OAR_STRIKE)) + 22;
+				Blow.line(Danger.Colour.WHITE, 1, FLURRY_REACH + 1.5, 1.1, 7.0f, HellSounds.PHLEGYAS_OAR_STRIKE),
+				Blow.cut(2, FLURRY_REACH, 0.8, 4.0f, 0, HellSounds.PHLEGYAS_OAR_SWEEP).throwing(-1.5, 0.3),
+				Blow.slam(3, 3.4, 6.0, 12.0f, 0, HellSounds.PHLEGYAS_SPLASH).tiring(30)) + 22;
 	}
 
 	@Override

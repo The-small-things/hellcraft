@@ -22,7 +22,7 @@ public enum MinotaurAnim implements BossAnim {
 	INTRO(100, false, Map.of("rise", 40, "roar", 58)),
 	HURT(8, false, Map.of()),
 	DEATH(60, false, Map.of("fall", 36)),
-	RUSH(60, false, Map.of("flash1", 7, "hit1", 15, "flash2", 20, "hit2", 28, "flash3", 33, "hit3", 42, "next", 54)),
+	RUSH(74, false, Map.of("flash1", 5, "hit1", 12, "flash2", 14, "hit2", 20, "flash3", 27, "hit3", 39, "flash4", 48, "hit4", 57, "next", 68)),
 	KICK(30, false, Map.of("flash1", 6, "hit1", 14, "next", 25)),
 	LEAP(42, false, Map.of("flash1", 10, "hit1", 23, "next", 37)),
 	HOP(17, false, Map.of("land", 10));

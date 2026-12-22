@@ -23,7 +23,7 @@ public enum PhlegyasAnim implements BossAnim {
 	HURT(7, false, Map.of()),
 	DEATH(72, false, Map.of("sink", 36)),
 	HANDS(52, false, Map.of("plant", 20, "rise", 30)),
-	FLURRY(64, false, Map.of("flash1", 8, "hit1", 17, "flash2", 23, "hit2", 31, "flash3", 38, "hit3", 48, "next", 60));
+	FLURRY(74, false, Map.of("flash1", 6, "hit1", 16, "flash2", 22, "hit2", 32, "flash3", 39, "hit3", 52, "next", 69));
 
 	public final int ticks;
 	public final boolean looping;

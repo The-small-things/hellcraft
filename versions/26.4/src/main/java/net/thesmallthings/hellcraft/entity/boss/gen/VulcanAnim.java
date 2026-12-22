@@ -24,7 +24,7 @@ public enum VulcanAnim implements BossAnim {
 	HURT(8, false, Map.of()),
 	DEATH(68, false, Map.of("fall", 40)),
 	SEAMS(48, false, Map.of("strike", 23)),
-	ANVIL(66, false, Map.of("flash1", 8, "hit1", 16, "flash2", 22, "hit2", 30, "flash3", 36, "hit3", 46, "next", 60)),
+	ANVIL(74, false, Map.of("flash1", 8, "hit1", 17, "flash2", 19, "hit2", 25, "flash3", 26, "hit3", 31, "flash4", 34, "hit4", 47, "next", 66)),
 	WHIRL(48, false, Map.of("flash1", 10, "hit1", 21, "next", 42)),
 	HOP(17, false, Map.of("land", 10));
 

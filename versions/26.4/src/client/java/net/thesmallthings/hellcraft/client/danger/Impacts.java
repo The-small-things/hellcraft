@@ -3,6 +3,7 @@ package net.thesmallthings.hellcraft.client.danger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -14,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.net.DangerPayload;
 import net.thesmallthings.hellcraft.sound.HellSounds;
@@ -21,7 +23,8 @@ import net.thesmallthings.hellcraft.util.Maths;
 
 /**
  * The moment a boss's blow lands (a danger mark fills, DangerMarks): it lands in its colour, so a blow reads
- * from across the arena and the boss stays in plain sight. The blow's own clean shape sweeps or rolls out (BlowShapes), red
+ * from across the arena and the boss stays in plain sight. A boss's blow lands in its own way (BlowStyle: its shape, its sparks, its
+ * sound). For the rest the blow's clean shape sweeps or rolls out (BlowShapes), red
  * bursts into fire and flying earth and cracks the floor (Cracks), white throws a few sparks, purple tears open in violet; a
  * circle sends a column up from its heart, and the view shakes for whoever stands close. Drawn on the client, from the mark alone.
  */
@@ -30,6 +33,32 @@ public final class Impacts {
 	}
 
 	private static final int[][] DUST = {{0xFF2A10, 0xFF8A1E, 0x5A0A05}, {0xFFFFFF, 0xFFF2B0, 0xBFE8FF}, {0xB040FF, 0xE070FF, 0x4A1080}};
+	/**
+	 * A boss's own blow (BlowStyle): the colours of its dust, the two particles it throws, and the sound it adds under the
+	 * impact. The impact of its colour is still heard, softer, since it says how hard it was.
+	 */
+	private record Own(int[] dust, ParticleOptions first, ParticleOptions second, Holder<SoundEvent> sound, float volume, float pitch) {
+	}
+
+	private static Own own(BlowStyle style) {
+		return switch (style) {
+			case PLAIN -> null;
+			case JUDGE -> new Own(new int[]{0xE8B84A, 0xFFF0B8, 0x6A4310}, ParticleTypes.END_ROD, ParticleTypes.ENCHANTED_HIT, HellSounds.WORLD_CHIME, 0.7f, 0.55f);
+			case BEAST -> new Own(new int[]{0xB01818, 0xE8D8C8, 0x4A2A18}, ParticleTypes.CRIT, ParticleTypes.CRIMSON_SPORE, HellSounds.CERBERUS_GROWL, 0.5f, 1.2f);
+			case GOLD -> new Own(new int[]{0xFFD24A, 0xFFF2A0, 0xB07A10}, ParticleTypes.WAX_ON, ParticleTypes.CRIT, HellSounds.RULES_COINS, 0.9f, 1.0f);
+			case WATER -> new Own(new int[]{0x7FD0C4, 0xEFFFFC, 0x205F58}, ParticleTypes.SPLASH, ParticleTypes.FALLING_WATER, HellSounds.PHLEGYAS_SPLASH, 0.6f, 1.15f);
+			case TALON -> new Own(new int[]{0xFF4030, 0x8A1010, 0xFFC0A8}, ParticleTypes.DAMAGE_INDICATOR, ParticleTypes.CRIT, HellSounds.FURIES_DASH, 0.7f, 1.25f);
+			case HERESY -> new Own(new int[]{0xFF7A1E, 0xFFD060, 0x601008}, ParticleTypes.FLAME, ParticleTypes.LAVA, HellSounds.HAZARD_FLARE, 0.7f, 0.9f);
+			case BULL -> new Own(new int[]{0x8A5A38, 0xC88A50, 0x3A1C10}, ParticleTypes.CAMPFIRE_COSY_SMOKE, ParticleTypes.CRIT, HellSounds.MINOTAUR_STOMP, 0.8f, 0.95f);
+			case SERPENT -> new Own(new int[]{0x9A3AD8, 0x9CFF5A, 0x2A5A10}, ParticleTypes.WITCH, ParticleTypes.ITEM_SLIME, HellSounds.SLAG_HISS, 0.8f, 1.15f);
+			case FORGE -> new Own(new int[]{0xFFC040, 0xFFFFFF, 0xFF5A10}, ParticleTypes.LAVA, ParticleTypes.ELECTRIC_SPARK, HellSounds.SLAG_POP, 0.9f, 0.9f);
+			case WINGS -> new Own(new int[]{0xFFE9A0, 0xFFFFFF, 0xFFC86A}, ParticleTypes.END_ROD, ParticleTypes.WAX_OFF, HellSounds.WORLD_CHIME, 0.7f, 1.25f);
+			case ROCK -> new Own(new int[]{0xC8B090, 0x8A7864, 0x5A4A3C}, ParticleTypes.POOF, ParticleTypes.CAMPFIRE_COSY_SMOKE, HellSounds.WORLD_STONE_GRIND, 0.7f, 1.1f);
+			case STAR -> new Own(new int[]{0xFFFFFF, 0xBFE0FF, 0x6FA8FF}, ParticleTypes.ELECTRIC_SPARK, ParticleTypes.END_ROD, HellSounds.FALLEN_STAR, 0.45f, 1.3f);
+			case ICE -> new Own(new int[]{0xE8F6FF, 0xA8D8FF, 0x5A90D0}, ParticleTypes.SNOWFLAKE, ParticleTypes.WHITE_ASH, HellSounds.EMPEROR_ICICLE, 0.8f, 0.85f);
+		};
+	}
+
 	/** At most this many points of a mark erupt (big marks are sampled more thinly). */
 	private static final int MAX_POINTS = 90;
 	private static final int SHAKE = 14;
@@ -46,6 +75,7 @@ public final class Impacts {
 		}
 		RandomSource random = level.getRandom();
 		int colour = Math.min(DUST.length - 1, p.colour());
+		Own own = own(BlowStyle.of(p.style()));
 		Danger.Shape shape = Danger.Shape.values()[p.shape()];
 		double size = Math.max(1, p.size());
 		// the inside: points spread over the mark, each a burst of dust, the colour's own fire and the ground's crumbs
@@ -57,20 +87,20 @@ public final class Impacts {
 			case CLEAR -> 0;
 		};
 		// a blade's blow throws little; the shape of it (BlowShapes) is what shows
-		int points = colour == 1 ? Maths.clamp((int) (area * 0.18), 5, 22) : Maths.clamp((int) (area * 0.5), 10, MAX_POINTS);
+		int points = colour == 1 || own != null ? Maths.clamp((int) (area * 0.18), 5, 22) : Maths.clamp((int) (area * 0.5), 10, MAX_POINTS);
 		for (int i = 0; i < points; i++) {
 			Vec3 at = inside(p, shape, x, z, size, random);
 			if (at == null) {
 				continue;
 			}
-			burst(level, colour, at, random, 1.0);
+			burst(level, colour, own, at, random, 1.0);
 		}
 		BlowShapes.land(p, x, z);
-		if (shape == Danger.Shape.CIRCLE && colour != 1) {
+		if (own == null && shape == Danger.Shape.CIRCLE && colour != 1) {
 			column(level, colour, x, ground(level, x, p.y(), z), z, Math.min(7, 2 + size * 0.7), random);
 		}
 		Cracks.land(level, p, x, z);
-		sound(level, colour, x, p.y(), z, size, random);
+		sound(level, colour, own, x, p.y(), z, size, random);
 		// close by, the ground jumps under you
 		if (mc.player != null) {
 			double near = Math.sqrt(mc.player.distanceToSqr(x, p.y(), z)) - size;
@@ -120,11 +150,11 @@ public final class Impacts {
 	}
 
 	/** One point of the eruption: big dust thrown up, the colour's own fire or light, and crumbs of the ground. */
-	private static void burst(ClientLevel level, int colour, Vec3 at, RandomSource random, double force) {
-		int[] dust = DUST[colour];
+	private static void burst(ClientLevel level, int colour, Own style, Vec3 at, RandomSource random, double force) {
+		int[] dust = style == null ? DUST[colour] : style.dust;
 		add(level, new DustParticleOptions(dust[random.nextInt(dust.length)], 1.0f + random.nextFloat() * 1.0f), at.x, at.y + 0.2, at.z,
 				(random.nextDouble() - 0.5) * 0.2, 0.15 + random.nextDouble() * 0.35 * force, (random.nextDouble() - 0.5) * 0.2);
-		ParticleOptions own = switch (colour) {
+		ParticleOptions own = style != null ? random.nextInt(3) == 0 ? style.second : style.first : switch (colour) {
 			case 0 -> random.nextInt(3) == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME;
 			case 1 -> random.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK;
 			default -> random.nextBoolean() ? ParticleTypes.WITCH : ParticleTypes.REVERSE_PORTAL;
@@ -139,7 +169,7 @@ public final class Impacts {
 				}
 			}
 		}
-		if (colour == 0 && random.nextInt(4) == 0) {
+		if (style == null && colour == 0 && random.nextInt(4) == 0) {
 			add(level, ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.5, at.z, 0, 0.12, 0);
 		}
 	}
@@ -165,14 +195,17 @@ public final class Impacts {
 		}
 	}
 
-	private static void sound(ClientLevel level, int colour, double x, double y, double z, double size, RandomSource random) {
+	private static void sound(ClientLevel level, int colour, Own own, double x, double y, double z, double size, RandomSource random) {
 		SoundEvent sound = switch (colour) {
 			case 0 -> HellSounds.IMPACT_BOOM.value();
 			case 1 -> HellSounds.IMPACT_SMASH.value();
 			default -> HellSounds.IMPACT_BURST.value();
 		};
 		float volume = (float) Maths.clamp(0.5 + size / 10, 0.6, 1.6);
-		level.playLocalSound(x, y, z, sound, SoundSource.HOSTILE, volume, 0.75f + random.nextFloat() * 0.2f, false);
+		level.playLocalSound(x, y, z, sound, SoundSource.HOSTILE, own == null ? volume : volume * 0.5f, 0.75f + random.nextFloat() * 0.2f, false);
+		if (own != null) {
+			level.playLocalSound(x, y, z, own.sound.value(), SoundSource.HOSTILE, volume * own.volume, own.pitch * (0.95f + random.nextFloat() * 0.1f), false);
+		}
 	}
 
 	private static void add(ClientLevel level, ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz) {

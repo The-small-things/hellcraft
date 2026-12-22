@@ -80,6 +80,10 @@ final class CerberusFight extends GuardianFight {
 	/** Three Heads: ticks between its blows, and a snap's damage. */
 	private static final int SNAP_GAP = 17;
 	private static final float SNAP_DAMAGE = 5.0f;
+	/** One head's snap in the Feeding: how far, half its wedge, and how far to its own side (radians). */
+	private static final double SNAP_REACH = 6.8;
+	private static final double SNAP_ARC = 0.42;
+	private static final double SNAP_SIDE = 0.62;
 	/** The share of his health each blow he lands heals in his last stand. */
 	private static final float DEVOUR = 0.02f;
 
@@ -297,14 +301,20 @@ final class CerberusFight extends GuardianFight {
 		return flow(body, target, CerberusAnim.POUNCE, Blow.leap(1, 4.2, 9.0f, 13.0, HellSounds.CERBERUS_STOMP)) + 16;
 	}
 
-	/** A paw, the other paw, and all three heads: block or parry. */
+	/**
+	 * The Feeding: six quick snaps, a head at a time, left, right, middle and again, each only over its own side, the last a
+	 * long lunge. Weave from side to side, or parry one; then all three hang panting.
+	 */
 	private int maul(Mob body, LivingEntity target) {
 		level.playSound(null, body.blockPosition(), HellSounds.CERBERUS_GROWL.value(), SoundSource.HOSTILE, 2.0f, 0.95f);
-		tip("A paw, the other paw, then all three heads: keep your guard up, or parry one to stop the rest.");
+		tip("One head after another snaps at its own side: weave away from each, or parry one. After the last they stop to pant.");
 		return flow(body, target, CerberusAnim.MAUL,
-				Blow.cut(1, BITE_REACH, 0.85, 6.0f, 2.5, HellSounds.CERBERUS_BITE),
-				Blow.cut(2, BITE_REACH, 0.85, 6.0f, 2.5, HellSounds.CERBERUS_BITE),
-				Blow.cut(3, MAWS_REACH, MAWS_ARC, BITE_DAMAGE, 3.0, HellSounds.CERBERUS_BITE)) + 20;
+				Blow.cut(1, SNAP_REACH, SNAP_ARC, SNAP_DAMAGE, 1.5, HellSounds.CERBERUS_BITE).aimed(-SNAP_SIDE),
+				Blow.cut(2, SNAP_REACH, SNAP_ARC, SNAP_DAMAGE, 1.2, HellSounds.CERBERUS_BITE).aimed(SNAP_SIDE),
+				Blow.cut(3, SNAP_REACH, SNAP_ARC, SNAP_DAMAGE, 1.2, HellSounds.CERBERUS_BITE),
+				Blow.cut(4, SNAP_REACH, SNAP_ARC, SNAP_DAMAGE, 1.2, HellSounds.CERBERUS_BITE).aimed(-SNAP_SIDE),
+				Blow.cut(5, SNAP_REACH, SNAP_ARC, SNAP_DAMAGE, 1.2, HellSounds.CERBERUS_BITE).aimed(SNAP_SIDE),
+				Blow.cut(6, MAWS_REACH + 1, SNAP_ARC, BITE_DAMAGE, 4.5, HellSounds.CERBERUS_ROAR).throwing(1.0, 0.35).tiring(26)) + 18;
 	}
 
 	/** The serpent of his tail, for whoever stands behind him. */

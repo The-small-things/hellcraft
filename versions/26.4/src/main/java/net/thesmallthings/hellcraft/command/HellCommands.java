@@ -39,6 +39,7 @@ import net.thesmallthings.hellcraft.blood.Prestige;
 import net.thesmallthings.hellcraft.blood.Relics;
 import net.thesmallthings.hellcraft.blood.TravelMenu;
 import net.thesmallthings.hellcraft.config.HellConfig;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.BossModel;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.hazard.Frauds;
@@ -668,7 +669,19 @@ public final class HellCommands {
 				}))
 				.then(Commands.literal("status").executes(Tree.say(s -> Bots.test(s.getServer())))), "debug"));
 		dispatcher.register(Tree.under(Commands.literal("danger").executes(ctx -> reply(ctx.getSource(),
-				Danger.showcase(ctx.getSource().getPlayerOrException(), 40))), "debug"));
+				Danger.showcase(ctx.getSource().getPlayerOrException(), 40)))
+				.then(Commands.argument("style", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(Arrays.stream(BlowStyle.values())
+								.map(style -> style.name().toLowerCase(java.util.Locale.ROOT)), builder)))
+						.executes(ctx -> {
+							String name = StringArgument.getString(ctx, "style");
+							for (BlowStyle style : BlowStyle.values()) {
+								if (style.name().equalsIgnoreCase(name)) {
+									return reply(ctx.getSource(), Danger.showcase(ctx.getSource().getPlayerOrException(), style, 40));
+								}
+							}
+							return reply(ctx.getSource(), "No blow style called " + name + ".");
+						})), "debug"));
 		dispatcher.register(Tree.under(Commands.literal("altarscreen").executes(ctx -> {
 			ServerPlayer p = ctx.getSource().getPlayerOrException();
 			boolean shown = net.thesmallthings.hellcraft.blood.AltarScreens.offer(p, p.level(), p.blockPosition());

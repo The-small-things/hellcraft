@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.render.FxQuads;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.net.DangerPayload;
 
@@ -12,23 +13,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The clean shape of a blow as it lands (Impacts): a white one is a crescent of light that sweeps across its wedge at chest
- * height, a red one a low wall of ember that rolls out from where it struck, a purple one the same in violet. Drawn flat and
- * gone in half a second, so the boss stays in plain sight behind its own blow.
+ * The clean shape of a blow as it lands (Impacts). Every boss's is its own (BlowStyle, drawn in StyledShapes: coins, fangs,
+ * feathers, ice). Hell's lesser monsters share the plain ones here: a white blow is a crescent of light that sweeps across its
+ * wedge at chest height, a red one a low wall of ember that rolls out from where it struck, a purple one the same in violet.
+ * Drawn flat and gone in a moment, so the boss stays in plain sight behind its own blow.
  */
-final class BlowShapes {
+public final class BlowShapes {
 	private BlowShapes() {
 	}
 
 	private static final int LIFE = 9;
 	private static final int[] COLOURS = {0xFF7A2A, 0xFFFFFF, 0xB858FF};
 
-	private static final class Shape {
+	static final class Shape {
 		final DangerPayload mark;
+		final BlowStyle style;
 		final double x;
 		final double z;
 		/** Every other crescent leans the other way, as a second cut would. */
 		final float lean;
+		/** Its own dice, the same every frame. */
+		final long seed;
 		int age;
 
 		Shape(DangerPayload mark, double x, double z, float lean) {
@@ -36,6 +41,8 @@ final class BlowShapes {
 			this.x = x;
 			this.z = z;
 			this.lean = lean;
+			style = BlowStyle.of(mark.style());
+			seed = (long) (Math.random() * 1.0e9);
 		}
 	}
 
@@ -47,8 +54,13 @@ final class BlowShapes {
 		SHAPES.add(new Shape(p, x, z, other ? 0.22f : -0.22f));
 	}
 
+	/** How many blows of this style show now (for the client test). */
+	public static int showing(BlowStyle style) {
+		return (int) SHAPES.stream().filter(s -> s.style == style).count();
+	}
+
 	static void tick() {
-		SHAPES.removeIf(s -> ++s.age >= LIFE);
+		SHAPES.removeIf(s -> ++s.age >= (s.style == BlowStyle.PLAIN ? LIFE : StyledShapes.life(s.style)));
 	}
 
 	static void clear() {
@@ -65,7 +77,11 @@ final class BlowShapes {
 		List<Shape> now = List.copyOf(SHAPES);
 		FxQuads.submit(context.submitNodeCollector(), poses, (pose, buffer) -> {
 			for (Shape s : now) {
-				draw(new Pen(buffer, pose, camera, COLOURS[Math.min(COLOURS.length - 1, s.mark.colour())]), s, s.age + partial);
+				if (s.style == BlowStyle.PLAIN) {
+					draw(new Pen(buffer, pose, camera, COLOURS[Math.min(COLOURS.length - 1, s.mark.colour())]), s, s.age + partial);
+				} else {
+					new StyledShapes(buffer, pose, camera, s, s.age + partial).draw();
+				}
 			}
 		});
 	}

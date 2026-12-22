@@ -101,7 +101,7 @@ public final class CommandHelp {
 			new Entry("server", "discord", "discord check", "whether the Discord link is set up"),
 			new Entry("debug", "debug", "debug test <system>", "runs one self-check (tab completes the list)"),
 			new Entry("debug", "debug bots", "debug bots <count> | stop | status", "stand-in players for load tests"),
-			new Entry("debug", "debug", "debug danger | altarscreen | farm", "shows every danger mark, the altar screen, the farm decay here"),
+			new Entry("debug", "debug", "debug danger [style] | altarscreen | farm", "shows every danger mark (or one boss's own blows), the altar screen, the farm decay here"),
 			new Entry("debug", "debug", "debug parry <guardian> | cyclops <attack>", "a parry against a guardian, a Cyclops's attack"),
 			new Entry("debug", "debug", "debug secrets list | find <player> <id> | forget <player>", "the secret ways down"),
 			new Entry("debug", "debug", "debug lessons reset|give | pilgrimage start|abandon | ruins | discord",

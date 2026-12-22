@@ -335,14 +335,19 @@ final class PlutusFight extends GuardianFight {
 				Blow.single(FIST_REACH, FIST_ARC, FIST_DAMAGE, 2.5, 1.1, 0.4, HellSounds.PLUTUS_SLAM)) + 25;
 	}
 
-	/** One golden fist, the other, and both together: block the first two, get out from under the third. */
+	/**
+	 * Counting his Coin: fist after fist on the ground, coming forward and quicker every time, then all his weight on both.
+	 * Keep backing off ahead of the beat (or roll round behind him), and hit him when he has worn himself out.
+	 */
 	private int pummel(Mob body, LivingEntity target) {
-		say("Mine! Mine! MINE!");
-		tip("One fist, the other, then both together: block the white ones, and get out of the red circle.");
+		say("One! Two! Three! Four! MINE!");
+		tip("His fists drum faster and faster, coming at you: keep ahead of the red circles, then strike while he puffs.");
 		return flow(body, target, PlutusAnim.PUMMEL,
-				Blow.cut(1, FIST_REACH, 0.7, 7.0f, 2.5, HellSounds.PLUTUS_SLAM),
-				Blow.cut(2, FIST_REACH, 0.7, 7.0f, 2.5, HellSounds.PLUTUS_SLAM),
-				Blow.slam(3, 3.8, 4.5, 11.0f, 2.5, HellSounds.BOSS_BOOM)) + 25;
+				Blow.slam(1, 2.3, 4.0, 7.0f, 2.2, HellSounds.PLUTUS_SLAM),
+				Blow.slam(2, 2.3, 4.0, 7.0f, 2.2, HellSounds.PLUTUS_SLAM),
+				Blow.slam(3, 2.3, 4.0, 7.0f, 2.2, HellSounds.PLUTUS_SLAM),
+				Blow.slam(4, 2.3, 4.0, 7.0f, 2.2, HellSounds.PLUTUS_SLAM),
+				Blow.slam(5, 4.4, 4.2, 12.0f, 2.5, HellSounds.BOSS_BOOM).tiring(40)) + 14;
 	}
 
 	/** Whoever is at his back gets the back of his hand. */

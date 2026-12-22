@@ -24,14 +24,36 @@ public final class Ribbon {
 
 	private final List<Edge> edges = new ArrayList<>();
 	private final int rgb;
+	private final Form form;
 	private final float life;
 	/** Tip speeds (blocks a tick) at which it begins to show, and shows fully. */
 	private final float from;
 	private final float full;
 	private final float opacity;
 
+	/**
+	 * How a streak looks: how many strands it is made of (a paw's claws leave three, a horn's blow two) and how much of its
+	 * width they fill, the colour and width of the bright line along its tip, how ragged its trailing edge is (a flame, broken
+	 * water), and how clear its body is (0: only the line).
+	 */
+	public record Form(int strands, float filled, int tip, float line, float ragged, float body) {
+		/** One smooth sheet with a bright tip in the streak's own colour. */
+		public static Form plain(int rgb) {
+			return new Form(1, 1, pale(rgb), 0.18f, 0, 0.62f);
+		}
+
+		private static int pale(int rgb) {
+			return ((rgb >> 16 & 0xFF) + 510) / 3 << 16 | ((rgb >> 8 & 0xFF) + 510) / 3 << 8 | ((rgb & 0xFF) + 510) / 3;
+		}
+	}
+
 	public Ribbon(int rgb, float life, float from, float full, float opacity) {
+		this(rgb, Form.plain(rgb), life, from, full, opacity);
+	}
+
+	public Ribbon(int rgb, Form form, float life, float from, float full, float opacity) {
 		this.rgb = rgb;
+		this.form = form;
 		this.life = life;
 		this.from = from;
 		this.full = full;
@@ -108,23 +130,32 @@ public final class Ribbon {
 				if (p[6] < 0.01f && q[6] < 0.01f) {
 					continue;
 				}
-				// two bands: the body of the streak, and a bright line along the tip
-				band(buffer, pose, p, q, 0.0f, 0.82f, r, g, bl, 0.0f, 0.62f);
-				band(buffer, pose, p, q, 0.82f, 1.0f, (r + 510) / 3, (g + 510) / 3, (bl + 510) / 3, 0.9f, 1.0f);
+				// each strand is two bands: its body, and a bright line along its outer edge
+				for (int k = 0; k < form.strands; k++) {
+					float in = k / (float) form.strands;
+					float out = in + form.filled / form.strands;
+					float edge = out - (out - in) * form.line;
+					// a ragged one is torn along its trailing side, more the older it is
+					float torn = form.ragged * (edge - in);
+					if (form.body > 0) {
+						band(buffer, pose, p, q, in + torn * p[7], in + torn * q[7], edge, r, g, bl, 0.0f, form.body);
+					}
+					band(buffer, pose, p, q, edge, edge, out, form.tip >> 16 & 0xFF, form.tip >> 8 & 0xFF, form.tip & 0xFF, 0.9f, 1.0f);
+				}
 			}
 		});
 	}
 
-	private void band(VertexConsumer buffer, PoseStack.Pose pose, float[] p, float[] q, float in, float out, int r, int g, int b, float innerAlpha,
+	private void band(VertexConsumer buffer, PoseStack.Pose pose, float[] p, float[] q, float inP, float inQ, float out, int r, int g, int b, float innerAlpha,
 					  float outerAlpha) {
 		int p0 = (int) (255 * p[6] * innerAlpha * opacity);
 		int p1 = (int) (255 * p[6] * outerAlpha * opacity);
 		int q0 = (int) (255 * q[6] * innerAlpha * opacity);
 		int q1 = (int) (255 * q[6] * outerAlpha * opacity);
-		vertex(buffer, pose, p, in, r, g, b, p0);
+		vertex(buffer, pose, p, inP, r, g, b, p0);
 		vertex(buffer, pose, p, out, r, g, b, p1);
 		vertex(buffer, pose, q, out, r, g, b, q1);
-		vertex(buffer, pose, q, in, r, g, b, q0);
+		vertex(buffer, pose, q, inQ, r, g, b, q0);
 	}
 
 	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float[] p, float f, int r, int g, int b, int a) {
@@ -139,7 +170,9 @@ public final class Ribbon {
 				(float) (curve(a.rootX, b.rootX, c.rootX, d.rootX, t) - x), (float) (curve(a.rootY, b.rootY, c.rootY, d.rootY, t) - y),
 				(float) (curve(a.rootZ, b.rootZ, c.rootZ, d.rootZ, t) - z), (float) (curve(a.tipX, b.tipX, c.tipX, d.tipX, t) - x),
 				(float) (curve(a.tipY, b.tipY, c.tipY, d.tipY, t) - y), (float) (curve(a.tipZ, b.tipZ, c.tipZ, d.tipZ, t) - z),
-				Mth.lerp(t, b.strength, c.strength) * left * left};
+				Mth.lerp(t, b.strength, c.strength) * left * left,
+				// how far it is torn just here: fixed to the moment it was made, so the tears stay where they are
+				(1 - left) * (0.5f + 0.5f * Mth.sin(when * 5.3f) * Mth.cos(when * 2.1f))};
 	}
 
 	/** Catmull-Rom from b to c. */

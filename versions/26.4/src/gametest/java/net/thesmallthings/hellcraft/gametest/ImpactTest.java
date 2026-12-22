@@ -3,10 +3,15 @@ package net.thesmallthings.hellcraft.gametest;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.thesmallthings.hellcraft.client.danger.BlowShapes;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
+
+import java.util.Locale;
 
 /**
  * A boss's blows landing (client/danger/Impacts): a red circle, a white ring and a purple line in front of the player
- * (/hellcraft debug danger), filmed as they fill and the moment they erupt (screenshots impact_*).
+ * (/hellcraft debug danger), filmed as they fill and the moment they erupt (screenshots impact_*). Then every boss's own
+ * blows (BlowStyle), each of which must draw its own shape (impact_style_<style>_<ticks after landing>).
  */
 public class ImpactTest implements FabricClientGameTest {
 	@Override
@@ -48,6 +53,29 @@ public class ImpactTest implements FabricClientGameTest {
 			});
 			if (!missing.isEmpty()) {
 				throw new AssertionError("cue sounds without their file: " + missing);
+			}
+			// every boss's own blow draws its own shape, all three marks of it
+			world.getServer().runCommand("fill -30 150 -30 30 150 30 minecraft:deepslate_tiles");
+			world.getServer().runCommand("tp Player0 0 152 -14 0 16");
+			context.waitTicks(30);
+			world.getServer().runCommand("time set 13500");
+			for (BlowStyle style : BlowStyle.values()) {
+				String name = style.name().toLowerCase(Locale.ROOT);
+				world.getServer().runCommand("execute as Player0 at @s run hellcraft debug danger " + name);
+				int waited = 0;
+				while (context.computeOnClient(client -> BlowShapes.showing(style)) < 3) {
+					if (++waited > 60) {
+						throw new AssertionError("the blows of " + name + " drew no shape of their own");
+					}
+					context.waitTicks(1);
+				}
+				context.waitTicks(1);
+				context.takeScreenshot("impact_style_" + name + "_02");
+				context.waitTicks(1);
+				context.takeScreenshot("impact_style_" + name + "_05");
+				context.waitTicks(2);
+				context.takeScreenshot("impact_style_" + name + "_09");
+				context.waitTicks(30);
 			}
 		}
 	}

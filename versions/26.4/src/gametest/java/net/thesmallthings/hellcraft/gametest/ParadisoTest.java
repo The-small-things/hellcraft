@@ -9,8 +9,8 @@ import net.thesmallthings.hellcraft.entity.boss.gen.SeraphAnim;
 import net.thesmallthings.hellcraft.hazard.guardian.Guardian;
 import net.thesmallthings.hellcraft.hazard.guardian.GuardianManager;
 import net.thesmallthings.hellcraft.world.Paradiso;
-import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 import net.thesmallthings.hellcraft.world.ParadisoGeometry.Sphere;
+import net.thesmallthings.hellcraft.world.ParadisoGeometry;
 import net.thesmallthings.hellcraft.world.Purgatory;
 
 import java.util.List;
@@ -170,6 +170,10 @@ public class ParadisoTest implements FabricClientGameTest {
 			context.waitTicks(90);
 		}
 		// its strings of blows, filmed all the way through
+		// (from higher up and further off: it goes through them and back)
+		server.runCommand(String.format(Locale.ROOT, "execute in hellcraft:paradiso run tp Player0 %.1f %d %.1f facing %.1f %d %.1f",
+				c[0] + 12, y + 7, c[1] - 14, c[0] - 3, y + 1, c[1] - 4));
+		context.waitTicks(10);
 		for (String attack : new String[]{"dance"}) {
 			String used = server.computeOnServer(s -> GuardianManager.attack(Guardian.SERAPH, attack));
 			if (!used.contains(" uses ")) {

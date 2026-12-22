@@ -21,19 +21,51 @@ White is a blow to block or parry, red to get out of, purple to jump or roll.
 
 | Boss | New | What it asks |
 |---|---|---|
-| Minos | `rend`: a claw, the other claw, then both slammed down | parry twice, then get out from in front |
-| Cerberus | `pounce`, `maul` (three heads in turn), `lash` (behind him) | roll under the leap; don't live at his tail |
-| Plutus | `pummel` (left, right, both), `backhand` (behind him) | parry the first two, leave the third |
-| Phlegyas | `flurry` with the oar | parry two, leave the third where it falls |
+| Minos | `rend`, the Sentence: a red line (his claw falls like a gavel), a low purple sweep of the tail, both hands shut like a book (white) | step aside, jump, block: three different answers |
+| Cerberus | `maul`, the Feeding: five quick snaps, left, right, middle, left, right, then a long lunge and he pants. Also `pounce`, `lash` (behind him) | block to the beat; roll under the leap; don't live at his tail |
+| Plutus | `pummel`, counting his coin: five red fists coming forward, each sooner than the last. Also `backhand` (behind him) | keep backing off, then punish the puffing |
+| Phlegyas | `flurry`, the boathook: a thrust, a hook that drags you in, the pole stabbed down | block the hook or you stand where the pole falls |
 | The Furies | `cross`: two sisters sweep lines that cross | stand where the lines don't |
-| Farinata | `scorn`: three lines of fire in a row, the last wide | parry each, or step off the line |
-| The Minotaur | `rush` (fist, fist, horns), `kick` (behind him), `leap` | parry all three; roll as he lands |
+| Farinata | `scorn`: fans of fire, three lines, two in the gaps, three again, then a wide white wave | step from gap to gap, then block |
+| The Minotaur | `rush`: two horn tosses, a shoulder barge right through you, a kick behind. Also `kick`, `leap` | block, block, step aside, and don't chase his back |
 | Geryon | `passes`: three swoops, back and forth | side-step, not back |
-| Vulcan | `anvil` (three hammer blows walking forward), `whirl` | roll through, not away; jump the whirl |
-| The Seraph | `dance` | a long parry string that opens it |
-| The Cyclops | `combo` | parry the sweep, leave the slam |
-| The Fallen Seraph | `dance`, `rush`, a side-step between strings | the same, faster, with a red last blow |
+| Vulcan | `anvil`: a long stroke and two taps on one spot, then slag in three red lines. Also `whirl` | learn the smith's beat, then get between the lines; jump the whirl |
+| The Seraph | `dance`, the Waltz: three passes right through you, then all its wings at once | block, turn round, block |
+| The Cyclops | `combo`, the Drive: the maul up off the ground (it launches you), then he jumps and sits on you | block, or roll out from under him as you land |
+| The Fallen Seraph | `dance`, `rush`, a side-step between strings | a swordsman's parries, with a red last blow |
 | The Emperor | `hammer`: three slams, turning after you | keep circling; both hands open after |
+
+After the first beta Morhaf said every boss had "the same 3 combo melee attack" with "the same effects": hence the rule that
+**no two bosses may share a melee's shape, rhythm or answer, nor the look of a blow that lands**.
+
+## A blow looks like whoever struck it
+The mark on the ground is the same for every boss (red, white, purple: what to do about it). What the blow leaves as it lands
+is the boss's own: `hazard/BlowStyle`, sent with every mark made inside `Danger.styled` (each fight's `style()`).
+
+| Style | Whose | The blow | The streak |
+|---|---|---|---|
+| JUDGE | Minos | three bands of gold that close in one after another | a broad gold sheet |
+| BEAST | Cerberus | two rows of fangs snapping shut; a stamp rakes three claws | three claws |
+| GOLD | Plutus | a fountain of spinning coins that fall and bounce | thick and short, gold |
+| WATER | Phlegyas | a wave that curls, breaks and leaves foam (no cracks) | water breaking up behind the oar |
+| TALON | the Furies | three thin slashes, one after another | thin scratches |
+| HERESY | Farinata | tongues of flame | torn flame |
+| BULL | the Minotaur | two horns driven through and hooked up; a hoofprint | a pair of bands |
+| SERPENT | Geryon | two strands, violet and venom green, writhing round each other | violet, venom along the edge |
+| FORGE | Vulcan | a hammered star and white-hot sparks that arc, redden and die; slag that cools | white-hot |
+| WINGS | the Seraph | feathers of light fanning open | five feathers |
+| ROCK | the Cyclops | slabs of floor heaving up, dust | dust |
+| STAR | the Fallen Seraph | cuts as thin as a hair, and stars (no cracks) | a hairline |
+| ICE | the Emperor | spikes of ice bursting up and sinking | shards |
+
+Client: `danger/StyledShapes` (one drawing per style, laid out over any mark by `at(u, f, h)`), `Impacts` (dust, sparks and an
+extra sound each, the shared impact at half volume), `Cracks` (the glow in them), `render/Ribbon.Form` (streaks, set per boss in
+`BossRig`). See them all with `/hellcraft debug danger <style>`; `ImpactTest` films every one (`impact_style_*`) and fails if one
+draws nothing. A new boss needs a style of its own.
+
+`Blow`'s shapes: `cut`, `slam`, `line`, `fan`, `low`, `round`, `pass` (right through them; it wheels round after), and `behind`; with `aimed`
+(off to one side), `following` (keeps the last blow's aim), `throwing` (a negative push drags in) and `tiring` (stands open if
+the last blow hits nobody).
 
 `GuardianFight.pick` makes an attack likelier the longer it has been left out, so every fight shows all it has.
 

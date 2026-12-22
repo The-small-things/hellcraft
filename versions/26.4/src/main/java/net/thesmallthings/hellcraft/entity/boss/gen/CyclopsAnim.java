@@ -20,7 +20,7 @@ public enum CyclopsAnim implements BossAnim {
 	ROAR(48, false, Map.of("roar", 20)),
 	HURT(8, false, Map.of()),
 	DEATH(56, false, Map.of("fall", 32)),
-	COMBO(60, false, Map.of("flash1", 8, "hit1", 17, "flash2", 28, "hit2", 39, "next", 55));
+	COMBO(72, false, Map.of("flash1", 9, "hit1", 19, "flash2", 29, "hit2", 43, "next", 66));
 
 	public final int ticks;
 	public final boolean looping;

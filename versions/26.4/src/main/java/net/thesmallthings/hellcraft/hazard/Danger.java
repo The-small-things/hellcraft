@@ -87,6 +87,22 @@ public final class Danger {
 		return "Danger showcase: 3 marks land in " + warnTicks + " ticks";
 	}
 
+	/** One boss's own blows (BlowStyle) in front of a player: a red circle, a white wedge and a red line, landing together. */
+	public static String showcase(ServerPlayer player, BlowStyle whose, int warnTicks) {
+		ServerLevel level = (ServerLevel) player.level();
+		double yaw = Math.toRadians(player.getYRot());
+		Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+		Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+		Vec3 at = player.position().add(ahead.scale(9));
+		double way = Math.atan2(ahead.z, ahead.x);
+		styled(whose, () -> {
+			circle(level, Colour.RED, at.add(side.scale(-8)), 3.4, warnTicks);
+			cone(level, Colour.WHITE, at.add(ahead.scale(2)), way + Math.PI, 6, 1.0, warnTicks);
+			line(level, Colour.RED, at.add(side.scale(6)).add(ahead.scale(4)), way + Math.PI, 10, 1.1, warnTicks);
+		});
+		return "Danger showcase: " + whose + " lands in " + warnTicks + " ticks";
+	}
+
 	/** A filled circle. Returns the mark's id. */
 	public static int circle(ServerLevel level, Colour colour, Vec3 centre, double radius, int warnTicks) {
 		return send(level, colour, Shape.CIRCLE, centre, radius, 0, 0, warnTicks, null, 0);
@@ -114,7 +130,7 @@ public final class Danger {
 
 	/** Takes a mark away early (the boss died, the attack was cut short). */
 	public static void clear(ServerLevel level, int id, Vec3 near) {
-		DangerPayload payload = new DangerPayload(id, 0, Shape.CLEAR.ordinal(), near.x, near.y, near.z, 0, 0, 0, 0, -1, 0, true);
+		DangerPayload payload = new DangerPayload(id, 0, Shape.CLEAR.ordinal(), near.x, near.y, near.z, 0, 0, 0, 0, -1, 0, true, 0);
 		GuestMarks.clear(id);
 		for (ServerPlayer p : level.players()) {
 			if (p.position().distanceToSqr(near) < AUDIENCE * AUDIENCE && ServerPlayNetworking.canSend(p, DangerPayload.TYPE)) {
@@ -142,6 +158,20 @@ public final class Danger {
 			action.run();
 		} finally {
 			quiet = before;
+		}
+	}
+
+	/** Whose marks are being sent (see BlowStyle). */
+	private static BlowStyle style = BlowStyle.PLAIN;
+
+	/** Runs `action` with every mark it sends in this boss's own style. */
+	public static void styled(BlowStyle whose, Runnable action) {
+		BlowStyle before = style;
+		style = whose;
+		try {
+			action.run();
+		} finally {
+			style = before;
 		}
 	}
 
@@ -190,7 +220,7 @@ public final class Danger {
 		followTicks = (int) Math.round(followTicks * stretch);
 		int id = nextId++;
 		DangerPayload payload = new DangerPayload(id, colour.ordinal(), shape.ordinal(), at.x, at.y, at.z, (float) size, (float) width, (float) angle,
-				warnTicks, follow == null ? -1 : follow.getId(), followTicks, quiet);
+				warnTicks, follow == null ? -1 : follow.getId(), followTicks, quiet, style.ordinal());
 		List<ServerPlayer> guests = new ArrayList<>();
 		for (ServerPlayer p : level.players()) {
 			if (p.position().distanceToSqr(at) >= AUDIENCE * AUDIENCE) {

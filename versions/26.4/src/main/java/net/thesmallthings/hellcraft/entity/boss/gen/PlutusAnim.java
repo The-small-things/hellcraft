@@ -23,7 +23,7 @@ public enum PlutusAnim implements BossAnim {
 	HURT(7, false, Map.of()),
 	DEATH(72, false, Map.of("fall", 36)),
 	COINS(52, false, Map.of("roll", 30)),
-	PUMMEL(62, false, Map.of("flash1", 8, "hit1", 16, "flash2", 23, "hit2", 31, "flash3", 38, "hit3", 48, "next", 59)),
+	PUMMEL(86, false, Map.ofEntries(Map.entry("flash1", 7), Map.entry("hit1", 16), Map.entry("flash2", 18), Map.entry("hit2", 26), Map.entry("flash3", 28), Map.entry("hit3", 34), Map.entry("flash4", 36), Map.entry("hit4", 41), Map.entry("flash5", 47), Map.entry("hit5", 59), Map.entry("next", 82))),
 	BACKHAND(34, false, Map.of("flash1", 7, "hit1", 16, "next", 30)),
 	HOP(17, false, Map.of("land", 10));
 

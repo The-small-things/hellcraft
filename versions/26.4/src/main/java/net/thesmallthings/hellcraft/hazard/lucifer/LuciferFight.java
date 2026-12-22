@@ -45,6 +45,7 @@ import net.thesmallthings.hellcraft.entity.boss.EmperorEntity;
 import net.thesmallthings.hellcraft.entity.boss.FallenSeraphEntity;
 import net.thesmallthings.hellcraft.entity.boss.gen.EmperorAnim;
 import net.thesmallthings.hellcraft.entity.boss.gen.FallenSeraphAnim;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.BossBalance;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.BossRules;
@@ -256,9 +257,14 @@ public final class LuciferFight {
 		return fighting(phase) ? Math.max(0.2, Math.min(1.0, HellConfig.get().luciferTempo)) : 1.0;
 	}
 
+	/** The Fallen Seraph's cuts, or the Emperor's ice. */
+	private BlowStyle style() {
+		return phase == Phase.TRUE_FORM ? BlowStyle.ICE : BlowStyle.STAR;
+	}
+
 	/** Runs an action now, outside the fight's own step (a hook): its marks stretched to the fight's tempo like the rest. */
 	void now(Runnable action) {
-		Danger.stretched(1.0 / tempo(), action);
+		Danger.styled(style(), () -> Danger.stretched(1.0 / tempo(), action));
 	}
 
 	/** How many real ticks this many fight ticks take now. */
@@ -590,7 +596,7 @@ public final class LuciferFight {
 		clock += t;
 		while (clock >= 1.0 && phase != Phase.DONE) {
 			clock -= 1.0;
-			Danger.stretched(1.0 / t, this::step);
+			Danger.styled(style(), () -> Danger.stretched(1.0 / t, this::step));
 		}
 		FallenSeraphEntity seraph = seraph();
 		if (seraph != null && phase != Phase.DONE) {
@@ -1215,7 +1221,7 @@ public final class LuciferFight {
 		if (s == null || targets.isEmpty() || !fighting(phase)) {
 			return false;
 		}
-		Danger.stretched(1.0 / tempo(), () -> seraphAttacks.perform(attack, s, targets.getFirst()));
+		now(() -> seraphAttacks.perform(attack, s, targets.getFirst()));
 		return true;
 	}
 
@@ -1226,7 +1232,7 @@ public final class LuciferFight {
 		if (phase != Phase.TRUE_FORM || m == null || targets.isEmpty()) {
 			return false;
 		}
-		Danger.stretched(1.0 / tempo(), () -> emperorAttacks.strike(attack, m, targets.getFirst()));
+		now(() -> emperorAttacks.strike(attack, m, targets.getFirst()));
 		return true;
 	}
 

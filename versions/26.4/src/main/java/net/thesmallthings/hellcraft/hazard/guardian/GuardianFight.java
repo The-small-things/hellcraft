@@ -42,6 +42,7 @@ import net.thesmallthings.hellcraft.cutscene.Cutscene;
 import net.thesmallthings.hellcraft.cutscene.CutsceneManager;
 import net.thesmallthings.hellcraft.entity.boss.BossAnim;
 import net.thesmallthings.hellcraft.entity.boss.BossEntity;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.BossBalance;
 import net.thesmallthings.hellcraft.hazard.BossFx;
 import net.thesmallthings.hellcraft.hazard.BossModel;
@@ -61,6 +62,7 @@ import net.thesmallthings.hellcraft.util.Maths;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -572,12 +574,28 @@ public abstract class GuardianFight {
 		clock += tempo;
 		while (clock >= 1.0 && !done) {
 			clock -= 1.0;
-			Danger.stretched(1.0 / tempo, this::step);
+			Danger.styled(style(), () -> Danger.stretched(1.0 / tempo, this::step));
 		}
 		Mob body = body();
 		if (!done && body != null) {
 			footwork.tick(body, now());
 		}
+	}
+
+	/** What this guardian's blows look like. */
+	private BlowStyle style() {
+		return switch (kind) {
+			case MINOS -> BlowStyle.JUDGE;
+			case CERBERUS -> BlowStyle.BEAST;
+			case PLUTUS -> BlowStyle.GOLD;
+			case PHLEGYAS -> BlowStyle.WATER;
+			case FURIES -> BlowStyle.TALON;
+			case FARINATA -> BlowStyle.HERESY;
+			case MINOTAUR -> BlowStyle.BULL;
+			case GERYON -> BlowStyle.SERPENT;
+			case VULCAN -> BlowStyle.FORGE;
+			case SERAPH -> BlowStyle.WINGS;
+		};
 	}
 
 	/** The fight's clock, fractions of a tick and all (Footwork moves the body by it once a real tick). */
@@ -811,7 +829,7 @@ public abstract class GuardianFight {
 		}
 		windUp(body);
 		int[] result = new int[1];
-		Danger.stretched(1.0 / pace(), () -> telegraph(body, Danger.watch(() -> result[0] = perform(attack, body, targets.get(0)))));
+		Danger.styled(style(), () -> Danger.stretched(1.0 / pace(), () -> telegraph(body, Danger.watch(() -> result[0] = perform(attack, body, targets.get(0))))));
 		int next = result[0];
 		if (next > 0) {
 			cooldown = next;
@@ -1483,7 +1501,7 @@ public abstract class GuardianFight {
 		if (!animated(body)) {
 			model.pose(body, BossModel.Pose.SLAM);
 		}
-		Set<UUID> hit = new java.util.HashSet<>();
+		Set<UUID> hit = new HashSet<>();
 		for (int r = 2; r <= maxRadius; r++) {
 			int radius = r;
 			schedule(r - 2, () -> {
@@ -1604,16 +1622,50 @@ public abstract class GuardianFight {
 		/** A band round it at ankle height, from `arc` out to `reach`: jump it. */
 		LOW,
 		/** It leaps: a circle where it comes down on someone. */
-		LEAP
+		LEAP,
+		/** Straight lines from it, `fan` of them, `spread` radians apart: stand between them. */
+		FAN,
+		/** It goes right through whoever is ahead and out past them, `step` blocks beyond; `arc` blocks to each side. */
+		PASS
 	}
+
+	/** How long a PASS takes to cross its line (ticks). */
+	private static final int CROSSING = 7;
 
 	/**
 	 * One blow of a string: the events of its animation at which it shows itself and lands, what the danger language calls it,
 	 * its reach and half angle (radians; see Reach for the others), its damage, how far it may step to land it, and how hard it
-	 * throws whoever it hits.
+	 * throws whoever it hits (a push below 0 drags them in). `aim` turns it off to one side of its prey (radians, + to its own
+	 * right); a `held` blow keeps the way of the one before instead of aiming anew; after its last blow it stands open for
+	 * `tired` ticks if that one hit nobody.
 	 */
 	protected record Blow(Danger.Colour colour, Reach shape, String tell, String hit, double reach, double arc, float damage, double step, double push,
-						  double lift, @Nullable Holder<net.minecraft.sounds.SoundEvent> sound) {
+						  double lift, @Nullable Holder<net.minecraft.sounds.SoundEvent> sound, double aim, int fan, double spread, boolean held, int tired) {
+		Blow(Danger.Colour colour, Reach shape, String tell, String hit, double reach, double arc, float damage, double step, double push, double lift,
+			 @Nullable Holder<net.minecraft.sounds.SoundEvent> sound) {
+			this(colour, shape, tell, hit, reach, arc, damage, step, push, lift, sound, 0, 1, 0, false, colour == Danger.Colour.RED ? 24 : 0);
+		}
+
+		/** The same blow off to one side of its prey. */
+		Blow aimed(double radians) {
+			return new Blow(colour, shape, tell, hit, reach, arc, damage, step, push, lift, sound, radians, fan, spread, held, tired);
+		}
+
+		/** The same blow along the way of the one before. */
+		Blow following() {
+			return new Blow(colour, shape, tell, hit, reach, arc, damage, step, push, lift, sound, aim, fan, spread, true, tired);
+		}
+
+		/** The same blow, throwing whoever it hits this hard (below 0: dragging them in) and this high. */
+		Blow throwing(double push, double lift) {
+			return new Blow(colour, shape, tell, hit, reach, arc, damage, step, push, lift, sound, aim, fan, spread, held, tired);
+		}
+
+		/** The same blow, leaving it open this long if it hits nobody and nothing follows. */
+		Blow tiring(int ticks) {
+			return new Blow(colour, shape, tell, hit, reach, arc, damage, step, push, lift, sound, aim, fan, spread, held, ticks);
+		}
+
 		/** A cut in front of it that can be blocked and parried; events flash`n` and hit`n`. */
 		static Blow cut(int n, double reach, double arc, float damage, double step, Holder<net.minecraft.sounds.SoundEvent> sound) {
 			return new Blow(Danger.Colour.WHITE, Reach.CONE, "flash" + n, "hit" + n, reach, arc, damage, step, 0.5, 0.25, sound);
@@ -1644,9 +1696,24 @@ public abstract class GuardianFight {
 			return new Blow(Danger.Colour.WHITE, Reach.CONE, "flash", "hit", reach, arc, damage, step, push, lift, sound);
 		}
 
-		/** A white line in front of it. */
-		static Blow line(int n, double reach, double width, float damage, Holder<net.minecraft.sounds.SoundEvent> sound) {
-			return new Blow(Danger.Colour.WHITE, Reach.LINE, "flash" + n, "hit" + n, reach, width, damage, 0, 0.5, 0.25, sound);
+		/** A line in front of it: white to block, red to step off. */
+		static Blow line(Danger.Colour colour, int n, double reach, double width, float damage, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(colour, Reach.LINE, "flash" + n, "hit" + n, reach, width, damage, 0, 0.5, 0.25, sound);
+		}
+
+		/** Red lines spread like a hand's fingers: stand between them. */
+		static Blow fan(int n, int lines, double spread, double reach, double width, float damage, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(Danger.Colour.RED, Reach.FAN, "flash" + n, "hit" + n, reach, width, damage, 0, 0.5, 0.25, sound, 0, lines, spread, false, 24);
+		}
+
+		/** Everything close round it at once: white to parry, red to get away from. */
+		static Blow round(Danger.Colour colour, int n, double radius, float damage, double step, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(colour, Reach.ROUND, "flash" + n, "hit" + n, radius, 0, damage, step, 1.0, 0.5, sound);
+		}
+
+		/** It goes through its prey and out `beyond` blocks past it. */
+		static Blow pass(Danger.Colour colour, int n, double beyond, double width, float damage, Holder<net.minecraft.sounds.SoundEvent> sound) {
+			return new Blow(colour, Reach.PASS, "flash" + n, "hit" + n, 0, width, damage, beyond, 0.8, 0.35, sound);
 		}
 	}
 
@@ -1674,11 +1741,12 @@ public abstract class GuardianFight {
 		}
 		lockedUntil = tick + over;
 		int turnFrom = 0;
+		double[] angle = new double[1];
 		for (int i = 0; i < blows.length; i++) {
 			Blow b = blows[i];
 			int tell = anim.at(b.tell);
 			int hit = anim.at(b.hit);
-			for (int t = turnFrom; t < tell && b.shape != Reach.BEHIND; t++) {
+			for (int t = turnFrom; t < tell && b.shape != Reach.BEHIND && !b.held; t++) {
 				schedule(t, () -> {
 					Mob m = inFlow(flow);
 					LivingEntity prey = m == null ? null : prey(m, target);
@@ -1687,12 +1755,18 @@ public abstract class GuardianFight {
 					}
 				});
 			}
-			turnFrom = hit + 1;
-			Vec3[] at = new Vec3[1];
-			double[] angle = new double[1];
+			turnFrom = hit + 1 + (b.shape == Reach.PASS ? CROSSING : 0);
+			// where it lands from and, for a pass, where it ends
+			Vec3[] at = new Vec3[2];
+			double[] way = new double[1];
 			boolean last = i == blows.length - 1;
-			schedule(tell, () -> show(flow, b, target, hit - tell, at, angle));
-			schedule(hit, () -> land(flow, b, at[0], angle[0], last));
+			// come out the other side of someone, it wheels right round to them
+			float turn = i > 0 && blows[i - 1].shape == Reach.PASS ? 180.0f : 30.0f;
+			schedule(tell, () -> {
+				show(flow, b, target, hit - tell, turn, at, angle);
+				way[0] = angle[0];
+			});
+			schedule(hit, () -> land(flow, b, at, way[0], last));
 		}
 		return over;
 	}
@@ -1704,28 +1778,45 @@ public abstract class GuardianFight {
 	}
 
 	/** A blow of a string shows itself: it commits to a way, steps in, and its mark lies where it will strike. */
-	private void show(int flow, Blow b, LivingEntity target, int warn, Vec3[] at, double[] angle) {
+	private void show(int flow, Blow b, LivingEntity target, int warn, float turn, Vec3[] at, double[] angle) {
 		Mob body = inFlow(flow);
 		if (body == null) {
 			return;
 		}
 		LivingEntity prey = prey(body, target);
-		if (prey != null && b.shape != Reach.BEHIND) {
-			turnToward(body, prey, 30.0f);
+		if (prey != null && b.shape != Reach.BEHIND && !b.held) {
+			turnToward(body, prey, turn);
 		}
-		angle[0] = b.shape == Reach.BEHIND ? wrap(Danger.facing(body) + Math.PI) : Danger.facing(body);
+		if (!b.held) {
+			angle[0] = b.shape == Reach.BEHIND ? wrap(Danger.facing(body) + Math.PI) : wrap(Danger.facing(body) + b.aim);
+		}
 		Vec3 stand = body.position();
 		if (prey != null && b.shape == Reach.LEAP) {
 			Vec3 way = prey.position().subtract(stand).multiply(1, 0, 1);
 			double d = Math.min(b.step, way.length());
 			stand = d < 0.5 ? stand : footwork.landing(body, stand.add(way.normalize().scale(d)));
 			footwork.glide(body, now(), now() + warn, stand, Math.max(2.5, 1.5 + d * 0.28));
+		} else if (b.shape == Reach.PASS) {
+			double away = prey == null ? 4 : Math.hypot(prey.getX() - stand.x, prey.getZ() - stand.z);
+			at[1] = footwork.reach(body, stand.add(Math.cos(angle[0]) * (away + b.step), 0, Math.sin(angle[0]) * (away + b.step)));
 		} else if (prey != null && b.step > 0) {
 			// in to where the blow lands best: neither short of them nor on top of them
 			double away = Math.hypot(prey.getX() - stand.x, prey.getZ() - stand.z);
 			double step = Math.min(b.step, Math.max(0, away - (b.shape == Reach.SLAM ? b.arc : b.reach * 0.55)));
+			// (a blow aimed off to one side still steps straight at them)
+			double toward = b.held ? angle[0] : Danger.facing(body);
 			if (step > 0.3) {
-				stand = footwork.reach(body, stand.add(Math.cos(angle[0]) * step, 0, Math.sin(angle[0]) * step));
+				Vec3 from = stand;
+				stand = footwork.reach(body, from.add(Math.cos(toward) * step, 0, Math.sin(toward) * step));
+				// something in the way (a brazier, a pillar): round it, one side or the other, and aim from there
+				for (int i = 0; i < 4 && !b.held && stand.subtract(from).horizontalDistance() < step * 0.4; i++) {
+					double turned = toward + (i % 2 == 0 ? 1 : -1) * (i < 2 ? 0.7 : 1.2);
+					Vec3 round = footwork.reach(body, from.add(Math.cos(turned) * step, 0, Math.sin(turned) * step));
+					if (round.subtract(from).horizontalDistance() > step * 0.7) {
+						stand = round;
+						angle[0] = wrap(Math.atan2(prey.getZ() - round.z, prey.getX() - round.x) + b.aim);
+					}
+				}
 				footwork.glide(body, now(), now() + warn * 0.9, stand, 0);
 			}
 		}
@@ -1737,31 +1828,54 @@ public abstract class GuardianFight {
 			case PURPLE -> BossEntity.Warning.PURPLE;
 		});
 		if (b.colour == Danger.Colour.WHITE) {
-			openParry(warn + 3);
+			openParry(warn + 3 + (b.shape == Reach.PASS ? CROSSING : 0));
 		}
 		switch (b.shape) {
 			case CONE, BEHIND -> Danger.cone(level, b.colour, at[0], angle[0], b.reach, b.arc, warn);
 			case LINE -> Danger.line(level, b.colour, at[0], angle[0], b.reach, b.arc, warn);
 			case LOW -> Danger.ring(level, b.colour, at[0], b.arc, b.reach, warn);
+			case FAN -> {
+				for (int i = 0; i < b.fan; i++) {
+					Danger.line(level, b.colour, at[0], angle[0] + finger(b, i), b.reach, b.arc, warn);
+				}
+			}
+			case PASS -> Danger.line(level, b.colour, at[0], angle[0], at[0].distanceTo(at[1]) + 1.5, b.arc, warn);
 			default -> Danger.circle(level, b.colour, at[0], b.reach, warn);
 		}
 	}
 
+	/** Which way line `i` of a FAN lies from its middle. */
+	private static double finger(Blow b, int i) {
+		return (i - (b.fan - 1) / 2.0) * b.spread;
+	}
+
 	/** A blow of a string lands. */
-	private void land(int flow, Blow b, @Nullable Vec3 at, double angle, boolean last) {
+	private void land(int flow, Blow b, Vec3[] where, double angle, boolean last) {
 		Mob body = inFlow(flow);
+		Vec3 at = where[0];
 		if (body == null || at == null) {
 			return;
 		}
-		((BossEntity) body).warn(BossEntity.Warning.NONE);
 		if (b.sound != null) {
 			level.playSound(null, body.blockPosition(), b.sound.value(), SoundSource.HOSTILE, 2.2f, 0.92f + level.getRandom().nextFloat() * 0.1f);
 		}
 		onBlow(b, at, angle);
-		List<LivingEntity> hit = switch (b.shape) {
+		if (b.shape == Reach.PASS) {
+			cross(flow, b, where, angle, last);
+			return;
+		}
+		((BossEntity) body).warn(BossEntity.Warning.NONE);
+		Collection<LivingEntity> hit = switch (b.shape) {
 			case CONE, BEHIND -> inWedge(at, angle, b.reach, b.arc);
 			case LINE -> inBand(at, angle, b.reach, b.arc);
 			case LOW -> inRing(at, b.arc, b.reach);
+			case FAN -> {
+				Set<LivingEntity> any = new LinkedHashSet<>();
+				for (int i = 0; i < b.fan; i++) {
+					any.addAll(inBand(at, angle + finger(b, i), b.reach, b.arc));
+				}
+				yield any;
+			}
 			default -> victims(at, b.reach + 0.3);
 		};
 		boolean landed = false;
@@ -1769,19 +1883,59 @@ public abstract class GuardianFight {
 			if (b.shape == Reach.LOW && !e.onGround()) {
 				continue;
 			}
-			DamageSource source = b.colour == Danger.Colour.WHITE ? level.damageSources().mobAttack(body) : Danger.unblockable(level, body);
-			if (e.hurtServer(level, source, b.damage)) {
-				landed = true;
-				fling(e, at, b.push, b.lift);
-			}
+			landed |= strike(body, b, e, at);
 		}
-		if (flow != flowing) {
-			// blocked in time: it reels, and the string is broken
-			return;
+		finish(flow, b, body, last, landed);
+	}
+
+	/** One of them is struck by a blow of a string. */
+	private boolean strike(Mob body, Blow b, LivingEntity e, Vec3 from) {
+		// the quick blows of a string each count: vanilla would let whoever was just hit off the next one
+		if (e.getInvulnerableTime() > 10 && e.getLastDamageSource() != null && e.getLastDamageSource().getEntity() == body) {
+			e.setInvulnerableTime(10);
 		}
-		if (last && !landed && !chaining() && b.colour == Danger.Colour.RED) {
-			// it put everything into that one, and missed
-			open(body, 24);
+		DamageSource source = b.colour == Danger.Colour.WHITE ? level.damageSources().mobAttack(body) : Danger.unblockable(level, body);
+		if (e.hurtServer(level, source, b.damage)) {
+			fling(e, from, b.push, b.lift);
+			return true;
+		}
+		return false;
+	}
+
+	/** After a string's blow: if it was the last, went wide and took all it had, it stands open. */
+	private void finish(int flow, Blow b, Mob body, boolean last, boolean landed) {
+		// (a string that was blocked in time is another flow by now: it reels already)
+		if (flow == flowing && last && !landed && !chaining() && b.tired > 0) {
+			open(body, b.tired);
+		}
+	}
+
+	/** A PASS: it crosses its line, striking whoever it meets on the way, each once. */
+	private void cross(int flow, Blow b, Vec3[] where, double angle, boolean last) {
+		Mob from = body();
+		if (from != null && where[1] != null) {
+			footwork.glide(from, now(), now() + CROSSING, where[1], 0);
+		}
+		Set<UUID> met = new HashSet<>();
+		boolean[] landed = new boolean[1];
+		for (int t = 0; t <= CROSSING; t++) {
+			boolean over = t == CROSSING;
+			schedule(t, () -> {
+				Mob body = inFlow(flow);
+				if (body == null) {
+					return;
+				}
+				double length = where[1] == null ? 4 : where[0].distanceTo(where[1]) + 1.5;
+				for (LivingEntity e : inBand(where[0], angle, length, b.arc)) {
+					if (e.distanceToSqr(body) < Math.pow(2.0 + body.getBbWidth() / 2, 2) && met.add(e.getUUID())) {
+						landed[0] |= strike(body, b, e, body.position());
+					}
+				}
+				if (over) {
+					((BossEntity) body).warn(BossEntity.Warning.NONE);
+					finish(flow, b, body, last, landed[0]);
+				}
+			});
 		}
 	}
 

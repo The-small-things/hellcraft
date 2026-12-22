@@ -240,20 +240,17 @@ final class SeraphFight extends GuardianFight {
 				Blow.single(WING_REACH, WING_ARC, WING_DAMAGE, 2.5, 1.0, 0.5, HellSounds.SERAPH_WINGS)) + 20;
 	}
 
-	/** One wing, the other, and both at once, gliding after its prey: three questions, one answer (your guard). */
+	/**
+	 * The Waltz: it sweeps right through its prey, turning, and out behind them, and again, and again, a wing drawn across
+	 * each time (white); then both wings open at once all round it (white). Turn to face it after every pass.
+	 */
 	private int dance(Mob body, LivingEntity target) {
-		tip("One wing, the other, then both: block them, or parry any one of them to open it.");
+		tip("It dances through you and out behind, three times: turn with it and block each pass, then parry when its wings open.");
 		return flow(body, target, SeraphAnim.DANCE,
-				Blow.cut(1, WING_REACH - 1, 1.1, 8.0f, 3.5, HellSounds.SERAPH_WINGS),
-				Blow.cut(2, WING_REACH - 1, 1.1, 8.0f, 3.5, HellSounds.SERAPH_WINGS),
-				Blow.cut(3, WING_REACH, 1.25, WING_DAMAGE, 4.0, HellSounds.SERAPH_WINGS)) + 20;
-	}
-
-	@Override
-	protected void onBlow(Blow blow, Vec3 at, double angle) {
-		for (int i = 2; i <= 7; i++) {
-			BossFx.send(level, ParticleTypes.END_ROD, at.x + Math.cos(angle) * i, at.y + 1.0, at.z + Math.sin(angle) * i, 4, 1.0, 0.4, 1.0, 0.02);
-		}
+				Blow.pass(Danger.Colour.WHITE, 1, 4.5, 1.6, 8.0f, HellSounds.SERAPH_WINGS).throwing(0.2, 0.15),
+				Blow.pass(Danger.Colour.WHITE, 2, 4.5, 1.6, 8.0f, HellSounds.SERAPH_WINGS).throwing(0.2, 0.15),
+				Blow.pass(Danger.Colour.WHITE, 3, 2.5, 1.6, 8.0f, HellSounds.SERAPH_WINGS).throwing(0.2, 0.15),
+				Blow.round(Danger.Colour.WHITE, 4, 6.0, WING_DAMAGE, 2.0, HellSounds.SERAPH_BURST).tiring(26)) + 20;
 	}
 
 	/** Fire from Above: red circles round each of you; fire falls there. */

@@ -308,13 +308,17 @@ final class VulcanFight extends GuardianFight {
 				Blow.single(STRIKE_REACH, STRIKE_ARC, STRIKE_DAMAGE, 2.5, 0.8, 0.6, HellSounds.VULCAN_SLAM)) + 20;
 	}
 
-	/** At his Anvil: a stroke across, back across, and down on the rock. Block the white ones, leave the red one. */
+	/**
+	 * At his Anvil, to a smith's beat: one long stroke, two quick taps on the same spot (white, all where he first struck, so
+	 * a step aside is safe from every one), then he scoops the slag up and flings it in three streams (red: stand between).
+	 */
 	private int anvil(Mob body, LivingEntity target) {
-		tip("Two strokes across that you can block or parry, then one straight down: get out of the red circle for that one.");
+		tip("CLANG, clang-clang on one spot: block it, or step out of the wedge. Then slag flies in three lines: stand between them.");
 		return flow(body, target, VulcanAnim.ANVIL,
-				Blow.cut(1, STRIKE_REACH, 1.0, 9.0f, 3.0, HellSounds.VULCAN_CHAIN),
-				Blow.cut(2, STRIKE_REACH, 1.0, 9.0f, 3.0, HellSounds.VULCAN_CHAIN),
-				Blow.slam(3, 3.6, 4.5, 13.0f, 3.0, HellSounds.VULCAN_SLAM)) + 22;
+				Blow.cut(1, STRIKE_REACH, 0.5, 10.0f, 3.0, HellSounds.VULCAN_HAMMER).throwing(0, 0),
+				Blow.cut(2, STRIKE_REACH, 0.5, 6.0f, 0, HellSounds.VULCAN_HAMMER).throwing(0, 0).following(),
+				Blow.cut(3, STRIKE_REACH, 0.5, 6.0f, 0, HellSounds.VULCAN_HAMMER).throwing(0.6, 0.3).following(),
+				Blow.fan(4, 3, 0.55, 13.0, 1.1, 11.0f, HellSounds.VULCAN_LAVA).tiring(30)) + 22;
 	}
 
 	/** The Whirl: his chain swung round him at the ankles. Jump it. */
@@ -326,7 +330,10 @@ final class VulcanFight extends GuardianFight {
 	@Override
 	protected void onBlow(Blow blow, Vec3 at, double angle) {
 		// sparks and slag fly off the hammer
-		Vec3 front = blow.shape() == Reach.SLAM || blow.shape() == Reach.LOW ? at : at.add(Math.cos(angle) * 3.5, 0, Math.sin(angle) * 3.5);
+		if (blow.shape() == Reach.FAN) {
+			return;
+		}
+		Vec3 front = blow.shape() == Reach.LOW ? at : at.add(Math.cos(angle) * 3.5, 0, Math.sin(angle) * 3.5);
 		BossFx.send(level, ParticleTypes.LAVA, front.x, front.y + 0.3, front.z, 16, 1.2, 0.2, 1.2, 0.0);
 	}
 

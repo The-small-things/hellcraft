@@ -228,13 +228,17 @@ final class MinotaurFight extends GuardianFight {
 				Blow.single(GORE_REACH, GORE_ARC, GORE_DAMAGE, 3.0, 0.6, 0.9, HellSounds.MINOTAUR_GORE)) + 20;
 	}
 
-	/** The Rush: a hook, a hook and the horns, a step into each. Block or parry any of them; he follows if you back off. */
+	/**
+	 * The Bull's Rush: horns one way and straight back the other (white, quick), then he paws the ground and barges clean
+	 * through (red), and as he goes by, a hoof for whoever let him pass (red, behind him). Step aside, then keep off his back.
+	 */
 	private int rush(Mob body, LivingEntity target) {
-		tip("Two fists and then the horns, one after another: keep your guard up, or parry one to stop the rest.");
+		tip("Two quick tosses of the horns, then he barges right through you and kicks out behind: step aside, and stay off his heels.");
 		return flow(body, target, MinotaurAnim.RUSH,
-				Blow.cut(1, 5.5, 0.95, 6.0f, 3.0, HellSounds.MINOTAUR_SPIN),
-				Blow.cut(2, 5.5, 0.95, 6.0f, 3.0, HellSounds.MINOTAUR_SPIN),
-				Blow.cut(3, GORE_REACH, GORE_ARC, GORE_DAMAGE, 3.5, HellSounds.MINOTAUR_GORE)) + 22;
+				Blow.cut(1, 5.5, 0.95, 6.0f, 3.5, HellSounds.MINOTAUR_GORE).throwing(0.3, 0.2),
+				Blow.cut(2, 5.5, 0.95, 6.0f, 1.5, HellSounds.MINOTAUR_SPIN).throwing(0.4, 0.45),
+				Blow.pass(Danger.Colour.RED, 3, 3.5, 1.7, GORE_DAMAGE, HellSounds.MINOTAUR_SNORT).throwing(1.1, 0.6),
+				Blow.behind(4, KICK_REACH, 0.8, 9.0f, HellSounds.MINOTAUR_STOMP).tiring(28)) + 18;
 	}
 
 	/** The Mule's Kick, for whoever stands behind him: a red wedge at his back. */

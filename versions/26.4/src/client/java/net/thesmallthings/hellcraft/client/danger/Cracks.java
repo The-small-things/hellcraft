@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.thesmallthings.hellcraft.client.render.FxQuads;
+import net.thesmallthings.hellcraft.hazard.BlowStyle;
 import net.thesmallthings.hellcraft.hazard.Danger;
 import net.thesmallthings.hellcraft.net.DangerPayload;
 
@@ -95,14 +96,29 @@ public final class Cracks {
 		return CRACKS.size();
 	}
 
+	/** What shines up out of the crack: the boss's own light, or the blow's colour. */
+	private static int glow(BlowStyle style, int colour) {
+		return switch (style) {
+			case JUDGE, GOLD -> 0xFFC23A;
+			case SERPENT -> 0x8CFF4A;
+			case FORGE -> 0xFFD070;
+			case WINGS -> 0xFFF0B0;
+			case ICE -> 0x7FC8FF;
+			case ROCK, BULL -> 0x6A3A20;
+			default -> GLOW[Math.min(GLOW.length - 1, colour)];
+		};
+	}
+
 	/** A mark's blow has landed at (x, z). */
 	static void land(ClientLevel level, DangerPayload p, double x, double z) {
 		Danger.Shape shape = Danger.Shape.values()[p.shape()];
-		if (p.colour() == 1 || p.size() < SMALLEST || shape == Danger.Shape.CLEAR) {
+		BlowStyle style = BlowStyle.of(p.style());
+		if (p.colour() == 1 || p.size() < SMALLEST || shape == Danger.Shape.CLEAR || style == BlowStyle.WATER || style == BlowStyle.STAR) {
+			// water runs off the floor, and starlight only cuts it
 			return;
 		}
 		RandomSource random = level.getRandom();
-		Crack crack = new Crack(GLOW[Math.min(GLOW.length - 1, p.colour())]);
+		Crack crack = new Crack(glow(style, p.colour()));
 		double size = p.size();
 		switch (shape) {
 			case CIRCLE -> {
@@ -172,6 +188,14 @@ public final class Cracks {
 	/** Pieces of the floor thrown up and out by the blow. */
 	private static void pieces(ClientLevel level, DangerPayload p, Danger.Shape shape, double x, double z, double size, RandomSource random) {
 		int count = (int) Math.clamp(4 + size * 1.6, 6, 22);
+		switch (BlowStyle.of(p.style())) {
+			// his whole trade is stone
+			case ROCK -> count = count * 3 / 2;
+			case BULL, PLAIN -> {
+			}
+			// the others throw things of their own
+			default -> count = count / 2;
+		}
 		for (int i = 0; i < count && PIECES.size() < MOST_PIECES; i++) {
 			double out = 0.25 + 0.75 * Math.sqrt(random.nextDouble());
 			double a = switch (shape) {

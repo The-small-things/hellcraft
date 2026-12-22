@@ -322,14 +322,17 @@ final class MinosFight extends GuardianFight {
 		return MinosAnim.STRIKE.ticks + 30;
 	}
 
-	/** The Rending: claw, claw, and both hands of the judge brought down. */
+	/**
+	 * The Sentence, read out like a gavel falling, three slow and even blows and a different answer to each: a claw straight down
+	 * (red, step off its line), his tail low round the floor (purple, jump), and both claws closing like a book (white, parry).
+	 */
 	private int rend(Mob body, LivingEntity target) {
 		say("Guilty! Guilty! GUILTY!");
-		tip("Claw, claw, then both hands down: block the white ones, get out of the red circle.");
+		tip("Three slow blows, three answers: step off the red line, JUMP the purple ring, then block or parry the white one.");
 		return flow(body, target, MinosAnim.REND,
-				Blow.cut(1, CLAW_REACH, 0.8, 7.0f, 0, HellSounds.MINOS_SWIPE),
-				Blow.cut(2, CLAW_REACH, 0.8, 7.0f, 0, HellSounds.MINOS_SWIPE),
-				Blow.slam(3, 3.6, 5.0, 10.0f, 0, HellSounds.BOSS_BOOM)) + 26;
+				Blow.line(Danger.Colour.RED, 1, COIL_REACH, 1.5, 9.0f, HellSounds.MINOS_LUNGE).throwing(0.7, 0.4),
+				Blow.low(2, 1.5, CLAW_REACH + 1.5, TAIL_DAMAGE, HellSounds.MINOS_TAIL_SWEEP),
+				Blow.cut(3, CLAW_REACH, 1.05, 10.0f, 0, HellSounds.MINOS_SWIPE).throwing(1.0, 0.35).tiring(24)) + 26;
 	}
 
 	/** Tail of Judgement: purple. A full circle along the ground; jump it as it passes. */

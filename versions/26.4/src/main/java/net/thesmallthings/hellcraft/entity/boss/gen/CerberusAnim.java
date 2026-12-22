@@ -26,7 +26,7 @@ public enum CerberusAnim implements BossAnim {
 	HURT(7, false, Map.of()),
 	DEATH(72, false, Map.of("fall", 32)),
 	POUNCE(40, false, Map.of("flash1", 10, "hit1", 22, "next", 35)),
-	MAUL(58, false, Map.of("flash1", 8, "hit1", 16, "flash2", 22, "hit2", 30, "flash3", 35, "hit3", 44, "next", 54)),
+	MAUL(80, false, Map.ofEntries(Map.entry("flash1", 5), Map.entry("hit1", 12), Map.entry("flash2", 13), Map.entry("hit2", 19), Map.entry("flash3", 20), Map.entry("hit3", 26), Map.entry("flash4", 27), Map.entry("hit4", 33), Map.entry("flash5", 34), Map.entry("hit5", 40), Map.entry("flash6", 44), Map.entry("hit6", 54), Map.entry("next", 70))),
 	LASH(34, false, Map.of("flash1", 7, "hit1", 16, "next", 29)),
 	HOP(17, false, Map.of("land", 10));
 
