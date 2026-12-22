@@ -613,7 +613,8 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   animation's events, `onBlow` hook), `prowl`, `hop`, `anyBehind`; animations from `tools/art/flow_anims.py` (marked `hellcraft_flow`; run after expressive.py, before face_rig.py).
   Client `danger/Cracks` (cracks and thrown blocks from red and purple marks). Player: `combat/LockOn` (V; never players), `RollControl.tryRush` + `Dodge.rush` (`DashPayload.target`),
   `combat/AfterImages`, `Trails.render` (streaks). A new attack goes in the fight's `attacks()`, its `pick` weights and the smoke test's `ATTACKS`. `FlowTest` films it (`HELLCRAFT_FLOW=<guardians|player|all>`, `flow_*`; `HELLCRAFT_TEST_PORT=<port>` lets it, LuciferTest, NetherTest and ParadisoTest run beside
-  the smoke test's server, which holds 25565). Taking a screenshot lets two or three ticks pass, so film times are rough. `LockOn.atArmsLength` keeps held forward from walking through the locked foe.
+  the smoke test's server, which holds 25565). Taking a screenshot lets two or three ticks pass, so film times are rough. `HELLCRAFT_FLOW_VIDEO=1` takes no
+  pictures, for `ffmpeg -f x11grab -draw_mouse 0` to record it live (about 15 frames a second here); its FLOWVIDEO lines give each part's start. `LockOn.atArmsLength` keeps held forward from walking through the locked foe.
 - The recipe book and worn tools (after 3.7.0): vanilla's book leaves damaged, enchanted and renamed items out of its count (`Inventory.isUsableForCrafting`);
   for recipes taking Blood Fragments or Hearts `blood/WornTools` counts them too (`mixin/StackedItemContentsMixin` on both sides, `ServerPlaceRecipeMixin` lays
   the recipe out, plainest tool first). `RecipeBookTest` checks every hell weapon (`recipe_book_worn`).
