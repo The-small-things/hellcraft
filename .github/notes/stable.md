@@ -4,8 +4,20 @@
 - Lucifer at the bottom of the world: the Fallen Seraph's duel, then the Three-Faced Emperor in the ice.
 - Then the Forge of Dis (the Nether), Purgatory's island and the nine spheres of Paradiso up to the Celestial Rose.
 
-**Every player installs Hellcraft** (single player too), the same version as the server. **3.7 needs a new world:** Hell was rebuilt (every circle's ground, the map's size, the roads), so make a fresh Inferno world. 3.7 is for **Minecraft 26.4**.
+**Every player installs Hellcraft** (single player too), the same version as the server. **3.7 needs a new world:** Hell was rebuilt (every circle's ground, the map's size, the roads), so coming from 3.6 or older, make a fresh Inferno world (a 3.7.0 world carries on). 3.7 is for **Minecraft 26.4**.
 
+- **New in 3.7.1 (26.4): fixes, better sounds and a Warding Censer. Your 3.7.0 world carries on.** Update the server and every player together.
+  - **Better sound effects:** 191 of Hellcraft's sound effects are replaced by better takes, picked by ear, and none starts with a gap of silence. The music is the same.
+  - **Sound switches:** a new **Sounds...** page in Hellcraft's settings (Mod Menu, or `/hellcraft-client settings`) turns off all of Hellcraft's sounds, or just one kind (music, ambience, the damned, monsters, bosses, fight warnings, combat and gear, altars and world). Minecraft's own keep playing. By command: `/hellcraft-client sounds off`.
+  - **Gentler champions:** the champions of the circles have 40% less health, hit about a fifth softer, and carry at most two powers, most of them milder. Their spoils are the same. Tune them with `championHealth` and `championDamage`.
+  - **A Warding Censer:** craft it from an iron chain, a soul torch, 2 iron ingots and 3 Blood Fragments, and hold it to keep thieves and other lesser monsters 8 blocks away. It burns for 10 minutes in all; mend it with Blood Fragments at an anvil.
+  - **Gentler thieves:** they take at most 8 of one thing and never gear or Blood Hearts, glow while they carry your things, run slower than you sprint, and leave you alone for a minute after a theft.
+  - **The damned on your map:** small faces on the minimap (turn them off with Y), and an icon in Xaero's Minimap.
+  - **Blood Altars open whatever you're holding:** right-clicking one no longer places the block or uses the item in your hand (sneak and right-click for that). The Vigil Brazier and the Bell of Judgement too.
+  - **The recipe book sees worn tools:** hell weapon and blood armour recipes count worn, enchanted and renamed tools and armour. Enchantments still aren't carried over, and plain items are used first.
+  - **Blood Crypts and mess rooms put right:** a crypt's hall has its floor, walls and roof the right way up, its skulls look into the room, and the candles in the castle walls' mess rooms stand on the table. Rooms you already have are mended as you come near.
+  - **The leaderboards at spawn stand on the ground:** the Hall of the Damned, the Pilgrims' Stone and the Gate's Blood Altar no longer end up in the trees, and ones that did come down in your existing world.
+  - **For operators:** the first groundwork for Bedrock players, off by default. `/hellcraft config guests all` lets Java players without the mod join, seeing vanilla stand-ins. It is experimental, and Bedrock itself can't join yet (Geyser has no Minecraft 26.4 release).
 - **New in 3.7.0 (26.4): a bigger, harder, wilder Hell. Make a new world.**
   - **Minecraft 26.4:** Hellcraft now runs on Minecraft 26.4 (Fabric API 0.169); 26.3 is no longer supported. Import the new `.mrpack` (it sets up 26.4 for you) and update the server to 26.4 too.
   - **Every circle has ground of its own:** the Dark Wood's ravines and crags, the Vestibule's rutted plain and hornets' mounds, Limbo's limestone downs and karst towers, Lust's wind-carved ridges, hoodoos and arches, Gluttony's mud hollows and sinkholes (walk the rims), Greed's hoard heaps, the Styx's peat islands and creeks, Heresy's broken plates, scarps and fissures, Violence's blood gorge, gullied wood and red dunes, Malebolge's deep ditches and stone-arch bridges (fallen over the sixth), and Cocytus stepping down ring by ring in crevasses and seracs, with Judecca bare blue ice.
