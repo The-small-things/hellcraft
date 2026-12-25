@@ -1,4 +1,4 @@
-# Flowing fights (after 3.7.2)
+# Flowing fights (3.7.3)
 
 Morhaf asked for bosses that move and fight like the ones in a boss-fight video and the Velkhar mod: clean flowing
 animation, new attack patterns, and movement for the player to match. Those were inspiration only: every model, move, name,

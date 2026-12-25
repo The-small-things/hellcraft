@@ -12,7 +12,12 @@ A Fabric mod for Minecraft **26.4** that reshapes the overworld into Dante's *In
 - **Room for a crowd.** Built for 50 to 100 players: companies, two warring sides, contracts, duels, a market, wards and a hunt.
 - **Beyond Hell.** Climb out to Purgatory's mountain, then up through the nine spheres of Paradiso to the Celestial Rose.
 
-**Versions.** The latest release is **3.7.2**, for Minecraft 26.4; a beta, when there is one, is newer and still changing (see [Install it](#install-it)). Every player installs Hellcraft too, at the same version as the server. **Coming from 3.6 or older, make a new world**; a 3.7.0 or 3.7.1 world carries on. What came in each version: [Version history](#version-history).
+**Versions.** The latest release is **3.7.3**, for Minecraft 26.4; a beta, when there is one, is newer and still changing (see [Install it](#install-it)). Every player installs Hellcraft too, at the same version as the server. **Coming from 3.6 or older, make a new world**; a world from any 3.7 carries on. What came in each version: [Version history](#version-history).
+
+### New in 3.7.3
+- **Bosses that flow:** every boss moves from one blow into the next, circles you and leaps into its blows, with new attacks, a melee of its own and blows that look like whoever struck them. See [The circle guardians](#the-circle-guardians).
+- **Lock on (V) and rush:** hold the view on a monster or boss, never a player, and Dash forward with a hell weapon to rush right up to it. See [Fighting](#fighting).
+- **Fixed:** big bosses no longer get stuck on the braziers round their arenas.
 
 ### New in 3.7.2
 - **Everything is in the creative menu:** the Hellcraft tab now has every item and block, Vulcan's Anvil, the Slag Crust and the Keys of Peter included. There is still only one set of Keys: ones taken in creative become the real set if nobody has them, and crumble if somebody does.
@@ -87,7 +92,7 @@ A Fabric mod for Minecraft **26.4** that reshapes the overworld into Dante's *In
 
 ## Install it
 
-Grab **Hellcraft 3.7.2** from the repo's [latest release](https://github.com/the-small-things/hellcraft/releases/latest). The [Releases page](https://github.com/the-small-things/hellcraft/releases) may also have a **beta**: newer, still changing, and refreshed whenever it changes. A server and its players need the same version.
+Grab **Hellcraft 3.7.3** from the repo's [latest release](https://github.com/the-small-things/hellcraft/releases/latest). The [Releases page](https://github.com/the-small-things/hellcraft/releases) may also have a **beta**: newer, still changing, and refreshed whenever it changes. A server and its players need the same version.
 
 - **Modrinth App or Prism Launcher (easiest):** download `Hellcraft-<version>-mc26.4.mrpack` and import it as a modpack. That installs the right Minecraft, Fabric Loader, Fabric API and Mod Menu for you. Use this to play single player **and** to join a Hellcraft server.
 - **Official Minecraft Launcher:** download `hellcraft-<version>-mc26.4-mods.zip` and follow the `INSTALL.txt` inside. In short:
@@ -478,7 +483,7 @@ Eight of Dante's monsters wait in lairs ringed with soul-fire braziers, each wel
 
 **Antaeus (3.0).** The unchained giant stands in the ice of Cocytus at the foot of the Well of Giants, his hand resting on the rim of a cleft worn in the cliff. Wait on the crying obsidian at the brink by his hand: he lifts you, bends, and sets you down on the ice. To go back up, wait on the crying obsidian beside his hand down on the ice. Nobody in his hand can be hurt.
 
-**Blows that flow (after 3.7.2).** Every boss moves from one blow into the next: it circles you, steps and leaps into its blows and turns with you. **No two of them fight alike up close**: Minos's Sentence asks for three different answers (step aside, jump, block), Cerberus's three heads snap by turns, Plutus drums his fists faster and faster at you, Phlegyas hooks you in with his oar, Farinata fans his fire so you step from gap to gap, the Minotaur tosses his horns, barges right through you and kicks behind him, Vulcan beats you to a smith's rhythm, the Seraph waltzes through you and back, and a Cyclops knocks you into the air and then sits on you. **Each one's blows land in their own way**, too: coins, fangs, a breaking wave, tongues of flame, horns, venom, sparks, feathers, starlight or ice. The colour on the ground still tells you what to do. Heavy blows crack the floor and throw up pieces of it (looks only). Lock on with **V** to keep it in view, and **rush** back to it when it leaps away (see [Fighting](#fighting)).
+**Blows that flow (3.7.3).** Every boss moves from one blow into the next: it circles you, steps and leaps into its blows and turns with you. **No two of them fight alike up close**: Minos's Sentence asks for three different answers (step aside, jump, block), Cerberus's three heads snap by turns, Plutus drums his fists faster and faster at you, Phlegyas hooks you in with his oar, Farinata fans his fire so you step from gap to gap, the Minotaur tosses his horns, barges right through you and kicks behind him, Vulcan beats you to a smith's rhythm, the Seraph waltzes through you and back, and a Cyclops knocks you into the air and then sits on you. **Each one's blows land in their own way**, too: coins, fangs, a breaking wave, tongues of flame, horns, venom, sparks, feathers, starlight or ice. The colour on the ground still tells you what to do. Heavy blows crack the floor and throw up pieces of it (looks only). Lock on with **V** to keep it in view, and **rush** back to it when it leaps away (see [Fighting](#fighting)).
 
 **Time to react (3.0).** The guardians fight at 70% of their old pace (`bossTempo`): every wind-up, warning on the ground, white parry window and pause between blows lasts longer, and their animations slow to match, so there is time to see a blow coming and get out of the way or raise your shield. The flyers come down to be hit: Geryon sinks to just above the ground after each attack, and a Fury lands where her talons strike and stays down a moment. Lucifer, the last fight, runs at full speed (`luciferTempo`, 1.0) and hits at full strength (`luciferDamage`). **Late blocks count:** against a boss or one of Hell's monsters a shield blocks the moment it's raised (vanilla only counts it a quarter of a second later), so a block timed to the white flash works; it must still face the blow.
 
@@ -1182,6 +1187,8 @@ Each player also has a small settings file of their own, `config/hellcraft-clien
 
 ## Version history
 
+**3.7.3** (2026-12-25): bosses that fight in one flowing motion, each with new attacks, a melee and effects of its own; lock-on and the rush. A 3.7 world carries on (see [New in 3.7.3](#new-in-373)).
+
 **3.7.2** (2026-12-22): everything in the creative menu, farmable circle enchantments, more watchtowers in Wrath. A 3.7 world carries on (see [New in 3.7.2](#new-in-372)).
 
 **3.7.1** (2026-12-22): better sound effects and switches for them, gentler champions and thieves, the Warding Censer, the damned on the minimap, and fixes to altars, crypts, the recipe book and the leaderboards at spawn (see [New in 3.7.1](#new-in-371)).
@@ -1257,7 +1264,7 @@ Hellcraft is written by **Claude Code**, Anthropic's AI coding agent, working fo
 1. **A plan first.** The 3.0 rebuild started as a written plan, [docs/REVAMP.md](docs/REVAMP.md), split into phases (the map, boss tech, upper Hell, lower Hell, Lucifer, the Nether, Purgatory and Paradiso, polish). The owner read and marked it up in a shared, commentable copy, and answered its open questions before any code was written.
 2. **One phase at a time.** Each phase was built, tested and pushed as a **test build** (the beta on the Releases page) for a play session. What the owner found in play (a boss too easy, a road too flat, a circle too dark) became the next round of fixes.
 3. **Tested by machines before people.** Every push is built and checked automatically (below), and a release only goes out if every check passes.
-4. **Released when the owner says so.** A stable release (3.0.0 to 3.7.2 so far) is published only on the owner's word, with notes saying what's new.
+4. **Released when the owner says so.** A stable release (3.0.0 to 3.7.3 so far) is published only on the owner's word, with notes saying what's new.
 
 **The tools**
 - **The mod:** Java 25 on [Fabric](https://fabricmc.net/) (Fabric Loader, Fabric API and the Loom Gradle plugin) for Minecraft 26.4, whose code ships unobfuscated, so the mod uses Mojang's own names. When something about the game wasn't clear, Claude decompiled Minecraft and read the real code, or asked CI to print it (the `probe` workflow).
