@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
  */
 public abstract class SoulMonster extends Monster {
 	/** The entity event that starts the special animation (vanilla's own events stop well below this). */
-	private static final byte SPECIAL = 100;
+	public static final byte SPECIAL = 100;
 
 	public final AnimationState idle = new AnimationState();
 	public final AnimationState attack = new AnimationState();

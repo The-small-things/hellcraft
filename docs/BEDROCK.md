@@ -1,6 +1,7 @@
 # Bedrock players on a Hellcraft server
 
-Started 2026-12-21. The first stage (guests) is built; the rest waits for Geyser to support Minecraft 26.4.
+Started 2026-12-21. Stage 1 (guests) shipped in 3.7.1. Stage 2 (through Geyser itself) was tested on 2026-12-25 with Geyser 2.13.0 and a
+scripted Bedrock client; nobody has yet looked at it on a real Bedrock device.
 
 ## How it fits together
 
@@ -40,21 +41,38 @@ Players with the mod still join at exactly the server's version, and what they a
 
 ## Next stages
 
-2. **Geyser itself**, once a release supports 26.4: a test server with Geyser and Floodgate, a real Bedrock client, and `guests` on
-   `bedrock`. Check joining, the scaled creatures, dust marks, the book and chests.
+2. **Geyser itself**: tested with a scripted client (see below). Left: a real Bedrock device, to see how the scaled creatures, the dust marks
+   and the inscriptions look, and how the fights feel by touch and on a controller.
 3. **A Bedrock resource pack** with Hellcraft's blocks and items through Geyser's custom item and block mappings, then sounds and
    music, then the bosses' models through its custom entity API (new, and marked experimental when last read).
 4. **Menus and finding the way**: the Blood Altar, travel and Journal as Bedrock forms (Floodgate), a boss bar or action bar compass,
    and trial lights as particles. The compass and the lights would help plain Java guests too.
 
-## Geyser and 26.4
+## Geyser and the Minecraft version
 
-On 2026-12-21 Geyser's newest release (2.12.2) supports Java up to 26.3. Its 26.4 work is an open pull request ("Feature: 26.4 / API
-2.13.0"). Floodgate for Fabric has a 26.4 build.
+Geyser 2.13.0 (first build 2026-12-25) speaks **Minecraft 26.4.1** only, and 26.4 and 26.4.1 can't connect to each other (protocol 778 and
+779). So a server with Bedrock players has to run 26.4.1, and its Java players too. Hellcraft built for 26.4 starts and runs on a
+26.4.1 server, and its source builds against 26.4.1 (Fabric API 0.170.1+26.4.1) unchanged.
+
+On the server: Geyser-Fabric and Floodgate-Fabric in `mods`, `auth-type: floodgate` in `config/Geyser-Fabric/config.yml`, Geyser's port
+(19132, TCP and UDP) open, and `/hellcraft config guests bedrock`.
 
 ## How it was tested
 
 A plain Minecraft 26.4 client on a local dedicated server in an Inferno world: every Hellcraft creature at once, ten of its blocks, every
 guardian's lair, Minos fighting on his own, all of Lucifer's phases, blows on a boss, a Blood Art, a shield raised at a boss's hit
-box, and a player with the mod beside the guest. `/hellcraft debug test guests` checks that everything has a stand-in. **Nothing has been tested
-through Geyser or on a Bedrock device.**
+box, and a player with the mod beside the guest. `/hellcraft debug test guests` checks that everything has a stand-in.
+
+Through Geyser (2026-12-25): a 26.4.1 server with Hellcraft, Geyser 2.13.0-b1354 and Floodgate 2.2.8-b72, `guests` on `bedrock`, and a
+Bedrock 1.26.70 client written with the `bedrock-protocol` library, which logs what it is sent but draws nothing. Geyser's check of the
+Xbox sign-in was off for it, and it came in over RakNet, not NetherNet (the way Geyser 2.13 lets players in by default). It joined, and got: the stand-ins at their scales with the bosses' names, every guardian's fight and
+Lucifer's (boss bars, dust in the marks' colours, speech, titles), the Blood Altar and travel menus as chests, item names and lore, blows and a
+Blood Art that hurt, and the Journal as a book.
+
+Found and fixed: Hellcraft's own entity event (`SoulMonster.SPECIAL`) isn't one Geyser knows and its packet failed; guests now get the attack
+event. Lessons that name one of the mod's keys are no longer given to guests, whichever they are.
+
+## Known limit: Paradiso
+
+Bedrock can't show blocks above y 512, and Paradiso is 1,024 high with a sphere every 96 blocks from y 64. From Jupiter (y 544) up,
+Geyser can't send the islands, the Seraph's included. Not solved yet.

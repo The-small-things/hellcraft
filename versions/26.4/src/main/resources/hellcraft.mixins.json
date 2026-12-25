@@ -21,6 +21,7 @@
 		"ServerPlaceRecipeMixin",
 		"guest.BlockMixin",
 		"guest.ClientboundAddEntityPacketMixin",
+		"guest.ClientboundEntityEventPacketMixin",
 		"guest.ClientboundLevelEventPacketMixin",
 		"guest.ClientboundSetEntityDataPacketMixin",
 		"guest.ClientboundUpdateTagsPacketMixin",

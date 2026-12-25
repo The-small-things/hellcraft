@@ -30,6 +30,7 @@ import net.thesmallthings.hellcraft.sound.HellSounds;
 import net.thesmallthings.hellcraft.world.HellWorldgen;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -72,10 +73,15 @@ public final class Lessons {
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 	private static final Map<UUID, Long> JOINED = new HashMap<>();
 
-	/** Lessons about keys, the HUD and moves that need the mod: a guest (guest/Guests) isn't given them. */
-	private static final Set<String> MOD_ONLY = Set.of("compass", "map", "waymarks", "roll", "swing", "guard");
+	/** Lessons about the HUD and moves that need the mod: a guest (guest/Guests) isn't given them. */
+	private static final Set<String> MOD_ONLY = Set.of("compass", "swing", "guard");
 	private static final Object[] GUEST_JOURNAL = {
 			"Type /guide for your Journal: how everything down here works. /circle tells you where you are."};
+
+	/** Whether a guest is given a lesson: not one that needs the mod, or names one of its keys (the Journal's has its own words). */
+	private static boolean forGuests(Lesson l) {
+		return l.id().equals("journal") || !MOD_ONLY.contains(l.id()) && Arrays.stream(l.text()).noneMatch(part -> part instanceof Key);
+	}
 
 	private static void lesson(String id, BiPredicate<ServerPlayer, HellState.Soul> due, Object... text) {
 		LESSONS.add(new Lesson(id, false, due, text));
@@ -179,7 +185,7 @@ public final class Lessons {
 			LinkedHashSet<String> queue = QUEUE.computeIfAbsent(p.getUUID(), k -> new LinkedHashSet<>());
 			boolean guest = Guests.is(p);
 			for (Lesson l : LESSONS) {
-				if (guest && MOD_ONLY.contains(l.id())) {
+				if (guest && !forGuests(l)) {
 					continue;
 				}
 				if (!soul.lessons.contains(l.id()) && !queue.contains(l.id())) {
