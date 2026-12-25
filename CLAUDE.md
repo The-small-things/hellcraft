@@ -13,6 +13,8 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   asked.
 - Write player-facing text in plain language: say what happened and what to do. Characters (Lucifer, the
   guardians, the Spine's whispers) may speak in Dante's voice, but every mechanic also gets a plain tip.
+- GitHub's front page shows `claude/minecraft-dantes-inferno-mod-ukodio` (the default branch). After a stable release, with the owner's yes,
+  fast-forward it to the release plus one commit marked `[skip ci]`: pushing the release commit itself there would publish the release again.
 - Releases: a commit whose message contains `[release]` publishes a stable GitHub release tagged
   `v<mod_version>`. Bump `mod_version` in `versions/26.4/gradle.properties` and add a "New in x.y.z" block to the
   stable release's notes, `.github/notes/stable.md`. Every other push to the branch refreshes the
