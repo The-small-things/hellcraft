@@ -6,7 +6,7 @@ Paradiso. The owner plays it on a server with friends. README.md describes every
 is a client mod too: every player installs it (the .mrpack), at exactly the server's version (`JoinCheck`).
 
 ## Working rules
-- **All work goes in `versions/26.4`** (Minecraft 26.4, Java 25, Loom 1.19, Fabric API 0.169, unobfuscated Mojang
+- **All work goes in `versions/26.4`** (Minecraft 26.4.1 since the 3.7.4 beta, 2026-12-26, for Geyser; the folder keeps its name, stable 3.7.3 is 26.4; Java 25, Loom 1.19, Fabric API 0.170, unobfuscated Mojang
   names). The repo root is the old 1.21.1 version, frozen since 3.0: don't touch it, and CI no longer builds it.
   `versions/26.4` is self-contained (its own copies of `InfernoGeometry`, `Zone`, `Circle`, `OggLength` and the tests).
 - Develop on branch `claude/minecraft-dantes-inferno-mod-ukodio`; commit and push there. No pull requests unless
@@ -597,7 +597,7 @@ is a client mod too: every player installs it (the .mrpack), at exactly the serv
   there), `GuestEntities` (creature -> vanilla one, scaled; only data values both classes inherit are sent, learnt at the head of
   `ServerEntity.sendPairingData`; a right-click on a boss's further hit box uses the item in hand), `GuestMarks` (danger marks as dust),
   `GuestJournal` (`/guide [page]` as a written book). **A new block or creature needs a stand-in**: `/hellcraft debug test guests` (smoke test) fails
-  without one. Text that names a key needs a guest's wording (`Guests.is(player)`). Tested with a plain 26.4 client, not yet through Geyser.
+  without one. Text that names a key needs a guest's wording (`Guests.is(player)`). Tested with a plain client and, through Geyser 2.13 on 26.4.1, with a scripted Bedrock client; not yet on a real Bedrock device. An entity event of our own must not reach a guest (`mixin/guest/ClientboundEntityEventPacketMixin`): Geyser fails on it.
 - `codex/Codex`: the boss entries (who, how to fight, a quote); opened on meeting a boss (`MapSync.unlockCodex`) and
   read in the Journal.
 - Phase 3 (Upper Hell): `blood/Fairness` (sanctuary, newcomer grace, Cain's Mark); `hazard/LayerRules` (Lust's wind,

@@ -35,7 +35,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  # Boots a real Fabric 26.4 server (the same Docker image used for hosting, Java 25) with the mod,
+  # Boots a real Fabric 26.4.1 server (the same Docker image used for hosting, Java 25) with the mod,
   # generates chunks in every circle of Hell and fails on any error in the log.
   smoke-test-26:
     needs: build-26
@@ -49,9 +49,9 @@ jobs:
           path: mods
       - name: Install ffmpeg (for a test music track)
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-      - name: Smoke test on a real 26.4 server
+      - name: Smoke test on a real 26.4.1 server
         env:
-          MC_VERSION: "26.4"
+          MC_VERSION: "26.4.1"
           MC_IMAGE: itzg/minecraft-server:java25
         run: bash scripts/smoke-test.sh mods
       - name: Upload server log

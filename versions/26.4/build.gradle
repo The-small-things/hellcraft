@@ -1,11 +1,11 @@
-// Hellcraft for Minecraft 26.4.
+// Hellcraft for Minecraft 26.4.1.
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-// CI builds add the commit (3.0.0+26.4.abc1234), so the join check tells test builds apart
+// CI builds add the commit (3.7.4+26.4.1.abc1234), so the join check tells test builds apart
 def commit = System.getenv('GITHUB_SHA')
-version = "${project.mod_version}+26.4" + (commit ? ".${commit.take(7)}" : "")
+version = "${project.mod_version}+${project.minecraft_version}" + (commit ? ".${commit.take(7)}" : "")
 group = project.maven_group
 
 base {

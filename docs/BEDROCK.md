@@ -51,11 +51,16 @@ Players with the mod still join at exactly the server's version, and what they a
 ## Geyser and the Minecraft version
 
 Geyser 2.13.0 (first build 2026-12-25) speaks **Minecraft 26.4.1** only, and 26.4 and 26.4.1 can't connect to each other (protocol 778 and
-779). So a server with Bedrock players has to run 26.4.1, and its Java players too. Hellcraft built for 26.4 starts and runs on a
-26.4.1 server, and its source builds against 26.4.1 (Fabric API 0.170.1+26.4.1) unchanged.
+779). So a server with Bedrock players has to run 26.4.1, and its Java players too. Hellcraft is built for 26.4.1
+since the 3.7.4 beta; stable 3.7.3 is for 26.4, so it can't take Bedrock players.
 
-On the server: Geyser-Fabric and Floodgate-Fabric in `mods`, `auth-type: floodgate` in `config/Geyser-Fabric/config.yml`, Geyser's port
-(19132, TCP and UDP) open, and `/hellcraft config guests bedrock`.
+To let Bedrock players in:
+
+1. Copy the world first: once opened in 26.4.1 it shouldn't go back to 26.4.
+2. Move the server to Minecraft 26.4.1 with the Hellcraft 3.7.4 beta, and every Java player too.
+3. Put Geyser-Fabric and Floodgate-Fabric (from geysermc.org/download) in the server's `mods` and start it once.
+4. Set `auth-type: floodgate` in `config/Geyser-Fabric/config.yml` (it may start as `online`), and open port 19132 for TCP and UDP.
+5. Restart, then run `/hellcraft config guests bedrock`. Bedrock players add the server by its address and port 19132.
 
 ## How it was tested
 

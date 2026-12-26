@@ -1,7 +1,7 @@
 name: lod-26.4
 
 # Hellcraft with Distant Horizons (far terrain): started by hand from the Actions tab, or by a push whose commit message
-# contains [lod]. Downloads Distant Horizons for 26.4 and hands it to the test client (HELLCRAFT_EXTRA_MODS) and runs LodTest (an Inferno
+# contains [lod]. Downloads Distant Horizons for 26.4.1 and hands it to the test client (HELLCRAFT_EXTRA_MODS) and runs LodTest (an Inferno
 # world, a view over the funnel filmed at once and after four minutes). The log says how much of the view above the
 # horizon is land in each; the screenshots are kept as an artifact.
 on:
@@ -23,10 +23,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Install a virtual display and software graphics
         run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libvulkan1 jq
-      - name: Download Distant Horizons for 26.4
+      - name: Download Distant Horizons for 26.4.1
         run: |
           mkdir -p versions/26.4/build/extra-mods
-          url=$(curl -sS 'https://api.modrinth.com/v2/project/distanthorizons/version?game_versions=%5B%2226.4%22%5D&loaders=%5B%22fabric%22%5D' \
+          url=$(curl -sS 'https://api.modrinth.com/v2/project/distanthorizons/version?game_versions=%5B%2226.4.1%22%5D&loaders=%5B%22fabric%22%5D' \
             | jq -r '.[0].files[] | select(.primary) | .url' | head -1)
           echo "Distant Horizons: $url"
           test -n "$url" && test "$url" != null

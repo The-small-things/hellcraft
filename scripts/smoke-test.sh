@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Starts itzg/minecraft-server with Hellcraft, generates chunks across every circle and checks the log.
 # Usage: scripts/smoke-test.sh <dir-containing-hellcraft-jar>
-# MC_VERSION / MC_IMAGE pick the Minecraft version and Java image (default 26.4 on java25; 1.21.1 is frozen).
+# MC_VERSION / MC_IMAGE pick the Minecraft version and Java image (default 26.4.1 on java25; 1.21.1 is frozen).
 set -euo pipefail
 MODS_DIR=$(cd "${1:-build/libs}" && pwd)
 rm -f "$MODS_DIR"/*-sources.jar
-MC_VERSION=${MC_VERSION:-26.4}
+MC_VERSION=${MC_VERSION:-26.4.1}
 MC_IMAGE=${MC_IMAGE:-itzg/minecraft-server:java25}
 NAME=hellcraft-smoke
 # How many times its first size the map of Hell is drawn (a new world's circle size, MapScale.DEFAULT): places across the map below are written
